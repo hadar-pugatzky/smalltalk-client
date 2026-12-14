@@ -16,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { Nick } from '@core/domain/nickname.util';
 import { ToastService } from '@core/services/toast.service';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
-import { NK_MAX } from './nick-editor.consts';
+import { NK_MAX } from '@features/layout/consts/nick-editor.consts';
 
 /** Molecule · nickname editor popover (shared per nickname group). */
 @Component({

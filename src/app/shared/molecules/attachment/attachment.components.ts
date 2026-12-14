@@ -13,7 +13,7 @@ import {
 import { fileKindColor, fileKindIcon, fileKindLabel, isMediaKind } from '@core/domain/file-kinds.util';
 import { pvDragSeek, pvDurSec, pvFmt, pvHash, pvPages, pvRand } from '@core/domain/file-content.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { ST_REQ_ICON } from './attachment.consts';
+import { ST_REQ_ICON } from '@shared/consts/attachment.consts';
 export const rqTip = (st: string, what?: string) =>
   st === 'requestable' ? 'בקש ' + (what || 'קובץ') : 'לא ניתן לבקש את קובץ זה';
 

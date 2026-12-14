@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { HIST_FOREIGN, HIST_LINES_IN, HIST_LINES_OUT, HIST_MONTHS } from './history.consts';
+import { HIST_FOREIGN, HIST_LINES_IN, HIST_LINES_OUT, HIST_MONTHS } from '../consts/history.consts';
 
 /* synthetic chat history (infinite scroll upward) + the attachments currently loaded in the open chat */
 

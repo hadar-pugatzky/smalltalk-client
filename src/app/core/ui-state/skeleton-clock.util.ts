@@ -1,5 +1,5 @@
 import { DestroyRef, Signal, effect, inject, signal } from '@angular/core';
-import { DONE, MARKS, PEND, SIGS, SK_MS } from './skeleton-clock.consts';
+import { DONE, MARKS, PEND, SIGS, SK_MS } from '../consts/skeleton-clock.consts';
 
 /**
  * Skeleton timing — one shared "loading phase" clock (prototype: useSkelOwner / useSkelFollow /

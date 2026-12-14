@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { range, skW } from '@core/ui-state/skeleton-clock.util';
-import { SK_BUB } from './skeletons.consts';
+import { SK_BUB } from '@shared/consts/skeletons.consts';
 
 /** Molecules · skeleton layouts for each pane (chat rows, users, messages, facets, global-search rows). */
 

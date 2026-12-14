@@ -19,7 +19,7 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 import { Chat } from '@core/types/corpus.types';
 import { ReadRow } from '@shared/types/read-ticks.types';
-import { SEEN_MS } from './read-ticks.consts';
+import { SEEN_MS } from '@shared/consts/read-ticks.consts';
 
 /** Atom · single / double tick glyph */
 @Component({

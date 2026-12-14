@@ -19,8 +19,8 @@ import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { VIEWER_STAGES } from './viewer-stages.components';
-import { PV_LANG_HE } from '@core/domain/file-content.consts';
-import { ST_REQ_ICON } from '@shared/molecules/attachment/attachment.consts';
+import { PV_LANG_HE } from '@core/consts/file-content.consts';
+import { ST_REQ_ICON } from '@shared/consts/attachment.consts';
 
 /* ---------- metadata panel ---------- */
 @Component({

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Capsule } from '../types/capsules.types';
-import { CAP_PREFIX } from './capsules.consts';
+import { CAP_PREFIX } from '../consts/capsules.consts';
 
 /**
  * Capsules (כמוסות) — named OR-sets of words, served by a separate API.

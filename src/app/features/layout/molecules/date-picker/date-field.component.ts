@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { HE_MON, HE_WD } from './date-field.consts';
+import { HE_MON, HE_WD } from '@features/layout/consts/date-picker.consts';
 const p2d = (n: number) => String(n).padStart(2, '0');
 export const isoYMD = (y: number, m: number, d: number) => `${y}-${p2d(m + 1)}-${p2d(d)}`;
 export const todayISO = () => {

@@ -33,8 +33,8 @@ import { DeepLinkComponent } from '@features/conversation/molecules/deep-link/de
 import { SsNavPillComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary.components';
 import { MessageComponent } from './message.component';
 import { Chat } from '@core/types/corpus.types';
-import { HIST_BATCH } from '@core/domain/history.consts';
-import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
+import { HIST_BATCH } from '@core/consts/history.consts';
+import { SK_MS } from '@core/consts/skeleton-clock.consts';
 import { Block } from '@features/conversation/types/conversation.types';
 
 /** scroll a child to the centre of its scroller WITHOUT scrollIntoView */

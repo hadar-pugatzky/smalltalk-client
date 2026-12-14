@@ -3,7 +3,7 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { DateFieldComponent } from './date-field.component';
 import { DateRange } from '@core/types/corpus.types';
-import { DATE_PRESETS } from './date-picker.consts';
+import { DATE_PRESETS } from '@features/layout/consts/date-picker.consts';
 const fmt = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 

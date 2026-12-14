@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* Ported verbatim from the Smalltalk prototype: a framework-free DOM layer that talks to the app through
    window.STState / STDispatch / STData (set up by LegacyBridge). The Remez agent parts are removed. */
-import { KBD_SPEC } from './keyboard.consts';
+import { KBD_SPEC } from '@core/consts/keyboard.consts';
 
 (window as any).KBD_SPEC = KBD_SPEC;
 let started = false;

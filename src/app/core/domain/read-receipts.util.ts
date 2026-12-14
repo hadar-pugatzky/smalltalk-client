@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TZ } from '../data/corpus.db';
 import { Chat } from '../types/corpus.types';
 import { Analyst, ReadState } from '../types/read-receipts.types';
-import { ANALYSTS, AVC } from './read-receipts.consts';
+import { ANALYSTS, AVC } from '../consts/read-receipts.consts';
 
 /**
  * "נקרא ע״י" — read receipts by analysts.

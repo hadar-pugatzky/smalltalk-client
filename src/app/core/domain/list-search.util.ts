@@ -1,4 +1,4 @@
-import { MM_ATT } from './list-search.consts';
+import { MM_ATT } from '../consts/query.consts';
 import { MmSource } from '../types/query.types';
 
 function mmWin(p: any, unit: string, q: string) {

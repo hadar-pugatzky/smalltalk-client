@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { D, readLS, writeLS } from '../data/corpus.db';
 import { Chat, Person } from '../types/corpus.types';
 import { NickRecord } from '../types/nickname.types';
-import { DAY, GROUP, LS, LSS, ME } from './nickname.consts';
+import { DAY, GROUP, LS, LSS, ME } from '../consts/nickname.consts';
 
 /**
  * Nicknames — shared per nickname-group, keyed by unified personId.

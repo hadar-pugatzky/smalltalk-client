@@ -1,6 +1,6 @@
 import { D } from '../data/corpus.db';
 import { Chat, Message } from '../types/corpus.types';
-import { PV_INVOICE, PV_TXT, ST_FC, ST_FC_UNIT, ST_OCR, ST_STK } from './file-content.consts';
+import { PV_INVOICE, PV_TXT, ST_FC, ST_FC_UNIT, ST_OCR, ST_STK } from '../consts/file-content.consts';
 
 /* ============================================================
    File content generators — deterministic mock contents for every

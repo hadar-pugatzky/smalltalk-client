@@ -1,8 +1,8 @@
 import { D, appHas } from '../data/corpus.db';
 import { Caps, capTokId, isCapTok } from './capsules.util';
 import { Chat, Message } from '../types/corpus.types';
-import { CAP_PREFIX } from './capsules.consts';
-import { FIELDS, KINDS, LANGS, NL_AND, NL_FIELDS, NL_NOT, NL_OR } from './query.consts';
+import { CAP_PREFIX } from '../consts/capsules.consts';
+import { FIELDS, KINDS, LANGS, NL_AND, NL_FIELDS, NL_NOT, NL_OR } from '../consts/query.consts';
 import {
   ChatGroup,
   ExprTok,

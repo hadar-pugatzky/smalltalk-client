@@ -22,7 +22,7 @@ import { SkelComponent, SkelNoteComponent } from '@shared/atoms/skeleton/skeleto
 import { MultiHighlightComponent } from '@shared/atoms/highlight/multi-highlight.component';
 import { SkelChatRowsComponent } from '@shared/molecules/skeletons/skeletons.component';
 import { ChatReadTicksComponent } from '@shared/molecules/read-ticks/read-ticks.component';
-import { CX_SORTS } from '@core/domain/facets.consts';
+import { CX_SORTS } from '@core/consts/facets.consts';
 
 /** Organism · complex-search results as chat rows (3-stage: ids → rows → matches) */
 @Component({

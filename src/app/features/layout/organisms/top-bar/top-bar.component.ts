@@ -36,7 +36,7 @@ import { SavedMenuComponent } from '@features/layout/molecules/saved-menu/saved-
 import { CapMarkComponent, CapSearch, CapSuggestComponent } from '@shared/molecules/capsules/capsules.components';
 import { AtInfinite, AtVListComponent } from '@shared/molecules/virtual-list/virtual-list.component';
 import { GlobalSearchPanelComponent } from './global-search-panel.component';
-import { NL_FIELDS } from '@core/domain/query.consts';
+import { NL_FIELDS } from '@core/consts/query.consts';
 import { GsResult, Dd } from '@features/layout/types/top-bar.types';
 
 /** Organism · top bar: app scope, date range, natural-language global search (with #capsule / @person / :field: suggesters), saved searches, share link. */

@@ -19,8 +19,8 @@ import { HighlightComponent } from '@shared/atoms/highlight/highlight.component'
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
 import { SkelSubjectRowsComponent } from '@shared/molecules/skeletons/skeletons.component';
 import { InfSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
-import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
-import { SUBJ_SORTS } from './subject-list.consts';
+import { SK_MS } from '@core/consts/skeleton-clock.consts';
+import { SUBJ_SORTS } from '@features/chats/consts/subject-list.consts';
 
 /** Organism · subject (target user) selection pane — search, sort, scored rows, pins, per-app groups */
 @Component({

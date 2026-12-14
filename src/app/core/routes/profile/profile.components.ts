@@ -24,8 +24,8 @@ import { AppStackComponent } from '@shared/atoms/app-stack/app-stack.component';
 import { SkelComponent, SkelNoteComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { AppPickerComponent } from '@shared/molecules/app-picker/app-picker.component';
 import { Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
-import { SS_OPTS } from '@core/domain/smart-summary.consts';
-import { KEYS } from './profile.consts';
+import { SS_OPTS } from '@core/consts/smart-summary.consts';
+import { KEYS } from '@core/consts/profile.consts';
 
 /** Atom · on/off switch */
 @Component({

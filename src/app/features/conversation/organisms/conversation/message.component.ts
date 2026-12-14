@@ -23,7 +23,7 @@ import { ReadTicksComponent } from '@shared/molecules/read-ticks/read-ticks.comp
 import { AttachmentComponent } from '@shared/molecules/attachment/attachment.components';
 import { MsgExtrasComponent } from '@features/conversation/molecules/msg-extras/msg-extras.component';
 import { Chat } from '@core/types/corpus.types';
-import { CAP_KINDS } from './message.consts';
+import { CAP_KINDS } from '@features/conversation/consts/message.consts';
 
 /** Organism part · one message bubble: sender, quote, text / translation, attachments, transcript, in-file matches, ticks */
 @Component({

@@ -6,8 +6,8 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { SkelFacetsComponent } from '@shared/molecules/skeletons/skeletons.component';
 import { FacetStackComponent } from './facets.components';
-import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
-import { PDV_TITLES, RAIL_CLS } from './facet-sidebar.consts';
+import { SK_MS } from '@core/consts/skeleton-clock.consts';
+import { PDV_TITLES, RAIL_CLS } from '@features/search/consts/facets.consts';
 
 /** Organism · results-filter sidebar column */
 @Component({

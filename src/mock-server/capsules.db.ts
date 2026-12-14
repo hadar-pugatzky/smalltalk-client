@@ -1,5 +1,5 @@
 import { CapsuleDto } from './types/capsules.types';
-import { PFX } from './capsules.consts';
+import { PFX } from './consts/capsules.consts';
 
 /* ============================================================
    Mock server — capsules (כמוסות) database.

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { applyFacets } from '../app/core/domain/facets.util';
 import { groupByChat, snipAround } from '../app/core/domain/query.engine';
 import { stMatchText } from '../app/core/domain/file-content.util';
-import { CXS_PAGE } from '../app/core/api/cx.consts';
+import { CXS_PAGE } from '../app/core/consts/cx.consts';
 import { CxApi, CxRow, CxStage1Req, CxStage1Res } from '../app/core/types/cx.types';
 import { MatchRec, RanQuery } from '../app/core/types/query.types';
 

@@ -8,7 +8,7 @@ import {
   ValuePickerComponent,
   WordChipsComponent,
 } from '@features/search/molecules/query-inputs/query-inputs.components';
-import { FIELDS, KINDS, LANGS, OPS, OP_TONE } from '@core/domain/query.consts';
+import { FIELDS, KINDS, LANGS, OPS, OP_TONE } from '@core/consts/query.consts';
 import { QCond, QGroup, QNode } from '@core/types/query.types';
 import { PickOpt, TreeOp, NlPart } from '@features/search/types/query-builder.types';
 

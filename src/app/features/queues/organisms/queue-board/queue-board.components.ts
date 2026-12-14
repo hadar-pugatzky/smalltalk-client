@@ -27,7 +27,7 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
 import { Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 import { QCfg, QGroupRow } from '@features/queues/types/queue-board.types';
-import { QP_LS, QP_N } from './queue-board.consts';
+import { QP_LS, QP_N } from '@features/queues/consts/queue-board.consts';
 
 /** Atom · text with the first occurrence of `w` marked */
 @Component({

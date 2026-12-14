@@ -18,10 +18,10 @@ import { MultiHighlightComponent } from '@shared/atoms/highlight/multi-highlight
 import { CapChipComponent, CapTagsComponent } from '@shared/molecules/capsules/capsules.components';
 import { SkelGsRowsComponent } from '@shared/molecules/skeletons/skeletons.component';
 import { InfSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
-import { KINDS, NL_FIELDS, NL_LABEL } from '@core/domain/query.consts';
+import { KINDS, NL_FIELDS, NL_LABEL } from '@core/consts/query.consts';
 import { NlParse } from '@core/types/query.types';
 import { GsResult } from '@features/layout/types/top-bar.types';
-import { FILE_IC, GS_SRC } from './global-search-panel.consts';
+import { FILE_IC, GS_SRC } from '@features/layout/consts/top-bar.consts';
 
 /** Organism part · global-search results dropdown (natural-language readout + message hits) */
 @Component({

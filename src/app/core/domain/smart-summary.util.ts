@@ -1,6 +1,6 @@
 import { D } from '../data/corpus.db';
 import { Chat } from '../types/corpus.types';
-import { ATT_L, SS_AUTH } from './smart-summary.consts';
+import { ATT_L, SS_AUTH } from '../consts/smart-summary.consts';
 import { SsSummary } from '../types/smart-summary.types';
 
 /* smart summary: per-chat digest sentences, each grounded in source messages */

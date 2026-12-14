@@ -1,4 +1,4 @@
-import { PH } from './name-translate.consts';
+import { PH } from '../consts/name-translate.consts';
 /* File-name translation (foreign → Hebrew) via a token dictionary, and fixed phrase translations. */
 const W: Record<string, string> = {
   img: 'תמונה',

@@ -1,5 +1,5 @@
 import { pvHash, pvPick, pvRand, pvT, pvTitle } from '@core/domain/file-content.util';
-import { PV_INVOICE } from '@core/domain/file-content.consts';
+import { PV_INVOICE } from '@core/consts/file-content.consts';
 import { DocBlock, DocPage, Slide } from '@features/details/types/doc-pages.types';
 
 /**
