@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Caps, Capsule } from '@core/domain/capsules';
-import { capMarkParts } from '@core/domain/cap-text';
+import { Caps } from '@core/domain/capsules.util';
+import { capMarkParts } from '@core/domain/capsule-text.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { PortalDirective } from '@ui/atoms/portal/portal.directive';
-import { AtInfinite, AtInfView, AtVListComponent } from '../virtual-list/at-vlist.component';
+import { AtInfinite, AtVListComponent } from '../virtual-list/virtual-list.component';
+import { Capsule } from '@core/domain/capsules.types';
+import { AtInfView } from '../virtual-list/virtual-list.types';
 
 /** async capsule-name search (cached) — prototype useCapSearch */
 export class CapSearch {

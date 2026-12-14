@@ -7,7 +7,7 @@ import { he_IL, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzConfig } from 'ng-zorro-antd/core/config';
 import { mockBackendInterceptor } from '../mock-server/mock-backend.interceptor';
 import { CorpusService } from './core/services/corpus.service';
-import { CX_API } from './core/api/cx-api';
+import { CX_API } from './core/api/cx.api';
 import { MockCxApi } from '../mock-server/cx-search.api';
 
 registerLocaleData(he);

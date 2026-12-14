@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { SkelComponent } from '@ui/atoms/skeleton/skel.component';
-import { range, skW } from '@core/ui-state/skel-clock';
+import { SkelComponent } from '@ui/atoms/skeleton/skeleton.component';
+import { range, skW } from '@core/ui-state/skeleton-clock.util';
+import { SK_BUB } from './skeletons.consts';
 
 /** Molecules · skeleton layouts for each pane (chat rows, users, messages, facets, global-search rows). */
 
@@ -30,11 +31,6 @@ export class SkelChatRowsComponent { readonly n = input(8); readonly badge = inp
     </div>}`,
 })
 export class SkelSubjectRowsComponent { readonly n = input(7); readonly rows = computed(() => range(this.n())); readonly skW = skW; }
-
-const SK_BUB = [
-  { dir: 'in', lines: ['62%', '88%'], w: 250 }, { dir: 'out', lines: ['70%'], w: 190 }, { dir: 'in', lines: ['80%', '55%', '90%'], w: 320 },
-  { dir: 'out', lines: ['75%', '60%'], w: 240 }, { dir: 'in', lines: ['58%'], w: 165 }, { dir: 'out', lines: ['85%', '72%'], w: 290 }, { dir: 'in', lines: ['66%', '90%'], w: 260 },
-];
 @Component({
   selector: 'st-skel-messages', standalone: true, imports: [SkelComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host{display:contents}'],

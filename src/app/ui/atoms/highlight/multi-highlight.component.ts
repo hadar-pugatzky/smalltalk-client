@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { multiHighlight } from '@core/domain/query-engine';
+import { multiHighlight } from '@core/domain/query.engine';
 
 /** Atom · highlights several search terms, one colour per term (`.hl.term-N`). */
 @Component({

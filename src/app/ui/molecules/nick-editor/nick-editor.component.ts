@@ -1,10 +1,9 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, HostListener, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Nick } from '@core/domain/nick';
+import { Nick } from '@core/domain/nickname.util';
 import { ToastService } from '@core/services/toast.service';
 import { PortalDirective } from '@ui/atoms/portal/portal.directive';
-
-const NK_MAX = 32;
+import { NK_MAX } from './nick-editor.consts';
 
 /** Molecule · nickname editor popover (shared per nickname group). */
 @Component({

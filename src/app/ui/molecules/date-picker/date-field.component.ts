@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
-
-export const HE_MON = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
-const HE_WD = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+import { HE_MON, HE_WD } from './date-field.consts';
 const p2d = (n: number) => String(n).padStart(2, '0');
 export const isoYMD = (y: number, m: number, d: number) => `${y}-${p2d(m + 1)}-${p2d(d)}`;
 export const todayISO = () => { const t = new Date(); return isoYMD(t.getFullYear(), t.getMonth(), t.getDate()); };

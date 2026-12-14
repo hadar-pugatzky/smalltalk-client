@@ -1,10 +1,10 @@
+import { CapsuleDto } from './capsules.types';
+import { PFX } from './capsules.consts';
+
 /* ============================================================
    Mock server — capsules (כמוסות) database.
    Named OR-sets of words, served by a separate API in production.
    ============================================================ */
-export interface CapsuleDto { id: string; name: string; words: string[]; }
-
-const PFX = ['', 'ה', 'ב', 'ל', 'ו', 'מ', 'וה', 'שה'];
 const inflect = (bases: string[]) => { const s = new Set<string>(); bases.forEach(b => PFX.forEach(p => s.add(p + b))); return [...s]; };
 const RAW: CapsuleDto[] = [
   { id: 'k_money', name: 'כספים והעברות', words: inflect(['העברה','העברות','תשלום','תשלומים','חשבונית','חשבוניות','הלוואה','בנק','מזומן','מזומנים','ע״ס','הנחה','הנחות','הכנסה','חשבון','אלף','שקל','שקלים','דולר','יורו','צ׳ק','המחאה','אשראי','כרטיס','עמלה','מקדמה','חוב','חובות','ריבית','משכורת','קבלה','פיקדון','ארנק','ביטקוין','קריפטו','שטר','שטרות','חיוב','זיכוי','החזר']) },

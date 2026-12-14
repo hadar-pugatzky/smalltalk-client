@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-
-export interface HlPart { t: string; m?: boolean; idx?: number; }
+import { HlPart } from './highlight.types';
 
 /** split `text` on case-insensitive occurrences of `query`; matches carry a running index from `base` */
 export function hlParts(text: string, query: string, base = 0): HlPart[] {

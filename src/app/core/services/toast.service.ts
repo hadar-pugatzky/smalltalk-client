@@ -1,7 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-
-export interface ToastAction { label: string; onClick: () => void; }
-export interface Toast { id: string; text: string; icon: string; action?: ToastAction; }
+import { Toast, ToastAction } from './toast.types';
 
 /** Bottom toasts (with an optional undo-style action), as in the prototype. */
 @Injectable({ providedIn: 'root' })

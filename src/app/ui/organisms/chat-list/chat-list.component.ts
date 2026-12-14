@@ -1,21 +1,22 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { D } from '@core/data/db';
-import { Chat } from '@core/models/corpus.models';
-import { Nick } from '@core/domain/nick';
-import { mmSource } from '@core/domain/list-search';
+import { D } from '@core/data/corpus.db';
+import { Nick } from '@core/domain/nickname.util';
+import { mmSource } from '@core/domain/list-search.util';
 import { AppStore } from '@core/state/app.store';
-import { SK_MS, searchSkel, skelOwner } from '@core/ui-state/skel-clock';
+import { searchSkel, skelOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@ui/atoms/highlight/highlight.component';
-import { SkelComponent } from '@ui/atoms/skeleton/skel.component';
+import { SkelComponent } from '@ui/atoms/skeleton/skeleton.component';
 import { SecInfoComponent } from '@ui/atoms/sec-info/sec-info.component';
 import { SkelChatRowsComponent } from '@ui/molecules/skeletons/skeletons.component';
-import { InfSentinelComponent, Infinite } from '@ui/molecules/infinite/infinite';
+import { InfSentinelComponent, Infinite } from '@ui/molecules/infinite/infinite-scroll.component';
 import { ChatRowComponent } from '@ui/molecules/chat-row/chat-row.component';
 import { SmartSumBarComponent, SmartSumPanelComponent } from '../smart-summary/smart-summary.components';
 import { CxResultListComponent } from './cx-result-list.component';
 import { NgTemplateOutlet } from '@angular/common';
+import { Chat } from '@core/models/corpus.types';
+import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
 
 /** Organism · the chats column: chats of the picked user, list search (chats → users → messages), sender drill-down, smart summary. */
 @Component({

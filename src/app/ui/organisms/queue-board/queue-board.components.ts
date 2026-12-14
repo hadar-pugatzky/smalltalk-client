@@ -1,18 +1,18 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, TemplateRef, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { D, TZ } from '@core/data/db';
-import { STQ, qpMsgText, qpName } from '@core/domain/queues';
-import { readLS, writeLS } from '@core/data/db';
-import { skW, skelOwner } from '@core/ui-state/skel-clock';
+import { D, TZ } from '@core/data/corpus.db';
+import { STQ, qpMsgText, qpName } from '@core/domain/queues.model';
+import { readLS, writeLS } from '@core/data/corpus.db';
+import { skW, skelOwner } from '@core/ui-state/skeleton-clock.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
-import { SkelComponent, SkelNoteComponent } from '@ui/atoms/skeleton/skel.component';
+import { SkelComponent, SkelNoteComponent } from '@ui/atoms/skeleton/skeleton.component';
 import { OutsideDirective } from '@ui/atoms/outside/outside.directive';
 import { PersonNameComponent } from '@ui/molecules/person-name/person-name.component';
-import { Infinite } from '@ui/molecules/infinite/infinite';
-
-export interface QGroupRow { q: string; c: string; items: any[]; }
+import { Infinite } from '@ui/molecules/infinite/infinite-scroll.component';
+import { QCfg, QGroupRow } from './queue-board.types';
+import { QP_LS, QP_N } from './queue-board.consts';
 
 /** Atom · text with the first occurrence of `w` marked */
 @Component({
@@ -29,7 +29,6 @@ export class QpMarkComponent {
 }
 
 /** Molecule · context panel: the queue's hits inside one chat, with surrounding messages */
-const QP_N = 5;
 @Component({
   selector: 'st-qp-panel', standalone: true, imports: [IconComponent, AvatarComponent, PersonNameComponent, OutsideDirective, QpMarkComponent], changeDetection: ChangeDetectionStrategy.Default,
   styles: [':host{display:contents}'],
@@ -206,9 +205,6 @@ export class QSortComponent {
   readonly opts = computed(() => [['new', 'נכנס אחרון', 'החדש ביותר למעלה'], ['old', 'נכנס ראשון', 'הוותיק ביותר למעלה'], ['sender', this.grouped() ? 'לפי צ׳אט' : 'לפי שולח', 'סדר א׳–ב׳']]);
   readonly cur = computed(() => this.opts().find(x => x[0] === this.v()) || this.opts()[0]);
 }
-
-interface QCfg { order: string[]; col: Record<string, boolean>; hideEmpty: boolean; dense: boolean; grouped: boolean; sort: Record<string, string>; hist?: Record<string, boolean>; }
-const QP_LS = 'st.qboard';
 
 /** Organism · the saved-search queue board */
 @Component({

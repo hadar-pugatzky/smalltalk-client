@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { D } from '@core/data/db';
-import { isCapTok } from '@core/domain/capsules';
-import { FIELDS, KINDS, LANGS, OPS, OP_TONE, QCond, QGroup, QNode, newCond, newGroup } from '@core/domain/query-engine';
+import { D } from '@core/data/corpus.db';
+import { isCapTok } from '@core/domain/capsules.util';
+import { newCond, newGroup } from '@core/domain/query.engine';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
-import { PickOpt, ValuePickerComponent, WordChipsComponent } from '@ui/molecules/query-inputs/query-inputs.components';
-
-export type TreeOp = { k: 'upd'; id: string; patch: any } | { k: 'rm'; id: string } | { k: 'add'; groupId: string; child: QNode };
+import { ValuePickerComponent, WordChipsComponent } from '@ui/molecules/query-inputs/query-inputs.components';
+import { FIELDS, KINDS, LANGS, OPS, OP_TONE } from '@core/domain/query.consts';
+import { QCond, QGroup } from '@core/domain/query.types';
+import { PickOpt } from '@ui/molecules/query-inputs/query-inputs.types';
+import { TreeOp } from './query-builder.types';
 
 /** Molecule · one condition row of the query builder */
 @Component({

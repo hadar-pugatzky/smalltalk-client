@@ -1,10 +1,12 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, computed, inject, input, output, signal, viewChild } from '@angular/core';
-import { Reads } from '@core/domain/reads';
-import { lazyLoading, range } from '@core/ui-state/skel-clock';
-import { SkelComponent } from '@ui/atoms/skeleton/skel.component';
+import { Reads } from '@core/domain/read-receipts.util';
+import { lazyLoading, range } from '@core/ui-state/skeleton-clock.util';
+import { SkelComponent } from '@ui/atoms/skeleton/skeleton.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { PortalDirective } from '@ui/atoms/portal/portal.directive';
-import { Chat } from '@core/models/corpus.models';
+import { Chat } from '@core/models/corpus.types';
+import { ReadRow } from './read-ticks.types';
+import { SEEN_MS } from './read-ticks.consts';
 
 /** Atom · single / double tick glyph */
 @Component({
@@ -16,8 +18,6 @@ import { Chat } from '@core/models/corpus.models';
   template: `@if (dbl()) {<svg:path d="M1 8 4.4 11.3 11 4.2" />}<svg:path [attr.d]="dbl() ? 'M9.2 9 11.4 11.3 18.8 3.2' : 'M2.8 7.8 6.6 11.3 15.2 3'" />`,
 })
 export class TickGlyphComponent { readonly dbl = input(false, { transform: (v: any) => v === '' || !!v }); }
-
-export interface ReadRow { id: string; name: string; letter?: string; color?: string; role?: string; me?: boolean; time?: string; next?: boolean; }
 
 /** Molecule · "read by" popover */
 @Component({
@@ -79,8 +79,6 @@ export class ReadPopComponent implements AfterViewInit {
   @HostListener('window:keydown.escape') @HostListener('window:resize') close(): void { this.closed.emit(); }
   ngOnDestroy(): void { window.removeEventListener('mousedown', this.down, true); window.removeEventListener('scroll', this.down, true); }
 }
-
-const SEEN_MS = 100;
 
 /** Molecule · ticks on one message; counts it as seen after the bubble stays ≥50% visible for SEEN_MS. */
 @Component({

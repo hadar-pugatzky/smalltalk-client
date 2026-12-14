@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { CXS_PAGE, CxApi, CxRow, CxStage1Req, CxStage1Res } from '../app/core/api/cx-api';
-import { applyFacets } from '../app/core/domain/facets';
-import { groupByChat, MatchRec, RanQuery, snipAround } from '../app/core/domain/query-engine';
-import { stMatchText } from '../app/core/domain/file-content';
+import { applyFacets } from '../app/core/domain/facets.util';
+import { groupByChat, snipAround } from '../app/core/domain/query.engine';
+import { stMatchText } from '../app/core/domain/file-content.util';
+import { CXS_PAGE } from '../app/core/api/cx.consts';
+import { CxApi, CxRow, CxStage1Req, CxStage1Res } from '../app/core/api/cx.types';
+import { MatchRec, RanQuery } from '../app/core/domain/query.types';
 
 /**
  * Mock server for the 3-stage complex search (in-process, with latency).

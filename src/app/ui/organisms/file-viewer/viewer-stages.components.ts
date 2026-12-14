@@ -1,13 +1,14 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, computed, inject, input, output, signal, viewChild, viewChildren } from '@angular/core';
-import { D, TZ } from '@core/data/db';
-import { fileKindColor, fileKindIcon, fileKindLabel, isMediaKind } from '@core/domain/file-kinds';
-import { pvDir, pvDragSeek, pvDurSec, pvFmt, pvHash, pvLang, pvMakeVt, pvAudioLang, pvPages, pvPick, pvRand, pvT, pvTitle } from '@core/domain/file-content';
+import { D, TZ } from '@core/data/corpus.db';
+import { fileKindColor, fileKindIcon, fileKindLabel, isMediaKind } from '@core/domain/file-kinds.util';
+import { pvDir, pvDragSeek, pvDurSec, pvFmt, pvHash, pvLang, pvMakeVt, pvAudioLang, pvPages, pvPick, pvRand, pvT, pvTitle } from '@core/domain/file-content.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
-import { ST_REQ_ICON } from '@ui/molecules/attachment/attachment.components';
-import { DocPage, docPage, slideModel } from './doc-pages';
-import { Playback } from './playback';
+import { docPage, slideModel } from './doc-pages.util';
+import { Playback } from './playback.state';
+import { ST_REQ_ICON } from '@ui/molecules/attachment/attachment.consts';
+import { DocPage } from './doc-pages.types';
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 

@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
-import { D, appHas, appMulti, chatInRange } from '@core/data/db';
-import { Nick } from '@core/domain/nick';
-import { stNameMenu } from '@core/domain/name-menu';
+import { D, appHas, appMulti, chatInRange } from '@core/data/corpus.db';
+import { Nick } from '@core/domain/nickname.util';
+import { stNameMenu } from '@core/domain/name-menu.util';
 import { AppStore } from '@core/state/app.store';
-import { SK_MS, searchSkel, skelOwner } from '@core/ui-state/skel-clock';
+import { searchSkel, skelOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@ui/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@ui/molecules/person-name/person-name.component';
 import { SkelSubjectRowsComponent } from '@ui/molecules/skeletons/skeletons.component';
-import { InfSentinelComponent, Infinite } from '@ui/molecules/infinite/infinite';
-
-const SUBJ_SORTS = [{ id: 'recent', label: 'לפי תאריך' }, { id: 'name', label: 'לפי שם' }];
+import { InfSentinelComponent, Infinite } from '@ui/molecules/infinite/infinite-scroll.component';
+import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
+import { SUBJ_SORTS } from './subject-list.consts';
 
 /** Organism · subject (target user) selection pane — search, sort, scored rows, pins, per-app groups */
 @Component({

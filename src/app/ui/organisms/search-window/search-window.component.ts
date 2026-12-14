@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { D, appHas } from '@core/data/db';
-import { QGroup, Query, countConds, defaultQuery, stCopy, treeAdd, treeRemove, treeUpdate, writeQueryHash } from '@core/domain/query-engine';
+import { D, appHas } from '@core/data/corpus.db';
+import { countConds, defaultQuery, stCopy, treeAdd, treeRemove, treeUpdate, writeQueryHash } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
-import { SkelComponent } from '@ui/atoms/skeleton/skel.component';
-import { Infinite, InfSentinelComponent } from '@ui/molecules/infinite/infinite';
+import { SkelComponent } from '@ui/atoms/skeleton/skeleton.component';
+import { Infinite, InfSentinelComponent } from '@ui/molecules/infinite/infinite-scroll.component';
 import { BracketGroupComponent } from '@ui/organisms/query-builder/bracket-builder.components';
-import { TreeOp } from '@ui/organisms/query-builder/query-builder.components';
+import { QGroup, Query } from '@core/domain/query.types';
+import { TreeOp } from '@ui/organisms/query-builder/query-builder.types';
 
 function cxwAnchor() {
   const g = document.querySelector('.gs-inline');

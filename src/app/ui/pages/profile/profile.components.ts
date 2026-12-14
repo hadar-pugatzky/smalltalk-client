@@ -1,19 +1,21 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
-import { D, TZ, tzLabel } from '@core/data/db';
-import { Nick } from '@core/domain/nick';
-import { exprTokens } from '@core/domain/query-engine';
-import { STQ } from '@core/domain/queues';
-import { TEAM_SEARCHES, analyst } from '@core/domain/saved-searches';
-import { SS_OPTS, ssSpan } from '@core/domain/smart-summary';
-import { skW, skelOwner } from '@core/ui-state/skel-clock';
+import { D, TZ, tzLabel } from '@core/data/corpus.db';
+import { Nick } from '@core/domain/nickname.util';
+import { exprTokens } from '@core/domain/query.engine';
+import { STQ } from '@core/domain/queues.model';
+import { TEAM_SEARCHES, analyst } from '@core/domain/saved-searches.model';
+import { ssSpan } from '@core/domain/smart-summary.util';
+import { skW, skelOwner } from '@core/ui-state/skeleton-clock.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AppStackComponent } from '@ui/atoms/app-stack/app-stack.component';
-import { SkelComponent, SkelNoteComponent } from '@ui/atoms/skeleton/skel.component';
+import { SkelComponent, SkelNoteComponent } from '@ui/atoms/skeleton/skeleton.component';
 import { AppPickerComponent } from '@ui/molecules/app-picker/app-picker.component';
-import { Infinite } from '@ui/molecules/infinite/infinite';
+import { Infinite } from '@ui/molecules/infinite/infinite-scroll.component';
+import { SS_OPTS } from '@core/domain/smart-summary.consts';
+import { KEYS } from './profile.consts';
 
 /** Atom · on/off switch */
 @Component({
@@ -177,18 +179,6 @@ export class SearchesSectionComponent {
   }
   onScroll(e: Event): void { const el = e.target as HTMLElement; if (el.scrollTop + el.clientHeight > el.scrollHeight - 500) this.inf.request(); }
 }
-
-const KEYS: [string, string[][]][] = [
-  ['הצג / הסתר כינויים', [['Alt', 'I']]],
-  ['צמצום עמודת המשתמשים / הצ׳אטים', [['Alt', 'U'], ['Alt', 'C']]],
-  ['מעבר בין צ׳אטים ברשימה', [['↑'], ['↓']]],
-  ['פתיחה / סגירה של סיכום חכם', [['←'], ['→']]],
-  ['כמוסה בחיפוש', [['#']]],
-  ['הודעות מאת משתמש בחיפוש', [['@']]],
-  ['ניווט ובחירה ברשימות השלמה', [['↑'], ['↓'], ['Enter']]],
-  ['מעבר בין קבצים בתצוגה מלאה', [['←'], ['→']]],
-  ['סגירת חלון / תפריט / תצוגה', [['Esc']]],
-];
 
 /** Page · profile & settings */
 @Component({

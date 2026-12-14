@@ -1,14 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { D } from '@core/data/db';
-import { Caps, capTokId, isCapTok } from '@core/domain/capsules';
-import { FIELDS, KINDS, LANGS, OPS, OP_TONE, QCond, QGroup, QNode, condIsEmpty, newCond, newGroup } from '@core/domain/query-engine';
+import { D } from '@core/data/corpus.db';
+import { Caps, capTokId, isCapTok } from '@core/domain/capsules.util';
+import { condIsEmpty, newCond, newGroup } from '@core/domain/query.engine';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
-import { PickOpt, ValuePickerComponent, WordChipsComponent } from '@ui/molecules/query-inputs/query-inputs.components';
-import { TreeOp } from './query-builder.components';
+import { ValuePickerComponent, WordChipsComponent } from '@ui/molecules/query-inputs/query-inputs.components';
+import { FIELDS, KINDS, LANGS, OPS, OP_TONE } from '@core/domain/query.consts';
+import { QCond, QGroup, QNode } from '@core/domain/query.types';
+import { PickOpt } from '@ui/molecules/query-inputs/query-inputs.types';
+import { TreeOp } from './query-builder.types';
+import { NlPart } from './bracket-builder.types';
 
 /* ---------- query → Hebrew sentence ---------- */
-interface NlPart { t: string; cls: string; }
 const qq = (s: string) => '”' + s + '“';
 function nlCond(c: QCond): NlPart[] {
   const out: NlPart[] = [];

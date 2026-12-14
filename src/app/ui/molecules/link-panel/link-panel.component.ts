@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { D } from '@core/data/db';
-import { stCopy } from '@core/domain/query-engine';
+import { D } from '@core/data/corpus.db';
+import { stCopy } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { OutsideDirective } from '@ui/atoms/outside/outside.directive';

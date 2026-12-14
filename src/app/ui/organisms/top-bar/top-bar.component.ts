@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, computed, effect, inject, input, signal, viewChild } from '@angular/core';
-import { D } from '@core/data/db';
-import { Caps } from '@core/domain/capsules';
-import { atCtxAt, capCtxAt, capGuardEdit, capRanges, capSnapSel } from '@core/domain/cap-text';
-import { stHay, stMatchText } from '@core/domain/file-content';
-import { NL_FIELDS, fieldCtxAt, fieldSuggest, fieldValCtxAt, fieldValues, nlMatchMsg, parseNL, stPersonTok } from '@core/domain/query-engine';
+import { D } from '@core/data/corpus.db';
+import { Caps } from '@core/domain/capsules.util';
+import { atCtxAt, capCtxAt, capGuardEdit, capRanges, capSnapSel } from '@core/domain/capsule-text.util';
+import { stHay, stMatchText } from '@core/domain/file-content.util';
+import { fieldCtxAt, fieldSuggest, fieldValCtxAt, fieldValues, nlMatchMsg, parseNL, stPersonTok } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { TourService } from '@core/services/tour.service';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
@@ -14,10 +14,11 @@ import { DatePickerComponent } from '@ui/molecules/date-picker/date-picker.compo
 import { LinkPanelComponent } from '@ui/molecules/link-panel/link-panel.component';
 import { SavedMenuComponent } from '@ui/molecules/saved-menu/saved-menu.component';
 import { CapMarkComponent, CapSearch, CapSuggestComponent } from '@ui/molecules/capsules/capsules.components';
-import { AtInfinite, AtVListComponent } from '@ui/molecules/virtual-list/at-vlist.component';
-import { GlobalSearchPanelComponent, GsResult } from './global-search-panel.component';
-
-type Dd = 'app' | 'date' | 'link' | 'saved' | null;
+import { AtInfinite, AtVListComponent } from '@ui/molecules/virtual-list/virtual-list.component';
+import { GlobalSearchPanelComponent } from './global-search-panel.component';
+import { NL_FIELDS } from '@core/domain/query.consts';
+import { GsResult } from './global-search-panel.types';
+import { Dd } from './top-bar.types';
 
 /** Organism · top bar: app scope, date range, natural-language global search (with #capsule / @person / :field: suggesters), saved searches, share link. */
 @Component({

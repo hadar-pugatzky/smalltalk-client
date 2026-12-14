@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { D, appKey, appList } from '@core/data/db';
-import { AppSource } from '@core/models/corpus.models';
+import { D, appKey, appList } from '@core/data/corpus.db';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { PortalDirective } from '@ui/atoms/portal/portal.directive';
 import { OutsideDirective } from '@ui/atoms/outside/outside.directive';
-import { InfSentinelComponent, Infinite } from '../infinite/infinite';
+import { InfSentinelComponent, Infinite } from '../infinite/infinite-scroll.component';
+import { AppSource } from '@core/models/corpus.types';
 
 /** Molecule · multi-select app scope dropdown */
 @Component({

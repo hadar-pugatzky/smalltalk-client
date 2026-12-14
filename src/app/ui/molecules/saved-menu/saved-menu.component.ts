@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TEAM_SEARCHES, SavedSearch } from '@core/domain/saved-searches';
+import { TEAM_SEARCHES } from '@core/domain/saved-searches.model';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { OutsideDirective } from '@ui/atoms/outside/outside.directive';
-
-const SV_RH = 38, SV_PAGE = 20;
+import { SavedSearch } from '@core/domain/saved-searches.types';
+import { SV_PAGE, SV_RH } from './saved-menu.consts';
 
 /** Molecule · saved-searches quick menu (mine / team), virtualized with paged loading */
 @Component({

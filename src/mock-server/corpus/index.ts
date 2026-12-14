@@ -1,6 +1,6 @@
-import { installBaseCorpus } from './base-corpus';
-import { installExtendedCorpus } from './extended-corpus';
-import { installQueueFeed } from './queue-feed';
+import { installBaseCorpus } from './base.corpus';
+import { installExtendedCorpus } from './extended.corpus';
+import { installQueueFeed } from './queue-feed.corpus';
 
 /**
  * Builds the read-only investigative corpus exactly like the prototype did

@@ -1,8 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ICONS } from './icons';
-
-const STROKE = ['sun', 'chevleft', 'chevright', 'branch', 'reqDownload', 'reqCloud', 'reqTray', 'reqPhone', 'reqRefresh', 'reqCircle', 'reqSend', 'potion'];
-const EVENODD = ['ban', 'eye', 'zoomin', 'zoomout', 'zip'];
+import { EVENODD, ICONS, STROKE } from './icon.consts';
 
 /** Atom · line icon. Used as an attribute on <svg> so the DOM matches the prototype: `<svg st-icon name="search" [size]="18">` */
 @Component({

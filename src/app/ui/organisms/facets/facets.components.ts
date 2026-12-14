@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ATT_BY, Facet, FacetCtx, LIST_FACETS, fmtD, periodActive, presetPeriod } from '@core/domain/facets';
+import { ATT_BY, LIST_FACETS, fmtD, periodActive, presetPeriod } from '@core/domain/facets.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
+import { Facet, FacetCtx } from '@core/domain/facets.types';
 
 const setPeriod = (store: AppStore, ctx: FacetCtx, patch: any) => store.dispatch({ type: 'SET_CXPERIOD', period: { ...ctx.per, ...patch } });
 

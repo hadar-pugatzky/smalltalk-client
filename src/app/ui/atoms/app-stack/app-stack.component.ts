@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { D, appList } from '@core/data/db';
+import { D, appList } from '@core/data/corpus.db';
 import { AvatarComponent } from '../avatar/avatar.component';
 
 /** Atom · app badge — one square for a single app, a stack for multi / all scopes. */

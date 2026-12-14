@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { D, TZ } from '@core/data/db';
-import { fileKindColor, fileKindIcon, fileKindLabel, isMediaKind } from '@core/domain/file-kinds';
-import { PV_LANG_HE, pvAudioLang, pvExt, pvHash, pvPages, pvPick, pvRand } from '@core/domain/file-content';
-import { loadedAtt } from '@core/domain/history';
+import { D, TZ } from '@core/data/corpus.db';
+import { fileKindColor, fileKindIcon, fileKindLabel, isMediaKind } from '@core/domain/file-kinds.util';
+import { pvAudioLang, pvExt, pvHash, pvPages, pvPick, pvRand } from '@core/domain/file-content.util';
+import { loadedAtt } from '@core/domain/history.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
-import { ST_REQ_ICON } from '@ui/molecules/attachment/attachment.components';
 import { VIEWER_STAGES } from './viewer-stages.components';
+import { PV_LANG_HE } from '@core/domain/file-content.consts';
+import { ST_REQ_ICON } from '@ui/molecules/attachment/attachment.consts';
 
 /* ---------- metadata panel ---------- */
 @Component({

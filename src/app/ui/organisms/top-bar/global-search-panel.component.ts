@@ -1,23 +1,17 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, input, output, viewChild } from '@angular/core';
-import { D, TZ } from '@core/data/db';
-import { Chat } from '@core/models/corpus.models';
-import { KINDS, NL_FIELDS, NL_LABEL, NlParse } from '@core/domain/query-engine';
-import { stHay } from '@core/domain/file-content';
-import { searchSkel } from '@core/ui-state/skel-clock';
+import { D, TZ } from '@core/data/corpus.db';
+import { stHay } from '@core/domain/file-content.util';
+import { searchSkel } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { MultiHighlightComponent } from '@ui/atoms/highlight/multi-highlight.component';
 import { CapChipComponent, CapTagsComponent } from '@ui/molecules/capsules/capsules.components';
 import { SkelGsRowsComponent } from '@ui/molecules/skeletons/skeletons.component';
-import { InfSentinelComponent, Infinite } from '@ui/molecules/infinite/infinite';
-
-export interface GsResult { chat: Chat; msg: any; day: any; sender: any; text: string; src: string; }
-
-const GS_SRC: Record<string, { i: string; l: string; t: string }> = {
-  vt: { i: 'mic', l: 'הקלטה', t: 'בתמלול הקלטה' }, vtTr: { i: 'mic', l: 'הקלטה · תרגום', t: 'בתרגום תמלול הקלטה' },
-  tr: { i: 'translate', l: 'תרגום', t: 'בתרגום' }, fc: { i: 'file', l: 'תוכן קובץ', t: 'בתוכן קובץ' },
-};
-const FILE_IC: Record<string, string> = { image: 'image', video: 'image', gif: 'image', audio: 'mic', voice: 'mic' };
+import { InfSentinelComponent, Infinite } from '@ui/molecules/infinite/infinite-scroll.component';
+import { KINDS, NL_FIELDS, NL_LABEL } from '@core/domain/query.consts';
+import { NlParse } from '@core/domain/query.types';
+import { GsResult } from './global-search-panel.types';
+import { FILE_IC, GS_SRC } from './global-search-panel.consts';
 
 /** Organism part · global-search results dropdown (natural-language readout + message hits) */
 @Component({

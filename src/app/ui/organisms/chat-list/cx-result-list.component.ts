@@ -1,17 +1,18 @@
 import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject, viewChild } from '@angular/core';
-import { TZ } from '@core/data/db';
-import { CX_SORTS, filtersActive } from '@core/domain/facets';
-import { stCopy } from '@core/domain/query-engine';
-import { CX_API } from '@core/api/cx-api';
-import { CxStaged } from '@core/api/cx-staged';
+import { TZ } from '@core/data/corpus.db';
+import { filtersActive } from '@core/domain/facets.util';
+import { stCopy } from '@core/domain/query.engine';
+import { CX_API } from '@core/api/cx.api';
+import { CxStaged } from '@core/api/cx-staged.state';
 import { AppStore } from '@core/state/app.store';
-import { skW } from '@core/ui-state/skel-clock';
+import { skW } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
-import { SkelComponent, SkelNoteComponent } from '@ui/atoms/skeleton/skel.component';
+import { SkelComponent, SkelNoteComponent } from '@ui/atoms/skeleton/skeleton.component';
 import { MultiHighlightComponent } from '@ui/atoms/highlight/multi-highlight.component';
 import { SkelChatRowsComponent } from '@ui/molecules/skeletons/skeletons.component';
 import { ChatReadTicksComponent } from '@ui/molecules/read-ticks/read-ticks.component';
+import { CX_SORTS } from '@core/domain/facets.consts';
 
 /** Organism · complex-search results as chat rows (3-stage: ids → rows → matches) */
 @Component({

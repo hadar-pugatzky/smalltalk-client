@@ -3,14 +3,13 @@ import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { buildCorpus } from './corpus';
 import { capsulesSearch } from './capsules.db';
+import { Handler } from './mock-backend.types';
 
 /**
  * Mock backend. Every request to `/api/*` is answered in-process with
  * simulated network latency; anything else passes through untouched.
  * Swap this interceptor out (app.config.ts) to talk to a real server.
  */
-type Handler = (params: URLSearchParams, body: any) => any;
-
 const routes: Record<string, { latency: () => number; handle: Handler }> = {
   'GET /api/bootstrap': { latency: () => 350, handle: () => wire(buildCorpus()) },
   'GET /api/capsules': { latency: () => 140 + Math.random() * 160, handle: (p) => capsulesSearch(p.get('q') || '') },

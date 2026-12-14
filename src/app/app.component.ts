@@ -1,11 +1,11 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
-import { D } from '@core/data/db';
-import { Nick } from '@core/domain/nick';
-import { stateLabel } from '@core/domain/file-kinds';
-import { emptyFilters, emptyModes } from '@core/domain/facets';
-import { readQueryHash, runQuery } from '@core/domain/query-engine';
-import { ContextMenuService, MenuItem } from '@core/services/context-menu.service';
-import { LegacyBridge } from '@core/services/tour.service';
+import { D } from '@core/data/corpus.db';
+import { Nick } from '@core/domain/nickname.util';
+import { stateLabel } from '@core/domain/file-kinds.util';
+import { emptyFilters, emptyModes } from '@core/domain/facets.util';
+import { readQueryHash, runQuery } from '@core/domain/query.engine';
+import { ContextMenuService } from '@core/services/context-menu.service';
+import { LegacyBridge } from '@core/services/legacy-bridge.service';
 import { AppStore, copyMsgDetails } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { ContextMenuComponent } from '@ui/molecules/context-menu/context-menu.component';
@@ -23,6 +23,7 @@ import { FacetSidebarComponent, PaneDividerComponent, PaneRailComponent } from '
 import { DetailsSlotComponent } from '@ui/templates/details-slot/details-slot.component';
 import { ProfilePageComponent } from '@ui/pages/profile/profile.components';
 import { QueuesPageComponent } from '@ui/pages/queues/queues-page.component';
+import { MenuItem } from '@core/services/context-menu.types';
 
 /** Template · application shell (nav drawer · top bar · panes · conversation · overlays) */
 @Component({

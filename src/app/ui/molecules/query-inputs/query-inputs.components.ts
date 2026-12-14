@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CAP_PREFIX, Caps, Capsule, capTokId, isCapTok } from '@core/domain/capsules';
+import { Caps, capTokId, isCapTok } from '@core/domain/capsules.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { PortalDirective } from '@ui/atoms/portal/portal.directive';
 import { OutsideDirective } from '@ui/atoms/outside/outside.directive';
 import { CapChipComponent, CapSearch, CapSuggestComponent } from '@ui/molecules/capsules/capsules.components';
+import { CAP_PREFIX } from '@core/domain/capsules.consts';
+import { Capsule } from '@core/domain/capsules.types';
+import { PickOpt } from './query-inputs.types';
 
 /** Molecule · chip input for word lists ("#" opens the capsule picker) */
 @Component({
@@ -59,8 +62,6 @@ export class WordChipsComponent {
   }
   onBlur(): void { this.focus.set(false); if (this.capQ() === null) this.commit(); }
 }
-
-export interface PickOpt { id: string; label: string; color?: string; sub?: string; }
 
 /** Molecule · multi-select value picker (senders / chats / languages) */
 @Component({

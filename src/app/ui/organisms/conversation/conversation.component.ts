@@ -1,24 +1,27 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
-import { D } from '@core/data/db';
-import { Chat } from '@core/models/corpus.models';
-import { Nick, nkOn } from '@core/domain/nick';
-import { nameTr } from '@core/domain/name-translate';
-import { hitTerms } from '@core/domain/query-engine';
-import { stAttachContent, stAttachTranscript } from '@core/domain/file-content';
-import { HIST_BATCH, buildHistory, loadedAtt, makeOlderDay } from '@core/domain/history';
-import { CX_API } from '@core/api/cx-api';
-import { CxMatches } from '@core/api/cx-staged';
+import { D } from '@core/data/corpus.db';
+import { Nick, nkOn } from '@core/domain/nickname.util';
+import { nameTr } from '@core/domain/name-translate.util';
+import { hitTerms } from '@core/domain/query.engine';
+import { stAttachContent, stAttachTranscript } from '@core/domain/file-content.util';
+import { buildHistory, loadedAtt, makeOlderDay } from '@core/domain/history.util';
+import { CX_API } from '@core/api/cx.api';
+import { CxMatches } from '@core/api/cx-staged.state';
 import { AppStore } from '@core/state/app.store';
-import { SK_MS, skelOwner } from '@core/ui-state/skel-clock';
+import { skelOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
-import { SkelNoteComponent } from '@ui/atoms/skeleton/skel.component';
+import { SkelNoteComponent } from '@ui/atoms/skeleton/skeleton.component';
 import { countMatches } from '@ui/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@ui/molecules/person-name/person-name.component';
 import { SkelMessagesComponent } from '@ui/molecules/skeletons/skeletons.component';
 import { DeepLinkComponent } from '@ui/molecules/deep-link/deep-link.component';
 import { SsNavPillComponent } from '../smart-summary/smart-summary.components';
 import { MessageComponent } from './message.component';
+import { Chat } from '@core/models/corpus.types';
+import { HIST_BATCH } from '@core/domain/history.consts';
+import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
+import { Block } from './conversation.types';
 
 /** scroll a child to the centre of its scroller WITHOUT scrollIntoView */
 export function scrollToEl(scroller: HTMLElement | null | undefined, el: HTMLElement | null | undefined, { center = true, flash = false } = {}): void {
@@ -28,8 +31,6 @@ export function scrollToEl(scroller: HTMLElement | null | undefined, el: HTMLEle
   scroller.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
   if (flash) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 }
-
-interface Block { date: string; msgs: { m: any; base: number }[]; }
 
 /** Organism · conversation pane: header, in-chat search, translation, lazy history, complex-search / smart-summary navigators, deep link */
 @Component({

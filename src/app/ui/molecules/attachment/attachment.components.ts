@@ -1,9 +1,8 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, input, output, signal, viewChild } from '@angular/core';
-import { fileKindColor, fileKindIcon, fileKindLabel, isMediaKind } from '@core/domain/file-kinds';
-import { pvDragSeek, pvDurSec, pvFmt, pvHash, pvPages, pvRand } from '@core/domain/file-content';
+import { fileKindColor, fileKindIcon, fileKindLabel, isMediaKind } from '@core/domain/file-kinds.util';
+import { pvDragSeek, pvDurSec, pvFmt, pvHash, pvPages, pvRand } from '@core/domain/file-content.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
-
-export const ST_REQ_ICON = 'reqSend';
+import { ST_REQ_ICON } from './attachment.consts';
 export const rqTip = (st: string, what?: string) => st === 'requestable' ? 'בקש ' + (what || 'קובץ') : 'לא ניתן לבקש את קובץ זה';
 
 /** Atom · "request this file" centre button (or the not-requestable tip) */

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Chat } from '@core/models/corpus.models';
-import { stCopy } from '@core/domain/query-engine';
+import { stCopy } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
+import { Chat } from '@core/models/corpus.types';
 
 /** Molecule · deep-link bar under the conversation (the message in the centre + active searches) */
 @Component({

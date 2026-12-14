@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { D, TZ } from '@core/data/db';
-import { Chat } from '@core/models/corpus.models';
-import { Nick, nkOn } from '@core/domain/nick';
-import { stEditNick } from '@core/domain/name-menu';
-import { buildHistory } from '@core/domain/history';
-import { fileKindColor, fileKindIcon, isMediaKind } from '@core/domain/file-kinds';
+import { D, TZ } from '@core/data/corpus.db';
+import { Nick, nkOn } from '@core/domain/nickname.util';
+import { stEditNick } from '@core/domain/name-menu.util';
+import { buildHistory } from '@core/domain/history.util';
+import { fileKindColor, fileKindIcon, isMediaKind } from '@core/domain/file-kinds.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { PersonNameComponent } from '@ui/molecules/person-name/person-name.component';
-import { ST_REQ_ICON } from '@ui/molecules/attachment/attachment.components';
+import { Chat } from '@core/models/corpus.types';
+import { ST_REQ_ICON } from '@ui/molecules/attachment/attachment.consts';
+import { STF } from './details-pane.consts';
 
 /** Molecule · one gallery tile */
 @Component({
@@ -37,8 +38,6 @@ export class GalleryCellComponent {
   readonly icon = computed(() => fileKindIcon(this.item().kind));
   readonly lbl = computed(() => { const g = this.item(); return g.kind === 'location' ? 'מיקום' : g.kind === 'audio' ? (g.voice ? 'הקלטה' : 'אודיו') : g.kind.toUpperCase(); });
 }
-
-const STF: [string, string][] = [['all', 'הכל'], ['present', 'קיימים'], ['requestable', 'ניתן לבקש'], ['unavailable', 'לא ניתן לבקש']];
 
 /** Organism · chat details: hero, nickname field, media / files gallery (by availability), participants */
 @Component({

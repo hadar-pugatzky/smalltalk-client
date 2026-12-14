@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { D, TZ } from '@core/data/db';
-import { Chat } from '@core/models/corpus.models';
-import { Nick, nkOn } from '@core/domain/nick';
+import { D, TZ } from '@core/data/corpus.db';
+import { Nick, nkOn } from '@core/domain/nickname.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@ui/atoms/highlight/highlight.component';
 import { NickTagComponent } from '../nick-tag/nick-tag.component';
 import { ChatReadTicksComponent } from '../read-ticks/read-ticks.component';
+import { Chat } from '@core/models/corpus.types';
 
 /** Molecule · one chat in the chat list (pin, read ticks, smart-summary toggle) */
 @Component({

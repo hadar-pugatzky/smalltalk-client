@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { Nick, nkOn } from '@core/domain/nick';
+import { Nick, nkOn } from '@core/domain/nickname.util';
 
 /** Molecule · small marker after a name that has a group nickname (hollow when nicknames are hidden). */
 @Component({

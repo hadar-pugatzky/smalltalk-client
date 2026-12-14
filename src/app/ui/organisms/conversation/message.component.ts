@@ -1,17 +1,16 @@
 import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
-import { D, TZ, describe } from '@core/data/db';
-import { Chat } from '@core/models/corpus.models';
-import { dirOf, fileKindIcon } from '@core/domain/file-kinds';
-import { nameTr, phraseTr } from '@core/domain/name-translate';
+import { D, TZ, describe } from '@core/data/corpus.db';
+import { dirOf, fileKindIcon } from '@core/domain/file-kinds.util';
+import { nameTr, phraseTr } from '@core/domain/name-translate.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
-import { HlOrComponent } from '@ui/atoms/highlight/hl-or.component';
+import { HlOrComponent } from '@ui/atoms/highlight/highlight-or.component';
 import { countMatches } from '@ui/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@ui/molecules/person-name/person-name.component';
 import { ReadTicksComponent } from '@ui/molecules/read-ticks/read-ticks.component';
 import { AttachmentComponent } from '@ui/molecules/attachment/attachment.components';
 import { MsgExtrasComponent } from '@ui/molecules/msg-extras/msg-extras.component';
-
-const CAP_KINDS = ['pdf', 'doc', 'ppt', 'xls', 'csv', 'txt', 'zip', 'image', 'video', 'gif'];
+import { Chat } from '@core/models/corpus.types';
+import { CAP_KINDS } from './message.consts';
 
 /** Organism part · one message bubble: sender, quote, text / translation, attachments, transcript, in-file matches, ticks */
 @Component({

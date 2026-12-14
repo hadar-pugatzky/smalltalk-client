@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, input, output, signal } from '@angular/core';
-import { Chat } from '@core/models/corpus.models';
-import { ssBuild, ssNavOf, ssSpan } from '@core/domain/smart-summary';
+import { ssBuild, ssNavOf, ssSpan } from '@core/domain/smart-summary.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
+import { Chat } from '@core/models/corpus.types';
 
 /** Organism part · one chat's digest (sentences link to their source messages) */
 @Component({

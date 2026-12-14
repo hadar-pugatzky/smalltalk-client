@@ -1,21 +1,15 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { D, TZ, appHas, chatInRange, ownerOf, readLS, tzLabel, tzState, writeLS } from '../data/db';
-import { Chat, Notification, TzSetting } from '../models/corpus.models';
-import { emptyFilters, emptyModes } from '../domain/facets';
-import { defaultQuery, readQueryHash, runQuery, textQuery, writeQueryHash } from '../domain/query-engine';
-import { Q_COLORS, SEED_QUEUES, STQ } from '../domain/queues';
-import { SEED_ALERTS, SEED_SEARCHES } from '../domain/saved-searches';
+import { D, TZ, appHas, chatInRange, ownerOf, readLS, tzLabel, tzState, writeLS } from '../data/corpus.db';
+import { emptyFilters, emptyModes } from '../domain/facets.util';
+import { defaultQuery, readQueryHash, runQuery, textQuery, writeQueryHash } from '../domain/query.engine';
+import { STQ } from '../domain/queues.model';
+import { SEED_SEARCHES } from '../domain/saved-searches.model';
 import { ToastService } from '../services/toast.service';
-import { Action, AppState, PaneWidths } from './app-state';
-
-/** Filter-results layout variant (the prototype shipped "sidebar"). */
-export const FR_VARIANT: 'sidebar' | 'chips' | 'window' = 'sidebar';
-
-/** Fields reset whenever the open chat context is dropped. */
-const CLOSED_CHAT = {
-  activeChat: null, detailsOpen: false, detailsWide: false, markedMsg: null, pendingScroll: null,
-  chatSearchOpen: false, chatSearch: '', transOn: false, transId: null, viewer: null,
-} as const;
+import { Chat, Notification, TzSetting } from '../models/corpus.types';
+import { Q_COLORS, SEED_QUEUES } from '../domain/queues.consts';
+import { SEED_ALERTS } from '../domain/saved-searches.consts';
+import { Action, AppState, PaneWidths } from './app.types';
+import { CLOSED_CHAT, FR_VARIANT } from './app.consts';
 
 /**
  * Global application store — the prototype's `App` state + `dispatch`,

@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output } from '@angular/core';
-import { emptyFilters, emptyModes, facetCtx } from '@core/domain/facets';
-import { SK_MS, skelFollow } from '@core/ui-state/skel-clock';
+import { emptyFilters, emptyModes, facetCtx } from '@core/domain/facets.util';
+import { skelFollow } from '@core/ui-state/skeleton-clock.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
-import { SkelComponent } from '@ui/atoms/skeleton/skel.component';
+import { SkelComponent } from '@ui/atoms/skeleton/skeleton.component';
 import { SkelFacetsComponent } from '@ui/molecules/skeletons/skeletons.component';
 import { FacetStackComponent } from './facets.components';
+import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
+import { PDV_TITLES, RAIL_CLS } from './facet-sidebar.consts';
 
 /** Organism · results-filter sidebar column */
 @Component({
@@ -34,8 +36,6 @@ export class FacetSidebarComponent {
   loading = () => skelFollow('cx', SK_MS.cx);
 }
 
-const RAIL_CLS: Record<string, string> = { res: 'cxr-rail', fil: 'frs-rail', usr: 'usr-rail', chat: 'usr-rail' };
-
 /** Atom · collapsed rail for a pane (always mounted, hidden when the pane is open) */
 @Component({
   selector: 'st-pane-rail', standalone: true, imports: [IconComponent], changeDetection: ChangeDetectionStrategy.Default, styles: [':host{display:contents}'],
@@ -47,8 +47,6 @@ export class PaneRailComponent {
   readonly pick = output<void>();
   readonly cls = computed(() => RAIL_CLS[this.kind()] || 'cxr-rail');
 }
-
-const PDV_TITLES: Record<string, string> = { res: 'סגור תוצאות (R)', usr: 'סגור משתמשים (U)', fil: 'סגור סינון (F)', chat: 'סגור צ׳אטים (C)' };
 
 /** Atom · edge strip per pane: click toggles, drag toward the pane collapses, drag away resizes */
 @Component({

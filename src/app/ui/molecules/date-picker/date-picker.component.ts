@@ -1,14 +1,9 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
-import { DateRange } from '@core/models/corpus.models';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { OutsideDirective } from '@ui/atoms/outside/outside.directive';
 import { DateFieldComponent } from './date-field.component';
-
-const DATE_PRESETS = [
-  { id: '7d', label: '7 ימים' }, { id: '30d', label: '30 יום' },
-  { id: '90d', label: '90 יום' }, { id: 'year', label: 'שנה' },
-  { id: 'custom', label: 'מותאם' },
-];
+import { DateRange } from '@core/models/corpus.types';
+import { DATE_PRESETS } from './date-picker.consts';
 const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** Molecule · date-range dropdown (presets + two calendars) */

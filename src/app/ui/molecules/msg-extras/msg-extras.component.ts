@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { phraseTr } from '@core/domain/name-translate';
-import { pvHash } from '@core/domain/file-content';
+import { phraseTr } from '@core/domain/name-translate.util';
+import { pvHash } from '@core/domain/file-content.util';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
 import { AvatarComponent } from '@ui/atoms/avatar/avatar.component';
 import { ReqCenterComponent } from '../attachment/attachment.components';

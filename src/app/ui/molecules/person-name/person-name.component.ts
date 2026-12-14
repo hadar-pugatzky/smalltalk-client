@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, inject, input, signal } from '@angular/core';
-import { D } from '@core/data/db';
-import { Nick, nkOn } from '@core/domain/nick';
-import { stNameMenu } from '@core/domain/name-menu';
+import { D } from '@core/data/corpus.db';
+import { Nick, nkOn } from '@core/domain/nickname.util';
+import { stNameMenu } from '@core/domain/name-menu.util';
 import { NickTagComponent } from '../nick-tag/nick-tag.component';
 import { PortalDirective } from '@ui/atoms/portal/portal.directive';
 

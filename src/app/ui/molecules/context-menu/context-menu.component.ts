@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, HostListener, input, output, signal, viewChild } from '@angular/core';
-import { MenuItem } from '@core/services/context-menu.service';
 import { IconComponent } from '@ui/atoms/icon/icon.component';
+import { MenuItem } from '@core/services/context-menu.types';
 
 /** Molecule · right-click menu, clamped to the viewport. */
 @Component({
