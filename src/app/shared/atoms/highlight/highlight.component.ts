@@ -42,18 +42,8 @@ export function countMatches(text: string, query: string): number {
   selector: 'st-hl',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@for (p of parts(); track $index) {
-    @if (p.m) {
-      <mark
-        class="hl"
-        [class.cur]="current() === p.idx"
-        [attr.data-hlidx]="p.idx"
-        >{{ p.t }}</mark
-      >
-    } @else {
-      {{ p.t }}
-    }
-  }`,
+  templateUrl: './highlight.component.html',
+  styleUrl: './highlight.component.scss',
 })
 export class HighlightComponent {
   readonly text = input<string>('');

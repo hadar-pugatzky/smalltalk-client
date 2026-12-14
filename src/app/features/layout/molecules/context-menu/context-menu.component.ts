@@ -18,43 +18,8 @@ import { MenuItem } from '@core/types/ui.types';
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,
-  template: ` <div
-    #el
-    class="ctx-menu"
-    [style.left.px]="pos().left"
-    [style.top.px]="pos().top"
-    [style.visibility]="pos().visible ? 'visible' : 'hidden'"
-    (click)="$event.stopPropagation()"
-    (contextmenu)="$event.preventDefault()"
-  >
-    @if (head()) {
-      <div class="ctx-head">{{ head() }}</div>
-    }
-    @for (it of items(); track $index) {
-      @if (it.sep) {
-        <div class="ctx-sep"></div>
-      } @else {
-        <button
-          class="ctx-item"
-          [class.danger]="it.danger"
-          [class.disabled]="it.disabled"
-          (click)="pick(it)"
-        >
-          <span class="ci"
-            ><svg
-              st-icon
-              [name]="it.icon"
-              [size]="18"
-            ></svg
-          ></span>
-          <span>{{ it.label }}</span>
-          @if (it.shortcut) {
-            <span class="sc">{{ it.shortcut }}</span>
-          }
-        </button>
-      }
-    }
-  </div>`,
+  templateUrl: './context-menu.component.html',
+  styleUrl: './context-menu.component.scss',
 })
 export class ContextMenuComponent implements AfterViewInit {
   readonly x = input(0);

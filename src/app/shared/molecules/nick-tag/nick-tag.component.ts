@@ -6,16 +6,8 @@ import { Nick, nkOn } from '@core/domain/nickname.util';
   selector: 'st-nick-tag',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [':host{display:contents}'],
-  template: `@if (on()) {
-    <i
-      class="nk-tag"
-      [class.o]="!show()"
-      [style.width.px]="size()"
-      [style.height.px]="size()"
-      aria-label="כינוי"
-    ></i>
-  }`,
+  styleUrl: './nick-tag.component.scss',
+  templateUrl: './nick-tag.component.html',
 })
 export class NickTagComponent {
   readonly id = input<string>('');

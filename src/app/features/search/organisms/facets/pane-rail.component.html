@@ -1,0 +1,17 @@
+<button
+  [class]="cls()"
+  (click)="pick.emit()"
+  [title]="'הצג ' + label()"
+  [style.display]="hidden() ? 'none' : 'flex'"
+  style="flex: 1 1 auto; width: auto; min-width: 0"
+>
+  <svg
+    st-icon
+    [name]="icon()"
+    [size]="17"
+  ></svg>
+  @if (n() > 0) {
+    <span class="fr-n">{{ n() }}</span>
+  }
+  <span [class]="cls() + '-t'">{{ label() }}</span>
+</button>

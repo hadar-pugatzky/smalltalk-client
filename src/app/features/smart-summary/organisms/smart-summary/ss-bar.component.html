@@ -1,0 +1,26 @@
+<div class="ss-bar">
+  <span
+    class="ss-bl"
+    [title]="'סיכום חכם · ' + span() + ' · ← פתח · → סגור · ↑↓ מעבר בין צ׳אטים'"
+    ><span class="ss-ic"
+      ><svg
+        st-icon
+        name="spark"
+        [size]="14"
+      ></svg></span
+    ><span class="ss-tt">סיכום חכם</span
+    ><span class="ss-meta"><i></i>{{ days() === 1 ? 'היום' : days() === 2 ? 'יומיים' : days() + ' ימים' }}</span></span
+  >
+  <button
+    class="ss-all"
+    [class.on]="all()"
+    (click)="toggleAll.emit(!all())"
+  >
+    {{ all() ? 'סגור הכל' : 'פתח הכל'
+    }}<svg
+      st-icon
+      name="chevdown"
+      [size]="14"
+    ></svg>
+  </button>
+</div>

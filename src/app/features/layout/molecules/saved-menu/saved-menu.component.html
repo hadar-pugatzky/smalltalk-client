@@ -1,0 +1,160 @@
+<div
+  class="dd dd-saved"
+  [style.top.px]="r.bottom + 6"
+  [style.right.px]="right"
+  (stOutside)="closed.emit()"
+>
+  <div class="sv-tabs">
+    <button
+      [class.on]="tab() === 'mine'"
+      (click)="setTab('mine')"
+    >
+      שלי <span>{{ fMine().length }}</span>
+    </button>
+    <button
+      [class.on]="tab() === 'team'"
+      (click)="setTab('team')"
+    >
+      כלל החיפושים <span>{{ fTeam().length }}</span>
+    </button>
+  </div>
+  <div class="sv-q">
+    <svg
+      st-icon
+      name="search"
+      [size]="14"
+    ></svg>
+    <input
+      autofocus
+      [ngModel]="q()"
+      (ngModelChange)="setQ($event)"
+      placeholder="חיפוש לפי שם…"
+    />
+    @if (q()) {
+      <button
+        class="fr-sx"
+        (click)="setQ('')"
+      >
+        <svg
+          st-icon
+          name="close"
+          [size]="13"
+        ></svg>
+      </button>
+    }
+  </div>
+  @if (!all().length) {
+    <div class="cxs-empty">
+      {{
+        qq()
+          ? 'לא נמצא חיפוש בשם “' + q().trim() + '”'
+          : tab() === 'mine'
+            ? 'אין עדיין חיפושים שמורים'
+            : 'אין חיפושים משותפים'
+      }}
+    </div>
+  } @else {
+    <div
+      #list
+      class="sv-vlist"
+      [style.height.px]="VH()"
+      (scroll)="onScroll($event)"
+    >
+      <div
+        [style.height.px]="total() * RH"
+        style="position: relative"
+      >
+        @for (i of win(); track i) {
+          @if (i < shown()) {
+            @let s = all()[i];
+            <div
+              class="cxs-row sv-vrow"
+              [style.top.px]="i * RH"
+              title="הרץ את החיפוש"
+              (click)="closed.emit(); store.dispatch({ type: 'LOAD_SEARCH', search: s })"
+            >
+              <button
+                class="sv-pin"
+                [class.on]="isPin(s)"
+                [title]="isPin(s) ? 'הסר ממועדפים' : 'הוסף למועדפים'"
+                (click)="$event.stopPropagation(); togglePin(s)"
+              >
+                <svg
+                  st-icon
+                  name="star"
+                  [size]="14"
+                ></svg>
+              </button>
+              <span class="cxs-nm">
+                @if (hl(s.name); as h) {
+                  {{ h[0] }}<mark>{{ h[1] }}</mark
+                  >{{ h[2] }}
+                } @else {
+                  {{ s.name }}
+                }
+              </span>
+              @if (tab() === 'mine') {
+                <button
+                  class="cxw-b"
+                  title="ערוך בחיפוש המורכב"
+                  (click)="$event.stopPropagation(); closed.emit(); store.dispatch({ type: 'EDIT_SEARCH', search: s })"
+                >
+                  <svg
+                    st-icon
+                    name="edit"
+                    [size]="14"
+                  ></svg>
+                </button>
+              } @else {
+                <button
+                  class="cxw-b sv-dup"
+                  title="שכפל לחיפושים שלי"
+                  (click)="
+                    $event.stopPropagation();
+                    store.dispatch({ type: 'DUP_SEARCH', search: s });
+                    setQ('');
+                    setTab('mine')
+                  "
+                >
+                  <svg
+                    st-icon
+                    name="copy"
+                    [size]="14"
+                  ></svg>
+                </button>
+              }
+            </div>
+          } @else {
+            <div
+              class="cxs-row cxs-sk sv-vrow"
+              [style.top.px]="i * RH"
+            >
+              <span
+                class="sv-skb"
+                [style.width]="40 + ((i * 37) % 45) + '%'"
+              ></span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+  <div class="cxs-foot">
+    <button (click)="closed.emit(); store.dispatch({ type: 'OPEN_CX' })">
+      <svg
+        st-icon
+        name="plus"
+        [size]="15"
+      ></svg>
+      בנה חיפוש חדש ושמור אותו
+    </button>
+    <button (click)="closed.emit(); store.dispatch({ type: 'SET', page: 'profile' })">
+      <svg
+        st-icon
+        name="user"
+        [size]="15"
+      ></svg>
+      ניהול חיפושים ותורים
+    </button>
+  </div>
+</div>

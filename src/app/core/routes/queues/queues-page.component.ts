@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { QueueBoardComponent } from '@features/queues/organisms/queue-board/queue-board.components';
+import { QueueBoardComponent } from '@features/queues/organisms/queue-board/queue-board.component';
 
 /** Page · Queues: the saved-search queue board */
 @Component({
@@ -7,7 +7,7 @@ import { QueueBoardComponent } from '@features/queues/organisms/queue-board/queu
   standalone: true,
   imports: [QueueBoardComponent],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
-  template: `<div class="qpg"><st-queue-board /></div>`,
+  styleUrl: './queues-page.component.scss',
+  templateUrl: './queues-page.component.html',
 })
 export class QueuesPageComponent {}

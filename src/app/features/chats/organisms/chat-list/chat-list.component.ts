@@ -21,13 +21,11 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@shared/atoms/highlight/highlight.component';
 import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { SecInfoComponent } from '@shared/atoms/sec-info/sec-info.component';
-import { SkelChatRowsComponent } from '@shared/molecules/skeletons/skeletons.component';
+import { SkelChatRowsComponent } from '@shared/molecules/skeletons/skel-chat-rows.component';
 import { InfSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 import { ChatRowComponent } from '@features/chats/molecules/chat-row/chat-row.component';
-import {
-  SmartSumBarComponent,
-  SmartSumPanelComponent,
-} from '@features/smart-summary/organisms/smart-summary/smart-summary.components';
+import { SmartSumBarComponent } from '@features/smart-summary/organisms/smart-summary/ss-bar.component';
+import { SmartSumPanelComponent } from '@features/smart-summary/organisms/smart-summary/ss-panel.component';
 import { CxResultListComponent } from './cx-result-list.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { Chat } from '@core/types/corpus.types';
@@ -52,7 +50,7 @@ import { SK_MS } from '@core/consts/skeleton-clock.consts';
     NgTemplateOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
+  styleUrl: './chat-list.component.scss',
   templateUrl: './chat-list.component.html',
 })
 export class ChatListComponent implements OnDestroy {

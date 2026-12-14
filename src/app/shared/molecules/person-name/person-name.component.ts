@@ -20,59 +20,8 @@ import { PortalDirective } from '@shared/atoms/portal/portal.directive';
   standalone: true,
   imports: [NickTagComponent, PortalDirective],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
-  template: ` <span
-      [class]="'pname' + (cls() ? ' ' + cls() : '')"
-      (mouseenter)="enter($event)"
-      (mouseleave)="leave()"
-      (contextmenu)="menu($event)"
-    >
-      <bdi>{{ label() }}</bdi><st-nick-tag
-        [id]="id()"
-        [size]="tagSize()"
-      />
-    </span>
-    @if (tip(); as r) {
-      <div
-        stPortal
-        class="nk-tip"
-        #tipEl
-        [style.left.px]="pos().left"
-        [style.top.px]="pos().top"
-      >
-        @if (show()) {
-          <span class="h"
-            ><i
-              class="nk-tag"
-              style="width:10px;height:10px;opacity:1"
-            ></i>
-            כינוי</span
-          >
-          <span
-            >שם מקורי:
-            <b
-              ><bdi>{{ orig() }}</bdi></b
-            ></span
-          >
-        } @else {
-          <span class="h"
-            ><i
-              class="nk-tag o"
-              style="width:10px;height:10px;opacity:1"
-            ></i>
-            יש כינוי</span
-          >
-          <span
-            >כינוי:
-            <b
-              ><bdi>{{ rec()?.nickname }}</bdi></b
-            ></span
-          >
-        }
-        <span class="m">ניתן {{ by() }} · {{ when() }}</span>
-        <span class="k">לחיצה ימנית לעריכה</span>
-      </div>
-    }`,
+  styleUrl: './person-name.component.scss',
+  templateUrl: './person-name.component.html',
 })
 export class PersonNameComponent implements OnDestroy {
   readonly id = input<string>('');

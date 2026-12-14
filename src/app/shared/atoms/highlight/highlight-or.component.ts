@@ -8,22 +8,8 @@ import { MultiHighlightComponent } from './multi-highlight.component';
   standalone: true,
   imports: [HighlightComponent, MultiHighlightComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [':host{display:contents}'],
-  template: `@if (search()) {
-      <st-hl
-        [text]="text()"
-        [query]="search()"
-        [current]="current()"
-        [base]="base()"
-      />
-    } @else if (terms()?.length) {
-      <st-mhl
-        [text]="text()"
-        [terms]="terms()"
-      />
-    } @else {
-      {{ text() }}
-    }`,
+  styleUrl: './highlight-or.component.scss',
+  templateUrl: './highlight-or.component.html',
 })
 export class HlOrComponent {
   readonly text = input('');

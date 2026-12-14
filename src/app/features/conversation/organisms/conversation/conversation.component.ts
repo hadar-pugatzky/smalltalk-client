@@ -25,12 +25,12 @@ import { AppStore } from '@core/state/app.store';
 import { skelOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
-import { SkelNoteComponent } from '@shared/atoms/skeleton/skeleton.component';
+import { SkelNoteComponent } from '@shared/atoms/skeleton/skel-note.component';
 import { countMatches } from '@shared/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
-import { SkelMessagesComponent } from '@shared/molecules/skeletons/skeletons.component';
+import { SkelMessagesComponent } from '@shared/molecules/skeletons/skel-messages.component';
 import { DeepLinkComponent } from '@features/conversation/molecules/deep-link/deep-link.component';
-import { SsNavPillComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary.components';
+import { SsNavPillComponent } from '@features/smart-summary/organisms/smart-summary/ss-pill.component';
 import { MessageComponent } from './message.component';
 import { Chat } from '@core/types/corpus.types';
 import { HIST_BATCH } from '@core/consts/history.consts';
@@ -70,7 +70,7 @@ export function scrollToEl(
     MessageComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
+  styleUrl: './conversation.component.scss',
   templateUrl: './conversation.component.html',
 })
 export class ConversationComponent implements OnDestroy {

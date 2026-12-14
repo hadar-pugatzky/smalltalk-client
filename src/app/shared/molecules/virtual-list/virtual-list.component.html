@@ -1,0 +1,45 @@
+@if (!inf().loading && !inf().items.length) {
+  <div class="capsug-list scroll">
+    <div class="capsug-empty">{{ empty() }}</div>
+  </div>
+} @else {
+  <div
+    #sc
+    class="capsug-list scroll vl"
+    [style.height.px]="h()"
+    (scroll)="onScroll($event)"
+  >
+    <div
+      class="vl-in"
+      [style.height.px]="rows() * rowH()"
+    >
+      @for (i of win(); track i < n() ? 'r' + i : 's' + i) {
+        <div
+          class="vl-row"
+          [style.top.px]="i * rowH()"
+          [style.height.px]="rowH()"
+        >
+          @if (i < n()) {
+            <ng-container *ngTemplateOutlet="row(); context: { $implicit: inf().items[i], i: i }" />
+          } @else {
+            <div class="vl-sk">
+              <span
+                class="sk circle"
+                style="width: 28px; height: 28px"
+              ></span
+              ><span
+                class="sk"
+                [style.width]="38 + ((i * 17) % 34) + '%'"
+                style="height: 10px"
+              ></span
+              ><span
+                class="sk"
+                style="width: 74px; height: 9px; margin-inline-start: auto"
+              ></span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

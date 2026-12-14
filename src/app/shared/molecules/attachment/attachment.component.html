@@ -1,0 +1,124 @@
+@let a = att();
+@if (media()) {
+  <div
+    [class]="'att ' + a.kind + (a.state === 'unavailable' ? ' locked' : '') + (present() ? '' : ' rq-' + a.state)"
+    (click)="present() && open.emit()"
+    (contextmenu)="ctx.emit($event)"
+    [style.cursor]="present() ? 'pointer' : 'default'"
+  >
+    <div class="ph">
+      <span class="ph-ico"
+        ><svg
+          st-icon
+          [name]="a.kind === 'video' ? 'video' : 'image'"
+          [size]="40"
+        ></svg
+      ></span>
+    </div>
+    @if (a.kind === 'video' && present()) {
+      <div class="play">
+        <span
+          ><svg
+            st-icon
+            name="play"
+            [size]="24"
+          ></svg
+        ></span>
+      </div>
+    }
+    @if (a.kind === 'gif') {
+      <span class="gif-badge">GIF</span>
+    }
+    @if (a.dur && a.kind === 'video') {
+      <span class="dur">{{ a.dur }}</span>
+    }
+    @if (!present() && a.kind !== 'gif') {
+      <span class="rq-kind"
+        ><svg
+          st-icon
+          [name]="a.kind === 'video' ? 'video' : 'image'"
+          [size]="14"
+        ></svg
+        >{{ a.kind === 'video' ? 'סרטון' : 'תמונה' }}</span
+      >
+    }
+    @if (!present()) {
+      <st-req-center
+        [state]="a.state"
+        (request)="request.emit()"
+      />
+    }
+  </div>
+} @else if (a.kind === 'audio' || a.kind === 'music') {
+  <st-audio-att
+    [att]="a"
+    (open)="open.emit()"
+    (request)="request.emit()"
+    (ctx)="ctx.emit($event)"
+  />
+} @else {
+  <div
+    [class]="'doc-att' + (present() ? '' : ' off rq-' + a.state)"
+    (contextmenu)="ctx.emit($event)"
+  >
+    @if (a.kind === 'pdf' || a.kind === 'doc' || a.kind === 'ppt') {
+      <div
+        [class]="'doc-peek k-' + a.kind"
+        (click)="present() && open.emit()"
+      >
+        <div class="pk-sheet">
+          <b [style.background]="color()"></b><i></i><i></i><i class="s"></i><i></i><i class="s"></i>
+        </div>
+        @if (present()) {
+          <span class="pk-eye"
+            ><svg
+              st-icon
+              name="eye"
+              [size]="16"
+            ></svg>
+            תצוגה מקדימה</span
+          >
+        }
+      </div>
+    }
+    <div
+      class="file-att"
+      (click)="present() && open.emit()"
+      [style.cursor]="present() ? 'pointer' : 'default'"
+    >
+      <div
+        class="ficon"
+        [style.background]="color()"
+      >
+        <svg
+          st-icon
+          [name]="icon()"
+          [size]="20"
+        ></svg>
+      </div>
+      <div class="fmeta">
+        <div class="fname">
+          <bdi>{{ a.name }}</bdi>
+        </div>
+        <div class="fsub">{{ sub() }}</div>
+      </div>
+      @if (a.state === 'unavailable') {
+        <span class="rq-tip">לא ניתן לבקש את קובץ זה</span>
+      } @else {
+        <button
+          class="fact"
+          [class.rq-ic]="!present()"
+          [attr.data-tip]="present() ? null : tip()"
+          (click)="$event.stopPropagation(); present() ? open.emit() : request.emit()"
+          [title]="present() ? 'תצוגה מקדימה' : ''"
+        >
+          <svg
+            st-icon
+            [name]="present() ? 'eye' : REQ"
+            [size]="20"
+          ></svg>
+        </button>
+      }
+    </div>
+  </div>
+}

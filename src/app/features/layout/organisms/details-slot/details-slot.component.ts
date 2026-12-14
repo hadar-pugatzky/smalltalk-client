@@ -5,16 +5,8 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal, u
   selector: 'st-details-slot',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
-  template: `@if (mounted()) {
-    <div
-      class="det-slot"
-      [class.on]="on()"
-      [class.wide]="wide()"
-    >
-      <ng-content />
-    </div>
-  }`,
+  styleUrl: './details-slot.component.scss',
+  templateUrl: './details-slot.component.html',
 })
 export class DetailsSlotComponent implements OnDestroy {
   readonly open = input(false);

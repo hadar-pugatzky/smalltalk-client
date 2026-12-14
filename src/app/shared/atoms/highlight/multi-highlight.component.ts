@@ -6,13 +6,8 @@ import { multiHighlight } from '@core/domain/query.engine';
   selector: 'st-mhl',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@for (s of segs(); track $index) {
-    @if (s.term != null) {
-      <mark [class]="'hl term-' + s.term">{{ s.t }}</mark>
-    } @else {
-      {{ s.t }}
-    }
-  }`,
+  templateUrl: './multi-highlight.component.html',
+  styleUrl: './multi-highlight.component.scss',
 })
 export class MultiHighlightComponent {
   readonly text = input<string>('');

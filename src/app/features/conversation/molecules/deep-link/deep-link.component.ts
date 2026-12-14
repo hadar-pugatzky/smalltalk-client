@@ -10,52 +10,8 @@ import { Chat } from '@core/types/corpus.types';
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
-  template: ` <div class="deeplink">
-    <span class="dl-ico"
-      ><svg
-        st-icon
-        name="link"
-        [size]="16"
-      ></svg
-    ></span>
-    <span
-      class="dl-url"
-      dir="ltr"
-    >
-      @for (p of segs(); track $index; let i = $index; let last = $last) {
-        @if (last) {
-          <b>/{{ p }}</b>
-        } @else if (i === 0) {
-          {{ p }}
-        } @else {
-          /{{ p }}
-        }
-      }
-      @if (parts().length) {
-        <span class="dl-q"
-          >?
-          @for (p of parts(); track $index; let i = $index) {
-            @if (i > 0) {
-              &amp;
-            }
-            {{ p[0] }}=<b>{{ p[2] ? p[1].slice(0, 10) + '…' : p[1] }}</b>
-          }
-        </span>
-      }
-    </span>
-    <button
-      class="dl-copy"
-      (click)="copy()"
-    >
-      <svg
-        st-icon
-        name="copy"
-        [size]="14"
-      ></svg>
-      העתק קישור
-    </button>
-  </div>`,
+  styleUrl: './deep-link.component.scss',
+  templateUrl: './deep-link.component.html',
 })
 export class DeepLinkComponent {
   private store = inject(AppStore);

@@ -1,0 +1,46 @@
+@for (i of rows(); track i) {
+  <div class="chat-row sk-row">
+    <span
+      st-skel
+      [w]="49"
+      [h]="49"
+      circle
+    ></span>
+    <div class="sk-lines">
+      <div class="sk-l">
+        <span
+          st-skel
+          [w]="skW(i, ['58%', '44%', '68%', '50%'])"
+          [h]="13"
+        ></span
+        ><span class="g"></span
+        ><span
+          st-skel
+          [w]="34"
+          [h]="10"
+        ></span>
+      </div>
+      <div class="sk-l">
+        <span
+          st-skel
+          [w]="16"
+          [h]="16"
+          [r]="4"
+        ></span
+        ><span
+          st-skel
+          [w]="skW(i, ['72%', '86%', '60%', '78%'])"
+          [h]="11"
+        ></span>
+        @if (badge() && i % 3 === 0) {
+          <span
+            st-skel
+            [w]="20"
+            [h]="18"
+            [r]="9"
+          ></span>
+        }
+      </div>
+    </div>
+  </div>
+}

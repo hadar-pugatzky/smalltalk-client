@@ -20,7 +20,7 @@ import { HlOrComponent } from '@shared/atoms/highlight/highlight-or.component';
 import { countMatches } from '@shared/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
 import { ReadTicksComponent } from '@shared/molecules/read-ticks/read-ticks.component';
-import { AttachmentComponent } from '@shared/molecules/attachment/attachment.components';
+import { AttachmentComponent } from '@shared/molecules/attachment/attachment.component';
 import { MsgExtrasComponent } from '@features/conversation/molecules/msg-extras/msg-extras.component';
 import { Chat } from '@core/types/corpus.types';
 import { CAP_KINDS } from '@features/conversation/consts/message.consts';
@@ -38,7 +38,7 @@ import { CAP_KINDS } from '@features/conversation/consts/message.consts';
     MsgExtrasComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
+  styleUrl: './message.component.scss',
   templateUrl: './message.component.html',
 })
 export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {

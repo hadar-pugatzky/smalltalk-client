@@ -1,0 +1,45 @@
+@for (g of grp(); track g) {
+  <div class="sk-fgrp">
+    <div class="sk-fhead">
+      <span
+        st-skel
+        [w]="15"
+        [h]="15"
+        [r]="4"
+      ></span
+      ><span
+        st-skel
+        [w]="skW(g, [88, 72, 104, 64])"
+        [h]="12"
+      ></span
+      ><span style="flex: 1"></span
+      ><span
+        st-skel
+        [w]="22"
+        [h]="14"
+        [r]="7"
+      ></span>
+    </div>
+    @for (i of optsOf(g); track i) {
+      <div class="sk-fopt">
+        <span
+          st-skel
+          [w]="15"
+          [h]="15"
+          [r]="4"
+        ></span
+        ><span
+          st-skel
+          [w]="skW(i + g, ['54%', '68%', '40%', '60%'])"
+          [h]="11"
+        ></span
+        ><span class="g"></span
+        ><span
+          st-skel
+          [w]="24"
+          [h]="10"
+        ></span>
+      </div>
+    }
+  </div>
+}

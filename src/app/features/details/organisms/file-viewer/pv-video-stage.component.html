@@ -1,0 +1,62 @@
+<div
+  class="pv-video"
+  (click)="$event.stopPropagation()"
+>
+  <div
+    class="pvv-screen"
+    [style.aspect-ratio]="ar()"
+    (click)="pb.toggle()"
+  >
+    <div class="pvv-frame">
+      <svg
+        st-icon
+        name="video"
+        [size]="46"
+      ></svg
+      ><span>{{ item().name }}</span
+      ><span class="fr">frame {{ fmt(pb.t()) }} · {{ floor(pb.t() * 30) }}</span>
+    </div>
+    @if (!pb.on()) {
+      <div class="pvv-big">
+        <svg
+          st-icon
+          name="play"
+          [size]="34"
+        ></svg>
+      </div>
+    }
+    <div
+      class="pvv-bar"
+      (click)="$event.stopPropagation()"
+    >
+      <button (click)="pb.toggle()">
+        <svg
+          st-icon
+          [name]="pb.on() ? 'pause' : 'play'"
+          [size]="20"
+        ></svg>
+      </button>
+      <span class="tm">{{ fmt(pb.t()) }} / {{ fmt(pb.total) }}</span>
+      <div
+        class="pvv-track"
+        #bar
+        (pointerdown)="seek($event)"
+      >
+        <i [style.width]="(pb.t() / pb.total) * 100 + '%'"></i>
+      </div>
+      <button
+        class="rate"
+        (click)="pb.cycle()"
+      >
+        {{ pb.rate() }}×
+      </button>
+      <button>
+        <svg
+          st-icon
+          name="volume"
+          [size]="19"
+        ></svg>
+      </button>
+    </div>
+  </div>
+</div>

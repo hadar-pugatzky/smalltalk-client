@@ -13,65 +13,8 @@ const fmt = (d: Date) =>
   standalone: true,
   imports: [IconComponent, OutsideDirective, DateFieldComponent],
   changeDetection: ChangeDetectionStrategy.Default,
-  template: ` <div
-    class="dd dd-date"
-    [style.top.px]="r.bottom + 6"
-    [style.right.px]="vw - r.right"
-    (stOutside)="closed.emit()"
-  >
-    <h5>טווח תאריכים</h5>
-    <div class="preset-grid">
-      @for (p of presets; track p.id) {
-        <button
-          class="preset"
-          [class.on]="preset() === p.id"
-          [style.grid-column]="p.id === 'custom' ? '1 / -1' : null"
-          (click)="pick(p.id)"
-        >
-          {{ p.label }}
-        </button>
-      }
-    </div>
-    <div class="date-fields">
-      <st-date-field
-        label="מתאריך"
-        side="r"
-        [value]="from()"
-        [from]="from()"
-        [to]="to()"
-        [max]="to()"
-        [open]="cal() === 'from'"
-        (toggle)="cal.set(cal() === 'from' ? null : 'from')"
-        (pick)="from.set($event); preset.set('custom'); cal.set('to')"
-      />
-      <st-date-field
-        label="עד תאריך"
-        side="l"
-        [value]="to()"
-        [from]="from()"
-        [to]="to()"
-        [min]="from()"
-        [open]="cal() === 'to'"
-        (toggle)="cal.set(cal() === 'to' ? null : 'to')"
-        (pick)="to.set($event); preset.set('custom'); cal.set(null)"
-      />
-    </div>
-    <div class="dd-note">
-      <span class="nic"
-        ><svg
-          st-icon
-          name="info"
-          [size]="16"
-        ></svg></span
-      ><span>שינוי התאריכים יטען מחדש את המשתמשים, הצ׳אטים וההודעות לפי הטווח שנבחר.</span>
-    </div>
-    <button
-      class="dd-apply"
-      (click)="apply.emit({ from: from(), to: to(), preset: preset() }); closed.emit()"
-    >
-      החל טווח
-    </button>
-  </div>`,
+  templateUrl: './date-picker.component.html',
+  styleUrl: './date-picker.component.scss',
 })
 export class DatePickerComponent {
   readonly anchor = input.required<HTMLElement>();

@@ -1,0 +1,270 @@
+@if (chat() && queue()) {
+  @let c = chat();
+  @let q = queue();
+  @let isGrp = c.type === 'group';
+  <div class="qp-pn">
+    <div class="qp-pn-h">
+      <div
+        st-avatar
+        [name]="c.title"
+        [letter]="c.letter"
+        [color]="c.color"
+        [size]="40"
+        [square]="isGrp"
+      ></div>
+      <div class="qp-pn-t">
+        <b>{{ c.title }}</b><span
+          >{{ D.appById[c.appId]?.name || '' }} ·
+          {{ isGrp ? 'קבוצה · ' + c.participants.length + ' משתתפים' : 'שיחה פרטית' }}</span
+        >
+      </div>
+      <button
+        class="qp-ib"
+        title="סגור"
+        (click)="store.dispatch({ type: 'SET', qPanel: null })"
+      >
+        <svg
+          st-icon
+          name="close"
+          [size]="18"
+        ></svg>
+      </button>
+    </div>
+    <div class="qp-pn-tb">
+      <span class="qp-qtag"><i [style.background]="q.col"></i>{{ q.name }}</span>
+      <span class="qp-mut">{{ pend().length ? pend().length + ' בתור' : 'הכול נצפה' }}</span>
+      <div style="flex: 1"></div>
+      @if (foreign()) {
+        <div
+          style="position: relative"
+          (stOutside)="trOpen.set(false)"
+        >
+          <button
+            class="qp-ib"
+            title="תרגום"
+            (click)="trOpen.set(!trOpen())"
+            [style.color]="tr() ? 'var(--c-accent)' : null"
+            [style.background]="tr() ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
+          >
+            <svg
+              st-icon
+              name="translate"
+              [size]="20"
+            ></svg>
+          </button>
+          @if (trOpen()) {
+            <div
+              class="dd"
+              style="position: absolute; top: 36px; inset-inline-end: 0; width: 240px; padding: 7px; z-index: 20"
+            >
+              <div style="padding: 6px 10px 8px; font-size: 12px; color: var(--c-text-2); font-weight: 600">
+                בחר מתרגם
+              </div>
+              @for (t of D.translators; track t.id) {
+                <div
+                  class="dd-app-item"
+                  [class.on]="tr() === t.id"
+                  (click)="tr.set(t.id); trOpen.set(false)"
+                >
+                  <span style="color: var(--c-accent)"
+                    ><svg
+                      st-icon
+                      name="translate"
+                      [size]="16"
+                    ></svg></span
+                  ><span
+                    class="nm"
+                    style="font-size: 13.5px"
+                    >{{ t.name }}</span
+                  >
+                </div>
+              }
+              <div style="height: 1px; background: var(--c-border); margin: 6px 4px"></div>
+              <div
+                class="dd-app-item"
+                [class.on]="!tr()"
+                (click)="tr.set(null); trOpen.set(false)"
+              >
+                <span style="color: var(--c-text-2)"
+                  ><svg
+                    st-icon
+                    name="chat"
+                    [size]="16"
+                  ></svg></span
+                ><span
+                  class="nm"
+                  style="font-size: 13.5px"
+                  >טקסט מקור</span
+                >
+              </div>
+            </div>
+          }
+        </div>
+      }
+      <button
+        class="qp-btn"
+        (click)="openInChat()"
+      >
+        <svg
+          st-icon
+          name="goto"
+          [size]="14"
+        ></svg
+        >פתח בשיחה
+      </button>
+      @if (pend().length) {
+        <button
+          class="qp-btn pri qp-seenall"
+          (click)="store.dispatch({ type: 'Q_SEEN', ids: pendIds() })"
+        >
+          <svg
+            st-icon
+            name="check"
+            [size]="14"
+          ></svg
+          >{{ pend().length > 1 ? 'סמן צ׳אט כנראה (' + pend().length + ')' : 'סמן כנראה' }}
+        </button>
+      }
+    </div>
+    <div
+      class="qp-pn-b scroll"
+      #body
+    >
+      @for (r of rows(); track r.k) {
+        @switch (r.t) {
+          @case ('more-b') {
+            <button
+              class="qp-more"
+              (click)="upd('b')"
+            >
+              <svg
+                st-icon
+                name="chevup"
+                [size]="14"
+              ></svg
+              >עוד {{ r.n }} הודעות קודמות
+            </button>
+          }
+          @case ('more-a') {
+            <button
+              class="qp-more"
+              (click)="upd('a')"
+            >
+              <svg
+                st-icon
+                name="chevdown"
+                [size]="14"
+              ></svg
+              >עוד {{ r.n }} הודעות מאוחרות
+            </button>
+          }
+          @case ('gap') {
+            <button
+              class="qp-gap"
+              (click)="openGap(r.s0)"
+            >
+              <span>{{ r.n }} הודעות ביניים · הצג</span>
+            </button>
+          }
+          @case ('day') {
+            <div class="qp-day">{{ r.day }}</div>
+          }
+          @default {
+            @let m = r.m;
+            @let it = byMsg()[m.id];
+            @let sn = it ? seen()[it.id] : null;
+            <div
+              class="qp-pm"
+              [class.out]="m.dir === 'out'"
+              [class.hit]="!!it"
+              [class.done]="!!sn"
+            >
+              <div class="qp-bub">
+                @if (isGrp && m.dir !== 'out') {
+                  <div class="qp-who">
+                    <st-pname
+                      [id]="m.sender"
+                      [noMenu]="true"
+                    />
+                  </div>
+                }
+                <div
+                  class="qp-txt"
+                  dir="auto"
+                >
+                  @if (m.attach && !m.text) {
+                    <svg
+                      st-icon
+                      name="file"
+                      [size]="13"
+                    ></svg>
+                  }
+                  @if (it) {
+                    <st-qp-mark
+                      [text]="msgText(m)"
+                      [w]="it.hit"
+                    />
+                  } @else {
+                    {{ msgText(m) }}
+                  }
+                </div>
+                @if (tr() && m.tr) {
+                  <div class="qp-trl">{{ m.tr }}</div>
+                }
+                <div class="qp-tm">{{ TZ(m.t) }}</div>
+              </div>
+              @if (it) {
+                @if (sn) {
+                  <div class="qp-hb dn">
+                    <svg
+                      st-icon
+                      name="check"
+                      [size]="13"
+                    ></svg
+                    ><span>סומן {{ byName(sn.by) }} · {{ sn.at }}</span
+                    ><button
+                      class="qp-lnk"
+                      (click)="store.dispatch({ type: 'Q_UNSEEN', id: it.id })"
+                    >
+                      החזר לתור
+                    </button>
+                  </div>
+                } @else {
+                  <div class="qp-hb">
+                    <span
+                      class="qp-ent"
+                      [title]="entryFull(it)"
+                      ><svg
+                        st-icon
+                        name="queue"
+                        [size]="12"
+                      ></svg
+                      >נכנס לתור {{ entry(it) }}</span
+                    ><button
+                      class="qp-ok"
+                      (click)="store.dispatch({ type: 'Q_SEEN', ids: [it.id] })"
+                    >
+                      <svg
+                        st-icon
+                        name="check"
+                        [size]="13"
+                      ></svg
+                      >נראה
+                    </button>
+                  </div>
+                }
+              }
+              @if (others()[m.id]; as oth) {
+                <div class="qp-oth">
+                  @for (o2 of oth; track o2.id) {
+                    <span><i [style.background]="o2.col"></i>גם בתור {{ o2.name }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+  </div>
+}

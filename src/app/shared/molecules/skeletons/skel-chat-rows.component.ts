@@ -1,0 +1,20 @@
+import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
+import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
+import { range, skW } from '@core/ui-state/skeleton-clock.util';
+
+/** Molecules · skeleton layouts for each pane (chat rows, users, messages, facets, global-search rows). */
+
+@Component({
+  selector: 'st-skel-chat-rows',
+  standalone: true,
+  imports: [SkelComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './skel-chat-rows.component.scss',
+  templateUrl: './skel-chat-rows.component.html',
+})
+export class SkelChatRowsComponent {
+  readonly n = input(8);
+  readonly badge = input(false, { transform: (v: any) => v === '' || !!v });
+  readonly rows = computed(() => range(this.n()));
+  readonly skW = skW;
+}

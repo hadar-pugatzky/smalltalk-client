@@ -1,0 +1,80 @@
+@let n = node();
+@let many = n.children.length > 1;
+<div
+  [class]="'bgrp op-' + n.op + (depth() === 0 ? ' root' : '')"
+  [attr.data-depth]="depth()"
+>
+  <div class="bgrp-rail">
+    <span class="bgrp-line"></span>
+    @if (many) {
+      <button
+        class="bgrp-op"
+        (click)="op.emit({ k: 'upd', id: n.id, patch: { op: n.op === 'AND' ? 'OR' : 'AND' } })"
+        title="החלף וגם/או"
+      >
+        {{ n.op === 'AND' ? 'וגם' : 'או' }}
+      </button>
+    }
+    <span class="bgrp-line"></span>
+  </div>
+  <div class="bgrp-kids">
+    @if (depth() > 0) {
+      <div class="bgrp-head">
+        <span class="bgrp-tag">קבוצה</span>
+        <span class="bgrp-hint">{{
+          many ? (n.op === 'AND' ? 'כל התנאים בקבוצה חייבים להתקיים' : 'מספיק שאחד מהם יתקיים') : 'תנאי יחיד'
+        }}</span>
+        <button
+          class="bgrp-rm"
+          (click)="op.emit({ k: 'rm', id: n.id })"
+          title="הסר קבוצה"
+        >
+          <svg
+            st-icon
+            name="close"
+            [size]="13"
+          ></svg>
+        </button>
+      </div>
+    }
+    @for (c of n.children; track c.id) {
+      @if (c.type === 'group') {
+        <st-bracket-group
+          [node]="$any(c)"
+          [depth]="depth() + 1"
+          [scopeChats]="scopeChats()"
+          (op)="op.emit($event)"
+        />
+      } @else {
+        <st-cond-row2
+          [node]="$any(c)"
+          [scopeChats]="scopeChats()"
+          [canRemove]="many || depth() > 0"
+          (patch)="op.emit({ k: 'upd', id: c.id, patch: $event })"
+          (remove)="op.emit({ k: 'rm', id: c.id })"
+        />
+      }
+    }
+    @if (!n.children.length) {
+      <div class="bgrp-empty">קבוצה ריקה</div>
+    }
+    <div class="bgrp-add">
+      <button (click)="op.emit({ k: 'add', groupId: n.id, child: mkCond() })">
+        <svg
+          st-icon
+          name="plus"
+          [size]="13"
+        ></svg>
+        תנאי
+      </button>
+      <button (click)="op.emit({ k: 'add', groupId: n.id, child: mkGroup(n.op === 'AND' ? 'OR' : 'AND') })">
+        <svg
+          st-icon
+          name="plus"
+          [size]="13"
+        ></svg>
+        קבוצה
+      </button>
+    </div>
+  </div>
+</div>

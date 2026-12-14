@@ -1,0 +1,43 @@
+<div
+  class="pv-info scroll"
+  (click)="$event.stopPropagation()"
+>
+  <div class="pvi-h">פרטי קובץ</div>
+  <div
+    class="pvi-name"
+    dir="auto"
+  >
+    {{ item().name }}
+  </div>
+  @for (r of model().rows; track r[0]) {
+    <div class="pvi-row">
+      <span>{{ r[0] }}</span><b dir="auto">{{ r[1] }}</b>
+    </div>
+  }
+  @if (model().aLang; as al) {
+    <button
+      class="pvi-trbtn"
+      [class.on]="tr() === 'on'"
+      [disabled]="tr() === 'loading'"
+      (click)="toggleTr.emit()"
+    >
+      <svg
+        st-icon
+        name="translate"
+        [size]="16"
+      ></svg
+      >{{
+        tr() === 'on'
+          ? 'הסתר תרגום'
+          : tr() === 'loading'
+            ? 'מתרגם…'
+            : al === 'he'
+              ? 'תרגום תמלול לאנגלית'
+              : 'תרגום תמלול לעברית'
+      }}
+    </button>
+  }
+  <div class="pvi-row col">
+    <span>SHA-256</span><code>{{ model().hex }}</code>
+  </div>
+</div>

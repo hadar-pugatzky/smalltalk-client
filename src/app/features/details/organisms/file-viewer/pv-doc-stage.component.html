@@ -1,0 +1,147 @@
+<div class="pv-doc">
+  <div
+    class="pv-tools"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      class="pvt"
+      [class.on]="thumbs()"
+      title="תצוגת עמודים"
+      (click)="thumbs.set(!thumbs())"
+    >
+      <svg
+        st-icon
+        name="panel"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-sep"></span>
+    <button
+      class="pvt"
+      title="עמוד קודם"
+      [disabled]="cur() === 0"
+      (click)="go(cur() - 1)"
+    >
+      <svg
+        st-icon
+        name="chevup"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-num">{{ cur() + 1 }} / {{ total() }}</span>
+    <button
+      class="pvt"
+      title="עמוד הבא"
+      [disabled]="cur() >= total() - 1"
+      (click)="go(cur() + 1)"
+    >
+      <svg
+        st-icon
+        name="chevdown"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-sep"></span>
+    <button
+      class="pvt"
+      title="הקטן"
+      (click)="zoomBy(-0.15, 0.5)"
+    >
+      <svg
+        st-icon
+        name="zoomout"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-num">{{ round(zoom() * 100) }}%</span>
+    <button
+      class="pvt"
+      title="הגדל"
+      (click)="zoomBy(0.15, 2.5)"
+    >
+      <svg
+        st-icon
+        name="zoomin"
+        [size]="18"
+      ></svg>
+    </button>
+    <button
+      class="pvt txt"
+      (click)="fit()"
+    >
+      התאם לרוחב
+    </button>
+    <span
+      class="pvt-kind"
+      [style.background]="color()"
+      >{{ word() ? 'DOCX' : 'PDF' }}</span
+    >
+  </div>
+  <div class="pv-doc-body">
+    @if (thumbs()) {
+      <div
+        class="pv-thumbs scroll"
+        (click)="$event.stopPropagation()"
+      >
+        @for (i of pages(); track i) {
+          <div
+            class="pv-thumb"
+            [class.on]="i === cur()"
+            (click)="go(i)"
+          >
+            <div
+              class="pv-thumb-in"
+              [style.width.px]="W * 0.17"
+              [style.height.px]="H * 0.17"
+            >
+              <div
+                style="transform: scale(0.17); transform-origin: top left; position: absolute; top: 0; left: 0"
+                [style.width.px]="W"
+                [style.height.px]="H"
+              >
+                <st-pv-doc-page
+                  [att]="att()"
+                  [idx]="i"
+                  [total]="total()"
+                  [lang]="lang()"
+                  [word]="word()"
+                />
+              </div>
+            </div>
+            <span>{{ i + 1 }}</span>
+          </div>
+        }
+      </div>
+    }
+    <div
+      class="pv-pages scroll"
+      #sc
+      (scroll)="onScroll()"
+    >
+      @for (i of pages(); track i) {
+        <div
+          #pg
+          class="pv-page-wrap"
+          [style.width.px]="W * zoom()"
+          [style.height.px]="H * zoom()"
+          (click)="$event.stopPropagation()"
+        >
+          <div
+            style="transform-origin: top left; position: absolute; top: 0; left: 0"
+            [style.transform]="'scale(' + zoom() + ')'"
+            [style.width.px]="W"
+            [style.height.px]="H"
+          >
+            <st-pv-doc-page
+              [att]="att()"
+              [idx]="i"
+              [total]="total()"
+              [lang]="lang()"
+              [word]="word()"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

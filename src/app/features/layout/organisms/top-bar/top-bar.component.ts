@@ -33,7 +33,9 @@ import { AppPickerComponent } from '@shared/molecules/app-picker/app-picker.comp
 import { DatePickerComponent } from '@features/layout/molecules/date-picker/date-picker.component';
 import { LinkPanelComponent } from '@features/layout/molecules/link-panel/link-panel.component';
 import { SavedMenuComponent } from '@features/layout/molecules/saved-menu/saved-menu.component';
-import { CapMarkComponent, CapSearch, CapSuggestComponent } from '@shared/molecules/capsules/capsules.components';
+import { CapMarkComponent } from '@shared/molecules/capsules/cap-mark.component';
+import { CapSearch } from '@shared/molecules/capsules/capsules.util';
+import { CapSuggestComponent } from '@shared/molecules/capsules/cap-suggest.component';
 import { AtInfinite, AtVListComponent } from '@shared/molecules/virtual-list/virtual-list.component';
 import { GlobalSearchPanelComponent } from './global-search-panel.component';
 import { NL_FIELDS } from '@core/consts/query.consts';
@@ -57,7 +59,7 @@ import { GsResult, Dd } from '@features/layout/types/top-bar.types';
     GlobalSearchPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
+  styleUrl: './top-bar.component.scss',
   templateUrl: './top-bar.component.html',
 })
 export class TopBarComponent implements OnDestroy {

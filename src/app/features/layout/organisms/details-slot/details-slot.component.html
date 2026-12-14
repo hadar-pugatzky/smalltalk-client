@@ -1,0 +1,9 @@
+@if (mounted()) {
+  <div
+    class="det-slot"
+    [class.on]="on()"
+    [class.wide]="wide()"
+  >
+    <ng-content />
+  </div>
+}

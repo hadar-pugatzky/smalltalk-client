@@ -1,0 +1,51 @@
+<div
+  #box
+  [class]="'wchips tone-' + tone()"
+  (click)="focusInput()"
+>
+  @for (w of value(); track w) {
+    @if (isCap(w)) {
+      <st-cap-chip
+        [id]="capId(w)"
+        [removable]="true"
+        (remove)="removeW(w)"
+      />
+    } @else {
+      <span class="wchip"
+        >{{ w
+        }}<button (click)="$event.stopPropagation(); removeW(w)">
+          <svg
+            st-icon
+            name="close"
+            [size]="11"
+          ></svg></button
+      ></span>
+    }
+  }
+  <input
+    #inp
+    [ngModel]="draft()"
+    (ngModelChange)="draft.set($event); act.set(0); off.set(false); focus.set(true)"
+    [placeholder]="value().length ? '' : placeholder()"
+    (focus)="focus.set(true)"
+    (keydown)="onKey($event)"
+    (blur)="onBlur()"
+  />
+  @if (capOn() && rect(); as r) {
+    <div stPortal>
+      <st-cap-suggest
+        [q]="capQ() || ''"
+        [items]="items()"
+        [loading]="sug.st().loading"
+        [active]="actIx()"
+        (activeChange)="act.set($event)"
+        (pick)="pickCap($event)"
+        className="capsug-float"
+        [style.position]="'fixed'"
+        [style.top.px]="r.bottom + 4"
+        [style.right.px]="innerW() - r.right"
+        [style.width.px]="sugW(r)"
+      />
+    </div>
+  }
+</div>

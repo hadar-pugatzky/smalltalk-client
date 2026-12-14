@@ -1,0 +1,30 @@
+@for (i of rows(); track i) {
+  <div class="gs-res sk-row">
+    <span
+      st-skel
+      [w]="42"
+      [h]="42"
+      circle
+    ></span>
+    <div class="sk-lines">
+      <div class="sk-l">
+        <span
+          st-skel
+          [w]="skW(i, ['46%', '34%', '52%', '40%'])"
+          [h]="12"
+        ></span
+        ><span class="g"></span
+        ><span
+          st-skel
+          [w]="40"
+          [h]="10"
+        ></span>
+      </div>
+      <span
+        st-skel
+        [w]="skW(i, ['82%', '66%', '90%', '58%'])"
+        [h]="11"
+      ></span>
+    </div>
+  </div>
+}

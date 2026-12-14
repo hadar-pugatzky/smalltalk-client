@@ -1,0 +1,7 @@
+@if (inf().more()) {
+  <div class="inf-sent">
+    @if (inf().busy()) {
+      <ng-content /><st-skel-note text="טוען עוד…" />
+    }
+  </div>
+}

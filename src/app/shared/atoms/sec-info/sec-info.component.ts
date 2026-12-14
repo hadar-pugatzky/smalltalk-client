@@ -7,18 +7,8 @@ import { IconComponent } from '../icon/icon.component';
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [':host{display:contents}'],
-  template: `<span
-    class="sec-info"
-    tabindex="0"
-    [attr.aria-label]="tip()"
-    ><svg
-      st-icon
-      name="info"
-      [size]="13"
-    ></svg
-    ><span class="sec-tip">{{ tip() }}</span></span
-  >`,
+  styleUrl: './sec-info.component.scss',
+  templateUrl: './sec-info.component.html',
 })
 export class SecInfoComponent {
   readonly tip = input('');

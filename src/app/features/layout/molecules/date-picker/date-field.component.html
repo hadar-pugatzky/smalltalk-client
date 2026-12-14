@@ -1,0 +1,116 @@
+<div class="dfld">
+  <span class="dfld-l">{{ label() }}</span>
+  <button
+    class="dfld-btn"
+    [class.on]="open()"
+    (click)="toggle.emit()"
+  >
+    <span>{{ value() ? vParts()[2] + '.' + vParts()[1] + '.' + vParts()[0] : 'בחר תאריך' }}</span><svg
+      st-icon
+      name="calendar"
+      [size]="16"
+    ></svg>
+  </button>
+  @if (open()) {
+    <div [class]="'cal cal-' + side()">
+      <div class="cal-h">
+        <button
+          class="cal-nav"
+          [title]="mode() === 'd' ? 'חודש קודם' : mode() === 'm' ? 'שנה קודמת' : 'שנים קודמות'"
+          (click)="navPrev()"
+        >
+          <svg
+            st-icon
+            name="chevright"
+            [size]="16"
+          ></svg>
+        </button>
+        <div class="cal-ttl">
+          @if (mode() === 'y') {
+            <b>{{ y0() }}–{{ y0() + 11 }}</b>
+          } @else {
+            @if (mode() === 'd') {
+              <button
+                class="cal-tb"
+                title="בחירת חודש"
+                (click)="mode.set('m')"
+              >
+                {{ mon[view().m] }}
+              </button>
+            }
+            <button
+              class="cal-tb"
+              title="בחירת שנה"
+              (click)="mode.set('y')"
+            >
+              {{ view().y }}
+            </button>
+          }
+        </div>
+        <button
+          class="cal-nav"
+          [title]="mode() === 'd' ? 'חודש הבא' : mode() === 'm' ? 'שנה הבאה' : 'שנים הבאות'"
+          [disabled]="nextDis()"
+          (click)="navNext()"
+        >
+          <svg
+            st-icon
+            name="chevleft"
+            [size]="16"
+          ></svg>
+        </button>
+      </div>
+      @if (mode() === 'm') {
+        <div class="cal-mg">
+          @for (n of mon; track n; let i = $index) {
+            <button
+              class="cal-mi"
+              [class.sel]="i === view().m"
+              [class.tdy]="view().y === ty && i === tm"
+              [disabled]="monOff(view().y, i)"
+              (click)="view.set({ y: view().y, m: i }); mode.set('d')"
+            >
+              {{ n }}
+            </button>
+          }
+        </div>
+      }
+      @if (mode() === 'y') {
+        <div class="cal-mg">
+          @for (y of years(); track y) {
+            <button
+              class="cal-mi"
+              [class.sel]="y === view().y"
+              [class.tdy]="y === ty"
+              [disabled]="yrOff(y)"
+              (click)="view.set({ y: y, m: y === ty ? min2(view().m, tm) : view().m }); mode.set('m')"
+            >
+              {{ y }}
+            </button>
+          }
+        </div>
+      }
+      @if (mode() === 'd') {
+        <div class="cal-g">
+          @for (w of wd; track w) {
+            <span class="cal-wd">{{ w }}</span>
+          }
+          @for (d of cells(); track $index) {
+            @if (!d) {
+              <span></span>
+            } @else {
+              <button
+                [class]="dayCls(d)"
+                [disabled]="dayOff(d)"
+                (click)="pick.emit(iso(d))"
+              >
+                {{ d }}
+              </button>
+            }
+          }
+        </div>
+      }
+      <div class="cal-f"><button (click)="pickToday()">היום</button></div>
+    </div>
+  }
+</div>

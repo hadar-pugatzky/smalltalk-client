@@ -1,0 +1,44 @@
+<span
+  #anchor
+  style="display: none"
+></span>
+@if (ld()) {
+  <span
+    class="rt rt-sk"
+    title="טוען סטטוס קריאה…"
+    ><span
+      st-skel
+      [w]="15"
+      [h]="9"
+      [r]="4"
+    ></span
+  ></span>
+} @else if (st() === 'none') {
+  <span
+    class="rt rt-none"
+    [title]="label()"
+    ><svg st-tick></svg
+  ></span>
+} @else {
+  <button
+    [class]="'rt rt-' + st()"
+    [title]="label()"
+    [attr.aria-label]="label()"
+    (click)="$event.stopPropagation(); rect.set($any($event.currentTarget).getBoundingClientRect())"
+  >
+    <svg
+      st-tick
+      dbl
+    ></svg>
+  </button>
+  @if (rect(); as r) {
+    <st-read-pop
+      [rect]="r"
+      (closed)="rect.set(null)"
+      [loadKey]="'m:' + chatId() + ':' + msgId()"
+      [title]="'נקרא על ידי ' + list().length"
+      sub="לפי שעת הקריאה"
+      [rows]="rows()"
+    />
+  }
+}

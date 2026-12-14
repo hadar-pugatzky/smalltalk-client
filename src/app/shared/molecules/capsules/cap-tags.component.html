@@ -1,0 +1,7 @@
+@for (h of hits(); track h.id) {
+  <span
+    class="captag"
+    [title]="h.title"
+    >#{{ h.name }}</span
+  >
+}

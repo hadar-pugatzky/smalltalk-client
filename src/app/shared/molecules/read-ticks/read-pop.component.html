@@ -1,0 +1,98 @@
+<div
+  stPortal
+  #el
+  class="readpop"
+  [style.left.px]="pos().left"
+  [style.top.px]="pos().top"
+  (click)="$event.stopPropagation()"
+  (contextmenu)="$event.preventDefault()"
+>
+  <div class="rp-head">
+    <span class="rp-t"
+      ><svg
+        st-tick
+        dbl
+      ></svg>
+      @if (loading()) {
+        <span
+          st-skel
+          [w]="92"
+          [h]="12"
+        ></span>
+      } @else {
+        {{ title() }}
+      }
+    </span>
+    @if (sub()) {
+      <span class="rp-s">{{ loading() ? 'טוען את רשימת הקוראים…' : sub() }}</span>
+    }
+  </div>
+  <div class="rp-list">
+    @if (loading()) {
+      @for (i of skRows(); track i) {
+        <div class="rp-row rp-sk">
+          <span
+            st-skel
+            [w]="28"
+            [h]="28"
+            circle
+          ></span>
+          <div
+            class="rp-b"
+            style="gap: 5px"
+          >
+            <span
+              st-skel
+              [w]="[96, 74, 110][i % 3]"
+              [h]="11"
+            ></span
+            ><span
+              st-skel
+              [w]="[60, 82, 52][i % 3]"
+              [h]="9"
+            ></span>
+          </div>
+          <span
+            st-skel
+            [w]="30"
+            [h]="10"
+          ></span>
+        </div>
+      }
+    } @else {
+      @for (r of rows(); track r.id) {
+        <div
+          class="rp-row"
+          [class.me]="r.me"
+        >
+          <div
+            st-avatar
+            [name]="r.name"
+            [letter]="r.letter"
+            [color]="r.color"
+            [size]="28"
+          ></div>
+          <div class="rp-b">
+            <span class="rp-n"
+              >{{ r.name }}
+              @if (r.me) {
+                <i class="rp-you">אתה</i>
+              }</span
+            ><span class="rp-r">{{ r.role }}</span>
+          </div>
+          @if (r.time) {
+            <span class="rp-time">
+              @if (r.next) {
+                <i>למחרת </i>
+              }
+              {{ r.time }}</span
+            >
+          }
+        </div>
+      }
+    }
+  </div>
+  @if (!loading()) {
+    <ng-content />
+  }
+</div>

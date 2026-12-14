@@ -1,96 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { D, TZ } from '@core/data/corpus.db';
-import { Nick, nkOn } from '@core/domain/nickname.util';
-import { stEditNick } from '@core/domain/name-menu.util';
-import { buildHistory } from '@core/domain/history.util';
-import { fileKindColor, fileKindIcon, isMediaKind } from '@core/domain/file-kinds.util';
-import { AppStore } from '@core/state/app.store';
+import { Component, ChangeDetectionStrategy, inject, input, output, signal, computed } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
+import { GalleryCellComponent } from './gallery-cell.component';
+import { AppStore } from '@core/state/app.store';
 import { Chat } from '@core/types/corpus.types';
-import { ST_REQ_ICON } from '@shared/consts/attachment.consts';
+import { D, TZ } from '@core/data/corpus.db';
 import { STF } from '@features/details/consts/details-pane.consts';
-
-/** Molecule · one gallery tile */
-@Component({
-  selector: 'st-gallery-cell',
-  standalone: true,
-  imports: [IconComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [':host{display:contents}'],
-  template: ` @let g = item();
-    <div
-      [class]="'gal-cell ' + g.state"
-      (click)="pick.emit()"
-      (contextmenu)="ctx.emit($event)"
-    >
-      @if (!media()) {
-        <div class="ph pdf">
-          <span
-            class="pdf-ic"
-            [style.background]="g.kind === 'location' ? '#e0453a' : color()"
-            ><svg
-              st-icon
-              [name]="g.kind === 'location' ? 'location' : icon()"
-              [size]="20"
-            ></svg></span
-          ><span class="pdf-lb">{{ lbl() }}</span>
-        </div>
-      } @else {
-        <div class="ph">
-          <svg
-            st-icon
-            [name]="g.kind === 'video' ? 'video' : 'image'"
-            [size]="26"
-          ></svg>
-        </div>
-      }
-      @if (g.kind === 'gif') {
-        <span class="gif-badge">GIF</span>
-      }
-      @if (g.kind === 'video') {
-        <span class="vid-badge"
-          ><svg
-            st-icon
-            name="play"
-            [size]="16"
-          ></svg
-        ></span>
-      }
-      @if (g.state === 'requestable') {
-        <button
-          class="rq-ic gc-req"
-          [attr.data-tip]="g.kind === 'location' ? 'בקש מיקום' : 'בקש קובץ'"
-          (click)="$event.stopPropagation(); request.emit()"
-        >
-          <svg
-            st-icon
-            [name]="REQ"
-            [size]="16"
-          ></svg>
-        </button>
-      }
-      @if (g.state === 'unavailable') {
-        <span class="gc-tip">לא ניתן לבקש את קובץ זה</span>
-      }
-      <div class="cap">{{ g.name }}</div>
-    </div>`,
-})
-export class GalleryCellComponent {
-  readonly item = input.required<any>();
-  readonly pick = output<void>();
-  readonly request = output<void>();
-  readonly ctx = output<MouseEvent>();
-  readonly REQ = ST_REQ_ICON;
-  readonly media = computed(() => isMediaKind(this.item().kind));
-  readonly color = computed(() => fileKindColor(this.item().kind));
-  readonly icon = computed(() => fileKindIcon(this.item().kind));
-  readonly lbl = computed(() => {
-    const g = this.item();
-    return g.kind === 'location' ? 'מיקום' : g.kind === 'audio' ? (g.voice ? 'הקלטה' : 'אודיו') : g.kind.toUpperCase();
-  });
-}
+import { ST_REQ_ICON } from '@shared/consts/attachment.consts';
+import { Nick, nkOn } from '@core/domain/nickname.util';
+import { buildHistory } from '@core/domain/history.util';
+import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kinds.util';
+import { stEditNick } from '@core/domain/name-menu.util';
 
 /** Organism · chat details: hero, nickname field, media / files gallery (by availability), participants */
 @Component({
@@ -98,7 +19,7 @@ export class GalleryCellComponent {
   standalone: true,
   imports: [IconComponent, AvatarComponent, PersonNameComponent, GalleryCellComponent],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
+  styleUrl: './details-pane.component.scss',
   templateUrl: './details-pane.component.html',
 })
 export class DetailsPaneComponent {

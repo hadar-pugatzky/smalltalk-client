@@ -1,0 +1,21 @@
+import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { IconComponent } from '@shared/atoms/icon/icon.component';
+import { ssSpan } from '@core/domain/smart-summary.util';
+
+/** Molecule · smart-summary header strip above the chat list */
+@Component({
+  selector: 'st-ss-bar',
+  standalone: true,
+  imports: [IconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './ss-bar.component.scss',
+  templateUrl: './ss-bar.component.html',
+})
+export class SmartSumBarComponent {
+  readonly days = input(1);
+  readonly nOpen = input(0);
+  readonly total = input(0);
+  readonly toggleAll = output<boolean>();
+  readonly all = computed(() => this.total() > 0 && this.nOpen() >= this.total());
+  readonly span = computed(() => ssSpan(this.days()));
+}

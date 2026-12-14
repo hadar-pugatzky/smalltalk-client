@@ -10,7 +10,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { SkelNoteComponent } from '@shared/atoms/skeleton/skeleton.component';
+import { SkelNoteComponent } from '@shared/atoms/skeleton/skel-note.component';
 
 /**
  * Infinite reveal (prototype: useInfinite) — shows `items` in pages; a sentinel near the bottom of the
@@ -55,14 +55,8 @@ export class Infinite<T> {
   standalone: true,
   imports: [SkelNoteComponent],
   changeDetection: ChangeDetectionStrategy.Default,
-  styles: [':host{display:contents}'],
-  template: `@if (inf().more()) {
-    <div class="inf-sent">
-      @if (inf().busy()) {
-        <ng-content /><st-skel-note text="טוען עוד…" />
-      }
-    </div>
-  }`,
+  styleUrl: './infinite-scroll.component.scss',
+  templateUrl: './infinite-scroll.component.html',
 })
 export class InfSentinelComponent implements AfterViewInit, OnDestroy {
   readonly inf = input.required<Infinite<any>>();

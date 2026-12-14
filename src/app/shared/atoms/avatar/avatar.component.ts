@@ -13,7 +13,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     '[style.background]': 'color()',
     '[style.font-size.px]': 'fs()',
   },
-  template: `{{ letter() || (name() ? name().trim()[0] : '?') }}`,
+  templateUrl: './avatar.component.html',
+  styleUrl: './avatar.component.scss',
 })
 export class AvatarComponent {
   readonly name = input<string>('');

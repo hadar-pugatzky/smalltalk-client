@@ -1,0 +1,78 @@
+<div
+  class="vpick"
+  (stOutside)="open.set(false)"
+>
+  <div
+    class="vpick-field"
+    (click)="open.set(!open())"
+  >
+    @if (!sel().length) {
+      <span class="vph">{{ placeholder() }}</span>
+    }
+    @for (o of sel(); track o.id) {
+      <span class="wchip">
+        @if (o.color) {
+          <i
+            class="vdot"
+            [style.background]="o.color"
+          ></i>
+        }
+        {{ o.label
+        }}<button (click)="$event.stopPropagation(); toggle(o.id)">
+          <svg
+            st-icon
+            name="close"
+            [size]="11"
+          ></svg></button
+      ></span>
+    }
+    <svg
+      st-icon
+      name="chevdown"
+      [size]="15"
+      class="vpick-chev"
+    ></svg>
+  </div>
+  @if (open()) {
+    <div class="vpick-menu scroll">
+      <input
+        #s
+        class="vpick-srch"
+        [ngModel]="q()"
+        (ngModelChange)="q.set($event)"
+        placeholder="סינון…"
+        [attr.autofocus]="true"
+      />
+      @for (o of list(); track o.id) {
+        <div
+          class="vpick-item"
+          [class.on]="value().includes(o.id)"
+          (click)="toggle(o.id)"
+        >
+          <span class="vchk">
+            @if (value().includes(o.id)) {
+              <svg
+                st-icon
+                name="check"
+                [size]="13"
+              ></svg>
+            }
+          </span>
+          @if (o.color) {
+            <i
+              class="vdot"
+              [style.background]="o.color"
+            ></i>
+          }
+          <span class="vlbl">{{ o.label }}</span>
+          @if (o.sub) {
+            <span class="vsub">{{ o.sub }}</span>
+          }
+        </div>
+      }
+      @if (!list().length) {
+        <div class="vpick-empty">אין תוצאות</div>
+      }
+    </div>
+  }
+</div>

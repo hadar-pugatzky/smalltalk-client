@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
 const px = (v: number | string | undefined) => (v == null ? null : typeof v === 'number' ? v + 'px' : v);
 
@@ -15,7 +15,8 @@ const px = (v: number | string | undefined) => (v == null ? null : typeof v === 
     '[style.height]': 'px(h())',
     '[style.border-radius]': 'px(r())',
   },
-  template: '',
+  templateUrl: './skeleton.component.html',
+  styleUrl: './skeleton.component.scss',
 })
 export class SkelComponent {
   readonly w = input<number | string>();
@@ -24,16 +25,4 @@ export class SkelComponent {
   readonly circle = input(false, { transform: (v: any) => v === '' || !!v });
   readonly dark = input(false, { transform: (v: any) => v === '' || !!v });
   readonly px = px;
-}
-
-/** Atom · spinner + caption ("loading more…") */
-@Component({
-  selector: 'st-skel-note',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [':host{display:contents}'],
-  template: `<div class="sk-note"><span class="sk-spin"></span>{{ text() }}</div>`,
-})
-export class SkelNoteComponent {
-  readonly text = input('');
 }

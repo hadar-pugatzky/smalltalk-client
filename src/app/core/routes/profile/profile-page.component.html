@@ -1,0 +1,173 @@
+@let s = store.st();
+@let tz = s.tz;
+<div class="pg">
+  <div class="pg-body scroll">
+    <div class="pfa">
+      <st-searches-section />
+      <div class="pfa-g">
+        <div class="pfa-gh">זמן</div>
+        <div class="pfa-grp">
+          <div class="pfa-row">
+            <div class="pfa-l">
+              <b>אזור זמן לתצוגה</b><span>כל השעות במערכת מוצגות לפי האזור שנבחר. ההמרה בקליינט בלבד.</span>
+            </div>
+            <div
+              class="pfa-sel"
+              [class.dis]="tz.mode === 'utc'"
+            >
+              <select
+                [ngModel]="tz.mode === 'zone' ? tz.zone : ''"
+                [disabled]="tz.mode === 'utc'"
+                (ngModelChange)="setZone($event)"
+              >
+                @if (tz.mode === 'utc') {
+                  <option value="">היסט ידני פעיל</option>
+                }
+                @for (z of D.zones; track z.id) {
+                  <option [value]="z.id">{{ z.label }} (UTC{{ z.utc >= 0 ? '+' : '−' }}{{ abs(z.utc) }})</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="pfa-sub">
+            <b>{{ clock() }}</b><span>הודעה שנשמרה ב־14:05 (UTC+3) תוצג כך · {{ tzLabel(tz) }}</span>
+          </div>
+          <div class="pfa-row">
+            <div class="pfa-l"><b>היסט UTC ידני</b><span>במקום אזור מוכר</span></div>
+            @if (tz.mode === 'utc') {
+              <div class="step">
+                <button (click)="setUtc(max(-12, tz.offset - 1))">−</button
+                ><b>UTC{{ tz.offset >= 0 ? '+' : '−' }}{{ abs(tz.offset) }}</b
+                ><button (click)="setUtc(min(14, tz.offset + 1))">+</button>
+              </div>
+            }
+            <st-switch
+              [on]="tz.mode === 'utc'"
+              (change)="toggleUtc($event)"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="pfa-g">
+        <div class="pfa-gh">כניסה למערכת</div>
+        <div class="pfa-grp">
+          <div class="pfa-row">
+            <div class="pfa-l"><b>אפליקציה ברירת מחדל</b><span>נטענת בכל כניסה מחדש. נשמר במחשב שלך.</span></div>
+            <st-default-app-sel
+              [value]="s.defaultApp"
+              (pick)="store.dispatch({ type: 'SET_DEFAULT_APP', appId: $event })"
+            />
+          </div>
+          <div class="pfa-row">
+            <div class="pfa-l">
+              <b>פתיחת בונה החיפוש המורכב</b
+              ><span>{{
+                s.cxAutoOpen
+                  ? 'הרצת חיפוש שמור מהפרופיל או מהסרגל הצדדי תפתח את חלון הבונה.'
+                  : 'הרצת חיפוש שמור תציג רק את התוצאות. הבונה נפתח מהכפתור בסרגל העליון.'
+              }}</span>
+            </div>
+            <st-switch
+              [on]="s.cxAutoOpen"
+              (change)="store.dispatch({ type: 'SET_CX_AUTO', on: $event })"
+            />
+          </div>
+        </div>
+      </div>
+      @if (N.inGroup) {
+        <div class="pfa-g">
+          <div class="pfa-gh">כינויים</div>
+          <div class="pfa-grp">
+            <div class="pfa-row">
+              <div class="pfa-l">
+                <b>הצג כינויים</b
+                ><span>{{
+                  N.show
+                    ? 'כינויים של קבוצת ״' +
+                      N.group.name +
+                      '״ מוצגים במקום השמות המקוריים, עם סימן תג. ריחוף על השם מציג את השם המקורי.'
+                    : 'מוצגים שמות מקוריים. ליד אנשים שיש להם כינוי מופיע תג מתאר, והכינוי מוצג בריחוף.'
+                }}</span>
+              </div>
+              <st-switch
+                [on]="N.show"
+                (change)="N.setShow($event)"
+              />
+            </div>
+            <div class="pfa-sub mut">
+              קבוצת כינויים: {{ N.group.name }} · {{ N.group.members.length }} חברים · <kbd>Alt</kbd>+<kbd>I</kbd>
+            </div>
+          </div>
+        </div>
+      }
+      <div class="pfa-g">
+        <div class="pfa-gh">רשימת הצ׳אטים</div>
+        <div class="pfa-grp">
+          <div class="pfa-row">
+            <div class="pfa-l">
+              <b>צמצום עמודות בבחירה</b
+              ><span>{{
+                s.usrAutoCollapse
+                  ? 'בחירת משתמש תצמצם את עמודת המשתמשים, ובחירת צ׳אט תצמצם את עמודת הצ׳אטים, כדי לפנות מקום לשיחה.'
+                  : 'עמודות המשתמשים והצ׳אטים נשארות פתוחות אחרי בחירה. אפשר לצמצם ידנית (Alt+U / Alt+C).'
+              }}</span>
+            </div>
+            <st-switch
+              [on]="s.usrAutoCollapse"
+              (change)="store.dispatch({ type: 'SET_USR_COLLAPSE', on: $event })"
+            />
+          </div>
+          <div class="pfa-row">
+            <div class="pfa-l">
+              <b>סיכום חכם</b
+              ><span
+                >סיכום בנקודות מתחת לכל צ׳אט, על בסיס ההודעות
+                {{ s.smartSum ? 'מ' + ssSpan(s.smartSum) : 'בטווח שתבחר' }}. סגור כברירת מחדל.</span
+              >
+            </div>
+            <div class="ss-seg">
+              @for (o of SS_OPTS; track o.v) {
+                <button
+                  [class.on]="s.smartSum === o.v"
+                  (click)="store.dispatch({ type: 'SET_SMART_SUM', days: o.v })"
+                >
+                  {{ o.l }}
+                </button>
+              }
+            </div>
+          </div>
+          @if (s.smartSum > 0) {
+            <div class="pfa-sub mut">
+              <kbd>←</kbd> פתיחה <kbd>→</kbd> סגירה <kbd>↑</kbd><kbd>↓</kbd> מעבר בין צ׳אטים
+            </div>
+          }
+        </div>
+      </div>
+      <div class="pfa-g">
+        <div class="pfa-gh">קיצורי מקלדת</div>
+        <div class="pfa-grp">
+          @for (k of KEYS; track k[0]) {
+            <div class="pfa-row">
+              <div class="pfa-l">
+                <b>{{ k[0] }}</b>
+              </div>
+              <span class="pfa-kbd">
+                @for (combo of k[1]; track $index; let i = $index) {
+                  @if (i > 0) {
+                    <span class="pfa-or">/</span>
+                  }
+                  @for (x of combo; track $index; let j = $index) {
+                    @if (j > 0) {
+                      +
+                    }
+                    <kbd>{{ x }}</kbd>
+                  }
+                }
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

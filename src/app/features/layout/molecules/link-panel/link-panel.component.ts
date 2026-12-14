@@ -11,47 +11,8 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
   standalone: true,
   imports: [IconComponent, OutsideDirective],
   changeDetection: ChangeDetectionStrategy.Default,
-  template: ` <div
-    class="dd dd-link"
-    [style.top.px]="r.bottom + 6"
-    [style.left.px]="left"
-    (stOutside)="closed.emit()"
-  >
-    <div class="lk-h">קישור למצב הנוכחי</div>
-    <div class="lk-url">
-      <input
-        readonly
-        [value]="url"
-        dir="ltr"
-        (focus)="$any($event.target).select()"
-      />
-      <button (click)="copy()">
-        <svg
-          st-icon
-          name="copy"
-          [size]="14"
-        ></svg>
-        העתק
-      </button>
-    </div>
-    @if (rows.length) {
-      <div class="lk-rows">
-        @for (x of rows; track $index) {
-          <div class="lk-row">
-            <svg
-              st-icon
-              [name]="x[0]"
-              [size]="13"
-            ></svg
-            ><span class="lk-k">{{ x[1] }}</span
-            ><bdi class="lk-v">{{ x[2] }}</bdi>
-          </div>
-        }
-      </div>
-    } @else {
-      <div class="lk-empty">אין חיפוש פעיל · הקישור יפתח את המסך הראשי</div>
-    }
-  </div>`,
+  templateUrl: './link-panel.component.html',
+  styleUrl: './link-panel.component.scss',
 })
 export class LinkPanelComponent {
   readonly anchor = input.required<HTMLElement>();

@@ -1,0 +1,496 @@
+@let cfg = c();
+<div
+  class="qp"
+  [class.dense]="cfg.dense"
+>
+  @if (qs().length) {
+    <div
+      class="qp-wrap"
+      [class.po]="!!pnl()"
+      [class.one]="cols().length === 1"
+    >
+      <div
+        class="qp-board"
+        #board
+        (dragover)="bdOver($event)"
+        (drop)="bdDrop($event)"
+      >
+        @for (q of cols(); track q.id) {
+          @let P = pendOf(q.id);
+          @let ins = over() && over()!.split(':')[0] === q.id ? (over()!.endsWith(':s') ? ' ins-s' : ' ins-e') : '';
+          @let dg = dragging() === q.id ? ' dgn' : '';
+          @if (cfg.col[q.id]) {
+            <div
+              [attr.data-qcol]="q.id"
+              [class]="'qp-col cz' + ins + dg"
+            >
+              <button
+                class="qp-rail"
+                title="הרחב"
+                (click)="setCol(q.id, false)"
+              >
+                <b>{{ P.length }}</b><i [style.background]="q.col"></i><span>{{ q.name }}</span>
+              </button>
+            </div>
+          } @else {
+            @let hist = !!(cfg.hist || {})[q.id];
+            @let s = cfg.sort[q.id] || 'new';
+            @let HS = histOf(q);
+            <div
+              [attr.data-qcol]="q.id"
+              [class]="'qp-col' + ins + dg + (pnl() && pnl()!.q === q.id ? ' act' : '')"
+            >
+              <div
+                class="qp-ch"
+                draggable="true"
+                (dragstart)="dragStart($event, q.id)"
+                (dragend)="dragEnd()"
+              >
+                <span
+                  class="qp-grip"
+                  title="גרור לסידור"
+                  ><svg
+                    st-icon
+                    name="dots"
+                    [size]="14"
+                  ></svg
+                ></span>
+                <i
+                  class="qp-sq"
+                  [style.background]="q.col"
+                ></i
+                ><b>{{ q.name }}</b
+                ><span class="qp-n">{{ P.length }}</span>
+                <button
+                  class="qp-ib sm"
+                  title="כווץ"
+                  (click)="setCol(q.id, true)"
+                >
+                  <svg
+                    st-icon
+                    name="minus"
+                    [size]="14"
+                  ></svg>
+                </button>
+              </div>
+              <div
+                class="qp-tabs"
+                role="tablist"
+              >
+                <button
+                  role="tab"
+                  [attr.aria-selected]="!hist"
+                  [class.on]="!hist"
+                  (click)="hist && setH(q.id, false)"
+                >
+                  בתור<b>{{ P.length }}</b>
+                </button>
+                <button
+                  role="tab"
+                  [attr.aria-selected]="hist"
+                  class="qp-htab"
+                  [class.on]="hist"
+                  (click)="!hist && setH(q.id, true)"
+                >
+                  <svg
+                    st-icon
+                    name="check"
+                    [size]="12"
+                  ></svg
+                  >נראו<b>{{ HS.length }}</b>
+                </button>
+              </div>
+              @if (!cfg.dense) {
+                <div class="qp-cm">
+                  <span>{{ owner(q) }}</span>
+                  <div style="flex: 1"></div>
+                  @if (!hist && P.length > 0) {
+                    <st-qsort
+                      [v]="s"
+                      [grouped]="cfg.grouped"
+                      (set)="$event !== s && setSort(q.id, $event)"
+                    />
+                  }
+                </div>
+              }
+              @if (hist) {
+                <st-qcol-body
+                  [G]="HS"
+                  [card]="hcardT"
+                  [dense]="cfg.dense"
+                  [fade]="tabSwap === q.id"
+                  [loading]="qLoad()"
+                  empty="עוד לא סומנו פריטים בתור הזה"
+                  [resetKey]="q.id + '|h|' + cfg.dense"
+                />
+              } @else {
+                <st-qcol-body
+                  [G]="groups(q.id)"
+                  [card]="cardT"
+                  [dense]="cfg.dense"
+                  [fade]="tabSwap === q.id || sortLoad()[q.id] === false"
+                  [loading]="qLoad() || !!sortLoad()[q.id]"
+                  [resetKey]="q.id + '|' + s + '|' + cfg.grouped + '|' + cfg.dense"
+                />
+              }
+            </div>
+          }
+        }
+      </div>
+      <div
+        class="qp-view"
+        (stOutside)="viewOpen.set(false)"
+      >
+        @if (viewOpen()) {
+          <div class="qp-vm">
+            <div class="qp-sm-h">תצוגה</div>
+            <span
+              class="qp-tg qp-grp"
+              (click)="setCfg({ grouped: !cfg.grouped })"
+              ><span
+                class="qp-sw"
+                [class.on]="cfg.grouped"
+              ></span
+              >קבץ לפי צ׳אט</span
+            >
+            @if (qs().length > 1) {
+              <span
+                class="qp-tg"
+                (click)="setCfg({ hideEmpty: !cfg.hideEmpty })"
+                ><span
+                  class="qp-sw"
+                  [class.on]="cfg.hideEmpty"
+                ></span
+                >הסתר תורים ריקים</span
+              >
+            }
+            <div class="qp-seg">
+              <button
+                [class.on]="!cfg.dense"
+                (click)="cfg.dense && setCfg({ dense: false })"
+              >
+                רגיל</button
+              ><button
+                [class.on]="cfg.dense"
+                (click)="!cfg.dense && setCfg({ dense: true })"
+              >
+                צפוף
+              </button>
+            </div>
+          </div>
+        }
+        <button
+          class="qp-vb"
+          [class.on]="viewOpen()"
+          (click)="viewOpen.set(!viewOpen())"
+          title="אפשרויות תצוגה"
+        >
+          <svg
+            st-icon
+            name="sort"
+            [size]="15"
+          ></svg
+          >תצוגה
+        </button>
+      </div>
+      @if (pnl(); as p) {
+        <st-qp-panel
+          [qid]="p.q"
+          [chatId]="p.c"
+        />
+      }
+    </div>
+  } @else {
+    <div class="qp-none">
+      <svg
+        st-icon
+        name="queue"
+        [size]="40"
+      ></svg
+      ><b>אין תורים פעילים</b
+      ><span
+        >תור נפתח על חיפוש שמור. כל הודעה חדשה שמתאימה לחיפוש נכנסת אליו ונשארת עד שמישהו בצוות מסמן אותה כנראתה.</span
+      >
+      <button
+        class="qp-btn pri"
+        (click)="store.dispatch({ type: 'SET', page: 'profile' })"
+      >
+        <svg
+          st-icon
+          name="plus"
+          [size]="14"
+        ></svg
+        >הפעל תור על חיפוש שמור
+      </button>
+    </div>
+  }
+</div>
+
+<ng-template
+  #okBtn
+  let-g
+>
+  <button
+    class="qp-okb"
+    [title]="g.items.length > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+    (click)="$event.stopPropagation(); seenAll(g)"
+  >
+    <svg
+      st-icon
+      name="check"
+      [size]="14"
+    ></svg
+    >{{ c().dense ? '' : g.items.length > 1 ? 'סמן הכול' : 'נראה' }}
+  </button>
+</ng-template>
+<ng-template
+  #cardT
+  let-g
+>
+  @if (cardModel(g); as v) {
+    @if (c().dense) {
+      <div
+        [attr.data-k]="v.k"
+        class="qp-dc"
+        [class.on]="isSel(g)"
+        (click)="open(g)"
+      >
+        <div class="qp-dc-t">
+          <b>{{ c().grouped ? v.c.title : name(v.i.sender) }}</b>
+          @if (v.n > 1) {
+            <span class="qp-dn">{{ v.n }}</span>
+          }
+          <div style="flex: 1"></div>
+          <span
+            class="qp-time"
+            [title]="entryFull(v.i) + ' · נשלחה ' + TZ(v.i.sent)"
+            ><svg
+              st-icon
+              name="queue"
+              [size]="11"
+            ></svg
+            >{{ entry(v.i) }}</span
+          >
+          <button
+            class="qp-okb"
+            [title]="v.n > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+            (click)="$event.stopPropagation(); seenAll(g)"
+          >
+            <svg
+              st-icon
+              name="check"
+              [size]="14"
+            ></svg>
+          </button>
+        </div>
+        <div
+          class="qp-dc-s"
+          dir="auto"
+        >
+          <st-qp-mark
+            [text]="msgText(v.m)"
+            [w]="v.i.hit"
+          />
+        </div>
+      </div>
+    } @else {
+      <div
+        [attr.data-k]="v.k"
+        [class]="'qp-stw l' + min(v.n, 3)"
+      >
+        @if (v.n > 2) {
+          <i class="qp-ly a"></i>
+        }
+        @if (v.n > 1) {
+          <i class="qp-ly b"></i>
+        }
+        <div
+          class="qp-card"
+          [class.on]="isSel(g)"
+          (click)="open(g)"
+        >
+          <div class="qp-card-h">
+            <div
+              st-avatar
+              [name]="name(v.i.sender)"
+              [letter]="name(v.i.sender)[0]"
+              [color]="v.c.color"
+              [size]="24"
+            ></div>
+            <div class="qp-hn">
+              <b
+                ><st-pname
+                  [id]="v.i.sender"
+                  [noMenu]="true"
+              /></b>
+              @if (v.c.type === 'group') {
+                <span>{{ v.c.title }}</span>
+              }
+            </div>
+            <span
+              class="qp-time"
+              title="זמן שליחה"
+              >{{ TZ(v.i.sent) }}</span
+            >
+          </div>
+          <div
+            class="qp-big"
+            dir="auto"
+          >
+            <st-qp-mark
+              [text]="msgText(v.m)"
+              [w]="v.i.hit"
+            />
+          </div>
+          <div class="qp-card-f">
+            <span
+              class="qp-ent"
+              [title]="entryFull(v.i) + ' · נשלחה ' + TZ(v.i.sent)"
+              ><svg
+                st-icon
+                name="queue"
+                [size]="12"
+              ></svg
+              ><span class="qp-ent-t">{{ entry(v.i) }}</span></span
+            >
+            @if (v.n > 1) {
+              <span class="qp-stk">+{{ v.n - 1 }} בצ׳אט</span>
+            }
+            <div style="flex: 1"></div>
+            <button
+              class="qp-okb"
+              [title]="v.n > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+              (click)="$event.stopPropagation(); seenAll(g)"
+            >
+              <svg
+                st-icon
+                name="check"
+                [size]="14"
+              ></svg
+              >{{ v.n > 1 ? 'סמן הכול' : 'נראה' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</ng-template>
+<ng-template
+  #hcardT
+  let-g
+>
+  @if (cardModel(g); as v) {
+    @let sn = $any(seenMap()[v.i.id] || {});
+    @if (c().dense) {
+      <div
+        [attr.data-k]="'h' + v.k"
+        class="qp-dc qp-hc"
+        [class.on]="isSel(g)"
+        (click)="open(g)"
+      >
+        <div class="qp-dc-t">
+          <b>{{ name(v.i.sender) }}</b>
+          <div style="flex: 1"></div>
+          <span class="qp-time"
+            ><span
+              class="qp-sb"
+              [title]="'סומן כנראה ע״י ' + byName(sn.by) + ' · ' + sn.at"
+              ><svg
+                st-icon
+                name="check"
+                [size]="12"
+              ></svg
+              ><span class="qp-ent-t">{{ byName(sn.by) }} · {{ sn.at }}</span></span
+            ></span
+          >
+          <button
+            class="qp-okb"
+            title="החזר לתור"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
+          >
+            <svg
+              st-icon
+              name="queue"
+              [size]="14"
+            ></svg>
+          </button>
+        </div>
+        <div
+          class="qp-dc-s"
+          dir="auto"
+        >
+          <st-qp-mark
+            [text]="msgText(v.m)"
+            [w]="v.i.hit"
+          />
+        </div>
+      </div>
+    } @else {
+      <div
+        [attr.data-k]="'h' + v.k"
+        class="qp-card qp-hc"
+        [class.on]="isSel(g)"
+        (click)="open(g)"
+      >
+        <div class="qp-card-h">
+          <div
+            st-avatar
+            [name]="name(v.i.sender)"
+            [letter]="name(v.i.sender)[0]"
+            [color]="v.c.color"
+            [size]="24"
+          ></div>
+          <div class="qp-hn">
+            <b
+              ><st-pname
+                [id]="v.i.sender"
+                [noMenu]="true"
+            /></b>
+            @if (v.c.type === 'group') {
+              <span>{{ v.c.title }}</span>
+            }
+          </div>
+          <span
+            class="qp-time"
+            title="זמן שליחה"
+            >{{ TZ(v.i.sent) }}</span
+          >
+        </div>
+        <div
+          class="qp-big"
+          dir="auto"
+        >
+          <st-qp-mark
+            [text]="msgText(v.m)"
+            [w]="v.i.hit"
+          />
+        </div>
+        <div class="qp-card-f">
+          <span
+            class="qp-sb"
+            [title]="'סומן כנראה ע״י ' + byName(sn.by) + ' · ' + sn.at"
+            ><svg
+              st-icon
+              name="check"
+              [size]="12"
+            ></svg
+            ><span class="qp-ent-t">{{ byName(sn.by) }} · {{ sn.at }}</span></span
+          >
+          <div style="flex: 1"></div>
+          <button
+            class="qp-okb"
+            title="החזר לתור"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
+          >
+            <svg
+              st-icon
+              name="queue"
+              [size]="14"
+            ></svg
+            >החזר לתור
+          </button>
+        </div>
+      </div>
+    }
+  }
+</ng-template>

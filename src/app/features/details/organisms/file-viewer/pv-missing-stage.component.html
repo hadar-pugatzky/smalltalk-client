@@ -1,0 +1,41 @@
+@let it = item();
+<div
+  [class]="'pv-missing ' + (rq() ? 'r' : 'u')"
+  (click)="$event.stopPropagation()"
+>
+  <div
+    class="pvm-ic"
+    [style.background]="media() ? 'rgba(255,255,255,.1)' : color()"
+  >
+    <svg
+      st-icon
+      [name]="icon()"
+      [size]="40"
+    ></svg>
+  </div>
+  <div
+    class="pvm-name"
+    dir="auto"
+  >
+    {{ it.name }}
+  </div>
+  <div class="pvm-sub">{{ label() }} · {{ it.size }}</div>
+  <div class="pvm-msg">
+    {{ rq() ? 'הקובץ לא הורד למכשיר עדיין. ניתן לשלוח בקשה לקבלתו.' : 'הקובץ אינו זמין ולא ניתן לבקש אותו.' }}
+  </div>
+  @if (rq()) {
+    <button
+      class="pvm-btn"
+      (click)="request.emit()"
+    >
+      <svg
+        st-icon
+        [name]="REQ"
+        [size]="18"
+      ></svg
+      >בקש קובץ
+    </button>
+  } @else {
+    <span class="pvm-tag">לא ניתן לבקש</span>
+  }
+</div>

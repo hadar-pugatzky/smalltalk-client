@@ -1,0 +1,209 @@
+@if (chat() && cur(); as cur) {
+  @let c = chat();
+  @let sender = D.P[cur.sender];
+  @let missing = cur.state && cur.state !== 'present';
+  <div
+    class="viewer pv"
+    (mousedown)="down = $event.target"
+    (click)="bgClick($event)"
+  >
+    <div
+      class="viewer-bar"
+      (click)="$event.stopPropagation()"
+    >
+      <div
+        st-avatar
+        [name]="sender?.name"
+        [letter]="sender?.letter"
+        [color]="sender?.color"
+        [size]="38"
+      ></div>
+      <div class="vmeta">
+        <div class="vname">
+          <bdi>{{ cur.name }}</bdi>
+        </div>
+        <div class="vsub">
+          {{ sender?.name }} · {{ day() ? day() + ' · ' : '' }}{{ TZ(cur.time) }} · {{ cur.size }} · {{ ix() + 1 }} מתוך
+          {{ items().length }}
+        </div>
+      </div>
+      <button
+        class="vbtn"
+        [class.on]="info()"
+        title="פרטי קובץ"
+        (click)="info.set(!info())"
+      >
+        <svg
+          st-icon
+          name="info"
+          [size]="22"
+        ></svg>
+      </button>
+      @if (cur.msgId) {
+        <button
+          class="vbtn"
+          title="עבור להודעה בצ׳אט"
+          (click)="gotoMsg(cur)"
+        >
+          <svg
+            st-icon
+            name="goto"
+            [size]="22"
+          ></svg>
+        </button>
+      }
+      <button
+        class="vbtn"
+        [title]="missing ? 'הקובץ אינו זמין להורדה' : 'הורדה'"
+        [disabled]="missing"
+        (click)="store.dispatch({ type: 'TOAST', text: 'מוריד את ' + cur.name })"
+      >
+        <svg
+          st-icon
+          name="download"
+          [size]="22"
+        ></svg>
+      </button>
+      <button
+        class="vbtn"
+        title="סגור (Esc)"
+        (click)="close()"
+      >
+        <svg
+          st-icon
+          name="close"
+          [size]="24"
+        ></svg>
+      </button>
+    </div>
+    <div class="pv-body">
+      <div class="pv-main">
+        @for (k of [cur]; track k.id) {
+          @if (missing) {
+            <st-pv-missing-stage
+              [item]="k"
+              (request)="store.dispatch({ type: 'REQUEST_FILE', name: k.name })"
+            />
+          } @else {
+            @switch (k.kind) {
+              @case ('pdf') {
+                <st-pv-doc-stage [att]="k" />
+              }
+              @case ('doc') {
+                <st-pv-doc-stage [att]="k" />
+              }
+              @case ('xls') {
+                <st-pv-sheet-stage [att]="k" />
+              }
+              @case ('csv') {
+                <st-pv-sheet-stage [att]="k" />
+              }
+              @case ('ppt') {
+                <st-pv-slides-stage [att]="k" />
+              }
+              @case ('txt') {
+                <st-pv-text-stage [att]="k" />
+              }
+              @case ('zip') {
+                <st-pv-zip-stage [att]="k" />
+              }
+              @case ('audio') {
+                <st-pv-audio-stage
+                  [item]="k"
+                  [chat]="c"
+                  [tr]="tr()"
+                />
+              }
+              @case ('music') {
+                <st-pv-audio-stage
+                  [item]="k"
+                  [chat]="c"
+                  [tr]="tr()"
+                />
+              }
+              @case ('video') {
+                <st-pv-video-stage [item]="k" />
+              }
+              @default {
+                <st-pv-image-stage [item]="k" />
+              }
+            }
+          }
+        }
+        @if (items().length > 1 && ix() > 0) {
+          <button
+            class="viewer-nav prev"
+            (click)="$event.stopPropagation(); setIdx(ix() - 1)"
+          >
+            <svg
+              st-icon
+              name="chevright"
+              [size]="26"
+            ></svg>
+          </button>
+        }
+        @if (items().length > 1 && ix() < items().length - 1) {
+          <button
+            class="viewer-nav next"
+            (click)="$event.stopPropagation(); setIdx(ix() + 1)"
+          >
+            <svg
+              st-icon
+              name="chevleft"
+              [size]="26"
+            ></svg>
+          </button>
+        }
+      </div>
+      @if (info()) {
+        <st-pv-info
+          [item]="cur"
+          [chat]="c"
+          [day]="day()"
+          [tr]="tr()"
+          (toggleTr)="onTr()"
+        />
+      }
+    </div>
+    <div
+      class="viewer-strip scroll"
+      (click)="$event.stopPropagation()"
+    >
+      @for (g of items(); track g.id; let i = $index) {
+        <div
+          [class]="
+            'vthumb pvk' + (i === ix() ? ' on' : '') + (g.state && g.state !== 'present' ? ' st-' + g.state : '')
+          "
+          (click)="setIdx(i)"
+          [title]="
+            g.name + (g.state === 'requestable' ? ' · ניתן לבקש' : g.state === 'unavailable' ? ' · לא ניתן לבקש' : '')
+          "
+        >
+          <div
+            class="ph"
+            [style.background]="isMedia(g.kind) ? null : kColor(g.kind)"
+            [style.color]="isMedia(g.kind) ? null : '#fff'"
+          >
+            <svg
+              st-icon
+              [name]="kIcon(g.kind)"
+              [size]="20"
+            ></svg>
+          </div>
+          @if (!isMedia(g.kind)) {
+            <span class="ext">{{ ext(g.name).slice(0, 4) }}</span>
+          }
+          @if (g.state === 'requestable') {
+            <span class="vt-st"
+              ><svg
+                st-icon
+                [name]="REQ"
+                [size]="12"
+              ></svg
+            ></span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

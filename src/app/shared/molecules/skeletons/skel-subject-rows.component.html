@@ -1,0 +1,40 @@
+@for (i of rows(); track i) {
+  <div class="sk-su">
+    <span
+      st-skel
+      [w]="14"
+      [h]="14"
+      circle
+    ></span
+    ><span
+      st-skel
+      [w]="34"
+      [h]="34"
+      circle
+    ></span>
+    <span class="sk-b"
+      ><span
+        st-skel
+        [w]="skW(i, ['62%', '48%', '70%', '55%'])"
+        [h]="12"
+      ></span
+      ><span
+        st-skel
+        w="40%"
+        [h]="10"
+      ></span
+      ><span
+        st-skel
+        [w]="skW(i, ['85%', '55%', '70%', '38%'])"
+        [h]="5"
+        [r]="3"
+      ></span
+    ></span>
+    <span
+      st-skel
+      [w]="30"
+      [h]="26"
+      [r]="7"
+    ></span>
+  </div>
+}

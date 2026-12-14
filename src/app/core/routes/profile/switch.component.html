@@ -1,0 +1,11 @@
+<button
+  class="sw"
+  [class.on]="on()"
+  (click)="change.emit(!on())"
+  [attr.aria-pressed]="on()"
+>
+  <span class="knob"></span>
+  @if (label()) {
+    <em>{{ label() }}</em>
+  }
+</button>

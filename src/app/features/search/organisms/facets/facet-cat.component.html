@@ -1,0 +1,136 @@
+@let c = cat();
+<div class="fr-cat">
+  @if (!bare()) {
+    <div class="fr-cat-h">
+      <svg
+        st-icon
+        [name]="c.icon"
+        [size]="13"
+      ></svg
+      ><span class="fr-cl">{{ c.label }}</span
+      ><span class="fr-cnt">{{ entries().length }}</span>
+      @if (picked().length > 1) {
+        <st-mode-seg
+          [cat]="c.id"
+          [modes]="ctx().modes"
+        />
+      }
+    </div>
+  }
+  @if (bare() && picked().length > 1) {
+    <div class="fr-cat-h">
+      <span class="fr-cl">{{ picked().length }} נבחרו</span
+      ><st-mode-seg
+        [cat]="c.id"
+        [modes]="ctx().modes"
+      />
+    </div>
+  }
+
+  @if (c.ui === 'people') {
+    <div class="fr-pw">
+      @if (entries().length > 2) {
+        <div class="fr-srch">
+          <svg
+            st-icon
+            name="search"
+            [size]="14"
+          ></svg>
+          <input
+            [ngModel]="look()"
+            (ngModelChange)="look.set($event)"
+            [placeholder]="c.id === 'sender' ? 'חיפוש שם שולח…' : 'חיפוש צ׳אט או קבוצה…'"
+          />
+          @if (look()) {
+            <button
+              class="fr-sx"
+              (click)="look.set('')"
+            >
+              <svg
+                st-icon
+                name="close"
+                [size]="13"
+              ></svg>
+            </button>
+          }
+        </div>
+      }
+      <div class="fr-people scroll">
+        @if (!peopleRows().length) {
+          <div class="fr-pempty">אין התאמה ל״{{ look() }}״</div>
+        }
+        @for (e of peopleRows(); track e.id) {
+          @let on = picked().includes(e.id);
+          <button
+            class="fr-p"
+            [class.on]="on"
+            [class.zero]="e.n === 0 && !on"
+            (click)="toggle(e.id)"
+          >
+            <span
+              class="fr-chk"
+              [class.on]="on"
+            >
+              @if (on) {
+                <svg
+                  st-icon
+                  name="check"
+                  [size]="12"
+                ></svg>
+              }
+            </span>
+            <div
+              st-avatar
+              [name]="c.label_for(e.id)"
+              [letter]="c.letter_for ? c.letter_for(e.id) : null"
+              [color]="c.color_for?.(e.id)"
+              [size]="28"
+            ></div>
+            <span class="fr-p-b"
+              ><span class="fr-p-n">{{ c.label_for(e.id) }}</span
+              ><span class="fr-p-s">{{ c.sub_for?.(e.id) }}</span></span
+            >
+            <span class="fr-bar-w"><i [style.width]="barW(e.n) + '%'"></i></span>
+            <span class="fr-cn">{{ e.n }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+  @if (c.ui === 'terms') {
+    <div class="fr-terms">
+      @for (e of entries(); track e.id) {
+        @let on = picked().includes(e.id);
+        <button
+          [class]="'fr-term term-' + (termIx(e.id) % 6)"
+          [class.on]="on"
+          [class.zero]="e.n === 0 && !on"
+          (click)="toggle(e.id)"
+        >
+          <span class="fr-term-w">{{ e.id }}</span><span class="fr-term-n">{{ e.n }}</span>
+        </button>
+      }
+    </div>
+  }
+  @if (c.ui === 'tiles') {
+    <div class="fr-tiles">
+      @for (e of entries(); track e.id) {
+        @let on = picked().includes(e.id);
+        <button
+          class="fr-tile"
+          [class.on]="on"
+          [class.zero]="e.n === 0 && !on"
+          (click)="toggle(e.id)"
+        >
+          <svg
+            st-icon
+            [name]="att(e.id).icon"
+            [size]="18"
+          ></svg
+          ><span class="fr-tl">{{ att(e.id).label }}</span
+          ><span class="fr-tn">{{ e.n }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,48 @@
+<div
+  stPortal
+  #box
+  class="capw"
+  [style.top.px]="top"
+  [style.right.px]="right"
+  [style.width.px]="W"
+  (mousedown)="$event.stopPropagation()"
+>
+  <div class="capw-h">
+    <span class="capw-ic"
+      ><svg
+        st-icon
+        name="potion"
+        [size]="17"
+      ></svg
+    ></span>
+    <div class="capw-t">
+      <b>{{ cap().name }}</b><span>{{ cap().words.length }} מילים · מספיקה התאמה לאחת מהן</span>
+    </div>
+  </div>
+  @if (cap().words.length > 12) {
+    <div class="capw-f">
+      <svg
+        st-icon
+        name="search"
+        [size]="14"
+      ></svg
+      ><input
+        #f
+        [ngModel]="flt()"
+        (ngModelChange)="flt.set($event)"
+        placeholder="סינון מילים בכמוסה…"
+      />
+    </div>
+  }
+  <div class="capw-list scroll">
+    @for (w of list(); track w; let i = $index) {
+      @if (i > 0) {
+        <i class="capw-or">או</i>
+      }
+      <bdi class="capw-w">{{ w }}</bdi>
+    }
+    @if (!list().length) {
+      <span class="capw-empty">אין מילה כזו בכמוסה</span>
+    }
+  </div>
+</div>

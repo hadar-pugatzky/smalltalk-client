@@ -1,0 +1,67 @@
+@let c = ctx();
+<aside class="frs">
+  <div class="frs-h">
+    <svg
+      st-icon
+      name="filter"
+      [size]="15"
+    ></svg
+    ><span class="frs-t">סינון תוצאות</span>
+    @if (c.nActive > 0) {
+      <span class="fr-n">{{ c.nActive }}</span>
+    }
+    <div style="flex: 1"></div>
+  </div>
+  <div class="frs-sum">
+    @if (loading()) {
+      <span
+        st-skel
+        [w]="140"
+        [h]="11"
+      ></span>
+    } @else {
+      <b>{{ c.nShown }}</b> מתוך {{ results().length }} הודעות
+    }
+    @if (c.nActive > 0) {
+      <button
+        class="fr-clear"
+        (click)="store.dispatch({ type: 'CLEAR_CXF' })"
+      >
+        <svg
+          st-icon
+          name="reset"
+          [size]="12"
+        ></svg>
+        נקה
+      </button>
+    }
+  </div>
+  <div class="frs-body scroll">
+    @if (loading()) {
+      <st-skel-facets />
+    } @else {
+      <st-facet-stack
+        [ctx]="c"
+        [terms]="terms()"
+      />
+    }
+  </div>
+  <div class="frs-foot">
+    <button
+      class="fr-done"
+      (click)="apply.emit()"
+      [disabled]="loading()"
+    >
+      @if (loading()) {
+        טוען סינונים…
+      } @else {
+        <svg
+          st-icon
+          name="filter"
+          [size]="13"
+        ></svg>
+        הפעל סינון · {{ c.nShown }} תוצאות
+      }
+    </button>
+  </div>
+</aside>

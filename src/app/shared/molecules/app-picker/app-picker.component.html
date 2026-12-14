@@ -1,0 +1,117 @@
+<div
+  stPortal
+  class="dd dd-app"
+  [style.top.px]="r.bottom + 6"
+  [style.right.px]="max8(vw - r.right)"
+  (pointerdown)="$event.stopPropagation()"
+  (stOutside)="closed.emit()"
+>
+  <div class="dd-srch">
+    <input
+      autofocus
+      placeholder="חיפוש אפליקציה…"
+      [ngModel]="q()"
+      (ngModelChange)="q.set($event)"
+      (keydown.enter)="sel().length && apply()"
+    />
+  </div>
+  @if (!q()) {
+    <div
+      class="dd-app-item"
+      [class.on]="allOn()"
+      (click)="sel.set(allOn() ? [] : realIds)"
+    >
+      <span
+        class="ap-ck"
+        [class.on]="allOn()"
+        [class.mid]="!allOn() && sel().length"
+      >
+        @if (allOn()) {
+          <svg
+            st-icon
+            name="check"
+            [size]="13"
+          ></svg>
+        } @else if (sel().length) {
+          <i></i>
+        }
+      </span>
+      <div
+        st-avatar
+        letter="∗"
+        color="#008069"
+        [size]="28"
+        square
+        [fontSize]="13"
+      ></div>
+      <span class="nm">כל האפליקציות</span>
+      <span class="ct">{{ sel().length && !allOn() ? sel().length + ' מתוך ' + real.length : real.length }}</span>
+    </div>
+    <div class="ap-sep"></div>
+  }
+  <div class="ap-list scroll">
+    @for (a of inf.shown(); track a.id) {
+      <div
+        class="dd-app-item"
+        [class.on]="sel().includes(a.id)"
+        (click)="toggle(a.id)"
+      >
+        <span
+          class="ap-ck"
+          [class.on]="sel().includes(a.id)"
+        >
+          @if (sel().includes(a.id)) {
+            <svg
+              st-icon
+              name="check"
+              [size]="13"
+            ></svg>
+          }
+        </span>
+        <div
+          st-avatar
+          [letter]="a.letter"
+          [color]="a.color"
+          [size]="28"
+          square
+          [fontSize]="13"
+        ></div>
+        <span class="nm">{{ a.name }}</span>
+        <button
+          class="ap-only"
+          [title]="'הצג רק את ' + a.name"
+          (click)="$event.stopPropagation(); pick.emit(a.id); closed.emit()"
+        >
+          רק זו
+        </button>
+        <span class="ct">{{ nUsers(a.id) }} משתמשים</span>
+      </div>
+    }
+    <st-inf-sentinel [inf]="inf" />
+  </div>
+  <div class="ap-foot">
+    <div class="ap-note">
+      <svg
+        st-icon
+        name="info"
+        [size]="14"
+      ></svg
+      ><span>אין חפיפה בין משתמשי האפליקציות. בבחירה מרובה כל משתמש, צ׳אט ותוצאה מסומנים באפליקציה שממנה הגיעו.</span>
+    </div>
+    <button
+      class="dd-apply"
+      [disabled]="!sel().length"
+      (click)="apply()"
+    >
+      {{ lbl() }}
+    </button>
+    <div class="ap-adm">
+      <svg
+        st-icon
+        name="shield"
+        [size]="13"
+      ></svg>
+      מנהל — גישה לכל האפליקציות
+    </div>
+  </div>
+</div>

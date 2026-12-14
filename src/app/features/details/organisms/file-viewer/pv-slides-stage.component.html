@@ -1,0 +1,94 @@
+<div
+  class="pv-slides"
+  (click)="$event.stopPropagation()"
+>
+  <div class="pv-tools">
+    <button
+      class="pvt"
+      [disabled]="cur() === 0"
+      (click)="cur.set(cur() - 1)"
+    >
+      <svg
+        st-icon
+        name="chevright"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-num">שקף {{ cur() + 1 }} / {{ total() }}</span>
+    <button
+      class="pvt"
+      [disabled]="cur() >= total() - 1"
+      (click)="cur.set(cur() + 1)"
+    >
+      <svg
+        st-icon
+        name="chevleft"
+        [size]="18"
+      ></svg>
+    </button>
+    <span
+      class="pvt-kind"
+      [style.background]="pptColor"
+      >PPTX</span
+    >
+  </div>
+  <div class="pv-doc-body">
+    <div
+      class="pv-thumbs scroll"
+      (click)="$event.stopPropagation()"
+    >
+      @for (i of slides(); track i) {
+        <div
+          class="pv-thumb"
+          [class.on]="i === cur()"
+          (click)="cur.set(i)"
+        >
+          <div
+            class="pv-thumb-in"
+            style="width: 128px; height: 72px"
+          >
+            <div
+              style="
+                transform: scale(0.16);
+                transform-origin: top left;
+                width: 800px;
+                height: 450px;
+                position: absolute;
+                top: 0;
+                left: 0;
+              "
+            >
+              <st-pv-slide
+                [att]="att()"
+                [idx]="i"
+                [lang]="lang()"
+              />
+            </div>
+          </div>
+          <span>{{ i + 1 }}</span>
+        </div>
+      }
+    </div>
+    <div
+      class="pv-slide-main"
+      #main
+    >
+      <div
+        class="pv-slide-fit"
+        [style.width.px]="800 * sc()"
+        [style.height.px]="450 * sc()"
+      >
+        <div
+          style="transform-origin: top left; position: absolute; top: 0; left: 0"
+          [style.transform]="'scale(' + sc() + ')'"
+        >
+          <st-pv-slide
+            [att]="att()"
+            [idx]="cur()"
+            [lang]="lang()"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
