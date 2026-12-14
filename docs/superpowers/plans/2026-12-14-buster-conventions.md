@@ -16,7 +16,7 @@
 - No behaviour or visual change. The app must look and act the same after every task.
 - Prettier config, copied verbatim: `semi: true`, `singleQuote: true`, `tabWidth: 2`, `useTabs: false`, `bracketSpacing: true`, `printWidth: 120`, `trailingComma: "all"`, `arrowParens: "always"`, `singleAttributePerLine: true`.
 - Use `type`, never `interface` (already done in commit 24080fe).
-- Each type in its own file in the owning feature's `types/` folder, or `shared/types/` if 2+ features use it. UPPER_SNAKE_CASE constants go in `consts/` folders.
+- Types go in the owning area's `types/` folder (`shared/types/` if 2+ features use them), **grouped by topic** into `<topic>.types.ts`. User decision 2026-12-15: not one file per type. UPPER_SNAKE_CASE constants go in `consts/` folders.
 - Direct imports only. No `index.ts` barrels.
 - File names: lowercase kebab-case. CSS classes: lowercase kebab-case, no IDs.
 - Private members get a `_` prefix. Signals get a `$` prefix, and private signals `_$`. Booleans get an `is` prefix.
@@ -91,7 +91,7 @@ src/mock-server/           (stays where it is, gets types/ consts/ the same way)
 - [ ] **Step 4:** Run `npx ng build`. Expected: green.
 - [ ] **Step 5:** Commit: `refactor: restructure into core, features and shared`.
 
-### Task 3: Types into types/ folders, one per file
+### Task 3: Types into types/ folders, grouped by topic
 
 **Files:** every `*.types.ts` created in commit 24080fe is split up and deleted. Each `export type X` goes into `<owner>/types/<kebab-of-X>.type.ts`, where the owner is the feature, `core`, `shared` or `mock-server` according to the 2+-features rule. Types in `core/models/` become `core/types/`.
 

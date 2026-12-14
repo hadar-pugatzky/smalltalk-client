@@ -24,10 +24,13 @@ import { SecInfoComponent } from '@shared/atoms/sec-info/sec-info.component';
 import { SkelChatRowsComponent } from '@shared/molecules/skeletons/skeletons.component';
 import { InfSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 import { ChatRowComponent } from '@features/chats/molecules/chat-row/chat-row.component';
-import { SmartSumBarComponent, SmartSumPanelComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary.components';
+import {
+  SmartSumBarComponent,
+  SmartSumPanelComponent,
+} from '@features/smart-summary/organisms/smart-summary/smart-summary.components';
 import { CxResultListComponent } from './cx-result-list.component';
 import { NgTemplateOutlet } from '@angular/common';
-import { Chat } from '@core/models/corpus.types';
+import { Chat } from '@core/types/corpus.types';
 import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
 
 /** Organism · the chats column: chats of the picked user, list search (chats → users → messages), sender drill-down, smart summary. */

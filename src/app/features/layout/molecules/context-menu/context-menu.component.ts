@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { MenuItem } from '@core/services/context-menu.types';
+import { MenuItem } from '@core/types/ui.types';
 
 /** Molecule · right-click menu, clamped to the viewport. */
 @Component({

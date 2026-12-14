@@ -17,8 +17,8 @@ import { lazyLoading, range } from '@core/ui-state/skeleton-clock.util';
 import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
-import { Chat } from '@core/models/corpus.types';
-import { ReadRow } from './read-ticks.types';
+import { Chat } from '@core/types/corpus.types';
+import { ReadRow } from '@shared/types/read-ticks.types';
 import { SEEN_MS } from './read-ticks.consts';
 
 /** Atom · single / double tick glyph */

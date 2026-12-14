@@ -4,7 +4,7 @@ import { ATT_BY, LIST_FACETS, fmtD, periodActive, presetPeriod } from '@core/dom
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
-import { Facet, FacetCtx } from '@core/domain/facets.types';
+import { Facet, FacetCtx } from '@core/types/facets.types';
 
 const setPeriod = (store: AppStore, ctx: FacetCtx, patch: any) =>
   store.dispatch({ type: 'SET_CXPERIOD', period: { ...ctx.per, ...patch } });

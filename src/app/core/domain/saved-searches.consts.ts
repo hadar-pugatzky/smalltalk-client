@@ -1,4 +1,4 @@
-import { Alert } from './saved-searches.types';
+import { Alert } from '../types/saved-searches.types';
 
 export const CHANNELS: Record<string, { label: string; icon: string }> = {
   app: { label: 'במערכת', icon: 'bell' },

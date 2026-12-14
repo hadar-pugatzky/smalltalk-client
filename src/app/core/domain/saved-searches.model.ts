@@ -1,7 +1,7 @@
 import { Reads } from './read-receipts.util';
 import { newCond, newGroup } from './query.engine';
-import { QCond, QGroup, QNode } from './query.types';
-import { SavedSearch } from './saved-searches.types';
+import { QCond, QGroup, QNode } from '../types/query.types';
+import { SavedSearch } from '../types/saved-searches.types';
 
 /* ============================================================
    Saved searches (mine + team-shared), alerts and alert triggers — seed data.

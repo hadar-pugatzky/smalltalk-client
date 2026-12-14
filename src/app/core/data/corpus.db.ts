@@ -1,5 +1,4 @@
-import { AppSource, Chat, CorpusDto, DateRange, Message, TzSetting } from '../models/corpus.types';
-import { Db } from './corpus.types';
+import { AppSource, Chat, CorpusDto, DateRange, Message, TzSetting, Db } from '../types/corpus.types';
 
 export const D: Db = {
   apps: [],

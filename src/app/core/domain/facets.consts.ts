@@ -1,4 +1,4 @@
-import { AttKind } from './facets.types';
+import { AttKind } from '../types/facets.types';
 
 export const WD: Record<string, number> = {
   'יום ראשון': 0,

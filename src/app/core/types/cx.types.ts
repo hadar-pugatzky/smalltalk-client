@@ -1,6 +1,6 @@
-import { MatchRec, RanQuery } from '../domain/query.types';
-import { CxFilters, CxModes } from '../domain/facets.types';
-import { Chat } from '../models/corpus.types';
+import { MatchRec, RanQuery } from './query.types';
+import { CxFilters, CxModes } from './facets.types';
+import { Chat } from './corpus.types';
 
 export type CxStage1Req = {
   ran: RanQuery;
@@ -39,4 +39,16 @@ export type CxApi = {
     chatId: string;
     signal?: AbortSignal;
   }): Promise<MatchRec[]>;
+};
+
+export type CxStagedState = {
+  phase: 's1' | 'ready' | 'error' | 'cancelled';
+  items: { chatId: string; n: number }[];
+  rows: Record<string, CxRow>;
+  next: number | null;
+  more: boolean;
+  total?: number;
+  chats?: number;
+  before?: number;
+  stopped?: boolean;
 };

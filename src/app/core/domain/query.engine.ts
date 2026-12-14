@@ -1,6 +1,6 @@
 import { D, appHas } from '../data/corpus.db';
 import { Caps, capTokId, isCapTok } from './capsules.util';
-import { Chat, Message } from '../models/corpus.types';
+import { Chat, Message } from '../types/corpus.types';
 import { CAP_PREFIX } from './capsules.consts';
 import { FIELDS, KINDS, LANGS, NL_AND, NL_FIELDS, NL_NOT, NL_OR } from './query.consts';
 import {
@@ -15,7 +15,7 @@ import {
   QNode,
   Query,
   RanQuery,
-} from './query.types';
+} from '../types/query.types';
 
 let _qid = 0;
 export const qid = (p: string) => p + ++_qid;

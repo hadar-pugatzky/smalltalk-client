@@ -32,10 +32,10 @@ import { SkelMessagesComponent } from '@shared/molecules/skeletons/skeletons.com
 import { DeepLinkComponent } from '@features/conversation/molecules/deep-link/deep-link.component';
 import { SsNavPillComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary.components';
 import { MessageComponent } from './message.component';
-import { Chat } from '@core/models/corpus.types';
+import { Chat } from '@core/types/corpus.types';
 import { HIST_BATCH } from '@core/domain/history.consts';
 import { SK_MS } from '@core/ui-state/skeleton-clock.consts';
-import { Block } from './conversation.types';
+import { Block } from '@features/conversation/types/conversation.types';
 
 /** scroll a child to the centre of its scroller WITHOUT scrollIntoView */
 export function scrollToEl(

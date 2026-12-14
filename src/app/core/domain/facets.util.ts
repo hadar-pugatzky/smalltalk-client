@@ -1,8 +1,8 @@
 import { D } from '../data/corpus.db';
 import { hitTerms } from './query.engine';
-import { MatchRec } from './query.types';
+import { MatchRec } from '../types/query.types';
 import { ATT_KINDS, WD } from './facets.consts';
-import { AttKind, CxFilters, CxModes, Facet, FacetCounts, FacetCtx, FacetEntry, Period } from './facets.types';
+import { AttKind, CxFilters, CxModes, Facet, FacetCounts, FacetCtx, FacetEntry, Period } from '../types/facets.types';
 
 /* ============================================================
    Post-search facets — filter categories over complex-search results

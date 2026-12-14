@@ -16,8 +16,8 @@ import { capMarkParts } from '@core/domain/capsule-text.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 import { AtInfinite, AtVListComponent } from '../virtual-list/virtual-list.component';
-import { Capsule } from '@core/domain/capsules.types';
-import { AtInfView } from '../virtual-list/virtual-list.types';
+import { Capsule } from '@core/types/capsules.types';
+import { AtInfView } from '@shared/types/virtual-list.types';
 
 /** async capsule-name search (cached) — prototype useCapSearch */
 export class CapSearch {

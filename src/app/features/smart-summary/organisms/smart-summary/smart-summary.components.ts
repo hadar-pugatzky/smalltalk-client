@@ -12,7 +12,7 @@ import {
 import { ssBuild, ssNavOf, ssSpan } from '@core/domain/smart-summary.util';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { Chat } from '@core/models/corpus.types';
+import { Chat } from '@core/types/corpus.types';
 
 /** Organism part · one chat's digest (sentences link to their source messages) */
 @Component({

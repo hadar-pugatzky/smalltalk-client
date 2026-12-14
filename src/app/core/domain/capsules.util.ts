@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Capsule } from './capsules.types';
+import { Capsule } from '../types/capsules.types';
 import { CAP_PREFIX } from './capsules.consts';
 
 /**

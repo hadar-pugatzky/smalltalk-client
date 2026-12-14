@@ -1,5 +1,5 @@
 import { MM_ATT } from './list-search.consts';
-import { MmSource } from './list-search.types';
+import { MmSource } from '../types/query.types';
 
 function mmWin(p: any, unit: string, q: string) {
   const t = p.text,

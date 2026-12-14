@@ -4,11 +4,13 @@ import { D } from '@core/data/corpus.db';
 import { isCapTok } from '@core/domain/capsules.util';
 import { newCond, newGroup } from '@core/domain/query.engine';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { ValuePickerComponent, WordChipsComponent } from '@features/search/molecules/query-inputs/query-inputs.components';
+import {
+  ValuePickerComponent,
+  WordChipsComponent,
+} from '@features/search/molecules/query-inputs/query-inputs.components';
 import { FIELDS, KINDS, LANGS, OPS, OP_TONE } from '@core/domain/query.consts';
-import { QCond, QGroup } from '@core/domain/query.types';
-import { PickOpt } from '@features/search/molecules/query-inputs/query-inputs.types';
-import { TreeOp } from './query-builder.types';
+import { QCond, QGroup } from '@core/types/query.types';
+import { PickOpt, TreeOp } from '@features/search/types/query-builder.types';
 
 /** Molecule · one condition row of the query builder */
 @Component({

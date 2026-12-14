@@ -1,8 +1,7 @@
 import { signal } from '@angular/core';
 import { isAbort } from './cx.api';
-import { CxApi } from './cx.types';
-import { MatchRec, RanQuery } from '../domain/query.types';
-import { CxStagedState } from './cx-staged.types';
+import { CxApi, CxStagedState } from '../types/cx.types';
+import { MatchRec, RanQuery } from '../types/query.types';
 
 /** keeps loaded pages across remounts (opening a chat must not re-search) */
 const snaps = new WeakMap<RanQuery, Map<string, CxStagedState>>();

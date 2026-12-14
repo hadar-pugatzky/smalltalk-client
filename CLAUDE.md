@@ -24,14 +24,14 @@ src/app/
 ├── core/           # Singleton services, state, api, domain logic, app-wide utilities
 │   ├── services/       # App-wide services (engines/ = legacy keyboard + tour layer)
 │   ├── routes/         # View components for pages
-│   ├── types/          # Core types (each type in its own file)
+│   ├── types/          # Core types, grouped by topic (<topic>.types.ts)
 │   └── consts/         # Core constants
 ├── features/       # Each feature owns its own atomic design layers
 │   └── <feature>/
 │       ├── atoms/          # Feature-specific basic UI elements
 │       ├── molecules/      # Feature-specific combinations of atoms
 │       ├── organisms/      # Business logic components
-│       ├── types/          # Feature-specific types (each type in its own file)
+│       ├── types/          # Feature-specific types, grouped by topic
 │       ├── consts/         # Feature-specific constants
 │       └── mapping/        # Feature-specific translation maps (*.label-map.ts)
 ├── shared/         # Only truly cross-feature items (used by 2+ features)
@@ -52,7 +52,7 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
 - **Direct imports**: always import from the specific file path — no `index.ts` barrels
 - No spec/test files (`.spec.ts`)
 - Prettier: `semi: true`, `arrowParens: always`, `useTabs: false`, `bracketSpacing: true`, `printWidth: 120`, `singleQuote: true`, `trailingComma: "all"`, `tabWidth: 2`, `singleAttributePerLine: true`
-- Each type in its own file in the owning feature's `types/` (or `shared/types/` if used by 2+ features); file name `<kebab-name>.type.ts`
+- Types live in the owning area's `types/` folder (or `shared/types/` if used by 2+ features). Related types share one `<topic>.types.ts` file (e.g. `corpus.types.ts`); don't make one file per type
 - Use `type`, never `interface`
 - **Every component has 3 separate files**: `.ts`, `.html`, `.scss` (even if empty)
 - **No inline templates/styles**: always use `templateUrl` and `styleUrl`

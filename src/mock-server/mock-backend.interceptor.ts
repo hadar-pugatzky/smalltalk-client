@@ -3,7 +3,7 @@ import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { buildCorpus } from './corpus/corpus.builder';
 import { capsulesSearch } from './capsules.db';
-import { Handler } from './mock-backend.types';
+import { Handler } from './types/mock-backend.types';
 
 /**
  * Mock backend. Every request to `/api/*` is answered in-process with

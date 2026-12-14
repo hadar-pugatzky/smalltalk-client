@@ -15,8 +15,8 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { Infinite, InfSentinelComponent } from '@shared/molecules/infinite/infinite-scroll.component';
 import { BracketGroupComponent } from '@features/search/organisms/query-builder/bracket-builder.components';
-import { QGroup, Query } from '@core/domain/query.types';
-import { TreeOp } from '@features/search/organisms/query-builder/query-builder.types';
+import { QGroup, Query } from '@core/types/query.types';
+import { TreeOp } from '@features/search/types/query-builder.types';
 
 function cxwAnchor() {
   const g = document.querySelector('.gs-inline');

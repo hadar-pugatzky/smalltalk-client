@@ -6,7 +6,7 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { InfSentinelComponent, Infinite } from '../infinite/infinite-scroll.component';
-import { AppSource } from '@core/models/corpus.types';
+import { AppSource } from '@core/types/corpus.types';
 
 /** Molecule · multi-select app scope dropdown */
 @Component({

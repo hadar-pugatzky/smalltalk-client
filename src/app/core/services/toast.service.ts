@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Toast, ToastAction } from './toast.types';
+import { Toast, ToastAction } from '../types/ui.types';
 
 /** Bottom toasts (with an optional undo-style action), as in the prototype. */
 @Injectable({ providedIn: 'root' })

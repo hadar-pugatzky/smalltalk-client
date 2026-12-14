@@ -39,7 +39,7 @@ import {
 import { DetailsSlotComponent } from '@features/layout/organisms/details-slot/details-slot.component';
 import { ProfilePageComponent } from '@core/routes/profile/profile.components';
 import { QueuesPageComponent } from '@core/routes/queues/queues-page.component';
-import { MenuItem } from '@core/services/context-menu.types';
+import { MenuItem } from '@core/types/ui.types';
 
 /** Template · application shell (nav drawer · top bar · panes · conversation · overlays) */
 @Component({

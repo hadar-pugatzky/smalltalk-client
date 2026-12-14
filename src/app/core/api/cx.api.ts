@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { CxApi } from './cx.types';
+import { CxApi } from '../types/cx.types';
 
 /**
  * 3-stage complex search API.

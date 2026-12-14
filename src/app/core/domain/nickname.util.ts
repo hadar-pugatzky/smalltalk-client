@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { D, readLS, writeLS } from '../data/corpus.db';
-import { Chat, Person } from '../models/corpus.types';
-import { NickRecord } from './nickname.types';
+import { Chat, Person } from '../types/corpus.types';
+import { NickRecord } from '../types/nickname.types';
 import { DAY, GROUP, LS, LSS, ME } from './nickname.consts';
 
 /**

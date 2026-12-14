@@ -8,7 +8,7 @@ import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
-import { Chat } from '@core/models/corpus.types';
+import { Chat } from '@core/types/corpus.types';
 import { ST_REQ_ICON } from '@shared/molecules/attachment/attachment.consts';
 import { STF } from './details-pane.consts';
 

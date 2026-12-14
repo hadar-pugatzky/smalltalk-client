@@ -36,7 +36,7 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { docPage, slideModel } from './doc-pages.util';
 import { Playback } from './playback.state';
 import { ST_REQ_ICON } from '@shared/molecules/attachment/attachment.consts';
-import { DocPage } from './doc-pages.types';
+import { DocPage } from '@features/details/types/doc-pages.types';
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 

@@ -1,4 +1,4 @@
-import { Queue } from './queues.types';
+import { Queue } from '../types/saved-searches.types';
 
 export const Q_COLORS = ['#2a9d8f', '#d58a3a', '#a35bd5', '#5b7bd5', '#8a8f3a', '#c75b8a', '#3a8fb5'];
 

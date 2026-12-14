@@ -22,7 +22,7 @@ import { PersonNameComponent } from '@shared/molecules/person-name/person-name.c
 import { ReadTicksComponent } from '@shared/molecules/read-ticks/read-ticks.component';
 import { AttachmentComponent } from '@shared/molecules/attachment/attachment.components';
 import { MsgExtrasComponent } from '@features/conversation/molecules/msg-extras/msg-extras.component';
-import { Chat } from '@core/models/corpus.types';
+import { Chat } from '@core/types/corpus.types';
 import { CAP_KINDS } from './message.consts';
 
 /** Organism part · one message bubble: sender, quote, text / translation, attachments, transcript, in-file matches, ticks */

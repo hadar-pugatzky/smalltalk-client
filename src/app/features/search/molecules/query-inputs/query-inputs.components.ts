@@ -15,8 +15,8 @@ import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { CapChipComponent, CapSearch, CapSuggestComponent } from '@shared/molecules/capsules/capsules.components';
 import { CAP_PREFIX } from '@core/domain/capsules.consts';
-import { Capsule } from '@core/domain/capsules.types';
-import { PickOpt } from './query-inputs.types';
+import { Capsule } from '@core/types/capsules.types';
+import { PickOpt } from '@features/search/types/query-builder.types';
 
 /** Molecule · chip input for word lists ("#" opens the capsule picker) */
 @Component({

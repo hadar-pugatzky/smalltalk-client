@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TZ } from '../data/corpus.db';
-import { Chat } from '../models/corpus.types';
-import { Analyst, ReadState } from './read-receipts.types';
+import { Chat } from '../types/corpus.types';
+import { Analyst, ReadState } from '../types/read-receipts.types';
 import { ANALYSTS, AVC } from './read-receipts.consts';
 
 /**

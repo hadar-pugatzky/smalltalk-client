@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { AtInfView } from './virtual-list.types';
+import { AtInfView } from '@shared/types/virtual-list.types';
 
 /**
  * Fake-latency paged list for @-mention / #capsule menus (prototype: useAtInfinite).

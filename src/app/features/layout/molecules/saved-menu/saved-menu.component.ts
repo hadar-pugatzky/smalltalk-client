@@ -16,7 +16,7 @@ import { TEAM_SEARCHES } from '@core/domain/saved-searches.model';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
-import { SavedSearch } from '@core/domain/saved-searches.types';
+import { SavedSearch } from '@core/types/saved-searches.types';
 import { SV_PAGE, SV_RH } from './saved-menu.consts';
 
 /** Molecule · saved-searches quick menu (mine / team), virtualized with paged loading */

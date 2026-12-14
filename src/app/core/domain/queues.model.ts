@@ -1,6 +1,6 @@
 import { D, TZ } from '../data/corpus.db';
 import { Reads } from './read-receipts.util';
-import { Queue, QueueItem, QueueStateLike, SeenRec } from './queues.types';
+import { Queue, QueueItem, QueueStateLike, SeenRec } from '../types/saved-searches.types';
 
 /**
  * Queues (תורים): a queue sits on a saved search; the server pushes matching

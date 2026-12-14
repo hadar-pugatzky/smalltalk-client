@@ -5,10 +5,10 @@ import { defaultQuery, readQueryHash, runQuery, textQuery, writeQueryHash } from
 import { STQ } from '../domain/queues.model';
 import { SEED_SEARCHES } from '../domain/saved-searches.model';
 import { ToastService } from '../services/toast.service';
-import { Chat, Notification, TzSetting } from '../models/corpus.types';
+import { Chat, Notification, TzSetting } from '../types/corpus.types';
 import { Q_COLORS, SEED_QUEUES } from '../domain/queues.consts';
 import { SEED_ALERTS } from '../domain/saved-searches.consts';
-import { Action, AppState, PaneWidths } from './app.types';
+import { Action, AppState, PaneWidths } from '../types/app.types';
 import { CLOSED_CHAT, FR_VARIANT } from './app.consts';
 
 /**

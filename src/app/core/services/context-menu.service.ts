@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { ContextMenuState } from './context-menu.types';
+import { ContextMenuState } from '../types/ui.types';
 
 /** One global right-click menu (rendered by <st-context-menu> in the shell). */
 @Injectable({ providedIn: 'root' })

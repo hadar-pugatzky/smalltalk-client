@@ -1,4 +1,4 @@
-import { CapsuleDto } from './capsules.types';
+import { CapsuleDto } from './types/capsules.types';
 import { PFX } from './capsules.consts';
 
 /* ============================================================

@@ -6,7 +6,7 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@shared/atoms/highlight/highlight.component';
 import { NickTagComponent } from '@shared/molecules/nick-tag/nick-tag.component';
 import { ChatReadTicksComponent } from '@shared/molecules/read-ticks/read-ticks.component';
-import { Chat } from '@core/models/corpus.types';
+import { Chat } from '@core/types/corpus.types';
 
 /** Molecule · one chat in the chat list (pin, read ticks, smart-summary toggle) */
 @Component({

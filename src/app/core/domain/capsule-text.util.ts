@@ -1,6 +1,6 @@
 import { Caps } from './capsules.util';
 import { stPersonByTok } from './query.engine';
-import { TokCtx } from './capsule-text.types';
+import { TokCtx } from '../types/capsules.types';
 
 function ctxAt(text: string, caret: number, ch: '#' | '@'): TokCtx | null {
   const before = (text || '').slice(0, caret);

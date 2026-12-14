@@ -1,7 +1,7 @@
 import { D } from '../data/corpus.db';
-import { Chat } from '../models/corpus.types';
+import { Chat } from '../types/corpus.types';
 import { ATT_L, SS_AUTH } from './smart-summary.consts';
-import { SsSummary } from './smart-summary.types';
+import { SsSummary } from '../types/smart-summary.types';
 
 /* smart summary: per-chat digest sentences, each grounded in source messages */
 export const ssSpan = (n: number) => (n === 1 ? 'היממה האחרונה' : n === 2 ? 'היומיים האחרונים' : n + ' הימים האחרונים');

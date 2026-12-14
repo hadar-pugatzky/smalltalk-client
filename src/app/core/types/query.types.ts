@@ -1,4 +1,4 @@
-import { Chat, ChatDay, Message } from '../models/corpus.types';
+import { Chat, ChatDay, Message } from './corpus.types';
 
 export type QCond = {
   id: string;
@@ -64,3 +64,5 @@ export type NlParse = {
 };
 
 export type ChatGroup = { chat: Chat; rows: MatchRec[]; n: number; first: MatchRec; last: MatchRec };
+
+export type MmSource = { text: string; icon?: string; label?: string; kind?: boolean };

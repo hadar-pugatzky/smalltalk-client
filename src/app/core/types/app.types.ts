@@ -1,8 +1,7 @@
-import { DateRange, TzSetting } from '../models/corpus.types';
-import { Alert, SavedSearch } from '../domain/saved-searches.types';
-import { Queue, SeenRec } from '../domain/queues.types';
-import { Query, RanQuery } from '../domain/query.types';
-import { CxFilters, CxModes } from '../domain/facets.types';
+import { DateRange, TzSetting } from './corpus.types';
+import { Alert, SavedSearch, Queue, SeenRec } from './saved-searches.types';
+import { Query, RanQuery } from './query.types';
+import { CxFilters, CxModes } from './facets.types';
 
 export type Page = 'chats' | 'profile' | 'alerts' | 'queues';
 

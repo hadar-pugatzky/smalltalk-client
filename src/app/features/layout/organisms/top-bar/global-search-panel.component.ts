@@ -19,8 +19,8 @@ import { CapChipComponent, CapTagsComponent } from '@shared/molecules/capsules/c
 import { SkelGsRowsComponent } from '@shared/molecules/skeletons/skeletons.component';
 import { InfSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 import { KINDS, NL_FIELDS, NL_LABEL } from '@core/domain/query.consts';
-import { NlParse } from '@core/domain/query.types';
-import { GsResult } from './global-search-panel.types';
+import { NlParse } from '@core/types/query.types';
+import { GsResult } from '@features/layout/types/top-bar.types';
 import { FILE_IC, GS_SRC } from './global-search-panel.consts';
 
 /** Organism part · global-search results dropdown (natural-language readout + message hits) */

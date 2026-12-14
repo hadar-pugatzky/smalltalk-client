@@ -1,5 +1,5 @@
 import { D } from '../data/corpus.db';
-import { Chat, Message } from '../models/corpus.types';
+import { Chat, Message } from '../types/corpus.types';
 import { PV_INVOICE, PV_TXT, ST_FC, ST_FC_UNIT, ST_OCR, ST_STK } from './file-content.consts';
 
 /* ============================================================

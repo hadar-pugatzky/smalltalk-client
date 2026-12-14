@@ -1,6 +1,6 @@
 import { pvHash, pvPick, pvRand, pvT, pvTitle } from '@core/domain/file-content.util';
 import { PV_INVOICE } from '@core/domain/file-content.consts';
-import { DocBlock, DocPage, Slide } from './doc-pages.types';
+import { DocBlock, DocPage, Slide } from '@features/details/types/doc-pages.types';
 
 /**
  * Fake document page model (PDF / Word preview). Random draws are taken in the
