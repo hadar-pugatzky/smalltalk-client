@@ -1,0 +1,38 @@
+/* ng-zorro ⇄ Smalltalk: drive ant's CSS variables from the Smalltalk tokens,
+   so zorro widgets (tabs, switch, tooltip, popconfirm, select…) share the look. */
+:root {
+  --ant-primary-color: var(--c-accent);
+  --ant-primary-color-hover: var(--c-accent-2);
+  --ant-primary-color-active: var(--c-accent);
+  --ant-primary-color-outline: color-mix(in oklch, var(--c-accent-2) 22%, transparent);
+  --ant-primary-1: color-mix(in oklch, var(--c-accent-2) 10%, var(--c-surface));
+  --ant-primary-2: color-mix(in oklch, var(--c-accent-2) 20%, var(--c-surface));
+  --ant-primary-3: color-mix(in oklch, var(--c-accent-2) 35%, var(--c-surface));
+  --ant-primary-4: color-mix(in oklch, var(--c-accent-2) 55%, var(--c-surface));
+  --ant-primary-5: var(--c-accent-2);
+  --ant-primary-6: var(--c-accent);
+  --ant-primary-7: var(--c-accent);
+  --ant-primary-color-deprecated-l-20: color-mix(in oklch, var(--c-accent-2) 40%, #fff);
+  --ant-primary-color-deprecated-l-35: color-mix(in oklch, var(--c-accent-2) 25%, #fff);
+  --ant-primary-color-deprecated-t-20: color-mix(in oklch, var(--c-accent-2) 80%, #fff);
+  --ant-primary-color-deprecated-t-50: color-mix(in oklch, var(--c-accent-2) 50%, #fff);
+  --ant-primary-color-deprecated-f-12: color-mix(in oklch, var(--c-accent-2) 12%, transparent);
+  --ant-primary-color-deprecated-pure: var(--c-accent);
+  --ant-error-color: var(--c-danger);
+}
+
+/* zorro widgets inherit Smalltalk typography + surfaces */
+.ant-tabs, .ant-switch, .ant-select, .ant-input, .ant-tooltip-inner, .ant-popover-inner, .ant-dropdown-menu, .ant-empty, .ant-tag {
+  font-family: var(--font-ui);
+}
+.ant-tooltip-inner { background: var(--c-tooltip, #1f2c34); border-radius: 7px; font-size: 12px; min-height: 0; padding: 5px 9px; }
+.ant-tooltip-arrow-content { --antd-arrow-background-color: var(--c-tooltip, #1f2c34); }
+.ant-popover-inner { background: var(--c-menu); border: 1px solid var(--c-border); border-radius: 10px; }
+.ant-tabs { color: var(--c-text); }
+.ant-tabs-tab { font-weight: 600; color: var(--c-text-2); }
+.ant-tabs-ink-bar { background: var(--c-accent); }
+.ant-tabs-top > .ant-tabs-nav::before { border-color: var(--c-border); }
+.ant-input, .ant-input-affix-wrapper, .ant-select-selector { background: var(--c-surface) !important; color: var(--c-text); border-color: var(--c-border-2) !important; border-radius: 8px !important; }
+.ant-input::placeholder { color: var(--c-text-3); }
+.ant-tag { border-radius: 6px; }
+.ant-empty-description { color: var(--c-text-3); }

@@ -1,0 +1,92 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  /* WhatsApp brand greens (exact) */
+  --wa-green:        #25D366;
+  --wa-teal:         #128C7E;
+  --wa-teal-dark:    #075E54;
+  --wa-accent:       #00A884;  /* modern accent / FAB */
+  --wa-accent-dark:  #008069;
+  --wa-blue:         #53BDEB;   /* blue read-tick */
+  --wa-link:         #027EB5;
+
+  /* highlight (PRD: bright yellow search match) */
+  --hl: #FFE600;
+  --hl-text: #111B21;
+
+  /* fonts */
+  --font-ui: 'Assistant', 'Heebo', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* density (overridden by tweak) */
+  --row-h: 72px;
+  --msg-gap: 8px;
+  --bubble-pad: 8px 11px 9px;
+  --fs: 15px;
+
+  /* radii / look (overridden by look-direction tweak) */
+  --bubble-radius: 8px;
+  --bubble-shadow: 0 1px 0.5px rgba(11,20,26,0.13);
+  --bubble-border: none;
+}
+
+/* ---------- LIGHT (default) ---------- */
+:root, [data-theme="light"] {
+  --c-bg:          #d1d7db;  /* outer backdrop */
+  --c-surface:     #ffffff;  /* panels */
+  --c-surface-2:   #f0f2f5;  /* header bars / hover */
+  --c-surface-3:   #e9edef;  /* deeper hover / chips */
+  --c-chat-bg:     #efeae2;  /* conversation wallpaper base */
+  --c-bubble-in:   #ffffff;
+  --c-bubble-out:  #d9fdd3;
+  --c-text:        #111b21;
+  --c-text-2:      #667781;
+  --c-text-3:      #8696a0;
+  --c-border:      #e9edef;
+  --c-border-2:    #d1d7db;
+  --c-rail:        #ffffff;
+  --c-rail-icon:   #54656f;
+  --c-accent:      #008069;
+  --c-accent-2:    #00a884;
+  --c-link:        #027eb5;
+  --c-tick:        #53bdeb;
+  --c-online:      #25d366;
+  --c-unread:      #25d366;
+  --c-danger:      #ea4335;
+  --c-overlay:     rgba(11,20,26,0.55);
+  --c-menu:        #ffffff;
+  --c-menu-hover:  #f0f2f5;
+  --wallpaper-dot: rgba(17,27,33,0.04);
+}
+
+/* ---------- LOOK DIRECTIONS ---------- */
+[data-look="classic"] { --bubble-radius: 8px; --bubble-border: none;
+  --bubble-shadow: 0 1px 0.5px rgba(11,20,26,0.13); }
+[data-look="rounded"] { --bubble-radius: 18px; --bubble-border: none;
+  --bubble-shadow: 0 1px 2px rgba(11,20,26,0.10); }
+[data-look="flat"]    { --bubble-radius: 6px; --bubble-border: none;
+  --bubble-shadow: none; }
+[data-look="bordered"]{ --bubble-radius: 10px;
+  --bubble-border: 1px solid var(--c-border-2); --bubble-shadow: none; }
+
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-ui);
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-size: var(--fs);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input { font-family: inherit; }
+::selection { background: var(--hl); color: var(--hl-text); }
+
+/* scrollbars */
+@property --sbt{syntax:'<color>';inherits:true;initial-value:transparent}
+:where(*){scrollbar-width:thin;scrollbar-color:var(--sbt) transparent;transition:--sbt .35s ease}
+:where(*):hover,:where(*):focus-within{--sbt:var(--c-border-2)}
+.scroll { scrollbar-width: thin; scrollbar-color: var(--sbt) transparent; scrollbar-gutter: stable; }
+.scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll::-webkit-scrollbar-thumb { background: var(--c-border-2); border-radius: 3px; }
+.scroll::-webkit-scrollbar-track { background: transparent; }

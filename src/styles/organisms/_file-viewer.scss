@@ -1,0 +1,23 @@
+/* fullscreen file viewer */
+.viewer { position: fixed; inset: 0; z-index: 300; background: var(--c-overlay); display: flex; flex-direction: column; animation: fade .15s ease; backdrop-filter: blur(3px); }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.viewer-bar { height: 60px; flex: 0 0 60px; display: flex; align-items: center; gap: 14px; padding: 0 18px; color: #fff; }
+.viewer-bar .vmeta { flex: 1 1 auto; min-width: 0; }
+.viewer-bar .vname { font-weight: 600; font-size: 15px; }
+.viewer-bar .vsub { font-size: 12.5px; opacity: .7; }
+.viewer-bar .vbtn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.viewer-bar .vbtn:hover { background: rgba(255,255,255,0.14); }
+.viewer-stage { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 10px 70px 30px; position: relative; }
+.viewer-stage img, .viewer-stage video { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.viewer-stage .vph { width: min(70vw, 760px); aspect-ratio: 16/10; border-radius: 10px; display: grid; place-items: center; color: rgba(255,255,255,.5);
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.05), rgba(255,255,255,.05) 14px, rgba(255,255,255,.09) 14px, rgba(255,255,255,.09) 28px); }
+.viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.12); color: #fff; display: grid; place-items: center; }
+.viewer-nav:hover { background: rgba(255,255,255,0.22); }
+.viewer-nav.prev { inset-inline-end: 14px; }
+.viewer-nav.next { inset-inline-start: 14px; }
+.viewer-cap { position: absolute; inset-inline: 0; bottom: 0; padding: 30px 18px 14px; background: linear-gradient(transparent, rgba(0,0,0,0.7)); color: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+.viewer-strip { height: 76px; flex: 0 0 76px; display: flex; gap: 6px; padding: 8px 18px; overflow-x: auto; align-items: center; }
+.viewer-strip .vthumb { height: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden; cursor: pointer; opacity: .55; border: 2px solid transparent; flex: 0 0 auto; }
+.viewer-strip .vthumb.on { opacity: 1; border-color: #fff; }
+.viewer-strip .vthumb img { width: 100%; height: 100%; object-fit: cover; }
+.viewer-strip .vthumb .ph { width:100%;height:100%; background: rgba(255,255,255,.08); display:grid; place-items:center; color: rgba(255,255,255,.4); }

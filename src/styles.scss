@@ -1,0 +1,7 @@
+/* Smalltalk — global styles.
+   Order: fonts → Smalltalk tokens + component partials (original cascade) → ng-zorro bridge → queues page.
+   ng-zorro's variable build is loaded before this file (angular.json), so the bridge below re-skins it. */
+@use 'fonts';
+@use 'index';
+@use 'zorro-bridge';
+@use 'pages/queues';

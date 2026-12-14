@@ -1,0 +1,27 @@
+// Smalltalk component styles — split from the prototype stylesheet, imported in its original cascade order.
+// Class names are kept 1:1 (the keyboard + tour engines select by class).
+@use 'base/tokens';
+@use 'organisms/top-bar';
+@use 'organisms/chat-list';
+@use 'organisms/conversation';
+@use 'organisms/details-pane';
+@use 'molecules/dropdowns';
+@use 'organisms/file-viewer';
+@use 'molecules/toast';
+@use 'organisms/global-search';
+@use 'base/helpers';
+@use 'molecules/pin';
+@use 'molecules/multi-app';
+@use 'organisms/complex-search';
+@use 'organisms/cx-builder';
+@use 'pages/profile';
+@use 'organisms/subject-pane';
+@use 'atoms/skeleton';
+@use 'molecules/read-receipts';
+@use 'organisms/message-types';
+@use 'organisms/smart-summary';
+@use 'molecules/capsules';
+@use 'molecules/nicknames';
+@use 'organisms/keyboard';
+@use 'organisms/tour';
+@use 'pages/queues';
