@@ -19,26 +19,26 @@ import { readQueryHash, runQuery } from '@core/domain/query.engine';
 import { ContextMenuService } from '@core/services/context-menu.service';
 import { LegacyBridge } from '@core/services/legacy-bridge.service';
 import { AppStore, copyMsgDetails } from '@core/state/app.store';
-import { IconComponent } from '@ui/atoms/icon/icon.component';
-import { ContextMenuComponent } from '@ui/molecules/context-menu/context-menu.component';
-import { NickEditorComponent } from '@ui/molecules/nick-editor/nick-editor.component';
-import { ToastsComponent } from '@ui/molecules/toasts/toasts.component';
-import { NavDrawerComponent } from '@ui/organisms/nav-drawer/nav-drawer.component';
-import { TopBarComponent } from '@ui/organisms/top-bar/top-bar.component';
-import { SubjectListComponent } from '@ui/organisms/subject-list/subject-list.component';
-import { ChatListComponent } from '@ui/organisms/chat-list/chat-list.component';
-import { ConversationComponent } from '@ui/organisms/conversation/conversation.component';
-import { DetailsPaneComponent } from '@ui/organisms/details-pane/details-pane.component';
-import { FileViewerComponent } from '@ui/organisms/file-viewer/file-viewer.component';
-import { SearchWindowComponent } from '@ui/organisms/search-window/search-window.component';
+import { IconComponent } from '@shared/atoms/icon/icon.component';
+import { ContextMenuComponent } from '@features/layout/molecules/context-menu/context-menu.component';
+import { NickEditorComponent } from '@features/layout/molecules/nick-editor/nick-editor.component';
+import { ToastsComponent } from '@features/layout/molecules/toasts/toasts.component';
+import { NavDrawerComponent } from '@features/layout/organisms/nav-drawer/nav-drawer.component';
+import { TopBarComponent } from '@features/layout/organisms/top-bar/top-bar.component';
+import { SubjectListComponent } from '@features/chats/organisms/subject-list/subject-list.component';
+import { ChatListComponent } from '@features/chats/organisms/chat-list/chat-list.component';
+import { ConversationComponent } from '@features/conversation/organisms/conversation/conversation.component';
+import { DetailsPaneComponent } from '@features/details/organisms/details-pane/details-pane.component';
+import { FileViewerComponent } from '@features/details/organisms/file-viewer/file-viewer.component';
+import { SearchWindowComponent } from '@features/search/organisms/search-window/search-window.component';
 import {
   FacetSidebarComponent,
   PaneDividerComponent,
   PaneRailComponent,
-} from '@ui/organisms/facets/facet-sidebar.component';
-import { DetailsSlotComponent } from '@ui/templates/details-slot/details-slot.component';
-import { ProfilePageComponent } from '@ui/pages/profile/profile.components';
-import { QueuesPageComponent } from '@ui/pages/queues/queues-page.component';
+} from '@features/search/organisms/facets/facet-sidebar.component';
+import { DetailsSlotComponent } from '@features/layout/organisms/details-slot/details-slot.component';
+import { ProfilePageComponent } from '@core/routes/profile/profile.components';
+import { QueuesPageComponent } from '@core/routes/queues/queues-page.component';
 import { MenuItem } from '@core/services/context-menu.types';
 
 /** Template · application shell (nav drawer · top bar · panes · conversation · overlays) */

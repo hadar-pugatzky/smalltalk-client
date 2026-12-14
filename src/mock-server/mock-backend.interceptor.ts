@@ -1,7 +1,7 @@
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { buildCorpus } from './corpus';
+import { buildCorpus } from './corpus/corpus.builder';
 import { capsulesSearch } from './capsules.db';
 import { Handler } from './mock-backend.types';
 
