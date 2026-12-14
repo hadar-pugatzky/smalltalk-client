@@ -1,5 +1,5 @@
 export type FileKind =
-  | 'image' | 'video' | 'gif' | 'pdf' | 'audio' | 'doc' | 'xls' | 'csv' | 'ppt' | 'txt' | 'zip' | 'music';
+  'image' | 'video' | 'gif' | 'pdf' | 'audio' | 'doc' | 'xls' | 'csv' | 'ppt' | 'txt' | 'zip' | 'music';
 
 export type FileState = 'present' | 'requestable' | 'unavailable';
 
@@ -129,11 +129,11 @@ export type Notification = {
   targetMsg: string | null;
 };
 
-export type Zone = { id: string; label: string; city: string; utc: number; };
+export type Zone = { id: string; label: string; city: string; utc: number };
 
-export type DateRange = { from: string | null; to: string | null; preset?: string; };
+export type DateRange = { from: string | null; to: string | null; preset?: string };
 
-export type TzSetting = { mode: 'zone' | 'utc'; zone?: string; offset: number; };
+export type TzSetting = { mode: 'zone' | 'utc'; zone?: string; offset: number };
 
 export type CorpusDto = {
   apps: AppSource[];

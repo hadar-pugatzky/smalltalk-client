@@ -11,9 +11,14 @@ export class OutsideDirective implements OnInit, OnDestroy {
   private h = (e: MouseEvent) => {
     const t = e.target as Node;
     if (this.el.nativeElement.contains(t)) return;
-    if (this.outsideIgnore().some(x => x && x.contains(t))) return;
+    if (this.outsideIgnore().some((x) => x && x.contains(t))) return;
     this.stOutside.emit(e);
   };
-  ngOnInit(): void { this.t = setTimeout(() => window.addEventListener('mousedown', this.h), 0); }
-  ngOnDestroy(): void { clearTimeout(this.t); window.removeEventListener('mousedown', this.h); }
+  ngOnInit(): void {
+    this.t = setTimeout(() => window.addEventListener('mousedown', this.h), 0);
+  }
+  ngOnDestroy(): void {
+    clearTimeout(this.t);
+    window.removeEventListener('mousedown', this.h);
+  }
 }

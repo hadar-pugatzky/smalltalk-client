@@ -15,10 +15,7 @@ export class CorpusService {
   private store = inject(AppStore);
 
   async boot(): Promise<void> {
-    const [dto] = await Promise.all([
-      firstValueFrom(this.http.get<CorpusDto>('/api/bootstrap')),
-      Caps.init(this.http),
-    ]);
+    const [dto] = await Promise.all([firstValueFrom(this.http.get<CorpusDto>('/api/bootstrap')), Caps.init(this.http)]);
     hydrateCorpus(dto);
     Nick.init();
     enrichCorpus();

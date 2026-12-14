@@ -9,7 +9,21 @@ import { MultiHighlightComponent } from './multi-highlight.component';
   imports: [HighlightComponent, MultiHighlightComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host{display:contents}'],
-  template: `@if (search()) {<st-hl [text]="text()" [query]="search()" [current]="current()" [base]="base()" />} @else if (terms()?.length) {<st-mhl [text]="text()" [terms]="terms()" />} @else {{{ text() }}}`,
+  template: `@if (search()) {
+      <st-hl
+        [text]="text()"
+        [query]="search()"
+        [current]="current()"
+        [base]="base()"
+      />
+    } @else if (terms()?.length) {
+      <st-mhl
+        [text]="text()"
+        [terms]="terms()"
+      />
+    } @else {
+      {{ text() }}
+    }`,
 })
 export class HlOrComponent {
   readonly text = input('');

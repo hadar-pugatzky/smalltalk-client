@@ -16,9 +16,13 @@ export const atCtxAt = (text: string, caret: number) => ctxAt(text, caret, '@');
 
 /** ranges of confirmed capsule / person tokens — treated as atomic in text inputs */
 export function capRanges(text: string): { s: number; e: number }[] {
-  const out: { s: number; e: number }[] = [], re = /(^|\s)([#@][^\s#@]+)/g; let m: RegExpExecArray | null;
+  const out: { s: number; e: number }[] = [],
+    re = /(^|\s)([#@][^\s#@]+)/g;
+  let m: RegExpExecArray | null;
   while ((m = re.exec(text || ''))) {
-    const s = m.index + m[1].length, e = s + m[2].length, t = m[2].slice(1);
+    const s = m.index + m[1].length,
+      e = s + m[2].length,
+      t = m[2].slice(1);
     if (m[2][0] === '#' ? Caps.byName(t.replace(/_/g, ' ')) : stPersonByTok(t)) out.push({ s, e });
   }
   return out;
@@ -27,7 +31,10 @@ export function capRanges(text: string): { s: number; e: number }[] {
 export function capSnapSel(text: string, a: number, b: number, prev: number): [number, number] {
   for (const r of capRanges(text)) {
     if (a === b) {
-      if (a > r.s && a < r.e) { const p = prev <= r.s ? r.e : prev >= r.e ? r.s : (a - r.s < r.e - a ? r.s : r.e); a = b = p; }
+      if (a > r.s && a < r.e) {
+        const p = prev <= r.s ? r.e : prev >= r.e ? r.s : a - r.s < r.e - a ? r.s : r.e;
+        a = b = p;
+      }
     } else {
       if (a > r.s && a < r.e) a = r.s;
       if (b > r.s && b < r.e) b = r.e;
@@ -37,16 +44,23 @@ export function capSnapSel(text: string, a: number, b: number, prev: number): [n
 }
 /** an edit that touches part of a token removes the whole token; typing inside one is ignored */
 export function capGuardEdit(prev: string, next: string): { v: string; caret?: number } {
-  const rs = capRanges(prev); if (!rs.length || prev === next) return { v: next };
-  let p = 0; const mx = Math.min(prev.length, next.length);
+  const rs = capRanges(prev);
+  if (!rs.length || prev === next) return { v: next };
+  let p = 0;
+  const mx = Math.min(prev.length, next.length);
   while (p < mx && prev[p] === next[p]) p++;
-  let sf = 0; while (sf < mx - p && prev[prev.length - 1 - sf] === next[next.length - 1 - sf]) sf++;
-  let a = p, b = prev.length - sf; const ins = next.slice(p, next.length - sf);
+  let sf = 0;
+  while (sf < mx - p && prev[prev.length - 1 - sf] === next[next.length - 1 - sf]) sf++;
+  let a = p,
+    b = prev.length - sf;
+  const ins = next.slice(p, next.length - sf);
   let hit = false;
   for (const r of rs) {
-    if (a === b ? (a > r.s && a < r.e) : (a < r.e && b > r.s && (a > r.s || b < r.e))) {
+    if (a === b ? a > r.s && a < r.e : a < r.e && b > r.s && (a > r.s || b < r.e)) {
       if (a === b) return { v: prev, caret: r.e };
-      hit = true; a = Math.min(a, r.s); b = Math.max(b, r.e);
+      hit = true;
+      a = Math.min(a, r.s);
+      b = Math.max(b, r.e);
     }
   }
   if (!hit) return { v: next };

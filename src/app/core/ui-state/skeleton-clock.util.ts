@@ -7,7 +7,9 @@ import { DONE, MARKS, PEND, SIGS, SK_MS } from './skeleton-clock.consts';
  * and the readers below read `tick`, so templates / computeds re-evaluate when a phase ends.
  */
 const tick = signal(0);
-const bumpAt = (ms: number) => { if (ms > 0) setTimeout(() => tick.update(v => v + 1), ms + 30); };
+const bumpAt = (ms: number) => {
+  if (ms > 0) setTimeout(() => tick.update((v) => v + 1), ms + 30);
+};
 
 function timer(key: string, ms: number): boolean {
   tick();
@@ -17,7 +19,11 @@ function timer(key: string, ms: number): boolean {
 
 /** owner: restarts the phase whenever `sig` changes identity (remounting with unchanged data does not replay it) */
 export function skelOwner(key: string, sig: any, ms = 700): boolean {
-  if (!(key in SIGS) || !Object.is(SIGS[key], sig)) { SIGS[key] = sig; MARKS[key] = Date.now(); bumpAt(ms); }
+  if (!(key in SIGS) || !Object.is(SIGS[key], sig)) {
+    SIGS[key] = sig;
+    MARKS[key] = Date.now();
+    bumpAt(ms);
+  }
   return timer(key, ms);
 }
 /** follower: reads the phase without starting one */
@@ -27,8 +33,15 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
   if (DONE[key]) return false;
   if (on && !PEND[key]) {
     PEND[key] = 1;
-    let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0;
-    setTimeout(() => { DONE[key] = 1; tick.update(v => v + 1); }, min + Math.abs(h) % spread);
+    let h = 0;
+    for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0;
+    setTimeout(
+      () => {
+        DONE[key] = 1;
+        tick.update((v) => v + 1);
+      },
+      min + (Math.abs(h) % spread),
+    );
   }
   return true;
 }
@@ -37,13 +50,22 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
  *  Call in an injection context. */
 export function searchSkel(term: () => string, ms = SK_MS.q): Signal<boolean> {
   const on = signal(false);
-  let first = true, h: any = 0, last: string | null = null;
+  let first = true,
+    h: any = 0,
+    last: string | null = null;
   effect(() => {
     const t = (term() || '').trim();
-    if (t === last) return; last = t;
+    if (t === last) return;
+    last = t;
     clearTimeout(h);
-    if (first) { first = false; if (!t) return; }
-    if (!t) { on.set(false); return; }
+    if (first) {
+      first = false;
+      if (!t) return;
+    }
+    if (!t) {
+      on.set(false);
+      return;
+    }
     on.set(true);
     h = setTimeout(() => on.set(false), ms);
   });

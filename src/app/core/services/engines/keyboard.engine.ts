@@ -6,409 +6,1122 @@ import { KBD_SPEC } from './keyboard.consts';
 (window as any).KBD_SPEC = KBD_SPEC;
 let started = false;
 export function startKeyboard(): void {
-  if (started) return; started = true;
-const SPEC = window.KBD_SPEC || [];
-const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
-const vis = el => !!(el && el.isConnected && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
-const isField = t => !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const disp = a => window.STDispatch && window.STDispatch(a);
-const st = () => window.STState || {};
-const D = () => window.STData;
-const toast = (t, i) => disp({ type: 'TOAST', text: t, icon: i || 'info' });
-const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
-const after = (f, ms) => setTimeout(f, ms || 90);
+  if (started) return;
+  started = true;
+  const SPEC = window.KBD_SPEC || [];
+  const $ = (s, r) => (r || document).querySelector(s),
+    $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const vis = (el) =>
+    !!(el && el.isConnected && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  const isField = (t) =>
+    !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const disp = (a) => window.STDispatch && window.STDispatch(a);
+  const st = () => window.STState || {};
+  const D = () => window.STData;
+  const toast = (t, i) => disp({ type: 'TOAST', text: t, icon: i || 'info' });
+  const stop = (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const after = (f, ms) => setTimeout(f, ms || 90);
 
-const GEN = 'button:not([disabled]),[role="button"],input:not([type="hidden"]):not([disabled]),select,textarea,a,.dd-app-item,[tabindex="0"]';
-const gen = r => { const l = $$(GEN, r).filter(vis), s = new Set(l); return l.filter(el => { for (let p = el.parentElement; p && p !== r; p = p.parentElement) if (s.has(p)) return false; return true; }); };
-const firstOn = (l, cls) => Math.max(0, l.findIndex(el => el.classList.contains(cls)));
+  const GEN =
+    'button:not([disabled]),[role="button"],input:not([type="hidden"]):not([disabled]),select,textarea,a,.dd-app-item,[tabindex="0"]';
+  const gen = (r) => {
+    const l = $$(GEN, r).filter(vis),
+      s = new Set(l);
+    return l.filter((el) => {
+      for (let p = el.parentElement; p && p !== r; p = p.parentElement) if (s.has(p)) return false;
+      return true;
+    });
+  };
+  const firstOn = (l, cls) =>
+    Math.max(
+      0,
+      l.findIndex((el) => el.classList.contains(cls)),
+    );
 
-const ZONES = [
-  { id: 'nav', label: 'ניווט', root: () => $('.navdrawer'), items: r => $$('.nd-item, .nd-sub', r), def: l => firstOn(l, 'on') },
-  { id: 'top', label: 'סרגל עליון', axis: 'x', real: true, root: () => $('.topbar'),
-    items: r => $$(':scope > .app-pick, :scope > .date-range, .gsearch input, .gs-inline .gsb, :scope > .icon-btn, :scope > button', r).filter(vis),
-    def: l => Math.max(0, l.findIndex(el => el.tagName === 'INPUT')) },
-  { id: 'usr', label: 'משתמשים', root: () => $('.pane-list.su'), items: r => $$('.su-p', r), def: l => firstOn(l, 'on'), search: r => $('.su-srch input', r) },
-  { id: 'chat', label: 'צ׳אטים', root: () => $$('.fr-zone .pane-list:not(.su)').find(vis), items: r => $$('.chat-row:not(.sk-row), .sec-tg', r), def: l => firstOn(l, 'active'), search: r => $('input', r) },
-  { id: 'fil', label: 'סינון', real: true, root: () => $('.frs'), items: gen },
-  { id: 'convo', label: 'שיחה', root: () => { const p = $('.pane-convo'); return p && $('.convo-scroll', p) ? p : null; }, items: r => $$('.msg-row', r),
-    def: (l, r) => { const sc = $('.convo-scroll', r); if (!sc) return l.length - 1; const b = sc.getBoundingClientRect(); for (let i = l.length - 1; i >= 0; i--) { const q = l[i].getBoundingClientRect(); if (q.top < b.bottom - 10 && q.bottom > b.top) return i; } return l.length - 1; } },
-  { id: 'det', label: 'פרטי צ׳אט', real: true, root: () => $('.det-slot.on'), items: gen },
-  { id: 'qb', label: 'תורים', root: () => $('.qp-board'), items: r => $$('.qp-card:not(.sk-qc), .qp-dc:not(.sk-qd), .qp-rail', r).filter(vis), def: l => Math.max(0, l.findIndex(el => el.classList.contains('on'))) },
-  { id: 'qpn', label: 'שיחה בתור', real: true, root: () => $('.qp-pn'), items: gen },
-  { id: 'page', label: 'עמוד', real: true, root: () => $('.topbar') ? null : $('.main'), items: gen },
-];
-const Z = Object.fromEntries(ZONES.map(z => [z.id, z]));
-const S = { zone: null, idx: {}, key: {}, kb: false, pop: null, popIdx: -1, lastChat: undefined };
-const root = id => { const z = Z[id], r = z && z.root(); return r && vis(r) ? r : null; };
-const avail = () => ZONES.filter(z => root(z.id));
-const items = id => { const r = root(id); return r ? Z[id].items(r) : []; };
-const zoneOf = t => { if (!t || !t.nodeType) return null; const z = ZONES.find(z => { const r = root(z.id); return r && r.contains(t); }); return z ? z.id : null; };
-const keyOf = el => el ? (el.dataset.chatId || el.dataset.msgid || el.dataset.k || (el.parentElement && el.parentElement.dataset.k) || null) : null;
-/* queues board: jump to the visually adjacent column, keeping the vertical position */
-function qbCol(dir, l, i) {
-  const cur = l[i] || l[0]; if (!cur) return;
-  const bd = $('.qp-board'), cols = $$('[data-qcol]', bd).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-  let ci = cols.findIndex(c => c.contains(cur)), y = cur.getBoundingClientRect().top, best = null;
-  for (let k = ci + dir; k >= 0 && k < cols.length && !best; k += dir) {
-    let bd2 = 1e9; l.forEach(el => { if (cols[k].contains(el)) { const d = Math.abs(el.getBoundingClientRect().top - y); if (d < bd2) { bd2 = d; best = el; } } });
+  const ZONES = [
+    {
+      id: 'nav',
+      label: 'ניווט',
+      root: () => $('.navdrawer'),
+      items: (r) => $$('.nd-item, .nd-sub', r),
+      def: (l) => firstOn(l, 'on'),
+    },
+    {
+      id: 'top',
+      label: 'סרגל עליון',
+      axis: 'x',
+      real: true,
+      root: () => $('.topbar'),
+      items: (r) =>
+        $$(
+          ':scope > .app-pick, :scope > .date-range, .gsearch input, .gs-inline .gsb, :scope > .icon-btn, :scope > button',
+          r,
+        ).filter(vis),
+      def: (l) =>
+        Math.max(
+          0,
+          l.findIndex((el) => el.tagName === 'INPUT'),
+        ),
+    },
+    {
+      id: 'usr',
+      label: 'משתמשים',
+      root: () => $('.pane-list.su'),
+      items: (r) => $$('.su-p', r),
+      def: (l) => firstOn(l, 'on'),
+      search: (r) => $('.su-srch input', r),
+    },
+    {
+      id: 'chat',
+      label: 'צ׳אטים',
+      root: () => $$('.fr-zone .pane-list:not(.su)').find(vis),
+      items: (r) => $$('.chat-row:not(.sk-row), .sec-tg', r),
+      def: (l) => firstOn(l, 'active'),
+      search: (r) => $('input', r),
+    },
+    { id: 'fil', label: 'סינון', real: true, root: () => $('.frs'), items: gen },
+    {
+      id: 'convo',
+      label: 'שיחה',
+      root: () => {
+        const p = $('.pane-convo');
+        return p && $('.convo-scroll', p) ? p : null;
+      },
+      items: (r) => $$('.msg-row', r),
+      def: (l, r) => {
+        const sc = $('.convo-scroll', r);
+        if (!sc) return l.length - 1;
+        const b = sc.getBoundingClientRect();
+        for (let i = l.length - 1; i >= 0; i--) {
+          const q = l[i].getBoundingClientRect();
+          if (q.top < b.bottom - 10 && q.bottom > b.top) return i;
+        }
+        return l.length - 1;
+      },
+    },
+    { id: 'det', label: 'פרטי צ׳אט', real: true, root: () => $('.det-slot.on'), items: gen },
+    {
+      id: 'qb',
+      label: 'תורים',
+      root: () => $('.qp-board'),
+      items: (r) => $$('.qp-card:not(.sk-qc), .qp-dc:not(.sk-qd), .qp-rail', r).filter(vis),
+      def: (l) =>
+        Math.max(
+          0,
+          l.findIndex((el) => el.classList.contains('on')),
+        ),
+    },
+    { id: 'qpn', label: 'שיחה בתור', real: true, root: () => $('.qp-pn'), items: gen },
+    { id: 'page', label: 'עמוד', real: true, root: () => ($('.topbar') ? null : $('.main')), items: gen },
+  ];
+  const Z = Object.fromEntries(ZONES.map((z) => [z.id, z]));
+  const S = { zone: null, idx: {}, key: {}, kb: false, pop: null, popIdx: -1, lastChat: undefined };
+  const root = (id) => {
+    const z = Z[id],
+      r = z && z.root();
+    return r && vis(r) ? r : null;
+  };
+  const avail = () => ZONES.filter((z) => root(z.id));
+  const items = (id) => {
+    const r = root(id);
+    return r ? Z[id].items(r) : [];
+  };
+  const zoneOf = (t) => {
+    if (!t || !t.nodeType) return null;
+    const z = ZONES.find((z) => {
+      const r = root(z.id);
+      return r && r.contains(t);
+    });
+    return z ? z.id : null;
+  };
+  const keyOf = (el) =>
+    el
+      ? el.dataset.chatId ||
+        el.dataset.msgid ||
+        el.dataset.k ||
+        (el.parentElement && el.parentElement.dataset.k) ||
+        null
+      : null;
+  /* queues board: jump to the visually adjacent column, keeping the vertical position */
+  function qbCol(dir, l, i) {
+    const cur = l[i] || l[0];
+    if (!cur) return;
+    const bd = $('.qp-board'),
+      cols = $$('[data-qcol]', bd).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    let ci = cols.findIndex((c) => c.contains(cur)),
+      y = cur.getBoundingClientRect().top,
+      best = null;
+    for (let k = ci + dir; k >= 0 && k < cols.length && !best; k += dir) {
+      let bd2 = 1e9;
+      l.forEach((el) => {
+        if (cols[k].contains(el)) {
+          const d = Math.abs(el.getBoundingClientRect().top - y);
+          if (d < bd2) {
+            bd2 = d;
+            best = el;
+          }
+        }
+      });
+    }
+    if (best) setCur('qb', l.indexOf(best), l);
   }
-  if (best) setCur('qb', l.indexOf(best), l);
-}
 
-function curIdx(id, l) {
-  l = l || items(id); if (!l.length) return -1;
-  const k = S.key[id];
-  if (k) { const i = l.findIndex(el => keyOf(el) === k); if (i >= 0) return i; }
-  else if (S.idx[id] != null) return Math.min(S.idx[id], l.length - 1);
-  return Z[id].def ? Math.min(l.length - 1, Z[id].def(l, root(id))) : 0;
-}
-function scroller(el) { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p; } return null; }
-function qbReveal(el) {
-  const bd = $('.qp-board'), col = el.closest('[data-qcol]'); if (!bd || !col) return;
-  const r = col.getBoundingClientRect(), b = bd.getBoundingClientRect();
-  if (r.left < b.left) bd.scrollLeft -= b.left - r.left + 8; else if (r.right > b.right) bd.scrollLeft += r.right - b.right + 8;
-}
-function ensureVisible(el, id) {
-  if (id === 'qb') qbReveal(el);
-  const sc = scroller(el); if (!sc) return;
-  const a = sc.getBoundingClientRect(), b = el.getBoundingClientRect();
-  const pad = id === 'convo' ? (st().chatSearchOpen ? 74 : 14) : (id === 'usr' || id === 'chat') ? 34 : 6;
-  if (b.top < a.top + pad || b.height > a.height - pad) sc.scrollTop -= a.top + pad - b.top;
-  else if (b.bottom > a.bottom - 8) sc.scrollTop += b.bottom - a.bottom + 8;
-}
-function focusEl(el) { if (!el.matches('button,input,select,textarea,a[href],[tabindex]')) el.setAttribute('tabindex', '-1'); el.focus(); }
-function setCur(id, i, l, noScroll) {
-  l = l || items(id); if (!l.length) return;
-  i = Math.max(0, Math.min(l.length - 1, i));
-  S.idx[id] = i; S.key[id] = keyOf(l[i]);
-  if (!noScroll) ensureVisible(l[i], id);
-  if (Z[id].real) focusEl(l[i]);
-  paint();
-}
-function setZone(id, o) {
-  o = o || {};
-  if (!root(id)) return;
-  const prev = S.zone; S.zone = id;
-  const ae = document.activeElement;
-  if (!Z[id].real && ae && ae !== document.body && !$('#kb-root').contains(ae)) ae.blur();
-  if (Z[id].real && !o.noFocus) { const l = items(id), i = curIdx(id, l); l[i] && focusEl(l[i]); }
-  paint();
-  if (o.flash !== false && prev !== id) flash();
-}
-function fallback() { const s = st(); for (const id of [s.page === 'queues' && 'qb', s.activeChat && 'convo', s.subjectId && 'chat', 'usr', 'chat', 'page', 'top']) if (id && root(id)) return id; return null; }
-function ensureZone() { if (!S.zone || !root(S.zone)) S.zone = fallback(); return S.zone; }
-function cycle(d) { const a = avail(); if (!a.length) return; let i = a.findIndex(z => z.id === S.zone); i = i < 0 ? 0 : (i + d + a.length) % a.length; setZone(a[i].id); }
-function kbOn() { if (!S.kb) { S.kb = true; document.body.classList.add('kb-on'); } sched(); }
-
-/* ---------- popups (.dd dropdowns, context menus) ---------- */
-const popup = () => { const p = $$('.ctx-menu,.dd').filter(vis); return p[p.length - 1] || null; };
-const popItems = p => p.matches('.ctx-menu') ? $$('.ctx-item:not(.disabled)', p) : gen(p).filter(el => !isField(el));
-function closeDD() { document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); }
-function popKey(e, p) {
-  const k = e.key, l = popItems(p), n = l.length;
-  if ((k === 'ArrowDown' || k === 'ArrowUp') && n) {
-    if (e.target.type === 'date' || e.target.type === 'number') return;
-    stop(e); kbOn(); const d = k === 'ArrowDown' ? 1 : -1;
-    S.popIdx = S.popIdx < 0 ? (d > 0 ? 0 : n - 1) : (S.popIdx + d + n) % n;
-    ensureVisible(l[S.popIdx]); paint(); return;
+  function curIdx(id, l) {
+    l = l || items(id);
+    if (!l.length) return -1;
+    const k = S.key[id];
+    if (k) {
+      const i = l.findIndex((el) => keyOf(el) === k);
+      if (i >= 0) return i;
+    } else if (S.idx[id] != null) return Math.min(S.idx[id], l.length - 1);
+    return Z[id].def ? Math.min(l.length - 1, Z[id].def(l, root(id))) : 0;
   }
-  if ((k === 'Enter' || (k === ' ' && !isField(e.target))) && S.popIdx >= 0 && l[S.popIdx]) { stop(e); kbOn(); l[S.popIdx].click(); return; }
-  if (k === 'Escape' && p.matches('.dd')) { stop(e); kbOn(); closeDD(); }
-}
-
-/* ---------- message helpers ---------- */
-function curMsg() {
-  const l = items('convo'), el = l[curIdx('convo', l)]; if (!el) return null;
-  const c = D().chats.find(x => x.id === st().activeChat); if (!c) return null;
-  for (const d of c.days) { const m = d.msgs.find(x => x.id === el.dataset.msgid); if (m) return { m, c, el }; }
-  return null;
-}
-const needMsg = f => () => { const x = curMsg(); if (!x) { toast('פתחו צ׳אט ובחרו הודעה קודם'); return; } f(x); };
-const clip = (t, msg) => { navigator.clipboard && navigator.clipboard.writeText(t); toast(msg, 'copy'); };
-const msgMark = needMsg(({ m }) => disp({ type: 'MARK_MSG', msgId: m.id }));
-const msgLink = needMsg(({ m, c }) => clip(`smalltalk://${c.app.id}/${c.id}/${m.id}`, 'הקישור להודעה הועתק'));
-const msgCopy = needMsg(({ m, c }) => { const P = D().P[m.sender] || {}; clip(`צ׳אט: ${c.title}\nאפליקציה: ${c.app.name}\nשולח: ${P.origName || P.name || ''}\nזמן: ${window.TZ ? window.TZ(m.t) : m.t}\nתוכן: ${m.text || (m.attach ? m.attach.name : '')}\nמזהה: ${m.id}`, 'פרטי ההודעה הועתקו'); });
-function fireCtx(el) { const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, view: window, clientX: Math.round(r.left + Math.min(40, r.width / 2)), clientY: Math.round(Math.min(r.bottom - 4, innerHeight - 24)) })); }
-function openAtt(row) { const a = $('.att:not(.locked), .doc-peek, .pbtn:not([disabled])', row); if (a) a.click(); else toast('אין להודעה הזו קובץ מצורף זמין'); }
-function pageConvo(d) {
-  const sc = $('.pane-convo .convo-scroll'); if (!sc) return;
-  sc.scrollTop += d * sc.clientHeight * 0.85;
-  requestAnimationFrame(() => { const l = items('convo'), b = sc.getBoundingClientRect(); const i = l.findIndex(el => el.getBoundingClientRect().top >= b.top + 10); setCur('convo', i < 0 ? l.length - 1 : i, l, true); });
-}
-
-/* ---------- actions ---------- */
-function clickSel(sel) { const el = $$(sel).find(vis); if (el) el.click(); else toast('הפעולה אינה זמינה במסך הזה'); }
-function focusGlobal() { const i = $('.topbar .gsearch input'); if (!i) { toast('החיפוש הגלובלי זמין בעמוד הראשי'); return; } S.zone = 'top'; const l = items('top'); S.idx.top = l.indexOf(i); i.focus(); i.select(); paint(); }
-function zoneSearch() {
-  const id = ensureZone();
-  if (id === 'convo') { if (st().chatSearchOpen) { const i = $('.chat-srch input'); i && (i.focus(), i.select()); } else disp({ type: 'TOGGLE_CHAT_SEARCH' }); return; }
-  const r = root(id), i = r && Z[id].search && Z[id].search(r);
-  if (i) { i.focus(); i.select(); } else focusGlobal();
-}
-function navChat(d) { if (!st().subjectId) { toast('בחרו משתמש קודם'); return; } disp({ type: 'NAV_CHAT', dir: d }); after(() => { S.key.chat = st().activeChat; paint(); }); }
-function ensureApp(f) { if (!st().appId || st().appId === 'none') { disp({ type: 'SET_APP', appId: 'all' }); after(f, 120); } else f(); }
-const synth = (code, key) => () => window.dispatchEvent(new KeyboardEvent('keydown', { code, key, altKey: true, bubbles: true }));
-const go = page => () => disp({ type: 'SET', page });
-
-function activate(id, el) {
-  if (id === 'usr') { el.click(); after(() => { if (st().subjectId && root('chat')) { S.idx.chat = null; S.key.chat = null; setZone('chat'); } }); }
-  else if (id === 'chat') { const row = el.classList.contains('chat-row'); el.click(); if (row) after(() => root('convo') && setZone('convo'), 140); }
-  else if (id === 'convo') fireCtx($('.bubble', el) || el);
-  else if (id === 'qb') { el.click(); if (!el.classList.contains('qp-rail')) after(() => root('qpn') && setZone('qpn'), 180); }
-  else el.click();
-}
-function altMap(e) {
-  const c = e.code;
-  if (e.shiftKey) return c === 'KeyC' ? msgCopy : c === 'KeyL' ? () => clickSel('.topbar [title^="קישור לחיפוש"]') : null;
-  switch (c) {
-    case 'KeyP': return () => P.toggle();
-    case 'Slash': return () => H.toggle();
-    case 'KeyG': return focusGlobal;
-    case 'KeyS': return zoneSearch;
-    case 'KeyX': return () => { if (!$('.topbar')) disp({ type: 'SET', page: 'chats' }); disp({ type: st().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' }); };
-    case 'KeyV': return () => clickSel('.gs-inline .gsb:first-child');
-    case 'KeyA': return () => clickSel('.topbar .app-pick');
-    case 'KeyD': return () => clickSel('.topbar .date-range');
-    case 'KeyO': return () => st().activeChat ? disp({ type: 'TOGGLE_DETAILS' }) : toast('פתחו צ׳אט קודם');
-    case 'KeyT': return () => clickSel('.convo-head [title^="תרגום"], .qp-pn [title^="תרגום"]');
-    case 'KeyE': return qSeen;
-    case 'KeyM': return msgMark;
-    case 'KeyL': return msgLink;
-    case 'ArrowDown': case 'ArrowUp': return () => navChat(c === 'ArrowDown' ? 1 : -1);
-    case 'Digit1': return go('chats');
-    case 'Digit2': return go('profile');
-    case 'Digit3': return go('queues');
+  function scroller(el) {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const o = getComputedStyle(p).overflowY;
+      if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+    }
+    return null;
   }
-  return null;
-}
-
-function qSeen() {
-  const b = $('.qp-pn .qp-seenall'); if (b && vis(b)) { b.click(); return; }
-  if (S.zone === 'qb') { const l = items('qb'), el = l[curIdx('qb', l)], ok = el && $('.qp-okb', el); if (ok) { ok.click(); return; } }
-  toast(st().page === 'queues' ? 'בחרו פריט בתור קודם' : 'זמין בעמוד התורים');
-}
-/* ---------- key handling ---------- */
-function zoneKey(e) {
-  const id = ensureZone(); if (!id) return;
-  const z = Z[id], k = e.key, l = items(id), i = curIdx(id, l);
-  if (k === 'Tab') { stop(e); kbOn(); cycle(e.shiftKey ? -1 : 1); return; }
-  if (id === 'qb' && (k === 'ArrowLeft' || k === 'ArrowRight')) { stop(e); kbOn(); qbCol(k === 'ArrowLeft' ? -1 : 1, l, i); return; }
-  if (id === 'chat' && (k === 'ArrowLeft' || k === 'ArrowRight')) { const el = l[i], tg = el && el.classList.contains('chat-row') && $('.ss-tg', el); if (tg) { stop(e); kbOn(); if (tg.classList.contains('on') !== (k === 'ArrowLeft')) tg.click(); after(() => { S.zone = 'chat'; paint(); }, 30); } return; }
-  if (id === 'qpn' && k === 'Escape') { const x = $('.qp-pn [title^="סגור"]'); if (x) { stop(e); kbOn(); x.click(); after(() => root('qb') && setZone('qb'), 180); } return; }
-  const d = z.axis === 'x' ? (k === 'ArrowLeft' ? 1 : k === 'ArrowRight' ? -1 : 0) : (k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0);
-  if (d) { stop(e); const was = S.kb; kbOn(); setCur(id, i < 0 ? 0 : (was ? i + d : i), l); return; }
-  if (k === 'Home' || k === 'End') { stop(e); kbOn(); setCur(id, k === 'Home' ? 0 : l.length - 1, l); return; }
-  if (k === 'PageDown' || k === 'PageUp') { stop(e); kbOn(); const dd = k === 'PageDown' ? 1 : -1; if (id === 'convo') pageConvo(dd); else setCur(id, i + dd * 10, l); return; }
-  if (i < 0) return;
-  const el = l[i], nativeBtn = z.real && document.activeElement === el && el.matches('button,a[href]');
-  if (id === 'top' && k === 'ArrowDown' && el.matches('.app-pick,.date-range')) { stop(e); kbOn(); el.click(); return; }
-  if (k === 'Enter') { if (nativeBtn) { kbOn(); return; } stop(e); kbOn(); activate(id, el); return; }
-  if (k === ' ') { if (nativeBtn) return; stop(e); kbOn(); if (id === 'convo') openAtt(el); else if (id === 'chat' || id === 'usr') el.click(); else activate(id, el); return; }
-  if (k === 'ContextMenu' || (k === 'F10' && e.shiftKey)) { stop(e); kbOn(); fireCtx(id === 'convo' ? ($('.bubble', el) || el) : el); }
-}
-function inForeign(t) {
-  if (!t || !t.closest || t === document.body || t === document.documentElement) return false;
-  if (t.closest('#kb-root')) return true;
-  const p = popup(); if (p && p.contains(t)) return false;
-  return !zoneOf(t);
-}
-function onKey(e) {
-  if (e.isComposing) return;
-  if (e.key === 'Alt') { if (!e.repeat) armHints(); return; }
-  hideHints();
-  if (P.open) { P.key(e); return; }
-  if (H.open) { if (e.key === 'Escape' || e.code === 'Slash' || (e.altKey && e.code === 'KeyP')) { stop(e); H.close(); if (e.code === 'KeyP') P.show(); } return; }
-  const t = e.target, inF = isField(t);
-  if (e.altKey && !e.ctrlKey && !e.metaKey) { const f = altMap(e); if (f) { stop(e); kbOn(); f(); } return; }
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') { stop(e); P.show(); return; }
-  if (e.ctrlKey || e.metaKey || $('.viewer')) return;
-  if (!inF && e.code === 'Slash' && e.shiftKey) { stop(e); H.show(); return; }
-  const p = popup(); if (p) { popKey(e, p); return; }
-  if (inF || inForeign(t)) return;
-  zoneKey(e);
-}
-function onKeyLate(e) {
-  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || P.open || H.open) return;
-  const t = e.target; if (!isField(t) || $('.viewer') || popup()) return;
-  const id = zoneOf(t); if (!id) return;
-  if (e.key === 'Tab') { e.preventDefault(); kbOn(); S.zone = id; t.blur(); cycle(e.shiftKey ? -1 : 1); }
-  else if (e.key === 'Escape') { kbOn(); t.blur(); setZone(id, { noFocus: true, flash: false }); }
-  else if (e.key === 'ArrowDown' && Z[id].search && t === Z[id].search(root(id))) { e.preventDefault(); kbOn(); t.blur(); S.idx[id] = 0; S.key[id] = null; setZone(id); }
-}
-
-/* ---------- painting ---------- */
-let raf = 0, followUntil = 0, fraf = 0;
-const sched = () => { followUntil = performance.now() + 700; if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); follow(); }); };
-function follow() { if (fraf) return; const tick = () => { fraf = 0; if (S.kb && S.zone) place(root(S.zone)); if (performance.now() < followUntil) fraf = requestAnimationFrame(tick); }; fraf = requestAnimationFrame(tick); }
-let K = {};
-function paint() {
-  if (!K.root) return;
-  const s = st();
-  if (s.activeChat !== S.lastChat) { S.lastChat = s.activeChat; S.idx.convo = null; S.key.convo = null; }
-  if (S.zone && !root(S.zone)) S.zone = null;
-  const p = popup();
-  if (p !== S.pop) {
-    const had = S.pop; S.pop = p; S.popIdx = p && S.kb && p.matches('.ctx-menu') ? 0 : -1;
-    if (!p && had && S.kb && S.zone && Z[S.zone].real) { const l = items(S.zone), i = curIdx(S.zone, l); l[i] && !isField(l[i]) && focusEl(l[i]); }
+  function qbReveal(el) {
+    const bd = $('.qp-board'),
+      col = el.closest('[data-qcol]');
+    if (!bd || !col) return;
+    const r = col.getBoundingClientRect(),
+      b = bd.getBoundingClientRect();
+    if (r.left < b.left) bd.scrollLeft -= b.left - r.left + 8;
+    else if (r.right > b.right) bd.scrollLeft += r.right - b.right + 8;
   }
-  const pc = p && S.popIdx >= 0 ? popItems(p)[S.popIdx] : null;
-  const zl = S.zone ? items(S.zone) : [], zc = S.zone && S.kb ? zl[curIdx(S.zone, zl)] : null;
-  $$('[data-kb-cur]').forEach(el => { if (el !== pc && el !== zc) el.removeAttribute('data-kb-cur'); });
-  if (zc && zc.getAttribute('data-kb-cur') !== '') zc.setAttribute('data-kb-cur', '');
-  if (pc) pc.setAttribute('data-kb-cur', 'pop');
-  const zr = S.zone ? root(S.zone) : null;
-  $$('[data-kb-zone]').forEach(el => { if (el !== zr) el.removeAttribute('data-kb-zone'); });
-  if (zr && zr.getAttribute('data-kb-zone') !== S.zone) zr.setAttribute('data-kb-zone', S.zone);
-  place(zr);
-  decorate();
-}
-function place(zr) {
-  const on = S.kb && zr;
-  K.bar.classList.toggle('on', !!on);
-  if (!on) { K.lbl.classList.remove('on'); return; }
-  const r = zr.getBoundingClientRect();
-  Object.assign(K.bar.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px' });
-  Object.assign(K.lbl.style, { top: (r.top + 8) + 'px', left: (r.left + r.width / 2) + 'px' });
-}
-let flashT = 0;
-function flash() { if (!S.kb || !S.zone) return; K.lbl.textContent = Z[S.zone].label; K.lbl.classList.add('on'); clearTimeout(flashT); flashT = setTimeout(() => K.lbl.classList.remove('on'), 900); }
-
-/* ---------- tooltips + Alt hints ---------- */
-const HINTS = []; SPEC.forEach(g => g.items.forEach(it => { if (it.sel) HINTS.push({ sel: it.sel, t: it.t || it.sel, k: it.k[0], d: it.d }); }));
-function decorate() {
-  HINTS.forEach(h => $$(h.t).forEach(el => {
-    const cur = el.getAttribute('title');
-    if (cur != null && el.dataset.kbT === cur) return;
-    const base = cur == null ? h.d : cur;
-    const nt = base.includes(h.k) ? base : base + ' (' + h.k + ')';
-    el.setAttribute('title', nt); el.dataset.kbT = nt;
-  }));
-}
-let hintT = 0;
-function armHints() { clearTimeout(hintT); hintT = setTimeout(showHints, 350); }
-function hideHints() { clearTimeout(hintT); if (K.hints && K.hints.classList.contains('on')) { K.hints.classList.remove('on'); K.hints.innerHTML = ''; } }
-function showHints() {
-  if (P.open || H.open) return;
-  let h = '';
-  HINTS.forEach(x => $$(x.sel).filter(vis).slice(0, x.sel.includes(',') ? 4 : 1).forEach(el => {
-    const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
-    const lab = x.k.replace('Alt+Shift+', '⇧').replace('Alt+', '');
-    h += `<span class="kb-hint" style="top:${Math.max(2, r.top - 9)}px;left:${Math.max(2, r.left - 7)}px">${esc(lab)}</span>`;
-  }));
-  h += `<div class="kb-legend"><b>Alt</b> + אות להפעלה <i></i> <span class="kbd">Tab</span> מעבר בין אזורים <i></i> <span class="kbd">Alt+P</span> פקודות <i></i> <span class="kbd">Alt+/</span> כל הקיצורים</div>`;
-  K.hints.innerHTML = h; K.hints.classList.add('on');
-}
-
-/* ---------- command palette ---------- */
-const CMDS = [
-  ['פעולות', 'חיפוש גלובלי בכל ההודעות', 'Alt+G', focusGlobal, 'search'],
-  ['פעולות', 'חיפוש מורכב — פתיחה / סגירה', 'Alt+X', altMap({ code: 'KeyX' })],
-  ['פעולות', 'חיפושים שמורים', 'Alt+V', altMap({ code: 'KeyV' })],
-  ['פעולות', 'בחירת אפליקציות', 'Alt+A', altMap({ code: 'KeyA' })],
-  ['פעולות', 'טווח תאריכים', 'Alt+D', altMap({ code: 'KeyD' })],
-  ['פעולות', 'קישור למצב הנוכחי', 'Alt+Shift+L', altMap({ code: 'KeyL', shiftKey: true })],
-  ['תצוגה', 'הצגה / הסתרה של עמודת המשתמשים', 'Alt+U', synth('KeyU', 'u')],
-  ['תצוגה', 'הצגה / הסתרה של עמודת הצ׳אטים', 'Alt+C', synth('KeyC', 'c')],
-  ['תצוגה', 'פרטי הצ׳אט', 'Alt+O', altMap({ code: 'KeyO' })],
-  ['תצוגה', 'כינויים / שמות מקוריים', 'Alt+I', synth('KeyI', 'i')],
-  ['שיחה', 'חיפוש בתוך הצ׳אט', 'Ctrl+F', () => { S.zone = 'convo'; zoneSearch(); }],
-  ['שיחה', 'צ׳אט הבא', 'Alt+↓', () => navChat(1)],
-  ['שיחה', 'צ׳אט קודם', 'Alt+↑', () => navChat(-1)],
-  ['שיחה', 'סימון ההודעה הנוכחית', 'Alt+M', msgMark],
-  ['שיחה', 'העתקת קישור להודעה', 'Alt+L', msgLink],
-  ['שיחה', 'העתקת פרטי ההודעה', 'Alt+Shift+C', msgCopy],
-  ['שיחה', 'תרגום', 'Alt+T', altMap({ code: 'KeyT' })],
-  ['עמודים', 'עמוד ראשי', 'Alt+1', go('chats')],
-  ['עמודים', 'הפרופיל שלי', 'Alt+2', go('profile')],
-  ['עמודים', 'עמוד התורים', 'Alt+3', go('queues')],
-  ['עזרה', 'כל קיצורי המקלדת', 'Alt+/', () => H.show()],
-  ['עזרה', 'סיור מודרך במערכת', '', () => window.STTour && STTour.basics()],
-  ['עזרה', 'סיור ועזרה — נושאים ומה חדש', '', () => window.STTour && STTour.hub(document.querySelector('.tour-btn'))],
-].map(([g, label, k, run]) => ({ g, label, k, run }));
-const P = { open: false, i: 0, list: [] };
-P.build = q => {
-  const t = q.trim().toLowerCase(), s = st(), d = D(), out = [];
-  const has = x => !t || String(x || '').toLowerCase().includes(t);
-  CMDS.forEach(c => has(c.label) && out.push(c));
-  if (t) {
-    d.subjects.filter(u => has(u.name) || has(u.phone) || has(u.baseName)).slice(0, 5).forEach(u => out.push({ g: 'משתמשים', label: u.baseName || u.name, sub: u.phone,
-      run: () => ensureApp(() => { disp({ type: 'PICK_SUBJECT', id: u.id }); after(() => root('chat') && setZone('chat'), 140); }) }));
-    d.chats.filter(c => has(c.title)).sort((a, b) => (b.owner === s.subjectId) - (a.owner === s.subjectId)).slice(0, 6).forEach(c => out.push({ g: 'צ׳אטים', label: c.title,
-      sub: ((d.subjectById[c.owner] || {}).name || '') + ' · ' + (c.app ? c.app.name : ''),
-      run: () => ensureApp(() => { disp({ type: 'OPEN_CX_CHAT', chatId: c.id }); after(() => root('convo') && setZone('convo'), 160); }) }));
-    (s.savedSearches || []).filter(x => has(x.name)).slice(0, 4).forEach(x => out.push({ g: 'חיפושים שמורים', label: x.name, run: () => disp({ type: 'LOAD_SEARCH', search: x }) }));
-    out.push({ g: 'חיפוש', label: 'חיפוש “' + q.trim() + '” בכל ההודעות', k: 'Enter', run: () => ensureApp(() => disp({ type: 'RUN_TEXT', text: q.trim() })) });
+  function ensureVisible(el, id) {
+    if (id === 'qb') qbReveal(el);
+    const sc = scroller(el);
+    if (!sc) return;
+    const a = sc.getBoundingClientRect(),
+      b = el.getBoundingClientRect();
+    const pad = id === 'convo' ? (st().chatSearchOpen ? 74 : 14) : id === 'usr' || id === 'chat' ? 34 : 6;
+    if (b.top < a.top + pad || b.height > a.height - pad) sc.scrollTop -= a.top + pad - b.top;
+    else if (b.bottom > a.bottom - 8) sc.scrollTop += b.bottom - a.bottom + 8;
   }
-  return out;
-};
-P.render = () => {
-  P.list = P.build(K.pin.value); P.i = Math.min(P.i, Math.max(0, P.list.length - 1));
-  let h = '', g = '';
-  P.list.forEach((c, i) => {
-    if (c.g !== g) { g = c.g; h += `<div class="kp-g">${esc(g)}</div>`; }
-    h += `<div class="kp-it${i === P.i ? ' on' : ''}" data-i="${i}"><span class="kp-l">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span>${c.k ? `<span class="kbd">${esc(c.k)}</span>` : ''}</div>`;
+  function focusEl(el) {
+    if (!el.matches('button,input,select,textarea,a[href],[tabindex]')) el.setAttribute('tabindex', '-1');
+    el.focus();
+  }
+  function setCur(id, i, l, noScroll) {
+    l = l || items(id);
+    if (!l.length) return;
+    i = Math.max(0, Math.min(l.length - 1, i));
+    S.idx[id] = i;
+    S.key[id] = keyOf(l[i]);
+    if (!noScroll) ensureVisible(l[i], id);
+    if (Z[id].real) focusEl(l[i]);
+    paint();
+  }
+  function setZone(id, o) {
+    o = o || {};
+    if (!root(id)) return;
+    const prev = S.zone;
+    S.zone = id;
+    const ae = document.activeElement;
+    if (!Z[id].real && ae && ae !== document.body && !$('#kb-root').contains(ae)) ae.blur();
+    if (Z[id].real && !o.noFocus) {
+      const l = items(id),
+        i = curIdx(id, l);
+      l[i] && focusEl(l[i]);
+    }
+    paint();
+    if (o.flash !== false && prev !== id) flash();
+  }
+  function fallback() {
+    const s = st();
+    for (const id of [
+      s.page === 'queues' && 'qb',
+      s.activeChat && 'convo',
+      s.subjectId && 'chat',
+      'usr',
+      'chat',
+      'page',
+      'top',
+    ])
+      if (id && root(id)) return id;
+    return null;
+  }
+  function ensureZone() {
+    if (!S.zone || !root(S.zone)) S.zone = fallback();
+    return S.zone;
+  }
+  function cycle(d) {
+    const a = avail();
+    if (!a.length) return;
+    let i = a.findIndex((z) => z.id === S.zone);
+    i = i < 0 ? 0 : (i + d + a.length) % a.length;
+    setZone(a[i].id);
+  }
+  function kbOn() {
+    if (!S.kb) {
+      S.kb = true;
+      document.body.classList.add('kb-on');
+    }
+    sched();
+  }
+
+  /* ---------- popups (.dd dropdowns, context menus) ---------- */
+  const popup = () => {
+    const p = $$('.ctx-menu,.dd').filter(vis);
+    return p[p.length - 1] || null;
+  };
+  const popItems = (p) =>
+    p.matches('.ctx-menu') ? $$('.ctx-item:not(.disabled)', p) : gen(p).filter((el) => !isField(el));
+  function closeDD() {
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+  }
+  function popKey(e, p) {
+    const k = e.key,
+      l = popItems(p),
+      n = l.length;
+    if ((k === 'ArrowDown' || k === 'ArrowUp') && n) {
+      if (e.target.type === 'date' || e.target.type === 'number') return;
+      stop(e);
+      kbOn();
+      const d = k === 'ArrowDown' ? 1 : -1;
+      S.popIdx = S.popIdx < 0 ? (d > 0 ? 0 : n - 1) : (S.popIdx + d + n) % n;
+      ensureVisible(l[S.popIdx]);
+      paint();
+      return;
+    }
+    if ((k === 'Enter' || (k === ' ' && !isField(e.target))) && S.popIdx >= 0 && l[S.popIdx]) {
+      stop(e);
+      kbOn();
+      l[S.popIdx].click();
+      return;
+    }
+    if (k === 'Escape' && p.matches('.dd')) {
+      stop(e);
+      kbOn();
+      closeDD();
+    }
+  }
+
+  /* ---------- message helpers ---------- */
+  function curMsg() {
+    const l = items('convo'),
+      el = l[curIdx('convo', l)];
+    if (!el) return null;
+    const c = D().chats.find((x) => x.id === st().activeChat);
+    if (!c) return null;
+    for (const d of c.days) {
+      const m = d.msgs.find((x) => x.id === el.dataset.msgid);
+      if (m) return { m, c, el };
+    }
+    return null;
+  }
+  const needMsg = (f) => () => {
+    const x = curMsg();
+    if (!x) {
+      toast('פתחו צ׳אט ובחרו הודעה קודם');
+      return;
+    }
+    f(x);
+  };
+  const clip = (t, msg) => {
+    navigator.clipboard && navigator.clipboard.writeText(t);
+    toast(msg, 'copy');
+  };
+  const msgMark = needMsg(({ m }) => disp({ type: 'MARK_MSG', msgId: m.id }));
+  const msgLink = needMsg(({ m, c }) => clip(`smalltalk://${c.app.id}/${c.id}/${m.id}`, 'הקישור להודעה הועתק'));
+  const msgCopy = needMsg(({ m, c }) => {
+    const P = D().P[m.sender] || {};
+    clip(
+      `צ׳אט: ${c.title}\nאפליקציה: ${c.app.name}\nשולח: ${P.origName || P.name || ''}\nזמן: ${window.TZ ? window.TZ(m.t) : m.t}\nתוכן: ${m.text || (m.attach ? m.attach.name : '')}\nמזהה: ${m.id}`,
+      'פרטי ההודעה הועתקו',
+    );
   });
-  K.plist.innerHTML = h || '<div class="kp-empty">אין תוצאות</div>';
-  const on = $('.kp-it.on', K.plist); on && ensureVisible(on);
-};
-P.paint = () => { $$('.kp-it', K.plist).forEach(el => el.classList.toggle('on', +el.dataset.i === P.i)); const on = $('.kp-it.on', K.plist); on && ensureVisible(on); };
-P.show = () => { H.close(); P.open = true; P.prev = document.activeElement; K.pal.classList.add('on'); document.documentElement.classList.add('kb-modal'); K.pin.value = ''; P.i = 0; P.render(); K.pin.focus(); };
-P.close = () => { P.open = false; K.pal.classList.remove('on'); H.open || document.documentElement.classList.remove('kb-modal'); if (P.prev && P.prev.isConnected && P.prev !== document.body) P.prev.focus(); else K.pin.blur(); };
-P.toggle = () => P.open ? P.close() : P.show();
-P.run = i => { const c = P.list[i]; P.close(); if (c) setTimeout(c.run, 0); };
-P.key = e => {
-  const k = e.key, n = P.list.length;
-  if (k === 'Escape' || (e.altKey && e.code === 'KeyP') || ((e.ctrlKey || e.metaKey) && e.code === 'KeyK')) { stop(e); P.close(); return; }
-  if ((k === 'ArrowDown' || k === 'ArrowUp') && n) { stop(e); P.i = (P.i + (k === 'ArrowDown' ? 1 : -1) + n) % n; P.paint(); return; }
-  if (k === 'Enter') { stop(e); P.run(P.i); return; }
-  if (k === 'Tab') stop(e);
-};
+  function fireCtx(el) {
+    const r = el.getBoundingClientRect();
+    el.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        clientX: Math.round(r.left + Math.min(40, r.width / 2)),
+        clientY: Math.round(Math.min(r.bottom - 4, innerHeight - 24)),
+      }),
+    );
+  }
+  function openAtt(row) {
+    const a = $('.att:not(.locked), .doc-peek, .pbtn:not([disabled])', row);
+    if (a) a.click();
+    else toast('אין להודעה הזו קובץ מצורף זמין');
+  }
+  function pageConvo(d) {
+    const sc = $('.pane-convo .convo-scroll');
+    if (!sc) return;
+    sc.scrollTop += d * sc.clientHeight * 0.85;
+    requestAnimationFrame(() => {
+      const l = items('convo'),
+        b = sc.getBoundingClientRect();
+      const i = l.findIndex((el) => el.getBoundingClientRect().top >= b.top + 10);
+      setCur('convo', i < 0 ? l.length - 1 : i, l, true);
+    });
+  }
 
-/* ---------- help overlay ---------- */
-const H = { open: false };
-const kbdHTML = k => k.split(/\+(?=.)/).map(p => `<span class="kbd">${esc(p)}</span>`).join('<i>+</i>');
-H.show = () => {
-  P.open && P.close();
-  K.help.querySelector('.kh-body').innerHTML = SPEC.map(g => `<section><h4>${esc(g.g)}</h4>${g.items.map(it => `<div class="kh-r"><span class="kh-d">${esc(it.d)}</span><span class="kh-k">${it.k.map(kbdHTML).join('<em>/</em>')}</span></div>`).join('')}</section>`).join('');
-  H.open = true; K.help.classList.add('on'); document.documentElement.classList.add('kb-modal');
-};
-H.close = () => { H.open = false; K.help.classList.remove('on'); P.open || document.documentElement.classList.remove('kb-modal'); };
-H.toggle = () => H.open ? H.close() : H.show();
+  /* ---------- actions ---------- */
+  function clickSel(sel) {
+    const el = $$(sel).find(vis);
+    if (el) el.click();
+    else toast('הפעולה אינה זמינה במסך הזה');
+  }
+  function focusGlobal() {
+    const i = $('.topbar .gsearch input');
+    if (!i) {
+      toast('החיפוש הגלובלי זמין בעמוד הראשי');
+      return;
+    }
+    S.zone = 'top';
+    const l = items('top');
+    S.idx.top = l.indexOf(i);
+    i.focus();
+    i.select();
+    paint();
+  }
+  function zoneSearch() {
+    const id = ensureZone();
+    if (id === 'convo') {
+      if (st().chatSearchOpen) {
+        const i = $('.chat-srch input');
+        i && (i.focus(), i.select());
+      } else disp({ type: 'TOGGLE_CHAT_SEARCH' });
+      return;
+    }
+    const r = root(id),
+      i = r && Z[id].search && Z[id].search(r);
+    if (i) {
+      i.focus();
+      i.select();
+    } else focusGlobal();
+  }
+  function navChat(d) {
+    if (!st().subjectId) {
+      toast('בחרו משתמש קודם');
+      return;
+    }
+    disp({ type: 'NAV_CHAT', dir: d });
+    after(() => {
+      S.key.chat = st().activeChat;
+      paint();
+    });
+  }
+  function ensureApp(f) {
+    if (!st().appId || st().appId === 'none') {
+      disp({ type: 'SET_APP', appId: 'all' });
+      after(f, 120);
+    } else f();
+  }
+  const synth = (code, key) => () =>
+    window.dispatchEvent(new KeyboardEvent('keydown', { code, key, altKey: true, bubbles: true }));
+  const go = (page) => () => disp({ type: 'SET', page });
 
-/* ---------- boot ---------- */
-function init() {
-  const r = document.createElement('div'); r.id = 'kb-root';
-  r.innerHTML = `<div class="kb-bar"></div><div class="kb-lbl"></div><div class="kb-hints"></div>
+  function activate(id, el) {
+    if (id === 'usr') {
+      el.click();
+      after(() => {
+        if (st().subjectId && root('chat')) {
+          S.idx.chat = null;
+          S.key.chat = null;
+          setZone('chat');
+        }
+      });
+    } else if (id === 'chat') {
+      const row = el.classList.contains('chat-row');
+      el.click();
+      if (row) after(() => root('convo') && setZone('convo'), 140);
+    } else if (id === 'convo') fireCtx($('.bubble', el) || el);
+    else if (id === 'qb') {
+      el.click();
+      if (!el.classList.contains('qp-rail')) after(() => root('qpn') && setZone('qpn'), 180);
+    } else el.click();
+  }
+  function altMap(e) {
+    const c = e.code;
+    if (e.shiftKey)
+      return c === 'KeyC' ? msgCopy : c === 'KeyL' ? () => clickSel('.topbar [title^="קישור לחיפוש"]') : null;
+    switch (c) {
+      case 'KeyP':
+        return () => P.toggle();
+      case 'Slash':
+        return () => H.toggle();
+      case 'KeyG':
+        return focusGlobal;
+      case 'KeyS':
+        return zoneSearch;
+      case 'KeyX':
+        return () => {
+          if (!$('.topbar')) disp({ type: 'SET', page: 'chats' });
+          disp({ type: st().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' });
+        };
+      case 'KeyV':
+        return () => clickSel('.gs-inline .gsb:first-child');
+      case 'KeyA':
+        return () => clickSel('.topbar .app-pick');
+      case 'KeyD':
+        return () => clickSel('.topbar .date-range');
+      case 'KeyO':
+        return () => (st().activeChat ? disp({ type: 'TOGGLE_DETAILS' }) : toast('פתחו צ׳אט קודם'));
+      case 'KeyT':
+        return () => clickSel('.convo-head [title^="תרגום"], .qp-pn [title^="תרגום"]');
+      case 'KeyE':
+        return qSeen;
+      case 'KeyM':
+        return msgMark;
+      case 'KeyL':
+        return msgLink;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        return () => navChat(c === 'ArrowDown' ? 1 : -1);
+      case 'Digit1':
+        return go('chats');
+      case 'Digit2':
+        return go('profile');
+      case 'Digit3':
+        return go('queues');
+    }
+    return null;
+  }
+
+  function qSeen() {
+    const b = $('.qp-pn .qp-seenall');
+    if (b && vis(b)) {
+      b.click();
+      return;
+    }
+    if (S.zone === 'qb') {
+      const l = items('qb'),
+        el = l[curIdx('qb', l)],
+        ok = el && $('.qp-okb', el);
+      if (ok) {
+        ok.click();
+        return;
+      }
+    }
+    toast(st().page === 'queues' ? 'בחרו פריט בתור קודם' : 'זמין בעמוד התורים');
+  }
+  /* ---------- key handling ---------- */
+  function zoneKey(e) {
+    const id = ensureZone();
+    if (!id) return;
+    const z = Z[id],
+      k = e.key,
+      l = items(id),
+      i = curIdx(id, l);
+    if (k === 'Tab') {
+      stop(e);
+      kbOn();
+      cycle(e.shiftKey ? -1 : 1);
+      return;
+    }
+    if (id === 'qb' && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+      stop(e);
+      kbOn();
+      qbCol(k === 'ArrowLeft' ? -1 : 1, l, i);
+      return;
+    }
+    if (id === 'chat' && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+      const el = l[i],
+        tg = el && el.classList.contains('chat-row') && $('.ss-tg', el);
+      if (tg) {
+        stop(e);
+        kbOn();
+        if (tg.classList.contains('on') !== (k === 'ArrowLeft')) tg.click();
+        after(() => {
+          S.zone = 'chat';
+          paint();
+        }, 30);
+      }
+      return;
+    }
+    if (id === 'qpn' && k === 'Escape') {
+      const x = $('.qp-pn [title^="סגור"]');
+      if (x) {
+        stop(e);
+        kbOn();
+        x.click();
+        after(() => root('qb') && setZone('qb'), 180);
+      }
+      return;
+    }
+    const d =
+      z.axis === 'x'
+        ? k === 'ArrowLeft'
+          ? 1
+          : k === 'ArrowRight'
+            ? -1
+            : 0
+        : k === 'ArrowDown'
+          ? 1
+          : k === 'ArrowUp'
+            ? -1
+            : 0;
+    if (d) {
+      stop(e);
+      const was = S.kb;
+      kbOn();
+      setCur(id, i < 0 ? 0 : was ? i + d : i, l);
+      return;
+    }
+    if (k === 'Home' || k === 'End') {
+      stop(e);
+      kbOn();
+      setCur(id, k === 'Home' ? 0 : l.length - 1, l);
+      return;
+    }
+    if (k === 'PageDown' || k === 'PageUp') {
+      stop(e);
+      kbOn();
+      const dd = k === 'PageDown' ? 1 : -1;
+      if (id === 'convo') pageConvo(dd);
+      else setCur(id, i + dd * 10, l);
+      return;
+    }
+    if (i < 0) return;
+    const el = l[i],
+      nativeBtn = z.real && document.activeElement === el && el.matches('button,a[href]');
+    if (id === 'top' && k === 'ArrowDown' && el.matches('.app-pick,.date-range')) {
+      stop(e);
+      kbOn();
+      el.click();
+      return;
+    }
+    if (k === 'Enter') {
+      if (nativeBtn) {
+        kbOn();
+        return;
+      }
+      stop(e);
+      kbOn();
+      activate(id, el);
+      return;
+    }
+    if (k === ' ') {
+      if (nativeBtn) return;
+      stop(e);
+      kbOn();
+      if (id === 'convo') openAtt(el);
+      else if (id === 'chat' || id === 'usr') el.click();
+      else activate(id, el);
+      return;
+    }
+    if (k === 'ContextMenu' || (k === 'F10' && e.shiftKey)) {
+      stop(e);
+      kbOn();
+      fireCtx(id === 'convo' ? $('.bubble', el) || el : el);
+    }
+  }
+  function inForeign(t) {
+    if (!t || !t.closest || t === document.body || t === document.documentElement) return false;
+    if (t.closest('#kb-root')) return true;
+    const p = popup();
+    if (p && p.contains(t)) return false;
+    return !zoneOf(t);
+  }
+  function onKey(e) {
+    if (e.isComposing) return;
+    if (e.key === 'Alt') {
+      if (!e.repeat) armHints();
+      return;
+    }
+    hideHints();
+    if (P.open) {
+      P.key(e);
+      return;
+    }
+    if (H.open) {
+      if (e.key === 'Escape' || e.code === 'Slash' || (e.altKey && e.code === 'KeyP')) {
+        stop(e);
+        H.close();
+        if (e.code === 'KeyP') P.show();
+      }
+      return;
+    }
+    const t = e.target,
+      inF = isField(t);
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+      const f = altMap(e);
+      if (f) {
+        stop(e);
+        kbOn();
+        f();
+      }
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') {
+      stop(e);
+      P.show();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || $('.viewer')) return;
+    if (!inF && e.code === 'Slash' && e.shiftKey) {
+      stop(e);
+      H.show();
+      return;
+    }
+    const p = popup();
+    if (p) {
+      popKey(e, p);
+      return;
+    }
+    if (inF || inForeign(t)) return;
+    zoneKey(e);
+  }
+  function onKeyLate(e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || P.open || H.open) return;
+    const t = e.target;
+    if (!isField(t) || $('.viewer') || popup()) return;
+    const id = zoneOf(t);
+    if (!id) return;
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      kbOn();
+      S.zone = id;
+      t.blur();
+      cycle(e.shiftKey ? -1 : 1);
+    } else if (e.key === 'Escape') {
+      kbOn();
+      t.blur();
+      setZone(id, { noFocus: true, flash: false });
+    } else if (e.key === 'ArrowDown' && Z[id].search && t === Z[id].search(root(id))) {
+      e.preventDefault();
+      kbOn();
+      t.blur();
+      S.idx[id] = 0;
+      S.key[id] = null;
+      setZone(id);
+    }
+  }
+
+  /* ---------- painting ---------- */
+  let raf = 0,
+    followUntil = 0,
+    fraf = 0;
+  const sched = () => {
+    followUntil = performance.now() + 700;
+    if (!raf)
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        paint();
+        follow();
+      });
+  };
+  function follow() {
+    if (fraf) return;
+    const tick = () => {
+      fraf = 0;
+      if (S.kb && S.zone) place(root(S.zone));
+      if (performance.now() < followUntil) fraf = requestAnimationFrame(tick);
+    };
+    fraf = requestAnimationFrame(tick);
+  }
+  let K = {};
+  function paint() {
+    if (!K.root) return;
+    const s = st();
+    if (s.activeChat !== S.lastChat) {
+      S.lastChat = s.activeChat;
+      S.idx.convo = null;
+      S.key.convo = null;
+    }
+    if (S.zone && !root(S.zone)) S.zone = null;
+    const p = popup();
+    if (p !== S.pop) {
+      const had = S.pop;
+      S.pop = p;
+      S.popIdx = p && S.kb && p.matches('.ctx-menu') ? 0 : -1;
+      if (!p && had && S.kb && S.zone && Z[S.zone].real) {
+        const l = items(S.zone),
+          i = curIdx(S.zone, l);
+        l[i] && !isField(l[i]) && focusEl(l[i]);
+      }
+    }
+    const pc = p && S.popIdx >= 0 ? popItems(p)[S.popIdx] : null;
+    const zl = S.zone ? items(S.zone) : [],
+      zc = S.zone && S.kb ? zl[curIdx(S.zone, zl)] : null;
+    $$('[data-kb-cur]').forEach((el) => {
+      if (el !== pc && el !== zc) el.removeAttribute('data-kb-cur');
+    });
+    if (zc && zc.getAttribute('data-kb-cur') !== '') zc.setAttribute('data-kb-cur', '');
+    if (pc) pc.setAttribute('data-kb-cur', 'pop');
+    const zr = S.zone ? root(S.zone) : null;
+    $$('[data-kb-zone]').forEach((el) => {
+      if (el !== zr) el.removeAttribute('data-kb-zone');
+    });
+    if (zr && zr.getAttribute('data-kb-zone') !== S.zone) zr.setAttribute('data-kb-zone', S.zone);
+    place(zr);
+    decorate();
+  }
+  function place(zr) {
+    const on = S.kb && zr;
+    K.bar.classList.toggle('on', !!on);
+    if (!on) {
+      K.lbl.classList.remove('on');
+      return;
+    }
+    const r = zr.getBoundingClientRect();
+    Object.assign(K.bar.style, { top: r.top + 'px', left: r.left + 'px', width: r.width + 'px' });
+    Object.assign(K.lbl.style, { top: r.top + 8 + 'px', left: r.left + r.width / 2 + 'px' });
+  }
+  let flashT = 0;
+  function flash() {
+    if (!S.kb || !S.zone) return;
+    K.lbl.textContent = Z[S.zone].label;
+    K.lbl.classList.add('on');
+    clearTimeout(flashT);
+    flashT = setTimeout(() => K.lbl.classList.remove('on'), 900);
+  }
+
+  /* ---------- tooltips + Alt hints ---------- */
+  const HINTS = [];
+  SPEC.forEach((g) =>
+    g.items.forEach((it) => {
+      if (it.sel) HINTS.push({ sel: it.sel, t: it.t || it.sel, k: it.k[0], d: it.d });
+    }),
+  );
+  function decorate() {
+    HINTS.forEach((h) =>
+      $$(h.t).forEach((el) => {
+        const cur = el.getAttribute('title');
+        if (cur != null && el.dataset.kbT === cur) return;
+        const base = cur == null ? h.d : cur;
+        const nt = base.includes(h.k) ? base : base + ' (' + h.k + ')';
+        el.setAttribute('title', nt);
+        el.dataset.kbT = nt;
+      }),
+    );
+  }
+  let hintT = 0;
+  function armHints() {
+    clearTimeout(hintT);
+    hintT = setTimeout(showHints, 350);
+  }
+  function hideHints() {
+    clearTimeout(hintT);
+    if (K.hints && K.hints.classList.contains('on')) {
+      K.hints.classList.remove('on');
+      K.hints.innerHTML = '';
+    }
+  }
+  function showHints() {
+    if (P.open || H.open) return;
+    let h = '';
+    HINTS.forEach((x) =>
+      $$(x.sel)
+        .filter(vis)
+        .slice(0, x.sel.includes(',') ? 4 : 1)
+        .forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
+          const lab = x.k.replace('Alt+Shift+', '⇧').replace('Alt+', '');
+          h += `<span class="kb-hint" style="top:${Math.max(2, r.top - 9)}px;left:${Math.max(2, r.left - 7)}px">${esc(lab)}</span>`;
+        }),
+    );
+    h += `<div class="kb-legend"><b>Alt</b> + אות להפעלה <i></i> <span class="kbd">Tab</span> מעבר בין אזורים <i></i> <span class="kbd">Alt+P</span> פקודות <i></i> <span class="kbd">Alt+/</span> כל הקיצורים</div>`;
+    K.hints.innerHTML = h;
+    K.hints.classList.add('on');
+  }
+
+  /* ---------- command palette ---------- */
+  const CMDS = [
+    ['פעולות', 'חיפוש גלובלי בכל ההודעות', 'Alt+G', focusGlobal, 'search'],
+    ['פעולות', 'חיפוש מורכב — פתיחה / סגירה', 'Alt+X', altMap({ code: 'KeyX' })],
+    ['פעולות', 'חיפושים שמורים', 'Alt+V', altMap({ code: 'KeyV' })],
+    ['פעולות', 'בחירת אפליקציות', 'Alt+A', altMap({ code: 'KeyA' })],
+    ['פעולות', 'טווח תאריכים', 'Alt+D', altMap({ code: 'KeyD' })],
+    ['פעולות', 'קישור למצב הנוכחי', 'Alt+Shift+L', altMap({ code: 'KeyL', shiftKey: true })],
+    ['תצוגה', 'הצגה / הסתרה של עמודת המשתמשים', 'Alt+U', synth('KeyU', 'u')],
+    ['תצוגה', 'הצגה / הסתרה של עמודת הצ׳אטים', 'Alt+C', synth('KeyC', 'c')],
+    ['תצוגה', 'פרטי הצ׳אט', 'Alt+O', altMap({ code: 'KeyO' })],
+    ['תצוגה', 'כינויים / שמות מקוריים', 'Alt+I', synth('KeyI', 'i')],
+    [
+      'שיחה',
+      'חיפוש בתוך הצ׳אט',
+      'Ctrl+F',
+      () => {
+        S.zone = 'convo';
+        zoneSearch();
+      },
+    ],
+    ['שיחה', 'צ׳אט הבא', 'Alt+↓', () => navChat(1)],
+    ['שיחה', 'צ׳אט קודם', 'Alt+↑', () => navChat(-1)],
+    ['שיחה', 'סימון ההודעה הנוכחית', 'Alt+M', msgMark],
+    ['שיחה', 'העתקת קישור להודעה', 'Alt+L', msgLink],
+    ['שיחה', 'העתקת פרטי ההודעה', 'Alt+Shift+C', msgCopy],
+    ['שיחה', 'תרגום', 'Alt+T', altMap({ code: 'KeyT' })],
+    ['עמודים', 'עמוד ראשי', 'Alt+1', go('chats')],
+    ['עמודים', 'הפרופיל שלי', 'Alt+2', go('profile')],
+    ['עמודים', 'עמוד התורים', 'Alt+3', go('queues')],
+    ['עזרה', 'כל קיצורי המקלדת', 'Alt+/', () => H.show()],
+    ['עזרה', 'סיור מודרך במערכת', '', () => window.STTour && STTour.basics()],
+    ['עזרה', 'סיור ועזרה — נושאים ומה חדש', '', () => window.STTour && STTour.hub(document.querySelector('.tour-btn'))],
+  ].map(([g, label, k, run]) => ({ g, label, k, run }));
+  const P = { open: false, i: 0, list: [] };
+  P.build = (q) => {
+    const t = q.trim().toLowerCase(),
+      s = st(),
+      d = D(),
+      out = [];
+    const has = (x) =>
+      !t ||
+      String(x || '')
+        .toLowerCase()
+        .includes(t);
+    CMDS.forEach((c) => has(c.label) && out.push(c));
+    if (t) {
+      d.subjects
+        .filter((u) => has(u.name) || has(u.phone) || has(u.baseName))
+        .slice(0, 5)
+        .forEach((u) =>
+          out.push({
+            g: 'משתמשים',
+            label: u.baseName || u.name,
+            sub: u.phone,
+            run: () =>
+              ensureApp(() => {
+                disp({ type: 'PICK_SUBJECT', id: u.id });
+                after(() => root('chat') && setZone('chat'), 140);
+              }),
+          }),
+        );
+      d.chats
+        .filter((c) => has(c.title))
+        .sort((a, b) => (b.owner === s.subjectId) - (a.owner === s.subjectId))
+        .slice(0, 6)
+        .forEach((c) =>
+          out.push({
+            g: 'צ׳אטים',
+            label: c.title,
+            sub: ((d.subjectById[c.owner] || {}).name || '') + ' · ' + (c.app ? c.app.name : ''),
+            run: () =>
+              ensureApp(() => {
+                disp({ type: 'OPEN_CX_CHAT', chatId: c.id });
+                after(() => root('convo') && setZone('convo'), 160);
+              }),
+          }),
+        );
+      (s.savedSearches || [])
+        .filter((x) => has(x.name))
+        .slice(0, 4)
+        .forEach((x) =>
+          out.push({ g: 'חיפושים שמורים', label: x.name, run: () => disp({ type: 'LOAD_SEARCH', search: x }) }),
+        );
+      out.push({
+        g: 'חיפוש',
+        label: 'חיפוש “' + q.trim() + '” בכל ההודעות',
+        k: 'Enter',
+        run: () => ensureApp(() => disp({ type: 'RUN_TEXT', text: q.trim() })),
+      });
+    }
+    return out;
+  };
+  P.render = () => {
+    P.list = P.build(K.pin.value);
+    P.i = Math.min(P.i, Math.max(0, P.list.length - 1));
+    let h = '',
+      g = '';
+    P.list.forEach((c, i) => {
+      if (c.g !== g) {
+        g = c.g;
+        h += `<div class="kp-g">${esc(g)}</div>`;
+      }
+      h += `<div class="kp-it${i === P.i ? ' on' : ''}" data-i="${i}"><span class="kp-l">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span>${c.k ? `<span class="kbd">${esc(c.k)}</span>` : ''}</div>`;
+    });
+    K.plist.innerHTML = h || '<div class="kp-empty">אין תוצאות</div>';
+    const on = $('.kp-it.on', K.plist);
+    on && ensureVisible(on);
+  };
+  P.paint = () => {
+    $$('.kp-it', K.plist).forEach((el) => el.classList.toggle('on', +el.dataset.i === P.i));
+    const on = $('.kp-it.on', K.plist);
+    on && ensureVisible(on);
+  };
+  P.show = () => {
+    H.close();
+    P.open = true;
+    P.prev = document.activeElement;
+    K.pal.classList.add('on');
+    document.documentElement.classList.add('kb-modal');
+    K.pin.value = '';
+    P.i = 0;
+    P.render();
+    K.pin.focus();
+  };
+  P.close = () => {
+    P.open = false;
+    K.pal.classList.remove('on');
+    H.open || document.documentElement.classList.remove('kb-modal');
+    if (P.prev && P.prev.isConnected && P.prev !== document.body) P.prev.focus();
+    else K.pin.blur();
+  };
+  P.toggle = () => (P.open ? P.close() : P.show());
+  P.run = (i) => {
+    const c = P.list[i];
+    P.close();
+    if (c) setTimeout(c.run, 0);
+  };
+  P.key = (e) => {
+    const k = e.key,
+      n = P.list.length;
+    if (k === 'Escape' || (e.altKey && e.code === 'KeyP') || ((e.ctrlKey || e.metaKey) && e.code === 'KeyK')) {
+      stop(e);
+      P.close();
+      return;
+    }
+    if ((k === 'ArrowDown' || k === 'ArrowUp') && n) {
+      stop(e);
+      P.i = (P.i + (k === 'ArrowDown' ? 1 : -1) + n) % n;
+      P.paint();
+      return;
+    }
+    if (k === 'Enter') {
+      stop(e);
+      P.run(P.i);
+      return;
+    }
+    if (k === 'Tab') stop(e);
+  };
+
+  /* ---------- help overlay ---------- */
+  const H = { open: false };
+  const kbdHTML = (k) =>
+    k
+      .split(/\+(?=.)/)
+      .map((p) => `<span class="kbd">${esc(p)}</span>`)
+      .join('<i>+</i>');
+  H.show = () => {
+    P.open && P.close();
+    K.help.querySelector('.kh-body').innerHTML = SPEC.map(
+      (g) =>
+        `<section><h4>${esc(g.g)}</h4>${g.items.map((it) => `<div class="kh-r"><span class="kh-d">${esc(it.d)}</span><span class="kh-k">${it.k.map(kbdHTML).join('<em>/</em>')}</span></div>`).join('')}</section>`,
+    ).join('');
+    H.open = true;
+    K.help.classList.add('on');
+    document.documentElement.classList.add('kb-modal');
+  };
+  H.close = () => {
+    H.open = false;
+    K.help.classList.remove('on');
+    P.open || document.documentElement.classList.remove('kb-modal');
+  };
+  H.toggle = () => (H.open ? H.close() : H.show());
+
+  /* ---------- boot ---------- */
+  function init() {
+    const r = document.createElement('div');
+    r.id = 'kb-root';
+    r.innerHTML = `<div class="kb-bar"></div><div class="kb-lbl"></div><div class="kb-hints"></div>
 <div class="kb-pal"><div class="kp-box" role="dialog" aria-label="לוח פקודות"><div class="kp-in"><input placeholder="הקלידו פקודה, משתמש, צ׳אט או טקסט לחיפוש…" /><span class="kbd">Esc</span></div><div class="kp-list"></div>
 <div class="kp-ft"><span><span class="kbd">↑↓</span> בחירה</span><span><span class="kbd">Enter</span> הפעלה</span><span><span class="kbd">Alt+/</span> כל הקיצורים</span></div></div></div>
 <div class="kb-help"><div class="kh-box" role="dialog" aria-label="קיצורי מקלדת"><div class="kh-h"><b>קיצורי מקלדת</b><span>כל הקיצורים עובדים גם במקלדת עברית</span><a href="Keyboard Shortcuts.html" target="_blank">מסמך מלא</a><button class="kh-x" title="סגור (Esc)">✕</button></div><div class="kh-body"></div></div></div>`;
-  document.body.appendChild(r);
-  K = { root: r, bar: $('.kb-bar', r), lbl: $('.kb-lbl', r), hints: $('.kb-hints', r), pal: $('.kb-pal', r), pin: $('.kb-pal input', r), plist: $('.kp-list', r), help: $('.kb-help', r) };
-  K.pin.addEventListener('input', () => { P.i = 0; P.render(); });
-  K.plist.addEventListener('mousemove', e => { const it = e.target.closest('.kp-it'); if (it && +it.dataset.i !== P.i) { P.i = +it.dataset.i; P.paint(); } });
-  K.plist.addEventListener('click', e => { const it = e.target.closest('.kp-it'); if (it) P.run(+it.dataset.i); });
-  K.pal.addEventListener('mousedown', e => { if (e.target === K.pal) P.close(); });
-  const lock = e => { const sc = e.target.closest && e.target.closest('.kp-list,.kh-body'); if (!sc) { e.preventDefault(); return; } const d = e.deltaY, top = sc.scrollTop <= 0, bot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1; if ((d < 0 && top) || (d > 0 && bot)) e.preventDefault(); };
-  [K.pal, K.help].forEach(el => { el.addEventListener('wheel', lock, { passive: false }); el.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('.kp-list,.kh-body'))) e.preventDefault(); }, { passive: false }); });
-  K.help.addEventListener('mousedown', e => { if (e.target === K.help || e.target.closest('.kh-x')) H.close(); });
-  window.addEventListener('keydown', onKey, true);
-  window.addEventListener('keydown', onKeyLate);
-  window.addEventListener('keyup', e => { if (e.key === 'Alt') { e.preventDefault(); hideHints(); } });
-  window.addEventListener('blur', hideHints);
-  window.addEventListener('pointerdown', e => {
-    if (e.target.closest && e.target.closest('#kb-root')) return;
-    if (S.kb) { S.kb = false; document.body.classList.remove('kb-on'); }
-    const z = zoneOf(e.target);
-    if (z) { S.zone = z; const l = items(z), i = l.findIndex(el => el.contains(e.target)); if (i >= 0) { S.idx[z] = i; S.key[z] = keyOf(l[i]); } }
+    document.body.appendChild(r);
+    K = {
+      root: r,
+      bar: $('.kb-bar', r),
+      lbl: $('.kb-lbl', r),
+      hints: $('.kb-hints', r),
+      pal: $('.kb-pal', r),
+      pin: $('.kb-pal input', r),
+      plist: $('.kp-list', r),
+      help: $('.kb-help', r),
+    };
+    K.pin.addEventListener('input', () => {
+      P.i = 0;
+      P.render();
+    });
+    K.plist.addEventListener('mousemove', (e) => {
+      const it = e.target.closest('.kp-it');
+      if (it && +it.dataset.i !== P.i) {
+        P.i = +it.dataset.i;
+        P.paint();
+      }
+    });
+    K.plist.addEventListener('click', (e) => {
+      const it = e.target.closest('.kp-it');
+      if (it) P.run(+it.dataset.i);
+    });
+    K.pal.addEventListener('mousedown', (e) => {
+      if (e.target === K.pal) P.close();
+    });
+    const lock = (e) => {
+      const sc = e.target.closest && e.target.closest('.kp-list,.kh-body');
+      if (!sc) {
+        e.preventDefault();
+        return;
+      }
+      const d = e.deltaY,
+        top = sc.scrollTop <= 0,
+        bot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+      if ((d < 0 && top) || (d > 0 && bot)) e.preventDefault();
+    };
+    [K.pal, K.help].forEach((el) => {
+      el.addEventListener('wheel', lock, { passive: false });
+      el.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!(e.target.closest && e.target.closest('.kp-list,.kh-body'))) e.preventDefault();
+        },
+        { passive: false },
+      );
+    });
+    K.help.addEventListener('mousedown', (e) => {
+      if (e.target === K.help || e.target.closest('.kh-x')) H.close();
+    });
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keydown', onKeyLate);
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Alt') {
+        e.preventDefault();
+        hideHints();
+      }
+    });
+    window.addEventListener('blur', hideHints);
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.target.closest && e.target.closest('#kb-root')) return;
+        if (S.kb) {
+          S.kb = false;
+          document.body.classList.remove('kb-on');
+        }
+        const z = zoneOf(e.target);
+        if (z) {
+          S.zone = z;
+          const l = items(z),
+            i = l.findIndex((el) => el.contains(e.target));
+          if (i >= 0) {
+            S.idx[z] = i;
+            S.key[z] = keyOf(l[i]);
+          }
+        }
+        sched();
+      },
+      true,
+    );
+    window.addEventListener('resize', sched);
+    document.addEventListener('transitionrun', sched, true);
+    document.addEventListener('transitionend', sched, true);
+    window.addEventListener('scroll', sched, true);
+    new MutationObserver((recs) => {
+      if (recs.some((r) => !r.target.closest || !r.target.closest('#kb-root'))) sched();
+    }).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style'],
+    });
     sched();
-  }, true);
-  window.addEventListener('resize', sched); document.addEventListener('transitionrun', sched, true); document.addEventListener('transitionend', sched, true); window.addEventListener('scroll', sched, true);
-  new MutationObserver(recs => { if (recs.some(r => !r.target.closest || !r.target.closest('#kb-root'))) sched(); })
-    .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-  sched();
-}
-window.STKbd = { show: () => H.show(), palette: () => P.show() };
+  }
+  window.STKbd = { show: () => H.show(), palette: () => P.show() };
 
   init();
 }

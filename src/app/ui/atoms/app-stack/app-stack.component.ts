@@ -9,13 +9,30 @@ import { AvatarComponent } from '../avatar/avatar.component';
   imports: [AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host{display:contents}'],
-  template: `
-    @if (single(); as a) {
-      <div st-avatar [letter]="a.letter" [color]="a.color" [size]="size()" square [fontSize]="half()"></div>
+  template: ` @if (single(); as a) {
+      <div
+        st-avatar
+        [letter]="a.letter"
+        [color]="a.color"
+        [size]="size()"
+        square
+        [fontSize]="half()"
+      ></div>
     } @else {
-      <span class="apst" [style.--s]="size() + 'px'">
-        @for (x of list().slice(0, 4); track x) {<i [style.background]="app(x).color" [title]="app(x).name">{{ app(x).letter }}</i>}
-        @if (list().length > 4) {<i class="more">+{{ list().length - 4 }}</i>}
+      <span
+        class="apst"
+        [style.--s]="size() + 'px'"
+      >
+        @for (x of list().slice(0, 4); track x) {
+          <i
+            [style.background]="app(x).color"
+            [title]="app(x).name"
+            >{{ app(x).letter }}</i
+          >
+        }
+        @if (list().length > 4) {
+          <i class="more">+{{ list().length - 4 }}</i>
+        }
       </span>
     }`,
 })

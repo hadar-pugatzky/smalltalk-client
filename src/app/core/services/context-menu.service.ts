@@ -5,6 +5,10 @@ import { ContextMenuState } from './context-menu.types';
 @Injectable({ providedIn: 'root' })
 export class ContextMenuService {
   readonly menu = signal<ContextMenuState | null>(null);
-  open(m: ContextMenuState): void { this.menu.set(m); }
-  close(): void { this.menu.set(null); }
+  open(m: ContextMenuState): void {
+    this.menu.set(m);
+  }
+  close(): void {
+    this.menu.set(null);
+  }
 }

@@ -8,4 +8,4 @@ export type MenuItem = {
   onClick?: () => void;
 };
 
-export type ContextMenuState = { x: number; y: number; items: MenuItem[]; head?: string; };
+export type ContextMenuState = { x: number; y: number; items: MenuItem[]; head?: string };

@@ -16,14 +16,25 @@ export class LegacyBridge {
   private started = false;
   constructor() {
     const w = window as any;
-    w.STData = D; w.TZ = TZ; w.STAppHas = appHas; w.STChatInRange = chatInRange;
+    w.STData = D;
+    w.TZ = TZ;
+    w.STAppHas = appHas;
+    w.STChatInRange = chatInRange;
     w.STDispatch = (a: any) => this.zone.run(() => this.store.dispatch(a));
-    effect(() => { w.STState = this.store.st(); });
+    effect(() => {
+      w.STState = this.store.st();
+    });
   }
   /** panes API used by the tour helpers (set by the shell) */
-  setPanes(p: { usr: (on: boolean) => void; chat: (on: boolean) => void }): void { (window as any).STPanes = p; }
+  setPanes(p: { usr: (on: boolean) => void; chat: (on: boolean) => void }): void {
+    (window as any).STPanes = p;
+  }
   start(): void {
-    if (this.started) return; this.started = true;
-    this.zone.runOutsideAngular(() => { startKeyboard(); startTour(); });
+    if (this.started) return;
+    this.started = true;
+    this.zone.runOutsideAngular(() => {
+      startKeyboard();
+      startTour();
+    });
   }
 }

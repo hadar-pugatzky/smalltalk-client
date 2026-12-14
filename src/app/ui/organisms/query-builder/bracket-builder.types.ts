@@ -1,1 +1,1 @@
-export type NlPart = { t: string; cls: string; };
+export type NlPart = { t: string; cls: string };

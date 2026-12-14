@@ -1,109 +1,385 @@
-<div class="topbar" [class.tb-q]="s().page === 'queues'">
+<div
+  class="topbar"
+  [class.tb-q]="s().page === 'queues'"
+>
   @if (showBrand()) {
-    <div class="brand" role="button" title="חזרה לעמוד הראשי" (click)="store.dispatch({ type: 'SET', page: 'chats' })">
-      <div class="brand-mark"><svg st-icon name="globe" [size]="20"></svg></div>
+    <div
+      class="brand"
+      role="button"
+      title="חזרה לעמוד הראשי"
+      (click)="store.dispatch({ type: 'SET', page: 'chats' })"
+    >
+      <div class="brand-mark">
+        <svg
+          st-icon
+          name="globe"
+          [size]="20"
+        ></svg>
+      </div>
       <div class="brand-name">Smalltalk</div>
     </div>
   }
   <span class="tb-vsep"></span>
 
-  <div class="app-pick" #appRef (click)="toggleDd('app')">
-    <st-app-stack [id]="s().appId" [size]="24" />
-    <span class="lbl" [title]="appTitle()">{{ appLabel() }}</span>
-    <svg st-icon name="chevdown" [size]="16" style="color:var(--c-text-2)"></svg>
+  <div
+    class="app-pick"
+    #appRef
+    (click)="toggleDd('app')"
+  >
+    <st-app-stack
+      [id]="s().appId"
+      [size]="24"
+    />
+    <span
+      class="lbl"
+      [title]="appTitle()"
+      >{{ appLabel() }}</span
+    >
+    <svg
+      st-icon
+      name="chevdown"
+      [size]="16"
+      style="color: var(--c-text-2)"
+    ></svg>
   </div>
 
-  <div class="date-range" #dateRef (click)="toggleDd('date')">
-    <span class="ico"><svg st-icon name="calendar" [size]="17"></svg></span>
+  <div
+    class="date-range"
+    #dateRef
+    (click)="toggleDd('date')"
+  >
+    <span class="ico"
+      ><svg
+        st-icon
+        name="calendar"
+        [size]="17"
+      ></svg
+    ></span>
     <span class="rng">{{ rangeLbl() }}</span>
   </div>
 
   <span class="tb-vsep"></span>
 
-  <div class="gsearch" [class.nl]="parsed().has" #gsRef>
-    <span class="gs-ico"><svg st-icon name="search" [size]="18"></svg></span>
+  <div
+    class="gsearch"
+    [class.nl]="parsed().has"
+    #gsRef
+  >
+    <span class="gs-ico"
+      ><svg
+        st-icon
+        name="search"
+        [size]="18"
+      ></svg
+    ></span>
     @if (parsed().has) {
-      <div class="gs-mirror" #gsMir aria-hidden="true">
+      <div
+        class="gs-mirror"
+        #gsMir
+        aria-hidden="true"
+      >
         @for (k of parsed().tokens; track $index) {
-          @if (k.kind === 'sp' || k.kind === 'word') {<span class="gs-w">{{ k.t }}</span>}
-          @else if (k.kind === 'cap') {<span class="gs-t gs-cap gs-cap-tag">@for (p of capParts(k.t); track $index; let j = $index) {@if (j > 0) {<span class="gs-cap-us">_</span>}{{ p }}}</span>}
-          @else if (k.kind === 'from') {<span class="gs-t gs-from">{{ k.t }}</span>}
-          @else {<span [class]="'gs-t gs-' + k.kind">{{ k.t }}</span>}
+          @if (k.kind === 'sp' || k.kind === 'word') {
+            <span class="gs-w">{{ k.t }}</span>
+          } @else if (k.kind === 'cap') {
+            <span class="gs-t gs-cap gs-cap-tag">
+              @for (p of capParts(k.t); track $index; let j = $index) {
+                @if (j > 0) {
+                  <span class="gs-cap-us">_</span>
+                }
+                {{ p }}
+              }
+            </span>
+          } @else if (k.kind === 'from') {
+            <span class="gs-t gs-from">{{ k.t }}</span>
+          } @else {
+            <span [class]="'gs-t gs-' + k.kind">{{ k.t }}</span>
+          }
         }
       </div>
     }
-    <input #gsIn data-gsearch placeholder="חיפוש בכל ההודעות, צ׳אטים ומשתמשים… (“משלוח או סופר”, : לשדה, # לכמוסה, @ לשולח)" [value]="gs()"
-      (focus)="onFocus($event)" (scroll)="syncMirror()" (select)="snapSel($any($event.target))" (click)="trackCaret($event)"
-      (keyup)="onKeyUp($event)" (input)="onInput($event)" (keydown)="onKeyDown($event)" />
+    <input
+      #gsIn
+      data-gsearch
+      placeholder="חיפוש בכל ההודעות, צ׳אטים ומשתמשים… (“משלוח או סופר”, : לשדה, # לכמוסה, @ לשולח)"
+      [value]="gs()"
+      (focus)="onFocus($event)"
+      (scroll)="syncMirror()"
+      (select)="snapSel($any($event.target))"
+      (click)="trackCaret($event)"
+      (keyup)="onKeyUp($event)"
+      (input)="onInput($event)"
+      (keydown)="onKeyDown($event)"
+    />
     <span class="gs-inline">
-      <button class="gsb" [class.on]="dd() === 'saved'" #savedRef title="חיפושים שמורים — הרצה מהירה ועריכה" (mousedown)="$event.preventDefault()" (click)="savedClick()">
-        <svg st-icon name="star" [size]="17"></svg>
-        @if (s().savedSearches.length > 0) {<span class="gsb-n">{{ s().savedSearches.length }}</span>}
+      <button
+        class="gsb"
+        [class.on]="dd() === 'saved'"
+        #savedRef
+        title="חיפושים שמורים — הרצה מהירה ועריכה"
+        (mousedown)="$event.preventDefault()"
+        (click)="savedClick()"
+      >
+        <svg
+          st-icon
+          name="star"
+          [size]="17"
+        ></svg>
+        @if (s().savedSearches.length > 0) {
+          <span class="gsb-n">{{ s().savedSearches.length }}</span>
+        }
       </button>
       <span class="gsb-sep"></span>
-      <button class="gsb" [class.on]="s().cxOpen" title="חיפוש מורכב — בונה שאילתות" (mousedown)="$event.preventDefault()" (click)="cxClick()">
-        <svg st-icon name="branch" [size]="17"></svg>
-        @if (s().cxRan) {<span class="gsb-n acc">{{ s().cxRan!.results.length }}</span>}
+      <button
+        class="gsb"
+        [class.on]="s().cxOpen"
+        title="חיפוש מורכב — בונה שאילתות"
+        (mousedown)="$event.preventDefault()"
+        (click)="cxClick()"
+      >
+        <svg
+          st-icon
+          name="branch"
+          [size]="17"
+        ></svg>
+        @if (s().cxRan) {
+          <span class="gsb-n acc">{{ s().cxRan!.results.length }}</span>
+        }
       </button>
     </span>
 
     @if (capOn()) {
-      <st-cap-suggest [q]="capCtx()!.q" [items]="capItems()" [loading]="capLoading()" [active]="capIdx()" (activeChange)="capAct.set($event)" (pick)="pickCap($event)" className="capsug-gs" />
+      <st-cap-suggest
+        [q]="capCtx()!.q"
+        [items]="capItems()"
+        [loading]="capLoading()"
+        [active]="capIdx()"
+        (activeChange)="capAct.set($event)"
+        (pick)="pickCap($event)"
+        className="capsug-gs"
+      />
     }
     @if (atOn()) {
-      <div class="capsug capsug-preview capsug-gs atsug" (mousedown)="$event.preventDefault()">
-        <div class="capsug-h"><span class="capsug-hash atsug-at">&#64;</span>הודעות מאת@if (atCtx()!.q) { · “{{ unq(atCtx()!.q) }}”}<span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span></div>
-        <st-at-vlist [inf]="atView()" [rowH]="42" [active]="atIdx()" empty="אין משתמש בשם הזה" [row]="atRow" />
-        <ng-template #atRow let-p let-i="i">
-          <div class="capsug-it" [class.on]="i === atIdx()" (mousemove)="i !== atIdx() && capAct.set(i)" (click)="pickAt(p)">
-            <div st-avatar [name]="p.name" [letter]="p.letter" [color]="p.color" [size]="28" [fontSize]="12"></div>
-            <span class="capsug-body"><span class="capsug-nm"><st-cap-mark [q]="atCtx()!.q" [name]="p.name" /></span></span>
-            @if (p.phone) {<span class="capsug-n" dir="ltr">{{ p.phone }}</span>}
+      <div
+        class="capsug capsug-preview capsug-gs atsug"
+        (mousedown)="$event.preventDefault()"
+      >
+        <div class="capsug-h">
+          <span class="capsug-hash atsug-at">&#64;</span>הודעות מאת
+          @if (atCtx()!.q) {
+            · “{{ unq(atCtx()!.q) }}”
+          }
+          <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+        </div>
+        <st-at-vlist
+          [inf]="atView()"
+          [rowH]="42"
+          [active]="atIdx()"
+          empty="אין משתמש בשם הזה"
+          [row]="atRow"
+        />
+        <ng-template
+          #atRow
+          let-p
+          let-i="i"
+        >
+          <div
+            class="capsug-it"
+            [class.on]="i === atIdx()"
+            (mousemove)="i !== atIdx() && capAct.set(i)"
+            (click)="pickAt(p)"
+          >
+            <div
+              st-avatar
+              [name]="p.name"
+              [letter]="p.letter"
+              [color]="p.color"
+              [size]="28"
+              [fontSize]="12"
+            ></div>
+            <span class="capsug-body"
+              ><span class="capsug-nm"
+                ><st-cap-mark
+                  [q]="atCtx()!.q"
+                  [name]="p.name" /></span
+            ></span>
+            @if (p.phone) {
+              <span
+                class="capsug-n"
+                dir="ltr"
+                >{{ p.phone }}</span
+              >
+            }
           </div>
         </ng-template>
       </div>
     }
     @if (fOn() && fItems().length) {
-      <div class="capsug capsug-preview capsug-gs atsug" (mousedown)="$event.preventDefault()">
-        <div class="capsug-h"><span class="capsug-hash fsug-c">:</span>חיפוש לפי שדה@if (fCtx()!.q) { · “{{ fCtx()!.q }}”}<span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span></div>
+      <div
+        class="capsug capsug-preview capsug-gs atsug"
+        (mousedown)="$event.preventDefault()"
+      >
+        <div class="capsug-h">
+          <span class="capsug-hash fsug-c">:</span>חיפוש לפי שדה
+          @if (fCtx()!.q) {
+            · “{{ fCtx()!.q }}”
+          }
+          <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+        </div>
         @for (f of fItems(); track f; let i = $index) {
-          <div class="capsug-it" [class.on]="i === fIdx()" (mousemove)="i !== fIdx() && capAct.set(i)" (click)="pickField(f)">
-            <span class="fsug-ic"><svg st-icon [name]="F[f].icon" [size]="15"></svg></span>
-            <span class="capsug-body"><span class="capsug-nm">{{ F[f].label }}</span></span>
+          <div
+            class="capsug-it"
+            [class.on]="i === fIdx()"
+            (mousemove)="i !== fIdx() && capAct.set(i)"
+            (click)="pickField(f)"
+          >
+            <span class="fsug-ic"
+              ><svg
+                st-icon
+                [name]="F[f].icon"
+                [size]="15"
+              ></svg
+            ></span>
+            <span class="capsug-body"
+              ><span class="capsug-nm">{{ F[f].label }}</span></span
+            >
             <span class="capsug-n">{{ F[f].hint }}</span>
-            <span class="fsug-tok" dir="rtl">:{{ F[f].tok }}:</span>
+            <span
+              class="fsug-tok"
+              dir="rtl"
+              >:{{ F[f].tok }}:</span
+            >
           </div>
         }
       </div>
     }
     @if (vOn()) {
-      <div class="capsug capsug-preview capsug-gs atsug" (mousedown)="$event.preventDefault()">
-        <div class="capsug-h"><span class="capsug-hash fsug-c">:</span>{{ F[vCtx()!.fk].label }}@if (vCtx()!.q) { · “{{ unq(vCtx()!.q) }}”}<span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span></div>
+      <div
+        class="capsug capsug-preview capsug-gs atsug"
+        (mousedown)="$event.preventDefault()"
+      >
+        <div class="capsug-h">
+          <span class="capsug-hash fsug-c">:</span>{{ F[vCtx()!.fk].label }}
+          @if (vCtx()!.q) {
+            · “{{ unq(vCtx()!.q) }}”
+          }
+          <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+        </div>
         <div class="fsug-list scroll">
           @for (o of vItems(); track o.v + i; let i = $index) {
-            <div class="capsug-it" [class.on]="i === vIdx()" (mousemove)="i !== vIdx() && capAct.set(i)" (click)="pickVal(o)">
-              @if (o.person) {<div st-avatar [name]="o.person.name" [letter]="o.person.letter" [color]="o.person.color" [size]="28" [fontSize]="12"></div>}
-              @else if (o.chat) {<div st-avatar [name]="o.chat.title" [letter]="o.chat.letter" [color]="o.chat.color" [size]="28" [fontSize]="12"></div>}
-              @else {<span class="fsug-ic"><svg st-icon [name]="F[vCtx()!.fk].icon" [size]="15"></svg></span>}
-              <span class="capsug-body"><span class="capsug-nm"><st-cap-mark [q]="unq(vCtx()!.q)" [name]="o.v" /></span></span>
-              @if (o.sub) {<span class="capsug-n" dir="auto">{{ o.sub }}</span>}
+            <div
+              class="capsug-it"
+              [class.on]="i === vIdx()"
+              (mousemove)="i !== vIdx() && capAct.set(i)"
+              (click)="pickVal(o)"
+            >
+              @if (o.person) {
+                <div
+                  st-avatar
+                  [name]="o.person.name"
+                  [letter]="o.person.letter"
+                  [color]="o.person.color"
+                  [size]="28"
+                  [fontSize]="12"
+                ></div>
+              } @else if (o.chat) {
+                <div
+                  st-avatar
+                  [name]="o.chat.title"
+                  [letter]="o.chat.letter"
+                  [color]="o.chat.color"
+                  [size]="28"
+                  [fontSize]="12"
+                ></div>
+              } @else {
+                <span class="fsug-ic"
+                  ><svg
+                    st-icon
+                    [name]="F[vCtx()!.fk].icon"
+                    [size]="15"
+                  ></svg
+                ></span>
+              }
+              <span class="capsug-body"
+                ><span class="capsug-nm"
+                  ><st-cap-mark
+                    [q]="unq(vCtx()!.q)"
+                    [name]="o.v" /></span
+              ></span>
+              @if (o.sub) {
+                <span
+                  class="capsug-n"
+                  dir="auto"
+                  >{{ o.sub }}</span
+                >
+              }
             </div>
           }
         </div>
       </div>
     }
     @if (panelOn()) {
-      <st-gs-panel [query]="gs()" [parsed]="parsed()" [results]="results()" [kbdIndex]="kbd()" (hover)="kbd.set($event)" (pick)="pickResult($event)" [noApp]="s().appId === 'none'" />
+      <st-gs-panel
+        [query]="gs()"
+        [parsed]="parsed()"
+        [results]="results()"
+        [kbdIndex]="kbd()"
+        (hover)="kbd.set($event)"
+        (pick)="pickResult($event)"
+        [noApp]="s().appId === 'none'"
+      />
     }
   </div>
 
   <div class="topbar-spacer"></div>
 
-  <button class="icon-btn tour-btn" title="סיור ועזרה — הכרת המערכת ומה חדש" (click)="tourHub($event)"><span class="tour-q">?</span></button>
-  <button class="icon-btn" [class.on]="dd() === 'link'" #linkRef (click)="toggleDd('link')" title="קישור לחיפוש הנוכחי"><svg st-icon name="link" [size]="20"></svg></button>
+  <button
+    class="icon-btn tour-btn"
+    title="סיור ועזרה — הכרת המערכת ומה חדש"
+    (click)="tourHub($event)"
+  >
+    <span class="tour-q">?</span>
+  </button>
+  <button
+    class="icon-btn"
+    [class.on]="dd() === 'link'"
+    #linkRef
+    (click)="toggleDd('link')"
+    title="קישור לחיפוש הנוכחי"
+  >
+    <svg
+      st-icon
+      name="link"
+      [size]="20"
+    ></svg>
+  </button>
 
-  @if (dd() === 'app') {<st-app-picker [anchor]="appRef" [current]="s().appId" (pick)="store.dispatch({ type: 'SET_APP', appId: $event })" (closed)="dd.set(null)" />}
-  @if (dd() === 'date') {<st-date-picker [anchor]="dateRef" [range]="s().range" (apply)="store.dispatch({ type: 'SET_RANGE', range: $event })" (closed)="dd.set(null)" />}
-  @if (dd() === 'link') {<st-link-panel [anchor]="linkRef" (closed)="dd.set(null)" />}
-  @if (dd() === 'saved') {<st-saved-menu [anchor]="savedRef" (closed)="dd.set(null)" />}
+  @if (dd() === 'app') {
+    <st-app-picker
+      [anchor]="appRef"
+      [current]="s().appId"
+      (pick)="store.dispatch({ type: 'SET_APP', appId: $event })"
+      (closed)="dd.set(null)"
+    />
+  }
+  @if (dd() === 'date') {
+    <st-date-picker
+      [anchor]="dateRef"
+      [range]="s().range"
+      (apply)="store.dispatch({ type: 'SET_RANGE', range: $event })"
+      (closed)="dd.set(null)"
+    />
+  }
+  @if (dd() === 'link') {
+    <st-link-panel
+      [anchor]="linkRef"
+      (closed)="dd.set(null)"
+    />
+  }
+  @if (dd() === 'saved') {
+    <st-saved-menu
+      [anchor]="savedRef"
+      (closed)="dd.set(null)"
+    />
+  }
 </div>

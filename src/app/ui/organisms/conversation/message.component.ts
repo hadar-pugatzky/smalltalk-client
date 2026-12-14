@@ -1,4 +1,17 @@
-import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  AfterViewChecked,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { D, TZ, describe } from '@core/data/corpus.db';
 import { dirOf, fileKindIcon } from '@core/domain/file-kinds.util';
 import { nameTr, phraseTr } from '@core/domain/name-translate.util';
@@ -16,7 +29,14 @@ import { CAP_KINDS } from './message.consts';
 @Component({
   selector: 'st-message',
   standalone: true,
-  imports: [IconComponent, HlOrComponent, PersonNameComponent, ReadTicksComponent, AttachmentComponent, MsgExtrasComponent],
+  imports: [
+    IconComponent,
+    HlOrComponent,
+    PersonNameComponent,
+    ReadTicksComponent,
+    AttachmentComponent,
+    MsgExtrasComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.Default,
   styles: [':host{display:contents}'],
   templateUrl: './message.component.html',
@@ -44,13 +64,29 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   private vtRef = viewChild<ElementRef<HTMLElement>>('vt');
   readonly vtOpen = signal(false);
   readonly vtLong = signal(false);
-  readonly TZ = TZ; readonly P = D.P; readonly kindIcon = fileKindIcon; readonly describe = describe;
+  readonly TZ = TZ;
+  readonly P = D.P;
+  readonly kindIcon = fileKindIcon;
+  readonly describe = describe;
 
-  ngOnInit(): void { queueMicrotask(() => { const el = (this.host.nativeElement as HTMLElement).querySelector('.msg-row') as HTMLElement; if (el) this.rowRegistry()[this.m().id] = el; }); }
-  ngOnDestroy(): void { const r = this.rowRegistry(), id = this.m().id, el = r[id]; if (el && !el.isConnected) delete r[id]; }
+  ngOnInit(): void {
+    queueMicrotask(() => {
+      const el = (this.host.nativeElement as HTMLElement).querySelector('.msg-row') as HTMLElement;
+      if (el) this.rowRegistry()[this.m().id] = el;
+    });
+  }
+  ngOnDestroy(): void {
+    const r = this.rowRegistry(),
+      id = this.m().id,
+      el = r[id];
+    if (el && !el.isConnected) delete r[id];
+  }
   ngAfterViewChecked(): void {
     const el = this.vtRef()?.nativeElement;
-    if (el && !this.vtOpen()) { const long = el.scrollHeight > el.clientHeight + 1; if (long !== this.vtLong()) queueMicrotask(() => this.vtLong.set(long)); }
+    if (el && !this.vtOpen()) {
+      const long = el.scrollHeight > el.clientHeight + 1;
+      if (long !== this.vtLong()) queueMicrotask(() => this.vtLong.set(long));
+    }
   }
 
   readonly sender = computed<any>(() => D.P[this.m().sender]);
@@ -60,44 +96,87 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   readonly trLoading = computed(() => this.transOn() && this.hasText() && this.trState() === 'loading');
   readonly trShown = computed(() => this.transOn() && this.hasText() && this.trState() === 'done');
   readonly trDone = computed(() => this.transOn() && this.trState() === 'done');
-  readonly txtDir = computed(() => this.m().text ? dirOf(this.m().text) : 'rtl');
-  private termHit = (s: string) => !!s && this.cxTerms().some(w => w && s.toLowerCase().includes(w.toLowerCase()));
-  readonly vtN = computed(() => this.search() ? countMatches(this.m().vtText, this.search()) : 0);
-  readonly vtHit = computed(() => this.search() ? this.vtN() > 0 : (this.hasTerms() && this.termHit(this.m().vtText)));
+  readonly txtDir = computed(() => (this.m().text ? dirOf(this.m().text) : 'rtl'));
+  private termHit = (s: string) => !!s && this.cxTerms().some((w) => w && s.toLowerCase().includes(w.toLowerCase()));
+  readonly vtN = computed(() => (this.search() ? countMatches(this.m().vtText, this.search()) : 0));
+  readonly vtHit = computed(() => (this.search() ? this.vtN() > 0 : this.hasTerms() && this.termHit(this.m().vtText)));
   readonly vtBase = computed(() => this.matchBase() + (this.search() ? countMatches(this.m().text, this.search()) : 0));
   readonly fcBase = computed(() => this.vtBase() + this.vtN());
-  readonly fcN = computed(() => this.search() ? countMatches(this.m().fc ? this.m().fc.text : '', this.search()) : 0);
-  readonly fcHit = computed(() => this.search() ? this.fcN() > 0 : (this.hasTerms() && this.termHit(this.m().fc ? this.m().fc.text : '')));
+  readonly fcN = computed(() => (this.search() ? countMatches(this.m().fc ? this.m().fc.text : '', this.search()) : 0));
+  readonly fcHit = computed(() =>
+    this.search() ? this.fcN() > 0 : this.hasTerms() && this.termHit(this.m().fc ? this.m().fc.text : ''),
+  );
   readonly fcPages = computed(() => {
-    const m = this.m(), search = this.search();
+    const m = this.m(),
+      search = this.search();
     if (!m.fc || !this.fcHit()) return [];
-    let b = this.fcBase(); const q = search.toLowerCase(), out: any[] = [];
+    let b = this.fcBase();
+    const q = search.toLowerCase(),
+      out: any[] = [];
     m.fc.pages.forEach((p: any) => {
-      if (!search) { if (this.termHit(p.text)) out.push({ ...p, key: p.n, base: b }); return; }
-      const lo = p.text.toLowerCase(), pos: number[] = []; let i = 0; while ((i = lo.indexOf(q, i)) !== -1) { pos.push(i); i += q.length; }
+      if (!search) {
+        if (this.termHit(p.text)) out.push({ ...p, key: p.n, base: b });
+        return;
+      }
+      const lo = p.text.toLowerCase(),
+        pos: number[] = [];
+      let i = 0;
+      while ((i = lo.indexOf(q, i)) !== -1) {
+        pos.push(i);
+        i += q.length;
+      }
       let k = 0;
       while (k < pos.length) {
-        let st = Math.max(0, pos[k] - 45); if (st > 0) { const sp = p.text.indexOf(' ', st); if (sp !== -1 && sp < pos[k]) st = sp + 1; }
-        let en = Math.min(p.text.length, pos[k] + q.length + 70), j = k + 1;
+        let st = Math.max(0, pos[k] - 45);
+        if (st > 0) {
+          const sp = p.text.indexOf(' ', st);
+          if (sp !== -1 && sp < pos[k]) st = sp + 1;
+        }
+        let en = Math.min(p.text.length, pos[k] + q.length + 70),
+          j = k + 1;
         while (j < pos.length && pos[j] - (pos[j - 1] + q.length) <= 30 && pos[j] + q.length <= en) j++;
-        if (en < p.text.length) { const sp = p.text.lastIndexOf(' ', en); if (sp > pos[j - 1] + q.length) en = sp; }
-        out.push({ n: p.n, key: p.n + '-' + k, base: b + k, text: (st > 0 ? '… ' : '') + p.text.slice(st, en) + (en < p.text.length ? ' …' : '') });
+        if (en < p.text.length) {
+          const sp = p.text.lastIndexOf(' ', en);
+          if (sp > pos[j - 1] + q.length) en = sp;
+        }
+        out.push({
+          n: p.n,
+          key: p.n + '-' + k,
+          base: b + k,
+          text: (st > 0 ? '… ' : '') + p.text.slice(st, en) + (en < p.text.length ? ' …' : ''),
+        });
         k = j;
       }
       b += pos.length;
     });
     return out;
   });
-  readonly stkHit = computed(() => this.search() ? countMatches(this.m().stkText, this.search()) > 0 : (this.hasTerms() && this.termHit(this.m().stkText)));
-  readonly hasPhrase = computed(() => { const m = this.m(); return !!((m.loc && (phraseTr(m.loc.name) || phraseTr(m.loc.addr))) || (m.poll && phraseTr(m.poll.q))); });
+  readonly stkHit = computed(() =>
+    this.search()
+      ? countMatches(this.m().stkText, this.search()) > 0
+      : this.hasTerms() && this.termHit(this.m().stkText),
+  );
+  readonly hasPhrase = computed(() => {
+    const m = this.m();
+    return !!((m.loc && (phraseTr(m.loc.name) || phraseTr(m.loc.addr))) || (m.poll && phraseTr(m.poll.q)));
+  });
   readonly vtShowTr = computed(() => this.transOn() && !!this.m().vt && this.trState() === 'done' && !!this.m().vtTr);
   readonly vtLoad = computed(() => this.transOn() && !!this.m().vt && this.trState() === 'loading' && !!this.m().vtTr);
-  readonly vtMain = computed(() => this.vtShowTr() ? this.m().vtTr : this.m().vtText);
-  readonly vtMainHit = computed(() => this.vtShowTr() ? false : this.vtHit());
-  readonly nameTr = computed(() => { const m = this.m(); return this.transOn() && m.attach && !(m.attach.kind === 'audio' && m.attach.voice) ? nameTr(m.attach.name) : null; });
+  readonly vtMain = computed(() => (this.vtShowTr() ? this.m().vtTr : this.m().vtText));
+  readonly vtMainHit = computed(() => (this.vtShowTr() ? false : this.vtHit()));
+  readonly nameTr = computed(() => {
+    const m = this.m();
+    return this.transOn() && m.attach && !(m.attach.kind === 'audio' && m.attach.voice) ? nameTr(m.attach.name) : null;
+  });
   readonly bubbleCls = computed(() => {
     const m = this.m();
-    return 'bubble' + (this.marked() ? ' marked' : '') + (this.cxCur() ? ' cx-cur' : '') + (this.ssMark() ? ' ss-' + this.ssMark() : '') + (m.sticker ? ' sticker' : '')
-      + (m.attach && this.hasText() && CAP_KINDS.includes(m.attach.kind) ? ' cap' : '');
+    return (
+      'bubble' +
+      (this.marked() ? ' marked' : '') +
+      (this.cxCur() ? ' cx-cur' : '') +
+      (this.ssMark() ? ' ss-' + this.ssMark() : '') +
+      (m.sticker ? ' sticker' : '') +
+      (m.attach && this.hasText() && CAP_KINDS.includes(m.attach.kind) ? ' cap' : '')
+    );
   });
 }

@@ -22,17 +22,59 @@
 }
 
 /* zorro widgets inherit Smalltalk typography + surfaces */
-.ant-tabs, .ant-switch, .ant-select, .ant-input, .ant-tooltip-inner, .ant-popover-inner, .ant-dropdown-menu, .ant-empty, .ant-tag {
+.ant-tabs,
+.ant-switch,
+.ant-select,
+.ant-input,
+.ant-tooltip-inner,
+.ant-popover-inner,
+.ant-dropdown-menu,
+.ant-empty,
+.ant-tag {
   font-family: var(--font-ui);
 }
-.ant-tooltip-inner { background: var(--c-tooltip, #1f2c34); border-radius: 7px; font-size: 12px; min-height: 0; padding: 5px 9px; }
-.ant-tooltip-arrow-content { --antd-arrow-background-color: var(--c-tooltip, #1f2c34); }
-.ant-popover-inner { background: var(--c-menu); border: 1px solid var(--c-border); border-radius: 10px; }
-.ant-tabs { color: var(--c-text); }
-.ant-tabs-tab { font-weight: 600; color: var(--c-text-2); }
-.ant-tabs-ink-bar { background: var(--c-accent); }
-.ant-tabs-top > .ant-tabs-nav::before { border-color: var(--c-border); }
-.ant-input, .ant-input-affix-wrapper, .ant-select-selector { background: var(--c-surface) !important; color: var(--c-text); border-color: var(--c-border-2) !important; border-radius: 8px !important; }
-.ant-input::placeholder { color: var(--c-text-3); }
-.ant-tag { border-radius: 6px; }
-.ant-empty-description { color: var(--c-text-3); }
+.ant-tooltip-inner {
+  background: var(--c-tooltip, #1f2c34);
+  border-radius: 7px;
+  font-size: 12px;
+  min-height: 0;
+  padding: 5px 9px;
+}
+.ant-tooltip-arrow-content {
+  --antd-arrow-background-color: var(--c-tooltip, #1f2c34);
+}
+.ant-popover-inner {
+  background: var(--c-menu);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+}
+.ant-tabs {
+  color: var(--c-text);
+}
+.ant-tabs-tab {
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.ant-tabs-ink-bar {
+  background: var(--c-accent);
+}
+.ant-tabs-top > .ant-tabs-nav::before {
+  border-color: var(--c-border);
+}
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector {
+  background: var(--c-surface) !important;
+  color: var(--c-text);
+  border-color: var(--c-border-2) !important;
+  border-radius: 8px !important;
+}
+.ant-input::placeholder {
+  color: var(--c-text-3);
+}
+.ant-tag {
+  border-radius: 6px;
+}
+.ant-empty-description {
+  color: var(--c-text-3);
+}

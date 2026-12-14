@@ -6,9 +6,12 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    'class': 'av', '[class.sq]': 'square()',
-    '[style.width.px]': 'size()', '[style.height.px]': 'size()',
-    '[style.background]': 'color()', '[style.font-size.px]': 'fs()',
+    class: 'av',
+    '[class.sq]': 'square()',
+    '[style.width.px]': 'size()',
+    '[style.height.px]': 'size()',
+    '[style.background]': 'color()',
+    '[style.font-size.px]': 'fs()',
   },
   template: `{{ letter() || (name() ? name().trim()[0] : '?') }}`,
 })

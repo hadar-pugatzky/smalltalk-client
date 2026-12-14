@@ -6,6 +6,8 @@ export type CxStagedState = {
   rows: Record<string, CxRow>;
   next: number | null;
   more: boolean;
-  total?: number; chats?: number; before?: number;
+  total?: number;
+  chats?: number;
+  before?: number;
   stopped?: boolean;
 };

@@ -4,6 +4,10 @@ import { Directive, ElementRef, OnDestroy, OnInit, inject } from '@angular/core'
 @Directive({ selector: '[stPortal]', standalone: true })
 export class PortalDirective implements OnInit, OnDestroy {
   private el = inject(ElementRef<HTMLElement>);
-  ngOnInit(): void { document.body.appendChild(this.el.nativeElement); }
-  ngOnDestroy(): void { this.el.nativeElement.remove(); }
+  ngOnInit(): void {
+    document.body.appendChild(this.el.nativeElement);
+  }
+  ngOnDestroy(): void {
+    this.el.nativeElement.remove();
+  }
 }

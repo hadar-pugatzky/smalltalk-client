@@ -1,1 +1,1 @@
-export type TokCtx = { q: string; start: number; end: number; };
+export type TokCtx = { q: string; start: number; end: number };

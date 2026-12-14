@@ -7,11 +7,25 @@ import { Nick, nkOn } from '@core/domain/nickname.util';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host{display:contents}'],
-  template: `@if (on()) {<i class="nk-tag" [class.o]="!show()" [style.width.px]="size()" [style.height.px]="size()" aria-label="כינוי"></i>}`,
+  template: `@if (on()) {
+    <i
+      class="nk-tag"
+      [class.o]="!show()"
+      [style.width.px]="size()"
+      [style.height.px]="size()"
+      aria-label="כינוי"
+    ></i>
+  }`,
 })
 export class NickTagComponent {
   readonly id = input<string>('');
   readonly size = input<number>(12);
-  readonly on = computed(() => { Nick.version(); return nkOn(this.id()); });
-  readonly show = computed(() => { Nick.version(); return Nick.show; });
+  readonly on = computed(() => {
+    Nick.version();
+    return nkOn(this.id());
+  });
+  readonly show = computed(() => {
+    Nick.version();
+    return Nick.show;
+  });
 }

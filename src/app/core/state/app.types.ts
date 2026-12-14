@@ -7,7 +7,7 @@ import { CxFilters, CxModes } from '../domain/facets.types';
 export type Page = 'chats' | 'profile' | 'alerts' | 'queues';
 
 /** Smart-summary navigator over the source messages of one summary sentence. */
-export type SsNav = { chatId: string; items: { id: string }[]; i: number; tick: number; [k: string]: any; };
+export type SsNav = { chatId: string; items: { id: string }[]; i: number; tick: number; [k: string]: any };
 
 export type AppState = {
   page: Page;
@@ -58,4 +58,4 @@ export type AppState = {
 
 export type Action = { type: string; [k: string]: any };
 
-export type PaneWidths = { usr: number; chat: number; res: number; fil: number; nav: number; };
+export type PaneWidths = { usr: number; chat: number; res: number; fil: number; nav: number };

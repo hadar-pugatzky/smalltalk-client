@@ -3,8 +3,11 @@ import { QueueBoardComponent } from '@ui/organisms/queue-board/queue-board.compo
 
 /** Page · Queues: the saved-search queue board */
 @Component({
-  selector: 'st-queues-page', standalone: true, imports: [QueueBoardComponent],
-  changeDetection: ChangeDetectionStrategy.Default, styles: [':host{display:contents}'],
+  selector: 'st-queues-page',
+  standalone: true,
+  imports: [QueueBoardComponent],
+  changeDetection: ChangeDetectionStrategy.Default,
+  styles: [':host{display:contents}'],
   template: `<div class="qpg"><st-queue-board /></div>`,
 })
 export class QueuesPageComponent {}

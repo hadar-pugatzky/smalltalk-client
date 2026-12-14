@@ -6,6 +6,16 @@ export type DocBlock =
   | { t: 'h2'; text: string }
   | { t: 'table'; rows: (string | number)[][]; sub: number };
 
-export type DocPage = { blocks: DocBlock[]; L: any; sign: boolean; foot: string; };
+export type DocPage = { blocks: DocBlock[]; L: any; sign: boolean; foot: string };
 
-export type Slide = { title: boolean; kicker?: string; big?: string; h?: string; bullets?: string[]; variant?: number; chart?: number[]; hue: number; num: number; };
+export type Slide = {
+  title: boolean;
+  kicker?: string;
+  big?: string;
+  h?: string;
+  bullets?: string[];
+  variant?: number;
+  chart?: number[];
+  hue: number;
+  num: number;
+};
