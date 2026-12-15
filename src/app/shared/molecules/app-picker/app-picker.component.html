@@ -52,14 +52,8 @@
   }
   <div class="ap-list scroll">
     @for (a of inf.$shown(); track a.id) {
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
       <div
-        role="button"
-        tabindex="0"
-        (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
-        (keydown.space)="
-          $event.target === $event.currentTarget && $event.preventDefault();
-          $event.target === $event.currentTarget && $any($event.currentTarget).click()
-        "
         class="dd-app-item"
         [class.on]="$sel().includes(a.id)"
         (click)="toggle(a.id)"

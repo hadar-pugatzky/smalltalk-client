@@ -182,19 +182,18 @@
               </span>
             }
           </span>
-          <button
-            type="button"
-            class="pin-btn su-pin btn-reset-inline"
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pin inside the row button: a nested button is invalid HTML -->
+          <span
+            class="pin-btn su-pin"
             [class.on]="pin"
             [title]="pin ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
             (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: x.id })"
-          >
-            <svg
+            ><svg
               st-icon
               name="pin"
               [size]="13"
-            ></svg>
-          </button>
+            ></svg
+          ></span>
         </button>
       }
       @if (!$noApp()) {
