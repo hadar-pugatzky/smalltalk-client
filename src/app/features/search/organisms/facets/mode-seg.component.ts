@@ -10,10 +10,10 @@ import { AppStore } from '@core/state/app.store';
   templateUrl: './mode-seg.component.html',
 })
 export class ModeSegComponent {
-  readonly store = inject(AppStore);
-  readonly cat = input.required<string>();
-  readonly modes = input.required<any>();
-  readonly MODES = [
+  public readonly store = inject(AppStore);
+  public readonly cat = input.required<string>();
+  public readonly modes = input.required<any>();
+  public readonly MODES = [
     ['or', 'או'],
     ['and', 'וגם'],
   ];

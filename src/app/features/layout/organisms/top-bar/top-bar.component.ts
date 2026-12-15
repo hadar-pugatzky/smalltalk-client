@@ -63,41 +63,41 @@ import { GsResult, Dd } from '@features/layout/types/top-bar.types';
   templateUrl: './top-bar.component.html',
 })
 export class TopBarComponent implements OnDestroy {
-  readonly store = inject(AppStore);
-  private tour = inject(TourService);
-  readonly showBrand = input(false);
-  readonly D = D;
-  readonly F = NL_FIELDS;
+  public readonly store = inject(AppStore);
+  private _tour = inject(TourService);
+  public readonly showBrand = input(false);
+  public readonly D = D;
+  public readonly F = NL_FIELDS;
 
-  readonly appRef = viewChild<ElementRef<HTMLElement>>('appRef');
-  readonly dateRef = viewChild<ElementRef<HTMLElement>>('dateRef');
-  readonly savedRef = viewChild<ElementRef<HTMLElement>>('savedRef');
-  readonly linkRef = viewChild<ElementRef<HTMLElement>>('linkRef');
-  private gsRef = viewChild<ElementRef<HTMLElement>>('gsRef');
-  private gsIn = viewChild<ElementRef<HTMLInputElement>>('gsIn');
-  private gsMir = viewChild<ElementRef<HTMLElement>>('gsMir');
+  public readonly appRef = viewChild<ElementRef<HTMLElement>>('appRef');
+  public readonly dateRef = viewChild<ElementRef<HTMLElement>>('dateRef');
+  public readonly savedRef = viewChild<ElementRef<HTMLElement>>('savedRef');
+  public readonly linkRef = viewChild<ElementRef<HTMLElement>>('linkRef');
+  private _gsRef = viewChild<ElementRef<HTMLElement>>('gsRef');
+  private _gsIn = viewChild<ElementRef<HTMLInputElement>>('gsIn');
+  private _gsMir = viewChild<ElementRef<HTMLElement>>('gsMir');
 
-  readonly dd = signal<Dd>(null);
-  readonly gsFocus = signal(false);
-  readonly kbd = signal(-1);
-  readonly caret = signal(0);
-  readonly capAct = signal(0);
-  readonly capOff = signal(false);
-  private prevCaret = 0;
+  public readonly dd = signal<Dd>(null);
+  public readonly gsFocus = signal(false);
+  public readonly kbd = signal(-1);
+  public readonly caret = signal(0);
+  public readonly capAct = signal(0);
+  public readonly capOff = signal(false);
+  private _prevCaret = 0;
 
-  readonly s = computed(() => this.store.st());
-  readonly gs = computed(() => this.s().gsearch);
-  readonly gsChats = computed(() => this.store.searchChats() || this.store.visibleChats());
-  readonly curApp = computed<any>(() => D.appById[this.s().appId]);
-  readonly appTitle = computed(() => {
+  public readonly s = computed(() => this.store.st());
+  public readonly gs = computed(() => this.s().gsearch);
+  public readonly gsChats = computed(() => this.store.searchChats() || this.store.visibleChats());
+  public readonly curApp = computed<any>(() => D.appById[this.s().appId]);
+  public readonly appTitle = computed(() => {
     const a = this.curApp();
     return a?.multi ? a.ids.map((x: string) => D.appById[x].name).join(' · ') : a?.name;
   });
-  readonly appLabel = computed(() => {
+  public readonly appLabel = computed(() => {
     const a = this.curApp();
     return a?.multi ? a.ids.length + ' אפליקציות' : a?.name;
   });
-  readonly rangeLbl = computed(() => {
+  public readonly rangeLbl = computed(() => {
     const r = this.s().range,
       f = (x: string) => {
         const [y, m, d] = (x || '').split('-');
@@ -107,14 +107,14 @@ export class TopBarComponent implements OnDestroy {
   });
 
   /* ---- suggesters: #capsule → :field → :field:value → @person ---- */
-  private inTok = computed(() => capRanges(this.gs()).some((r) => this.caret() > r.s && this.caret() <= r.e));
-  readonly capCtx = computed(() => (this.inTok() ? null : capCtxAt(this.gs(), this.caret())));
-  readonly fCtx = computed(() => (this.capCtx() ? null : fieldCtxAt(this.gs(), this.caret())));
-  readonly fOn = computed(() => this.gsFocus() && !!this.fCtx() && !this.capOff());
-  readonly fItems = computed(() => (this.fOn() ? fieldSuggest(this.fCtx()!.q) : []));
-  readonly fIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.fItems().length - 1)));
-  readonly vCtx = computed(() => (this.capCtx() || this.fCtx() ? null : fieldValCtxAt(this.gs(), this.caret())));
-  readonly vItems = computed<any[]>(
+  private _inTok = computed(() => capRanges(this.gs()).some((r) => this.caret() > r.s && this.caret() <= r.e));
+  public readonly capCtx = computed(() => (this._inTok() ? null : capCtxAt(this.gs(), this.caret())));
+  public readonly fCtx = computed(() => (this.capCtx() ? null : fieldCtxAt(this.gs(), this.caret())));
+  public readonly fOn = computed(() => this.gsFocus() && !!this.fCtx() && !this.capOff());
+  public readonly fItems = computed(() => (this.fOn() ? fieldSuggest(this.fCtx()!.q) : []));
+  public readonly fIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.fItems().length - 1)));
+  public readonly vCtx = computed(() => (this.capCtx() || this.fCtx() ? null : fieldValCtxAt(this.gs(), this.caret())));
+  public readonly vItems = computed<any[]>(
     () =>
       (this.gsFocus() &&
         this.vCtx() &&
@@ -122,16 +122,16 @@ export class TopBarComponent implements OnDestroy {
         fieldValues(this.vCtx()!.fk, this.gsChats(), this.vCtx()!.q)) ||
       [],
   );
-  readonly vOn = computed(() => {
+  public readonly vOn = computed(() => {
     const v = this.vItems();
     return v.length > 0 && !(v.length === 1 && v[0].v.replace(/\s+/g, '_') === this.vCtx()!.q);
   });
-  readonly vIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.vItems().length - 1)));
-  readonly atCtx = computed(() =>
-    this.capCtx() || this.fCtx() || this.vCtx() || this.inTok() ? null : atCtxAt(this.gs(), this.caret()),
+  public readonly vIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.vItems().length - 1)));
+  public readonly atCtx = computed(() =>
+    this.capCtx() || this.fCtx() || this.vCtx() || this._inTok() ? null : atCtxAt(this.gs(), this.caret()),
   );
-  readonly atOn = computed(() => this.gsFocus() && !!this.atCtx() && !this.capOff());
-  readonly atAll = computed<any[]>(() => {
+  public readonly atOn = computed(() => this.gsFocus() && !!this.atCtx() && !this.capOff());
+  public readonly atAll = computed<any[]>(() => {
     if (!this.atOn()) return [];
     const seen = new Set<string>();
     this.gsChats().forEach((c) => c.days.forEach((d) => d.msgs.forEach((m) => seen.add(m.sender))));
@@ -150,30 +150,32 @@ export class TopBarComponent implements OnDestroy {
           a.name.toLowerCase().indexOf(q) - b.name.toLowerCase().indexOf(q) || a.name.localeCompare(b.name, 'he'),
       );
   });
-  readonly atInf = new AtInfinite<any>(
+  public readonly atInf = new AtInfinite<any>(
     () => this.atAll(),
     () => this.atOn() + '|' + (this.atCtx() ? this.atCtx()!.q : ''),
   );
-  readonly atView = computed(() => ({
+  public readonly atView = computed(() => ({
     items: this.atInf.items(),
     total: this.atInf.total(),
     loading: this.atInf.loading(),
     more: this.atInf.more(),
     loadMore: () => this.atInf.loadMore(),
   }));
-  readonly atIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.atInf.items().length - 1)));
-  readonly capOn = computed(() => this.gsFocus() && !!this.capCtx() && !this.capOff());
-  private capSug = new CapSearch(
+  public readonly atIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.atInf.items().length - 1)));
+  public readonly capOn = computed(() => this.gsFocus() && !!this.capCtx() && !this.capOff());
+  private _capSug = new CapSearch(
     () => (this.capCtx() ? this.capCtx()!.q : ''),
     () => this.capOn(),
   );
-  readonly capItems = computed(() => (this.capOn() ? Caps.cached(this.capCtx()!.q) || this.capSug.st().items : []));
-  readonly capLoading = computed(() => this.capSug.st().loading && !Caps.cached(this.capCtx()?.q || ''));
-  readonly capIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.capItems().length - 1)));
+  public readonly capItems = computed(() =>
+    this.capOn() ? Caps.cached(this.capCtx()!.q) || this._capSug.st().items : [],
+  );
+  public readonly capLoading = computed(() => this._capSug.st().loading && !Caps.cached(this.capCtx()?.q || ''));
+  public readonly capIdx = computed(() => Math.min(this.capAct(), Math.max(0, this.capItems().length - 1)));
 
   /* ---- results ---- */
-  readonly parsed = computed(() => parseNL(this.gs()));
-  readonly results = computed<GsResult[]>(() => {
+  public readonly parsed = computed(() => parseNL(this.gs()));
+  public readonly results = computed<GsResult[]>(() => {
     if (!this.gs().trim()) return [];
     const p = this.parsed(),
       out: GsResult[] = [];
@@ -189,7 +191,7 @@ export class TopBarComponent implements OnDestroy {
     );
     return out;
   });
-  readonly panelOn = computed(
+  public readonly panelOn = computed(
     () =>
       !this.capOn() &&
       !this.atOn() &&
@@ -199,8 +201,8 @@ export class TopBarComponent implements OnDestroy {
       !!this.gs().trim(),
   );
 
-  private selH = () => {
-    const el = this.gsIn()?.nativeElement;
+  private _selH = () => {
+    const el = this._gsIn()?.nativeElement;
     if (el && document.activeElement === el) this.snapSel(el);
   };
   constructor() {
@@ -220,36 +222,36 @@ export class TopBarComponent implements OnDestroy {
         }),
       );
     });
-    document.addEventListener('selectionchange', this.selH);
+    document.addEventListener('selectionchange', this._selH);
   }
-  ngOnDestroy(): void {
-    document.removeEventListener('selectionchange', this.selH);
+  public ngOnDestroy(): void {
+    document.removeEventListener('selectionchange', this._selH);
   }
 
-  @HostListener('window:mousedown', ['$event']) down(e: MouseEvent): void {
-    if (this.gsFocus() && this.gsRef() && !this.gsRef()!.nativeElement.contains(e.target as Node)) {
+  @HostListener('window:mousedown', ['$event']) public down(e: MouseEvent): void {
+    if (this.gsFocus() && this._gsRef() && !this._gsRef()!.nativeElement.contains(e.target as Node)) {
       this.gsFocus.set(false);
       this.kbd.set(-1);
     }
   }
 
-  toggleDd(d: Dd): void {
+  public toggleDd(d: Dd): void {
     this.dd.set(this.dd() === d ? null : d);
   }
-  syncMirror = () => {
-    const m = this.gsMir()?.nativeElement,
-      i = this.gsIn()?.nativeElement;
+  public syncMirror = () => {
+    const m = this._gsMir()?.nativeElement,
+      i = this._gsIn()?.nativeElement;
     if (m && i) m.scrollLeft = i.scrollLeft;
   };
-  private setGs(v: string): void {
+  private _setGs(v: string): void {
     this.store.dispatch({ type: 'SET', gsearch: v });
   }
-  private placeCaret(pos: number, focus = true): void {
+  private _placeCaret(pos: number, focus = true): void {
     this.caret.set(pos);
     this.capAct.set(0);
     this.kbd.set(-1);
     requestAnimationFrame(() => {
-      const el = this.gsIn()?.nativeElement;
+      const el = this._gsIn()?.nativeElement;
       if (el) {
         if (focus) el.focus();
         el.setSelectionRange(pos, pos);
@@ -257,57 +259,57 @@ export class TopBarComponent implements OnDestroy {
       }
     });
   }
-  snapSel(el: HTMLInputElement): void {
+  public snapSel(el: HTMLInputElement): void {
     const a0 = el.selectionStart || 0,
       b0 = el.selectionEnd || 0;
-    const [a, b] = capSnapSel(el.value, a0, b0, this.prevCaret);
+    const [a, b] = capSnapSel(el.value, a0, b0, this._prevCaret);
     if (a !== a0 || b !== b0) el.setSelectionRange(a, b);
-    this.prevCaret = b;
+    this._prevCaret = b;
     this.caret.set(b);
   }
-  trackCaret(e: Event): void {
+  public trackCaret(e: Event): void {
     this.caret.set((e.target as HTMLInputElement).selectionStart || 0);
   }
-  private insertTok(ctx: { start: number; end: number }, tok: string): void {
+  private _insertTok(ctx: { start: number; end: number }, tok: string): void {
     const s = this.gs(),
       tail = s.slice(ctx.end);
-    this.setGs(s.slice(0, ctx.start) + tok + (tail.startsWith(' ') ? '' : ' ') + tail);
-    this.placeCaret(ctx.start + tok.length + 1);
+    this._setGs(s.slice(0, ctx.start) + tok + (tail.startsWith(' ') ? '' : ' ') + tail);
+    this._placeCaret(ctx.start + tok.length + 1);
   }
-  pickField(f: string): void {
+  public pickField(f: string): void {
     const c = this.fCtx()!,
       s = this.gs(),
       tok = ':' + NL_FIELDS[f].tok + ':';
-    this.setGs(s.slice(0, c.start) + tok + s.slice(c.end).replace(/^:/, ''));
-    this.placeCaret(c.start + tok.length);
+    this._setGs(s.slice(0, c.start) + tok + s.slice(c.end).replace(/^:/, ''));
+    this._placeCaret(c.start + tok.length);
   }
-  pickVal(o: any): void {
-    this.insertTok(this.vCtx()!, (o.tokV || o.v).replace(/[⁦-⁩]/g, '').trim().replace(/\s+/g, '_'));
+  public pickVal(o: any): void {
+    this._insertTok(this.vCtx()!, (o.tokV || o.v).replace(/[⁦-⁩]/g, '').trim().replace(/\s+/g, '_'));
   }
-  pickAt(p: any): void {
-    this.insertTok(this.atCtx()!, '@' + stPersonTok(p));
+  public pickAt(p: any): void {
+    this._insertTok(this.atCtx()!, '@' + stPersonTok(p));
   }
-  pickCap(c: any): void {
-    this.insertTok(this.capCtx()!, '#' + Caps.tokenName(c));
+  public pickCap(c: any): void {
+    this._insertTok(this.capCtx()!, '#' + Caps.tokenName(c));
   }
 
-  onFocus(e: Event): void {
+  public onFocus(e: Event): void {
     this.gsFocus.set(true);
     this.kbd.set(-1);
     this.trackCaret(e);
   }
-  onInput(e: Event): void {
+  public onInput(e: Event): void {
     const el = e.target as HTMLInputElement,
       prev = this.gs(),
       g = capGuardEdit(prev, el.value);
-    this.setGs(g.v);
+    this._setGs(g.v);
     this.kbd.set(-1);
     this.capAct.set(0);
     this.capOff.set(false);
     if (g.caret != null) {
       const c = g.caret;
       if (g.v === prev) el.value = g.v;
-      this.prevCaret = c;
+      this._prevCaret = c;
       this.caret.set(c);
       requestAnimationFrame(() => {
         el.setSelectionRange(c, c);
@@ -318,10 +320,10 @@ export class TopBarComponent implements OnDestroy {
       requestAnimationFrame(this.syncMirror);
     }
   }
-  onKeyUp(e: KeyboardEvent): void {
+  public onKeyUp(e: KeyboardEvent): void {
     if (!['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(e.key)) this.trackCaret(e);
   }
-  private capDel(e: KeyboardEvent): boolean {
+  private _capDel(e: KeyboardEvent): boolean {
     const el = e.target as HTMLInputElement,
       a = el.selectionStart,
       b = el.selectionEnd;
@@ -334,8 +336,8 @@ export class TopBarComponent implements OnDestroy {
       t = r.e;
     if (v[t] === ' ') t++;
     else if (s > 0 && v[s - 1] === ' ') s--;
-    this.setGs(v.slice(0, s) + v.slice(t));
-    this.prevCaret = s;
+    this._setGs(v.slice(0, s) + v.slice(t));
+    this._prevCaret = s;
     this.caret.set(s);
     this.kbd.set(-1);
     requestAnimationFrame(() => {
@@ -344,13 +346,13 @@ export class TopBarComponent implements OnDestroy {
     });
     return true;
   }
-  private cyc(n: number, down: boolean) {
+  private _cyc(n: number, down: boolean) {
     this.capAct.update((a) => (down ? (a + 1) % n : a <= 0 ? n - 1 : a - 1));
   }
-  private clamp(n: number, down: boolean) {
+  private _clamp(n: number, down: boolean) {
     this.capAct.update((a) => (down ? Math.min(a + 1, n - 1) : Math.max(a - 1, 0)));
   }
-  onKeyDown(e: KeyboardEvent): void {
+  public onKeyDown(e: KeyboardEvent): void {
     const k = e.key,
       ud = k === 'ArrowDown' || k === 'ArrowUp',
       pick = k === 'Enter' || k === 'Tab',
@@ -361,7 +363,7 @@ export class TopBarComponent implements OnDestroy {
       e.stopPropagation();
       this.capOff.set(true);
     };
-    if ((k === 'Backspace' || k === 'Delete') && this.capDel(e)) return;
+    if ((k === 'Backspace' || k === 'Delete') && this._capDel(e)) return;
     if (k.length === 1 && k !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const el = e.target as HTMLInputElement,
         a = el.selectionStart!;
@@ -371,8 +373,8 @@ export class TopBarComponent implements OnDestroy {
           e.preventDefault();
           const ins = a === r.e ? ' ' + k : k + ' ',
             pos = a === r.e ? a + 2 : a + 1;
-          this.setGs(el.value.slice(0, a) + ins + el.value.slice(a));
-          this.prevCaret = pos;
+          this._setGs(el.value.slice(0, a) + ins + el.value.slice(a));
+          this._prevCaret = pos;
           this.caret.set(pos);
           this.kbd.set(-1);
           this.capOff.set(false);
@@ -390,14 +392,14 @@ export class TopBarComponent implements OnDestroy {
       cI = this.capItems();
     if (this.fOn() && fI.length && ud) {
       e.preventDefault();
-      this.cyc(fI.length, dn);
+      this._cyc(fI.length, dn);
     } else if (this.fOn() && fI.length && pick) {
       e.preventDefault();
       this.pickField(fI[this.fIdx()]);
     } else if (this.fOn() && esc) off();
     else if (this.vOn() && ud) {
       e.preventDefault();
-      this.cyc(vI.length, dn);
+      this._cyc(vI.length, dn);
     } else if (this.vOn() && pick) {
       e.preventDefault();
       this.pickVal(vI[this.vIdx()]);
@@ -408,14 +410,14 @@ export class TopBarComponent implements OnDestroy {
         this.atInf.loadMore();
         return;
       }
-      this.clamp(aI.length, dn);
+      this._clamp(aI.length, dn);
     } else if (this.atOn() && aI.length && pick) {
       e.preventDefault();
       this.pickAt(aI[this.atIdx()]);
     } else if (this.atOn() && esc) off();
     else if (this.capOn() && cI.length && ud) {
       e.preventDefault();
-      this.clamp(cI.length, dn);
+      this._clamp(cI.length, dn);
     } else if (this.capOn() && cI.length && pick) {
       e.preventDefault();
       this.pickCap(cI[this.capIdx()]);
@@ -443,7 +445,7 @@ export class TopBarComponent implements OnDestroy {
       (e.target as HTMLElement).blur();
     }
   }
-  pickResult(r: GsResult): void {
+  public pickResult(r: GsResult): void {
     const p = this.parsed();
     // in-chat search is literal text: a structured query opens the message through the complex search instead
     if (p.has || (p.caps && p.caps.length)) {
@@ -460,18 +462,18 @@ export class TopBarComponent implements OnDestroy {
     });
     this.gsFocus.set(false);
   }
-  savedClick(): void {
+  public savedClick(): void {
     if (this.dd() !== 'saved' && this.s().cxOpen) this.store.dispatch({ type: 'CLOSE_CX' });
     this.toggleDd('saved');
   }
-  cxClick(): void {
+  public cxClick(): void {
     this.dd.set(null);
     this.store.dispatch({ type: this.s().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' });
   }
-  tourHub(e: MouseEvent): void {
-    this.tour.hub(e.currentTarget as HTMLElement);
+  public tourHub(e: MouseEvent): void {
+    this._tour.hub(e.currentTarget as HTMLElement);
   }
-  capParts = (t: string) => t.split('_');
-  unq = (q: string) => (q || '').replace(/_/g, ' ');
-  hay = stHay;
+  public capParts = (t: string) => t.split('_');
+  public unq = (q: string) => (q || '').replace(/_/g, ' ');
+  public hay = stHay;
 }

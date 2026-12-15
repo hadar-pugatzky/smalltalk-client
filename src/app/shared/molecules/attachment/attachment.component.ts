@@ -17,17 +17,17 @@ import { pvPages } from '@core/domain/file-content.util';
   templateUrl: './attachment.component.html',
 })
 export class AttachmentComponent {
-  readonly att = input.required<any>();
-  readonly open = output<void>();
-  readonly request = output<void>();
-  readonly ctx = output<MouseEvent>();
-  readonly REQ = ST_REQ_ICON;
-  readonly present = computed(() => this.att().state === 'present');
-  readonly media = computed(() => isMediaKind(this.att().kind));
-  readonly color = computed(() => fileKindColor(this.att().kind));
-  readonly icon = computed(() => fileKindIcon(this.att().kind));
-  readonly tip = computed(() => rqTip(this.att().state));
-  readonly sub = computed(() => {
+  public readonly att = input.required<any>();
+  public readonly open = output<void>();
+  public readonly request = output<void>();
+  public readonly ctx = output<MouseEvent>();
+  public readonly REQ = ST_REQ_ICON;
+  public readonly present = computed(() => this.att().state === 'present');
+  public readonly media = computed(() => isMediaKind(this.att().kind));
+  public readonly color = computed(() => fileKindColor(this.att().kind));
+  public readonly icon = computed(() => fileKindIcon(this.att().kind));
+  public readonly tip = computed(() => rqTip(this.att().state));
+  public readonly sub = computed(() => {
     const a = this.att();
     return [
       fileKindLabel(a.kind),

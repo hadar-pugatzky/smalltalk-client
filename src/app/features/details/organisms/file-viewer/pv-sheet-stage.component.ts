@@ -11,16 +11,16 @@ import { fileKindColor } from '@core/domain/file-kinds.util';
   templateUrl: './pv-sheet-stage.component.html',
 })
 export class PvSheetStageComponent {
-  readonly att = input.required<any>();
-  readonly letters = 'ABCDEFGHIJ';
-  readonly lang = computed(() => pvLang(this.att().name));
-  readonly csv = computed(() => this.att().kind === 'csv');
-  readonly tabs = computed(() => (this.csv() ? [this.att().name] : pvT(this.lang()).sheets));
-  readonly color = computed(() => fileKindColor(this.att().kind));
-  readonly dir = computed(() => pvDir(this.lang()));
-  readonly tab = signal(0);
-  readonly sel = signal<[number, number]>([1, 1]);
-  readonly data = computed(() => {
+  public readonly att = input.required<any>();
+  public readonly letters = 'ABCDEFGHIJ';
+  public readonly lang = computed(() => pvLang(this.att().name));
+  public readonly csv = computed(() => this.att().kind === 'csv');
+  public readonly tabs = computed(() => (this.csv() ? [this.att().name] : pvT(this.lang()).sheets));
+  public readonly color = computed(() => fileKindColor(this.att().kind));
+  public readonly dir = computed(() => pvDir(this.lang()));
+  public readonly tab = signal(0);
+  public readonly sel = signal<[number, number]>([1, 1]);
+  public readonly data = computed(() => {
     const att = this.att(),
       T = pvT(this.lang()),
       csv = this.csv(),
@@ -62,10 +62,10 @@ export class PvSheetStageComponent {
     }
     return rows;
   });
-  readonly val = computed(() => {
+  public readonly val = computed(() => {
     const d = this.data(),
       s = this.sel();
     return String((d[s[0]] ? d[s[0]][s[1]] : '') ?? '');
   });
-  isNum = (v: any) => typeof v === 'number' || /^[\d.,]+$/.test(v);
+  public isNum = (v: any) => typeof v === 'number' || /^[\d.,]+$/.test(v);
 }

@@ -13,12 +13,12 @@ import { isMediaKind, fileKindColor, fileKindIcon, fileKindLabel } from '@core/d
   templateUrl: './pv-missing-stage.component.html',
 })
 export class PvMissingStageComponent {
-  readonly item = input.required<any>();
-  readonly request = output<void>();
-  readonly REQ = ST_REQ_ICON;
-  readonly rq = computed(() => this.item().state === 'requestable');
-  readonly media = computed(() => isMediaKind(this.item().kind));
-  readonly color = computed(() => fileKindColor(this.item().kind));
-  readonly icon = computed(() => fileKindIcon(this.item().kind));
-  readonly label = computed(() => fileKindLabel(this.item().kind));
+  public readonly item = input.required<any>();
+  public readonly request = output<void>();
+  public readonly REQ = ST_REQ_ICON;
+  public readonly rq = computed(() => this.item().state === 'requestable');
+  public readonly media = computed(() => isMediaKind(this.item().kind));
+  public readonly color = computed(() => fileKindColor(this.item().kind));
+  public readonly icon = computed(() => fileKindIcon(this.item().kind));
+  public readonly label = computed(() => fileKindLabel(this.item().kind));
 }

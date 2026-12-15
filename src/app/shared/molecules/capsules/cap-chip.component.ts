@@ -13,10 +13,10 @@ import { Caps } from '@core/domain/capsules.util';
   templateUrl: './cap-chip.component.html',
 })
 export class CapChipComponent {
-  readonly id = input.required<string>();
-  readonly size = input('');
-  readonly removable = input(false, { transform: (v: any) => v === '' || !!v });
-  readonly remove = output<void>();
-  readonly open = signal(false);
-  readonly cap = computed(() => Caps.get(this.id()));
+  public readonly id = input.required<string>();
+  public readonly size = input('');
+  public readonly removable = input(false, { transform: (v: any) => v === '' || !!v });
+  public readonly remove = output<void>();
+  public readonly open = signal(false);
+  public readonly cap = computed(() => Caps.get(this.id()));
 }

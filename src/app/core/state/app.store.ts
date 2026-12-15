@@ -17,48 +17,55 @@ import { CLOSED_CHAT, FR_VARIANT } from '../consts/app.consts';
  */
 @Injectable({ providedIn: 'root' })
 export class AppStore {
-  private toast = inject(ToastService);
+  private _toast = inject(ToastService);
 
-  readonly st = signal<AppState>(null as any);
+  public readonly st = signal<AppState>(null as any);
 
   /* ----- layout state (not part of shareable app state) ----- */
-  readonly usrOpen = signal(true);
-  readonly chatOpen = signal(true);
-  readonly resOpen = signal(true);
-  readonly filOpen = signal(false);
-  readonly navMini = signal<boolean>(readLS('st.navMini', false));
-  readonly pw = signal<PaneWidths>({ usr: 290, chat: 340, res: 300, fil: 334, nav: 234, ...readLS('st.paneW', {}) });
-  readonly notifs = signal<Notification[]>([]);
-  readonly reload = signal(0);
+  public readonly usrOpen = signal(true);
+  public readonly chatOpen = signal(true);
+  public readonly resOpen = signal(true);
+  public readonly filOpen = signal(false);
+  public readonly navMini = signal<boolean>(readLS('st.navMini', false));
+  public readonly pw = signal<PaneWidths>({
+    usr: 290,
+    chat: 340,
+    res: 300,
+    fil: 334,
+    nav: 234,
+    ...readLS('st.paneW', {}),
+  });
+  public readonly notifs = signal<Notification[]>([]);
+  public readonly reload = signal(0);
   /** filters actually applied to the results (the sidebar edits a draft until "apply") */
-  readonly cxApplied = signal<{ f: any; m: any } | null>(null);
+  public readonly cxApplied = signal<{ f: any; m: any } | null>(null);
 
   /* ----- derived ----- */
-  readonly cxOn = computed(() => !!(this.st()?.cxRan && FR_VARIANT === 'sidebar'));
+  public readonly cxOn = computed(() => !!(this.st()?.cxRan && FR_VARIANT === 'sidebar'));
   /** state as seen by results/conversation: with the applied (not draft) filters */
-  readonly stA = computed<AppState>(() => {
+  public readonly stA = computed<AppState>(() => {
     const s = this.st(),
       a = this.cxApplied();
     return a ? { ...s, cxFilters: a.f, cxModes: a.m } : s;
   });
   /** visible chats: app + selected target (a target must be picked) */
-  readonly visibleChats = computed<Chat[]>(() => {
+  public readonly visibleChats = computed<Chat[]>(() => {
     const s = this.st();
     if (!s || !s.subjectId) return [];
     return D.chats.filter((c) => appHas(s.appId, c.appId) && c.owner === s.subjectId && chatInRange(c, s.range));
   });
-  readonly searchChats = computed<Chat[]>(() => {
+  public readonly searchChats = computed<Chat[]>(() => {
     const s = this.st();
     if (!s || s.appId === 'none') return [];
     return D.chats.filter((c) => appHas(s.appId, c.appId) && chatInRange(c, s.range));
   });
-  readonly activeChat = computed<Chat | null>(() => {
+  public readonly activeChat = computed<Chat | null>(() => {
     const s = this.st();
     return (s && s.activeChat && D.chatById[s.activeChat]) || null;
   });
 
   /** call once the corpus is loaded */
-  init(): void {
+  public init(): void {
     const savedDefaultApp = readLS('st.defaultApp', 'none');
     const savedTz = readLS<TzSetting>('st.tz', { mode: 'zone', zone: 'il', offset: 3 });
     const savedSubject = readLS<string | null>('st.subject', null);
@@ -234,45 +241,45 @@ export class AppStore {
   }
 
   /* ---------- helpers ---------- */
-  push(text: string, icon = 'check', action?: { label: string; onClick: () => void }): void {
-    this.toast.push(text, icon, action);
+  public push(text: string, icon = 'check', action?: { label: string; onClick: () => void }): void {
+    this._toast.push(text, icon, action);
   }
-  set(patch: Partial<AppState>): void {
+  public set(patch: Partial<AppState>): void {
     this.st.update((s) => ({ ...s, ...patch }));
   }
-  setPw(k: keyof PaneWidths, w: number): void {
+  public setPw(k: keyof PaneWidths, w: number): void {
     this.pw.update((p) => {
       const n = { ...p, [k]: w };
       writeLS('st.paneW', n);
       return n;
     });
   }
-  setNavMini(v: boolean): void {
+  public setNavMini(v: boolean): void {
     writeLS('st.navMini', v);
     this.navMini.set(v);
   }
-  setPanes(res: boolean, fil: boolean): void {
+  public setPanes(res: boolean, fil: boolean): void {
     this.resOpen.set(res);
     this.filOpen.set(fil);
   }
   /** revert the filter-pane draft to the applied filters */
-  revertDraft(): void {
+  public revertDraft(): void {
     const a = this.cxApplied();
     if (a) this.set({ cxFilters: a.f, cxModes: a.m });
   }
-  applyDraft(): void {
+  public applyDraft(): void {
     const s = this.st();
     this.cxApplied.set({ f: s.cxFilters, m: s.cxModes });
     this.filOpen.set(false);
     this.resOpen.set(true);
     this.reload.update((k) => k + 1);
   }
-  collapsePanes(): void {
+  public collapsePanes(): void {
     this.usrOpen.set(false);
     this.chatOpen.set(false);
     this.setNavMini(true);
   }
-  private reopenCxWindow(): void {
+  private _reopenCxWindow(): void {
     try {
       for (const k of ['st.cxwin', 'st.cxwin2']) {
         const b = JSON.parse(localStorage.getItem(k) || '{}');
@@ -284,7 +291,7 @@ export class AppStore {
   }
 
   /* ---------- unified dispatch ---------- */
-  dispatch = (a: Action): void => {
+  public dispatch = (a: Action): void => {
     const st = this.st();
     switch (a.type) {
       case 'SET': {
@@ -459,7 +466,7 @@ export class AppStore {
           tree: a['search'].tree,
           name: a['search'].name,
         };
-        this.reopenCxWindow();
+        this._reopenCxWindow();
         this.st.update((s) => ({
           ...s,
           page: 'chats',
@@ -574,7 +581,7 @@ export class AppStore {
         });
         break;
       case 'OPEN_CX':
-        this.reopenCxWindow();
+        this._reopenCxWindow();
         this.st.update((s) => ({
           ...s,
           page: 'chats',

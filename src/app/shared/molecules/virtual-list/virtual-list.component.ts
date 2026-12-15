@@ -17,33 +17,33 @@ import { AtInfView } from '@shared/types/virtual-list.types';
  * Usage: create once per component with `new AtInfinite(() => items, () => resetKey)`.
  */
 export class AtInfinite<T> {
-  private st = signal<{ key: any; n: number; loading: boolean }>({ key: undefined, n: 0, loading: true });
-  private tk = 0;
+  private _st = signal<{ key: any; n: number; loading: boolean }>({ key: undefined, n: 0, loading: true });
+  private _tk = 0;
   constructor(
-    private all: () => T[],
-    private key: () => any,
-    private page = 12,
+    private _all: () => T[],
+    private _key: () => any,
+    private _page = 12,
   ) {
     effect(() => {
-      const k = this.key();
-      const t = ++this.tk;
-      this.st.set({ key: k, n: 0, loading: true });
+      const k = this._key();
+      const t = ++this._tk;
+      this._st.set({ key: k, n: 0, loading: true });
       setTimeout(() => {
-        if (this.tk === t) this.st.set({ key: k, n: Math.min(this.page, this.all().length), loading: false });
+        if (this._tk === t) this._st.set({ key: k, n: Math.min(this._page, this._all().length), loading: false });
       }, 320);
     });
   }
-  readonly items = computed(() => this.all().slice(0, this.st().n));
-  readonly total = computed(() => this.all().length);
-  readonly loading = computed(() => this.st().loading);
-  readonly more = computed(() => this.st().n < this.all().length);
-  loadMore(): void {
-    const s = this.st();
-    if (s.loading || s.n >= this.all().length) return;
-    const t = this.tk;
-    this.st.set({ ...s, loading: true });
+  public readonly items = computed(() => this._all().slice(0, this._st().n));
+  public readonly total = computed(() => this._all().length);
+  public readonly loading = computed(() => this._st().loading);
+  public readonly more = computed(() => this._st().n < this._all().length);
+  public loadMore(): void {
+    const s = this._st();
+    if (s.loading || s.n >= this._all().length) return;
+    const t = this._tk;
+    this._st.set({ ...s, loading: true });
     setTimeout(() => {
-      if (this.tk === t) this.st.set({ ...s, n: Math.min(s.n + this.page, this.all().length), loading: false });
+      if (this._tk === t) this._st.set({ ...s, n: Math.min(s.n + this._page, this._all().length), loading: false });
     }, 450);
   }
 }
@@ -58,24 +58,24 @@ export class AtInfinite<T> {
   templateUrl: './virtual-list.component.html',
 })
 export class AtVListComponent {
-  readonly inf = input.required<AtInfView<any>>();
-  readonly rowH = input(42);
-  readonly maxRows = input(8);
-  readonly active = input<number | null>(null);
-  readonly empty = input('');
-  readonly row = input.required<TemplateRef<any>>();
-  private sc = viewChild<ElementRef<HTMLElement>>('sc');
-  readonly st = signal(0);
+  public readonly inf = input.required<AtInfView<any>>();
+  public readonly rowH = input(42);
+  public readonly maxRows = input(8);
+  public readonly active = input<number | null>(null);
+  public readonly empty = input('');
+  public readonly row = input.required<TemplateRef<any>>();
+  private _sc = viewChild<ElementRef<HTMLElement>>('sc');
+  public readonly st = signal(0);
 
-  readonly n = computed(() => this.inf().items.length);
-  readonly sk = computed(() => {
+  public readonly n = computed(() => this.inf().items.length);
+  public readonly sk = computed(() => {
     const f = this.inf(),
       n = this.n();
     return f.loading ? (n ? Math.min(3, f.total - n) : Math.min(6, Math.max(3, f.total))) : f.more ? 2 : 0;
   });
-  readonly rows = computed(() => this.n() + this.sk());
-  readonly h = computed(() => Math.max(1, Math.min(this.rows(), this.maxRows())) * this.rowH());
-  readonly win = computed(() => {
+  public readonly rows = computed(() => this.n() + this.sk());
+  public readonly h = computed(() => Math.max(1, Math.min(this.rows(), this.maxRows())) * this.rowH());
+  public readonly win = computed(() => {
     const rh = this.rowH(),
       s = Math.max(0, Math.floor(this.st() / rh) - 4),
       e = Math.min(this.rows(), Math.ceil((this.st() + this.h()) / rh) + 4);
@@ -93,14 +93,14 @@ export class AtVListComponent {
     effect(() => {
       const f = this.inf();
       if (!f.loading && !this.n()) {
-        const el = this.sc()?.nativeElement;
+        const el = this._sc()?.nativeElement;
         if (el) el.scrollTop = 0;
         queueMicrotask(() => this.st.set(0));
       }
     });
     effect(() => {
       const a = this.active(),
-        el = this.sc()?.nativeElement,
+        el = this._sc()?.nativeElement,
         rh = this.rowH();
       if (!el || a == null || a < 0) return;
       const y = a * rh;
@@ -108,7 +108,7 @@ export class AtVListComponent {
       else if (y + rh > el.scrollTop + el.clientHeight) el.scrollTop = y + rh - el.clientHeight;
     });
   }
-  onScroll(e: Event): void {
+  public onScroll(e: Event): void {
     this.st.set((e.currentTarget as HTMLElement).scrollTop);
   }
 }

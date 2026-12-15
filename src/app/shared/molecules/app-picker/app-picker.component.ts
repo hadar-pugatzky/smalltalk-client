@@ -18,24 +18,24 @@ import { AppSource } from '@core/types/corpus.types';
   styleUrl: './app-picker.component.scss',
 })
 export class AppPickerComponent implements OnDestroy {
-  readonly anchor = input.required<HTMLElement>();
-  readonly current = input.required<string>();
-  readonly pick = output<string>();
-  readonly closed = output<void>();
-  r!: DOMRect;
-  vw = innerWidth;
-  readonly real: AppSource[] = D.apps.filter((a) => a.id !== 'all');
-  readonly realIds = this.real.map((a) => a.id);
-  readonly q = signal('');
-  readonly sel = signal<string[]>([]);
-  readonly list = computed(() => this.real.filter((a) => a.name.toLowerCase().includes(this.q().toLowerCase())));
-  readonly allOn = computed(() => this.sel().length === this.real.length);
-  readonly inf = new Infinite<AppSource>(
+  public readonly anchor = input.required<HTMLElement>();
+  public readonly current = input.required<string>();
+  public readonly pick = output<string>();
+  public readonly closed = output<void>();
+  public r!: DOMRect;
+  public vw = innerWidth;
+  public readonly real: AppSource[] = D.apps.filter((a) => a.id !== 'all');
+  public readonly realIds = this.real.map((a) => a.id);
+  public readonly q = signal('');
+  public readonly sel = signal<string[]>([]);
+  public readonly list = computed(() => this.real.filter((a) => a.name.toLowerCase().includes(this.q().toLowerCase())));
+  public readonly allOn = computed(() => this.sel().length === this.real.length);
+  public readonly inf = new Infinite<AppSource>(
     () => this.list(),
     () => this.q(),
     12,
   );
-  readonly lbl = computed(() => {
+  public readonly lbl = computed(() => {
     const s = this.sel();
     return !s.length
       ? 'בחר לפחות אפליקציה אחת'
@@ -45,21 +45,21 @@ export class AppPickerComponent implements OnDestroy {
           ? 'הצג את ' + D.appById[s[0]].name
           : 'הצג ' + s.length + ' אפליקציות יחד';
   });
-  max8 = (v: number) => Math.max(8, v);
-  ngOnInit(): void {
+  public max8 = (v: number) => Math.max(8, v);
+  public ngOnInit(): void {
     this.r = this.anchor().getBoundingClientRect();
     const l0 = appList(this.current());
     this.sel.set(l0 === null ? this.realIds : l0);
   }
-  toggle(id: string): void {
+  public toggle(id: string): void {
     this.sel.update((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   }
-  nUsers = (id: string) => D.subjects.filter((s: any) => s.appIds.includes(id)).length;
-  apply(): void {
+  public nUsers = (id: string) => D.subjects.filter((s: any) => s.appIds.includes(id)).length;
+  public apply(): void {
     this.pick.emit(this.allOn() ? 'all' : appKey(this.sel()));
     this.closed.emit();
   }
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     this.inf.destroy();
   }
 }

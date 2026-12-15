@@ -12,5 +12,5 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
   templateUrl: './toasts.component.html',
 })
 export class ToastsComponent {
-  readonly svc = inject(ToastService);
+  public readonly svc = inject(ToastService);
 }

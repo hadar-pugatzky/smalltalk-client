@@ -18,25 +18,25 @@ import { Chat } from '@core/types/corpus.types';
   templateUrl: './chat-row.component.html',
 })
 export class ChatRowComponent {
-  readonly chat = input.required<Chat>();
-  readonly active = input(false);
-  readonly query = input('');
-  readonly pinned = input(false);
-  readonly pinnable = input(true);
-  readonly ssOn = input(false);
-  readonly ssOpen = input(false);
-  readonly pick = output<void>();
-  readonly togglePin = output<void>();
-  onCtx(e: MouseEvent): void {
+  public readonly chat = input.required<Chat>();
+  public readonly active = input(false);
+  public readonly query = input('');
+  public readonly pinned = input(false);
+  public readonly pinnable = input(true);
+  public readonly ssOn = input(false);
+  public readonly ssOpen = input(false);
+  public readonly pick = output<void>();
+  public readonly togglePin = output<void>();
+  public onCtx(e: MouseEvent): void {
     if (this.pinnable()) {
       e.preventDefault();
       this.togglePin.emit();
     }
   }
-  readonly ssToggle = output<void>();
-  readonly TZ = TZ;
-  readonly peer = computed(() => Nick.dmPeer(this.chat()));
-  ttl(): string {
+  public readonly ssToggle = output<void>();
+  public readonly TZ = TZ;
+  public readonly peer = computed(() => Nick.dmPeer(this.chat()));
+  public ttl(): string {
     Nick.version();
     const pe = this.peer();
     return pe && nkOn(pe) && Nick.show ? (D.P[pe] as any).baseName : this.chat().title;

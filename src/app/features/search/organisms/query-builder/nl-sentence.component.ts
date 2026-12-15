@@ -33,8 +33,8 @@ export function nlTree(node: QNode, depth = 0, out: NlPart[] = []): NlPart[] {
   templateUrl: './nl-sentence.component.html',
 })
 export class NlSentenceComponent {
-  readonly tree = input.required<QGroup>();
-  readonly appId = input('all');
-  readonly app = computed<any>(() => (D as any).appById?.[this.appId()]);
-  readonly parts = computed(() => nlTree(this.tree()));
+  public readonly tree = input.required<QGroup>();
+  public readonly appId = input('all');
+  public readonly app = computed<any>(() => (D as any).appById?.[this.appId()]);
+  public readonly parts = computed(() => nlTree(this.tree()));
 }

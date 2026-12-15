@@ -2,11 +2,11 @@ import { Injectable, NgZone, inject } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class TourService {
-  private zone = inject(NgZone);
-  hub(el: HTMLElement): void {
-    this.zone.runOutsideAngular(() => (window as any).STTour?.hub(el));
+  private _zone = inject(NgZone);
+  public hub(el: HTMLElement): void {
+    this._zone.runOutsideAngular(() => (window as any).STTour?.hub(el));
   }
-  basics(): void {
-    this.zone.runOutsideAngular(() => (window as any).STTour?.basics());
+  public basics(): void {
+    this._zone.runOutsideAngular(() => (window as any).STTour?.basics());
   }
 }

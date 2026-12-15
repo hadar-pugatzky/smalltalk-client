@@ -29,36 +29,36 @@ import { STQ } from '@core/domain/queues.model';
   templateUrl: './search-card.component.html',
 })
 export class SearchCardComponent {
-  readonly store = inject(AppStore);
-  readonly D = D;
-  readonly sv = input.required<any>();
-  readonly mine = input(true);
-  readonly pinned = input(false);
-  readonly pin = output<void>();
-  readonly rename = signal(false);
-  readonly nameDraft = signal('');
-  private ri = viewChild<ElementRef<HTMLInputElement>>('ri');
-  readonly owner = computed(() => (this.mine() ? null : analyst(this.sv().owner)));
-  readonly queue = computed<any>(
+  public readonly store = inject(AppStore);
+  public readonly D = D;
+  public readonly sv = input.required<any>();
+  public readonly mine = input(true);
+  public readonly pinned = input(false);
+  public readonly pin = output<void>();
+  public readonly rename = signal(false);
+  public readonly nameDraft = signal('');
+  private _ri = viewChild<ElementRef<HTMLInputElement>>('ri');
+  public readonly owner = computed(() => (this.mine() ? null : analyst(this.sv().owner)));
+  public readonly queue = computed<any>(
     () => (this.store.st().queues || []).find((x: any) => x.searchId === this.sv().id) || null,
   );
-  readonly nPend = computed(() => {
+  public readonly nPend = computed(() => {
     const q = this.queue();
     return q && q.active ? STQ.pend(this.store.st() as any, q.id).length : 0;
   });
-  startRename(): void {
+  public startRename(): void {
     this.nameDraft.set(this.sv().name);
     this.rename.set(true);
-    setTimeout(() => this.ri()?.nativeElement.focus());
+    setTimeout(() => this._ri()?.nativeElement.focus());
   }
-  doRename(): void {
+  public doRename(): void {
     this.store.dispatch({ type: 'RENAME_SEARCH', id: this.sv().id, name: this.nameDraft().trim() || this.sv().name });
     this.rename.set(false);
   }
-  toggleQ(): void {
+  public toggleQ(): void {
     this.store.dispatch({ type: 'TOGGLE_QUEUE', search: this.sv() });
   }
-  copyMine(): void {
+  public copyMine(): void {
     const s = this.sv();
     this.store.dispatch({
       type: 'SAVE_SEARCH',

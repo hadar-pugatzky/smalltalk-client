@@ -15,12 +15,12 @@ import { setPeriod } from './facets.util';
   templateUrl: './facet-tags.component.html',
 })
 export class FacetTagsComponent {
-  readonly store = inject(AppStore);
-  readonly ctx = input.required<FacetCtx>();
-  readonly LIST = LIST_FACETS;
-  fmtD = fmtD;
-  readonly periodOn = computed(() => periodActive(this.ctx().per));
-  clearPeriod(): void {
+  public readonly store = inject(AppStore);
+  public readonly ctx = input.required<FacetCtx>();
+  public readonly LIST = LIST_FACETS;
+  public fmtD = fmtD;
+  public readonly periodOn = computed(() => periodActive(this.ctx().per));
+  public clearPeriod(): void {
     setPeriod(this.store, this.ctx(), { from: '', to: '' });
   }
 }

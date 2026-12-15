@@ -20,28 +20,28 @@ import { ssSpan } from '@core/domain/smart-summary.util';
   templateUrl: './profile-page.component.html',
 })
 export class ProfilePageComponent {
-  readonly store = inject(AppStore);
-  readonly D = D;
-  readonly N = Nick;
-  readonly KEYS = KEYS;
-  readonly SS_OPTS = SS_OPTS;
-  tzLabel = tzLabel;
-  ssSpan = ssSpan;
-  abs = Math.abs;
-  max = Math.max;
-  min = Math.min;
-  readonly clock = computed(() => {
+  public readonly store = inject(AppStore);
+  public readonly D = D;
+  public readonly N = Nick;
+  public readonly KEYS = KEYS;
+  public readonly SS_OPTS = SS_OPTS;
+  public tzLabel = tzLabel;
+  public ssSpan = ssSpan;
+  public abs = Math.abs;
+  public max = Math.max;
+  public min = Math.min;
+  public readonly clock = computed(() => {
     this.store.st().tz;
     return TZ('14:05');
   });
-  setZone(id: string): void {
+  public setZone(id: string): void {
     const z = D.zones.find((x) => x.id === id);
     if (z) this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: z.id, offset: z.utc } });
   }
-  setUtc(offset: number): void {
+  public setUtc(offset: number): void {
     this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'utc', zone: null, offset } });
   }
-  toggleUtc(v: boolean): void {
+  public toggleUtc(v: boolean): void {
     const tz = this.store.st().tz;
     if (v) this.setUtc(tz.offset);
     else {

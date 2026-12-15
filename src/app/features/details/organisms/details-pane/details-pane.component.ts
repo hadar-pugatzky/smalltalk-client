@@ -23,19 +23,19 @@ import { stEditNick } from '@core/domain/name-menu.util';
   templateUrl: './details-pane.component.html',
 })
 export class DetailsPaneComponent {
-  readonly store = inject(AppStore);
-  readonly chat = input.required<Chat>();
-  readonly fileContext = output<{ e: MouseEvent; g: any }>();
-  readonly D = D;
-  readonly TZ = TZ;
-  readonly STF = STF;
-  readonly REQ = ST_REQ_ICON;
-  readonly N = Nick;
-  readonly tab = signal<'all' | 'gallery' | 'files'>('all');
-  readonly stf = signal('all');
-  readonly wide = computed(() => this.store.st().detailsWide);
+  public readonly store = inject(AppStore);
+  public readonly chat = input.required<Chat>();
+  public readonly fileContext = output<{ e: MouseEvent; g: any }>();
+  public readonly D = D;
+  public readonly TZ = TZ;
+  public readonly STF = STF;
+  public readonly REQ = ST_REQ_ICON;
+  public readonly N = Nick;
+  public readonly tab = signal<'all' | 'gallery' | 'files'>('all');
+  public readonly stf = signal('all');
+  public readonly wide = computed(() => this.store.st().detailsWide);
 
-  readonly locs = computed(() => {
+  public readonly locs = computed(() => {
     const o: any[] = [];
     this.chat().days.forEach((dd) =>
       dd.msgs.forEach((m: any) => {
@@ -54,43 +54,48 @@ export class DetailsPaneComponent {
     );
     return o;
   });
-  readonly hist = computed(() =>
+  public readonly hist = computed(() =>
     buildHistory(this.chat(), 380)
       .filter((x) => x.m.attach && !x.m.attach._extra)
       .map(({ m, day }) => ({ id: m.id + '-f', msgId: m.id, ...m.attach, sender: m.sender, time: m.t, day })),
   );
-  private inGal = (g: any) => isMediaKind(g.kind) || g.kind === 'pdf';
-  readonly galAll = computed(() => [...[...(this.chat().gallery || [])].reverse(), ...[...this.hist()].reverse()]);
-  readonly mediaAll = computed(() => this.galAll().filter(this.inGal));
-  readonly filesAll = computed(() => [...this.galAll().filter((g) => !this.inGal(g)), ...this.locs()]);
-  readonly everything = computed(() => [...[...this.locs()].reverse(), ...this.galAll()]);
-  readonly pool = computed(() =>
+  private _inGal = (g: any) => isMediaKind(g.kind) || g.kind === 'pdf';
+  public readonly galAll = computed(() => [
+    ...[...(this.chat().gallery || [])].reverse(),
+    ...[...this.hist()].reverse(),
+  ]);
+  public readonly mediaAll = computed(() => this.galAll().filter(this._inGal));
+  public readonly filesAll = computed(() => [...this.galAll().filter((g) => !this._inGal(g)), ...this.locs()]);
+  public readonly everything = computed(() => [...[...this.locs()].reverse(), ...this.galAll()]);
+  public readonly pool = computed(() =>
     this.tab() === 'gallery' ? this.mediaAll() : this.tab() === 'files' ? this.filesAll() : this.everything(),
   );
-  cnt = (s: string) => this.pool().filter((g) => s === 'all' || g.state === s).length;
-  private byState = (g: any) => this.stf() === 'all' || g.state === this.stf();
-  readonly media = computed(() => (this.tab() === 'all' ? this.everything() : this.mediaAll()).filter(this.byState));
-  readonly mediaShown = computed(() => (this.wide() ? this.media() : this.media().slice(0, 6)));
-  readonly files = computed(() => this.filesAll().filter(this.byState));
-  readonly emptyMsg = computed(() => {
+  public cnt = (s: string) => this.pool().filter((g) => s === 'all' || g.state === s).length;
+  private _byState = (g: any) => this.stf() === 'all' || g.state === this.stf();
+  public readonly media = computed(() =>
+    (this.tab() === 'all' ? this.everything() : this.mediaAll()).filter(this._byState),
+  );
+  public readonly mediaShown = computed(() => (this.wide() ? this.media() : this.media().slice(0, 6)));
+  public readonly files = computed(() => this.filesAll().filter(this._byState));
+  public readonly emptyMsg = computed(() => {
     const t = this.tab(),
       all = this.stf() === 'all';
     if (t === 'all') return all ? 'אין מדיה או קבצים' : 'אין פריטים במצב זה';
     return t === 'files' ? (all ? 'אין קבצים' : 'אין קבצים במצב זה') : all ? 'אין מדיה' : 'אין מדיה במצב זה';
   });
 
-  readonly peer = computed(() => Nick.dmPeer(this.chat()));
-  peerNk(): boolean {
+  public readonly peer = computed(() => Nick.dmPeer(this.chat()));
+  public peerNk(): boolean {
     Nick.version();
     const pe = this.peer();
     return !!pe && nkOn(pe) && Nick.show;
   }
-  rec() {
+  public rec() {
     Nick.version();
     const pe = this.peer();
     return pe ? Nick.rec(pe) : null;
   }
-  readonly allParts = computed<any[]>(() => {
+  public readonly allParts = computed<any[]>(() => {
     const c = this.chat(),
       parts = c.participants.map((id) => D.P[id]);
     const left = ((c as any).left || [])
@@ -98,23 +103,23 @@ export class DetailsPaneComponent {
       .filter((p: any) => p && !c.participants.includes(p.id));
     return [...parts, ...left].filter(Boolean);
   });
-  partOrig(id: string): string {
+  public partOrig(id: string): string {
     Nick.version();
     return nkOn(id) && Nick.show ? Nick.orig(id) + ' · ' : '';
   }
 
-  reqFile(g: any): void {
+  public reqFile(g: any): void {
     this.store.dispatch({ type: 'REQUEST_FILE', name: g.name });
   }
-  openFile(g: any): void {
+  public openFile(g: any): void {
     if (g.kind === 'location' || g.state !== 'present')
       this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: this.chat().id, msgId: g.msgId });
     else this.store.dispatch({ type: 'OPEN_VIEWER', chatId: this.chat().id, fileId: g.id, att: g });
   }
-  editNick(el: Element): void {
+  public editNick(el: Element): void {
     stEditNick(this.peer()!, el);
   }
-  firstName = (id: string) => ((D.P[id] as any)?.name || '').split(' ')[0];
-  fColor = (g: any) => (g.kind === 'location' ? '#e0453a' : fileKindColor(g.kind));
-  fIcon = (g: any) => (g.kind === 'location' ? 'location' : fileKindIcon(g.kind));
+  public firstName = (id: string) => ((D.P[id] as any)?.name || '').split(' ')[0];
+  public fColor = (g: any) => (g.kind === 'location' ? '#e0453a' : fileKindColor(g.kind));
+  public fIcon = (g: any) => (g.kind === 'location' ? 'location' : fileKindIcon(g.kind));
 }

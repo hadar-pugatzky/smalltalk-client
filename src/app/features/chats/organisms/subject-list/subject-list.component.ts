@@ -39,37 +39,37 @@ import { SUBJ_SORTS } from '@features/chats/consts/subject-list.consts';
   templateUrl: './subject-list.component.html',
 })
 export class SubjectListComponent implements OnDestroy {
-  readonly store = inject(AppStore);
-  readonly sorts = SUBJ_SORTS;
-  readonly s = computed(() => this.store.st());
-  readonly q = computed(() => this.s().usrSearch || '');
-  readonly sort = signal('recent');
-  readonly noApp = computed(() => this.s().appId === 'none');
-  readonly multi = computed(() => appMulti(this.s().appId));
-  readonly pins = computed(() => this.s().pinUsers || []);
-  readonly appF = signal<string[]>([]);
-  private ord = D.apps.map((a) => a.id);
-  app = (a: string) => D.appById[a];
+  public readonly store = inject(AppStore);
+  public readonly sorts = SUBJ_SORTS;
+  public readonly s = computed(() => this.store.st());
+  public readonly q = computed(() => this.s().usrSearch || '');
+  public readonly sort = signal('recent');
+  public readonly noApp = computed(() => this.s().appId === 'none');
+  public readonly multi = computed(() => appMulti(this.s().appId));
+  public readonly pins = computed(() => this.s().pinUsers || []);
+  public readonly appF = signal<string[]>([]);
+  private _ord = D.apps.map((a) => a.id);
+  public app = (a: string) => D.appById[a];
 
-  nChatsIn = (x: any) =>
+  public nChatsIn = (x: any) =>
     x.chatIds.filter((id: string) => {
       const c = D.chatById[id];
       return c && appHas(this.s().appId, c.appId) && chatInRange(c, this.s().range);
     }).length;
-  readonly pool = computed(() => {
+  public readonly pool = computed(() => {
     const s = this.s();
     if (this.noApp()) return [];
     s.range;
     return D.subjects.filter((x: any) => x.appIds.some((a: string) => appHas(s.appId, a)) && this.nChatsIn(x) > 0);
   });
-  readonly rows = computed(() => {
+  public readonly rows = computed(() => {
     Nick.version();
     const term = this.q().trim().toLowerCase(),
       multi = this.multi(),
       appF = this.appF(),
       sort = this.sort(),
       pins = this.pins(),
-      ord = this.ord;
+      ord = this._ord;
     let list: any[] = term
       ? this.pool().filter((x: any) => (x.name + ' ' + (x.origName || '') + ' ' + x.phone).toLowerCase().includes(term))
       : this.pool().slice();
@@ -85,16 +85,16 @@ export class SubjectListComponent implements OnDestroy {
     list.sort((a, b) => rank(a) - rank(b));
     return list;
   });
-  readonly nPin = computed(() => this.rows().filter((x) => this.pins().includes(x.id)).length);
-  private qLoading = searchSkel(() => this.q());
-  readonly loading = computed(
+  public readonly nPin = computed(() => this.rows().filter((x) => this.pins().includes(x.id)).length);
+  private _qLoading = searchSkel(() => this.q());
+  public readonly loading = computed(
     () =>
       skelOwner('usr', this.s().appId + '|' + this.sort() + '|' + JSON.stringify(this.s().range || null), SK_MS.usr) ||
-      this.qLoading(),
+      this._qLoading(),
   );
-  readonly top = computed(() => Math.max(1, ...this.pool().map((x: any) => x.nMsgs)));
-  readonly sel = computed(() => (this.s().subjectId ? D.subjectById[this.s().subjectId!] : null));
-  readonly inf = new Infinite<any>(
+  public readonly top = computed(() => Math.max(1, ...this.pool().map((x: any) => x.nMsgs)));
+  public readonly sel = computed(() => (this.s().subjectId ? D.subjectById[this.s().subjectId!] : null));
+  public readonly inf = new Infinite<any>(
     () => this.rows(),
     () =>
       this.q() +
@@ -115,27 +115,27 @@ export class SubjectListComponent implements OnDestroy {
       untracked(() => this.appF.set([]));
     });
   }
-  setQ(v: string): void {
+  public setQ(v: string): void {
     this.store.dispatch({ type: 'SET', usrSearch: v });
   }
-  barW = (x: any) => Math.max(5, Math.round((100 * x.nMsgs) / this.top()));
-  grpHead(i: number): any {
+  public barW = (x: any) => Math.max(5, Math.round((100 * x.nMsgs) / this.top()));
+  public grpHead(i: number): any {
     const rows = this.rows(),
       np = this.nPin();
     if (!this.multi() || i < np) return null;
     const ga = rows[i]?.appIds[0];
     return i === np || rows[i - 1].appIds[0] !== ga ? D.appById[ga] : null;
   }
-  grpN = (id: string) =>
+  public grpN = (id: string) =>
     this.rows()
       .slice(this.nPin())
       .filter((x) => x.appIds[0] === id).length;
-  origHit(x: any): boolean {
+  public origHit(x: any): boolean {
     const t = this.q().trim().toLowerCase(),
       o = x.origBase || '';
     return !!t && !!x.nick && !(x.baseName || '').toLowerCase().includes(t) && o.toLowerCase().includes(t);
   }
-  menu(e: MouseEvent, id: string, pin: boolean): void {
+  public menu(e: MouseEvent, id: string, pin: boolean): void {
     const extra = [
       {
         icon: 'pin',
@@ -148,7 +148,7 @@ export class SubjectListComponent implements OnDestroy {
       this.store.dispatch({ type: 'TOGGLE_PIN_USER', id });
     }
   }
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     this.inf.destroy();
   }
 }

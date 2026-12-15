@@ -10,13 +10,13 @@ import { Nick, nkOn } from '@core/domain/nickname.util';
   templateUrl: './nick-tag.component.html',
 })
 export class NickTagComponent {
-  readonly id = input<string>('');
-  readonly size = input<number>(12);
-  readonly on = computed(() => {
+  public readonly id = input<string>('');
+  public readonly size = input<number>(12);
+  public readonly on = computed(() => {
     Nick.version();
     return nkOn(this.id());
   });
-  readonly show = computed(() => {
+  public readonly show = computed(() => {
     Nick.version();
     return Nick.show;
   });

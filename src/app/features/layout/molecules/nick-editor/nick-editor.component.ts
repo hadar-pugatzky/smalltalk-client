@@ -28,36 +28,38 @@ import { NK_MAX } from '@features/layout/consts/nick-editor.consts';
   styleUrl: './nick-editor.component.scss',
 })
 export class NickEditorComponent implements OnInit, AfterViewInit {
-  readonly id = input.required<string>();
-  readonly rect = input.required<DOMRect>();
-  readonly closed = output<void>();
-  private toast = inject(ToastService);
-  private box = viewChild.required<ElementRef<HTMLElement>>('box');
-  private inp = viewChild.required<ElementRef<HTMLInputElement>>('inp');
+  public readonly id = input.required<string>();
+  public readonly rect = input.required<DOMRect>();
+  public readonly closed = output<void>();
+  private _toast = inject(ToastService);
+  private _box = viewChild.required<ElementRef<HTMLElement>>('box');
+  private _inp = viewChild.required<ElementRef<HTMLInputElement>>('inp');
 
-  readonly max = NK_MAX;
-  readonly group = Nick.group;
-  readonly mem = Nick.group.members.filter((m) => m.id !== Nick.me.id);
-  rec = null as ReturnType<typeof Nick.rec>;
-  orig = '';
-  readonly v = signal('');
-  readonly pos = signal({ left: -9999, top: -9999 });
-  readonly t = computed(() => this.v().trim());
-  readonly over = computed(() => this.t().length > NK_MAX);
-  readonly same = computed(() => !!this.rec && this.t() === this.rec.nickname);
-  readonly dupId = computed(() => (this.t() && !this.over() && !this.same() ? Nick.dup(this.id(), this.t()) : null));
-  readonly other = computed(() => !!this.rec && this.rec.setBy !== Nick.me.id && !this.same() && !this.over());
-  member = (aid: string) => Nick.member(aid).name;
-  when = (ts: number) => Nick.when(ts);
-  origOf = (id: string) => Nick.orig(id);
+  public readonly max = NK_MAX;
+  public readonly group = Nick.group;
+  public readonly mem = Nick.group.members.filter((m) => m.id !== Nick.me.id);
+  public rec = null as ReturnType<typeof Nick.rec>;
+  public orig = '';
+  public readonly v = signal('');
+  public readonly pos = signal({ left: -9999, top: -9999 });
+  public readonly t = computed(() => this.v().trim());
+  public readonly over = computed(() => this.t().length > NK_MAX);
+  public readonly same = computed(() => !!this.rec && this.t() === this.rec.nickname);
+  public readonly dupId = computed(() =>
+    this.t() && !this.over() && !this.same() ? Nick.dup(this.id(), this.t()) : null,
+  );
+  public readonly other = computed(() => !!this.rec && this.rec.setBy !== Nick.me.id && !this.same() && !this.over());
+  public member = (aid: string) => Nick.member(aid).name;
+  public when = (ts: number) => Nick.when(ts);
+  public origOf = (id: string) => Nick.orig(id);
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.rec = Nick.rec(this.id());
     this.orig = Nick.orig(this.id());
     this.v.set(this.rec ? this.rec.nickname : '');
   }
-  ngAfterViewInit(): void {
-    const el = this.box().nativeElement,
+  public ngAfterViewInit(): void {
+    const el = this._box().nativeElement,
       w = el.offsetWidth,
       h = el.offsetHeight,
       rect = this.rect();
@@ -66,24 +68,24 @@ export class NickEditorComponent implements OnInit, AfterViewInit {
     const left = Math.min(Math.max(8, rect.right - w), innerWidth - w - 8);
     setTimeout(() => {
       this.pos.set({ left, top });
-      this.inp().nativeElement.focus();
-      this.inp().nativeElement.select();
+      this._inp().nativeElement.focus();
+      this._inp().nativeElement.select();
     });
   }
-  @HostListener('window:mousedown', ['$event']) outside(e: MouseEvent) {
-    if (!this.box().nativeElement.contains(e.target as Node)) this.closed.emit();
+  @HostListener('window:mousedown', ['$event']) public outside(e: MouseEvent) {
+    if (!this._box().nativeElement.contains(e.target as Node)) this.closed.emit();
   }
-  @HostListener('window:keydown.escape') esc() {
+  @HostListener('window:keydown.escape') public esc() {
     this.closed.emit();
   }
 
-  remove(): void {
+  public remove(): void {
     const id = this.id(),
       prev = Nick.remove(id);
-    this.toast.push('הכינוי הוסר', 'check', { label: 'בטל', onClick: () => Nick.restore(id, prev) });
+    this._toast.push('הכינוי הוסר', 'check', { label: 'בטל', onClick: () => Nick.restore(id, prev) });
     this.closed.emit();
   }
-  save(): void {
+  public save(): void {
     const t = this.t();
     if (this.over()) return;
     if (!t || t === this.orig) {
@@ -96,7 +98,7 @@ export class NickEditorComponent implements OnInit, AfterViewInit {
       return;
     }
     Nick.set(this.id(), t);
-    this.toast.push('הכינוי נשמר');
+    this._toast.push('הכינוי נשמר');
     this.closed.emit();
   }
 }

@@ -12,53 +12,53 @@ const snapKey = (f: any, m: any, s: string) => JSON.stringify([f, m, s || 'hits'
  * scrolling asks for the next page. (The prototype's `useCxStaged` hook.)
  */
 export class CxStaged {
-  readonly s = signal<CxStagedState>({ phase: 's1', items: [], rows: {}, next: null, more: false });
-  private ctl: AbortController | null = null;
-  private live: { ran: RanQuery; filters: any; modes: any; sort: string } | null = null;
-  private key = '';
+  public readonly s = signal<CxStagedState>({ phase: 's1', items: [], rows: {}, next: null, more: false });
+  private _ctl: AbortController | null = null;
+  private _live: { ran: RanQuery; filters: any; modes: any; sort: string } | null = null;
+  private _key = '';
 
-  constructor(private api: CxApi) {}
+  constructor(private _api: CxApi) {}
 
-  private save(v: CxStagedState) {
+  private _save(v: CxStagedState) {
     this.s.set(v);
-    if (!this.live?.ran) return;
-    let m = snaps.get(this.live.ran);
-    if (!m) snaps.set(this.live.ran, (m = new Map()));
-    m.set(this.key, v);
+    if (!this._live?.ran) return;
+    let m = snaps.get(this._live.ran);
+    if (!m) snaps.set(this._live.ran, (m = new Map()));
+    m.set(this._key, v);
   }
-  private patch(f: (p: CxStagedState) => CxStagedState) {
-    this.save(f(this.s()));
+  private _patch(f: (p: CxStagedState) => CxStagedState) {
+    this._save(f(this.s()));
   }
 
   /** (re)bind to a query + filters; restores a finished snapshot when one exists */
-  bind(ran: RanQuery | null, filters: any, modes: any, sort: string): void {
+  public bind(ran: RanQuery | null, filters: any, modes: any, sort: string): void {
     const key = snapKey(filters, modes, sort);
-    if (this.live && this.live.ran === ran && this.key === key) {
-      this.live = { ran, filters, modes, sort };
+    if (this._live && this._live.ran === ran && this._key === key) {
+      this._live = { ran, filters, modes, sort };
       return;
     }
-    this.live = { ran, filters, modes, sort };
-    this.key = key;
+    this._live = { ran, filters, modes, sort };
+    this._key = key;
     if (!ran) return;
     const m = snaps.get(ran),
       v = m && m.get(key);
     if (v && v.phase === 'ready' && !v.more && Object.values(v.rows).length >= v.items.length) {
-      this.ctl?.abort();
-      this.ctl = new AbortController();
+      this._ctl?.abort();
+      this._ctl = new AbortController();
       this.s.set(v);
     } else this.start();
   }
-  destroy(): void {
-    this.ctl?.abort();
+  public destroy(): void {
+    this._ctl?.abort();
   }
 
-  private async fill(ids: string[], signal: AbortSignal) {
+  private async _fill(ids: string[], signal: AbortSignal) {
     try {
-      const rows = await this.api.stage2({ ...this.live!, chatIds: ids, signal });
-      this.patch((p) => ({ ...p, rows: { ...p.rows, ...rows } }));
+      const rows = await this._api.stage2({ ...this._live!, chatIds: ids, signal });
+      this._patch((p) => ({ ...p, rows: { ...p.rows, ...rows } }));
     } catch (e) {
       if (!isAbort(e))
-        this.patch((p) => {
+        this._patch((p) => {
           const r = { ...p.rows };
           ids.forEach((id) => {
             r[id] = { err: true };
@@ -67,10 +67,10 @@ export class CxStaged {
         });
     }
   }
-  private async page(cursor: number, signal: AbortSignal) {
+  private async _page(cursor: number, signal: AbortSignal) {
     try {
-      const r = await this.api.stage1({ ...this.live!, cursor, signal });
-      this.patch((p) => ({
+      const r = await this._api.stage1({ ...this._live!, cursor, signal });
+      this._patch((p) => ({
         ...p,
         phase: 'ready',
         more: false,
@@ -79,31 +79,31 @@ export class CxStaged {
         ...(cursor ? {} : { total: r.total, chats: r.chats, before: r.before }),
       }));
       if (r.items.length)
-        this.fill(
+        this._fill(
           r.items.map((x) => x.chatId),
           signal,
         );
     } catch (e) {
       if (isAbort(e)) return;
-      this.patch((p) => ({ ...p, phase: cursor ? p.phase : 'error', more: false }));
+      this._patch((p) => ({ ...p, phase: cursor ? p.phase : 'error', more: false }));
     }
   }
-  start = (): void => {
-    this.ctl?.abort();
-    const c = (this.ctl = new AbortController());
-    this.save({ phase: 's1', items: [], rows: {}, next: null, more: false });
-    this.page(0, c.signal);
+  public start = (): void => {
+    this._ctl?.abort();
+    const c = (this._ctl = new AbortController());
+    this._save({ phase: 's1', items: [], rows: {}, next: null, more: false });
+    this._page(0, c.signal);
   };
-  loadMore = (): void => {
+  public loadMore = (): void => {
     const s = this.s();
     if (s.phase !== 'ready' || s.more || s.next == null) return;
-    this.patch((p) => ({ ...p, more: true }));
-    this.page(s.next, this.ctl!.signal);
+    this._patch((p) => ({ ...p, more: true }));
+    this._page(s.next, this._ctl!.signal);
   };
-  cancel = (): void => {
-    this.ctl?.abort();
-    this.ctl = new AbortController();
-    this.patch((p) => {
+  public cancel = (): void => {
+    this._ctl?.abort();
+    this._ctl = new AbortController();
+    this._patch((p) => {
       if (p.phase === 's1') return { ...p, phase: 'cancelled' };
       const rows = { ...p.rows };
       p.items.forEach((x) => {
@@ -112,41 +112,41 @@ export class CxStaged {
       return { ...p, rows, more: false, next: null, stopped: true };
     });
   };
-  retryRow = (id: string): void => {
-    this.patch((p) => {
+  public retryRow = (id: string): void => {
+    this._patch((p) => {
       const r = { ...p.rows };
       delete r[id];
       return { ...p, rows: r };
     });
-    this.fill([id], this.ctl!.signal);
+    this._fill([id], this._ctl!.signal);
   };
 }
 
 /** chat-side stage 3: the matches inside one chat (the prototype's `useCxMatches`) */
 export class CxMatches {
-  readonly s = signal<{ rows: MatchRec[]; loading: boolean; key: number }>({ rows: [], loading: false, key: 0 });
-  private ctl: AbortController | null = null;
-  private last: any[] = [];
-  constructor(private api: CxApi) {}
-  bind(ran: RanQuery | null, filters: any, modes: any, chatId: string): void {
+  public readonly s = signal<{ rows: MatchRec[]; loading: boolean; key: number }>({ rows: [], loading: false, key: 0 });
+  private _ctl: AbortController | null = null;
+  private _last: any[] = [];
+  constructor(private _api: CxApi) {}
+  public bind(ran: RanQuery | null, filters: any, modes: any, chatId: string): void {
     const sig = [ran, filters, modes, chatId];
-    if (sig.every((v, i) => v === this.last[i])) return;
-    this.last = sig;
-    this.ctl?.abort();
+    if (sig.every((v, i) => v === this._last[i])) return;
+    this._last = sig;
+    this._ctl?.abort();
     if (!ran) {
       this.s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
       return;
     }
-    const c = (this.ctl = new AbortController());
+    const c = (this._ctl = new AbortController());
     this.s.update((p) => ({ rows: [], loading: true, key: p.key }));
-    this.api
+    this._api
       .stage3({ ran, filters, modes, chatId, signal: c.signal })
       .then((rows) => this.s.update((p) => ({ rows, loading: false, key: p.key + 1 })))
       .catch((e) => {
         if (!isAbort(e)) this.s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
       });
   }
-  destroy(): void {
-    this.ctl?.abort();
+  public destroy(): void {
+    this._ctl?.abort();
   }
 }

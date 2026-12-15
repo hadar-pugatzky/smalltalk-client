@@ -19,29 +19,29 @@ import { D } from '@core/data/corpus.db';
   templateUrl: './cond-row2.component.html',
 })
 export class CondRow2Component {
-  readonly node = input.required<QCond>();
-  readonly canRemove = input(true);
-  readonly scopeChats = input<any[]>([]);
-  readonly patch = output<any>();
-  readonly remove = output<void>();
-  readonly OPS = OPS;
-  readonly fieldList = Object.entries(FIELDS);
-  readonly kindList = Object.entries(KINDS);
-  readonly langOpts: PickOpt[] = Object.entries(LANGS).map(([id, label]) => ({ id, label }));
-  readonly f = computed(() => FIELDS[this.node().field] || FIELDS['content']);
-  readonly tone = computed(() => OP_TONE[this.node().op] || 'must');
-  readonly ops = computed(() => {
+  public readonly node = input.required<QCond>();
+  public readonly canRemove = input(true);
+  public readonly scopeChats = input<any[]>([]);
+  public readonly patch = output<any>();
+  public readonly remove = output<void>();
+  public readonly OPS = OPS;
+  public readonly fieldList = Object.entries(FIELDS);
+  public readonly kindList = Object.entries(KINDS);
+  public readonly langOpts: PickOpt[] = Object.entries(LANGS).map(([id, label]) => ({ id, label }));
+  public readonly f = computed(() => FIELDS[this.node().field] || FIELDS['content']);
+  public readonly tone = computed(() => OP_TONE[this.node().op] || 'must');
+  public readonly ops = computed(() => {
     const n = this.node();
     return this.f().ops.filter((o) => !(o !== 'any' && n.field === 'content' && (n.words || []).some(isCapTok)));
   });
-  readonly senderOpts = computed<PickOpt[]>(() => {
+  public readonly senderOpts = computed<PickOpt[]>(() => {
     const ids = new Set<string>();
     this.scopeChats().forEach((c) => c.participants.forEach((p: string) => ids.add(p)));
     return [...ids]
       .filter((id) => D.P[id])
       .map((id) => ({ id, label: D.P[id].name, color: D.P[id].color, sub: D.P[id].phone }));
   });
-  readonly chatOpts = computed<PickOpt[]>(() =>
+  public readonly chatOpts = computed<PickOpt[]>(() =>
     this.scopeChats().map((c) => ({
       id: c.id,
       label: c.title,
@@ -49,10 +49,10 @@ export class CondRow2Component {
       sub: c.type === 'group' ? 'קבוצה' : 'שיחה',
     })),
   );
-  setField(fd: string): void {
+  public setField(fd: string): void {
     this.patch.emit({ field: fd, op: FIELDS[fd].ops[0], words: [], values: [] });
   }
-  setWords(w: string[]): void {
+  public setWords(w: string[]): void {
     this.patch.emit(w.some(isCapTok) && this.node().op !== 'any' ? { words: w, op: 'any' } : { words: w });
   }
 }

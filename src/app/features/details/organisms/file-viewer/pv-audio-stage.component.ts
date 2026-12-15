@@ -33,36 +33,36 @@ import {
   templateUrl: './pv-audio-stage.component.html',
 })
 export class PvAudioStageComponent implements OnInit, OnDestroy {
-  readonly item = input.required<any>();
-  readonly chat = input<any>(null);
-  readonly tr = input('off');
-  private wave = viewChild<ElementRef<HTMLElement>>('wave');
-  pb!: Playback;
-  readonly TZ = TZ;
-  readonly fmt = pvFmt;
-  readonly title = pvTitle;
-  min100 = (v: number) => Math.min(100, v);
-  ngOnInit(): void {
+  public readonly item = input.required<any>();
+  public readonly chat = input<any>(null);
+  public readonly tr = input('off');
+  private _wave = viewChild<ElementRef<HTMLElement>>('wave');
+  public pb!: Playback;
+  public readonly TZ = TZ;
+  public readonly fmt = pvFmt;
+  public readonly title = pvTitle;
+  public min100 = (v: number) => Math.min(100, v);
+  public ngOnInit(): void {
     this.pb = new Playback(pvDurSec(this.item().dur));
   }
-  readonly music = computed(() => this.item().kind === 'music');
-  readonly sender = computed<any>(() => D.P[this.item().sender]);
-  readonly bars = computed(() => {
+  public readonly music = computed(() => this.item().kind === 'music');
+  public readonly sender = computed<any>(() => D.P[this.item().sender]);
+  public readonly bars = computed(() => {
     const r = pvRand(pvHash(this.item().name));
     return Array.from({ length: 90 }, (_, i) => 12 + Math.abs(Math.sin(i * 0.37 + r() * 2)) * 70 + r() * 18);
   });
-  readonly segs = computed<any[]>(() => {
+  public readonly segs = computed<any[]>(() => {
     const it = this.item(),
       chat = this.chat();
     const vmsg = chat && it.msgId ? chat.days.flatMap((d: any) => d.msgs).find((x: any) => x.id === it.msgId) : null;
     const lang = vmsg && vmsg.vt ? vmsg.vt.lang : pvAudioLang(it, chat);
     return vmsg && vmsg.vt ? vmsg.vt.segs : lang ? pvMakeVt(it.name, it.dur, lang) : [];
   });
-  readonly segLen = computed(() => pvDurSec(this.item().dur) / Math.max(1, this.segs().length));
-  seek(e: PointerEvent): void {
-    pvDragSeek(e, this.wave()!.nativeElement, this.pb.seek);
+  public readonly segLen = computed(() => pvDurSec(this.item().dur) / Math.max(1, this.segs().length));
+  public seek(e: PointerEvent): void {
+    pvDragSeek(e, this._wave()!.nativeElement, this.pb.seek);
   }
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     this.pb?.destroy();
   }
 }

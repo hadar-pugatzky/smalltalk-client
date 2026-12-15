@@ -30,36 +30,36 @@ import { QP_N } from '@features/queues/consts/queue-board.consts';
   templateUrl: './qp-panel.component.html',
 })
 export class QpPanelComponent {
-  readonly store = inject(AppStore);
-  readonly D = D;
-  readonly TZ = TZ;
-  readonly qid = input.required<string>();
-  readonly chatId = input.required<string>();
-  private body = viewChild<ElementRef<HTMLElement>>('body');
-  readonly tr = signal<string | null>(null);
-  readonly trOpen = signal(false);
-  readonly ext = signal<Record<string, { b: number; a: number; g: Record<number, 1> }>>({});
-  msgText = qpMsgText;
-  byName = STQ.byName;
-  entry = STQ.entry;
-  entryFull = STQ.entryFull;
-  readonly chat = computed<any>(() => D.chats.find((x) => x.id === this.chatId()) || null);
-  readonly queue = computed<any>(() => this.store.st().queues.find((x: any) => x.id === this.qid()) || null);
-  readonly key = computed(() => this.qid() + '|' + this.chatId());
-  readonly M = computed(() => {
+  public readonly store = inject(AppStore);
+  public readonly D = D;
+  public readonly TZ = TZ;
+  public readonly qid = input.required<string>();
+  public readonly chatId = input.required<string>();
+  private _body = viewChild<ElementRef<HTMLElement>>('body');
+  public readonly tr = signal<string | null>(null);
+  public readonly trOpen = signal(false);
+  public readonly ext = signal<Record<string, { b: number; a: number; g: Record<number, 1> }>>({});
+  public msgText = qpMsgText;
+  public byName = STQ.byName;
+  public entry = STQ.entry;
+  public entryFull = STQ.entryFull;
+  public readonly chat = computed<any>(() => D.chats.find((x) => x.id === this.chatId()) || null);
+  public readonly queue = computed<any>(() => this.store.st().queues.find((x: any) => x.id === this.qid()) || null);
+  public readonly key = computed(() => this.qid() + '|' + this.chatId());
+  public readonly M = computed(() => {
     const c = this.chat();
     return c ? c.days.flatMap((d: any) => (d.msgs || []).map((m: any) => ({ m, day: d.date }))) : [];
   });
-  readonly seen = computed(() => this.store.st().qSeen || {});
-  readonly items = computed(() => {
+  public readonly seen = computed(() => this.store.st().qSeen || {});
+  public readonly items = computed(() => {
     const q = this.queue();
     return q ? STQ.itemsOf(q).filter((i: any) => i.chatId === this.chatId()) : [];
   });
-  readonly byMsg = computed(() => Object.fromEntries(this.items().map((i: any) => [i.msgId, i])));
-  readonly pend = computed(() => this.items().filter((i: any) => !this.seen()[i.id]));
-  readonly pendIds = computed(() => this.pend().map((i: any) => i.id));
-  readonly foreign = computed(() => this.M().some((x: any) => x.m.tr));
-  readonly others = computed(() => {
+  public readonly byMsg = computed(() => Object.fromEntries(this.items().map((i: any) => [i.msgId, i])));
+  public readonly pend = computed(() => this.items().filter((i: any) => !this.seen()[i.id]));
+  public readonly pendIds = computed(() => this.pend().map((i: any) => i.id));
+  public readonly foreign = computed(() => this.M().some((x: any) => x.m.tr));
+  public readonly others = computed(() => {
     const o: Record<string, any[]> = {};
     STQ.active(this.store.st() as any).forEach((q) => {
       if (q.id !== this.qid())
@@ -69,7 +69,7 @@ export class QpPanelComponent {
     });
     return o;
   });
-  readonly rows = computed(() => {
+  public readonly rows = computed(() => {
     const M = this.M(),
       bm = this.byMsg(),
       cx = this.ext()[this.key()] || { b: 0, a: 0, g: {} };
@@ -111,7 +111,7 @@ export class QpPanelComponent {
       this.key();
       untracked(() =>
         requestAnimationFrame(() => {
-          const b = this.body()?.nativeElement,
+          const b = this._body()?.nativeElement,
             h =
               b && ((b.querySelector('.qp-pm.hit:not(.done)') || b.querySelector('.qp-pm.hit')) as HTMLElement | null);
           if (b && h) b.scrollTop = h.offsetTop - b.offsetTop - 90;
@@ -119,18 +119,18 @@ export class QpPanelComponent {
       );
     });
   }
-  private cx() {
+  private _cx() {
     return this.ext()[this.key()] || { b: 0, a: 0, g: {} };
   }
-  upd(k: 'a' | 'b'): void {
-    const v = this.cx();
+  public upd(k: 'a' | 'b'): void {
+    const v = this._cx();
     this.ext.update((e) => ({ ...e, [this.key()]: { ...v, [k]: v[k] + 1 } }));
   }
-  openGap(s0: number): void {
-    const v = this.cx();
+  public openGap(s0: number): void {
+    const v = this._cx();
     this.ext.update((e) => ({ ...e, [this.key()]: { ...v, g: { ...v.g, [s0]: 1 } } }));
   }
-  openInChat(): void {
+  public openInChat(): void {
     const P = this.pend(),
       it = this.items();
     this.store.dispatch({ type: 'OPEN_Q_MSG', chatId: this.chatId(), msgId: (P[0] || it[0] || {}).msgId });

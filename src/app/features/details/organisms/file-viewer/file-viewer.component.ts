@@ -30,22 +30,22 @@ import { loadedAtt } from '@core/domain/history.util';
   templateUrl: './file-viewer.component.html',
 })
 export class FileViewerComponent implements OnDestroy {
-  readonly store = inject(AppStore);
-  readonly D = D;
-  readonly TZ = TZ;
-  readonly REQ = ST_REQ_ICON;
-  isMedia = isMediaKind;
-  kColor = fileKindColor;
-  kIcon = fileKindIcon;
-  ext = pvExt;
-  down: EventTarget | null = null;
+  public readonly store = inject(AppStore);
+  public readonly D = D;
+  public readonly TZ = TZ;
+  public readonly REQ = ST_REQ_ICON;
+  public isMedia = isMediaKind;
+  public kColor = fileKindColor;
+  public kIcon = fileKindIcon;
+  public ext = pvExt;
+  public down: EventTarget | null = null;
 
-  readonly v = computed(() => this.store.st().viewer);
-  readonly chat = computed<any>(() => {
+  public readonly v = computed(() => this.store.st().viewer);
+  public readonly chat = computed<any>(() => {
     const v = this.v();
     return v ? D.chats.find((c) => c.id === v.chatId) : null;
   });
-  readonly items = computed<any[]>(() => {
+  public readonly items = computed<any[]>(() => {
     const v = this.v(),
       chat = this.chat();
     if (!v) return [];
@@ -57,10 +57,10 @@ export class FileViewerComponent implements OnDestroy {
       list.unshift({ id: v.fileId, ...a, sender: a.sender || chat?.participants[1], time: a.time || '' });
     return list;
   });
-  readonly idx = signal(0);
-  readonly ix = computed(() => Math.min(this.idx(), Math.max(0, this.items().length - 1)));
-  readonly cur = computed<any>(() => this.items()[this.ix()] || null);
-  readonly day = computed(() => {
+  public readonly idx = signal(0);
+  public readonly ix = computed(() => Math.min(this.idx(), Math.max(0, this.items().length - 1)));
+  public readonly cur = computed<any>(() => this.items()[this.ix()] || null);
+  public readonly day = computed(() => {
     const cur = this.cur(),
       chat = this.chat();
     if (!cur || !chat) return '';
@@ -68,9 +68,9 @@ export class FileViewerComponent implements OnDestroy {
     for (const d of chat.days) if (d.msgs.some((m: any) => m.id === cur.msgId)) return d.date;
     return '';
   });
-  readonly info = signal(window.innerWidth > 1150);
-  readonly tr = signal<'off' | 'loading' | 'on'>('off');
-  private trT: any = 0;
+  public readonly info = signal(window.innerWidth > 1150);
+  public readonly tr = signal<'off' | 'loading' | 'on'>('off');
+  private _trT: any = 0;
 
   constructor() {
     effect(() => {
@@ -90,46 +90,46 @@ export class FileViewerComponent implements OnDestroy {
       this.ix();
       this.v();
       untracked(() => {
-        clearTimeout(this.trT);
+        clearTimeout(this._trT);
         this.tr.set('off');
       });
     });
   }
 
-  setIdx(i: number): void {
+  public setIdx(i: number): void {
     this.idx.set(Math.max(0, Math.min(this.items().length - 1, i)));
   }
-  onTr(): void {
+  public onTr(): void {
     if (this.tr() === 'on') {
       this.tr.set('off');
       return;
     }
     this.tr.set('loading');
-    this.trT = setTimeout(() => this.tr.set('on'), 900);
+    this._trT = setTimeout(() => this.tr.set('on'), 900);
   }
-  close(): void {
+  public close(): void {
     this.store.dispatch({ type: 'CLOSE_VIEWER' });
   }
-  gotoMsg(cur: any): void {
+  public gotoMsg(cur: any): void {
     const id = this.chat().id;
     this.close();
     this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: id, msgId: cur.msgId });
   }
-  bgClick(e: MouseEvent): void {
+  public bgClick(e: MouseEvent): void {
     const s = window.getSelection();
     if (this.down !== e.target || (s && !s.isCollapsed)) return;
     this.close();
   }
 
   @HostListener('window:keydown', ['$event'])
-  onKey(e: KeyboardEvent): void {
+  public onKey(e: KeyboardEvent): void {
     if (!this.v()) return;
     if (/INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName) && e.key !== 'Escape') return;
     if (e.key === 'Escape') this.close();
     else if (e.key === 'ArrowLeft') this.setIdx(this.ix() + 1);
     else if (e.key === 'ArrowRight') this.setIdx(this.ix() - 1);
   }
-  ngOnDestroy(): void {
-    clearTimeout(this.trT);
+  public ngOnDestroy(): void {
+    clearTimeout(this._trT);
   }
 }

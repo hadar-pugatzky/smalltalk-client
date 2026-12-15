@@ -16,15 +16,15 @@ import { setPeriod } from './facets.util';
   templateUrl: './period-cat.component.html',
 })
 export class PeriodCatComponent {
-  readonly store = inject(AppStore);
-  readonly ctx = input.required<FacetCtx>();
-  readonly bare = input(false);
-  fmtD = fmtD;
-  readonly on = computed(() => periodActive(this.ctx().per));
-  set(patch: any): void {
+  public readonly store = inject(AppStore);
+  public readonly ctx = input.required<FacetCtx>();
+  public readonly bare = input(false);
+  public fmtD = fmtD;
+  public readonly on = computed(() => periodActive(this.ctx().per));
+  public set(patch: any): void {
     setPeriod(this.store, this.ctx(), patch);
   }
-  preset(n: number): void {
+  public preset(n: number): void {
     this.store.dispatch({ type: 'SET_CXPERIOD', period: presetPeriod(n) });
   }
 }

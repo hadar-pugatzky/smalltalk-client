@@ -15,12 +15,12 @@ import { PV_LANG_HE } from '@core/consts/file-content.consts';
   templateUrl: './pv-info.component.html',
 })
 export class PvInfoComponent {
-  readonly item = input.required<any>();
-  readonly chat = input<any>(null);
-  readonly day = input('');
-  readonly tr = input('off');
-  readonly toggleTr = output<void>();
-  readonly model = computed(() => {
+  public readonly item = input.required<any>();
+  public readonly chat = input<any>(null);
+  public readonly day = input('');
+  public readonly tr = input('off');
+  public readonly toggleTr = output<void>();
+  public readonly model = computed(() => {
     const item = this.item(),
       chat = this.chat(),
       day = this.day();

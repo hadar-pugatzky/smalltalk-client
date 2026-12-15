@@ -21,5 +21,5 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
   styleUrl: './tick-glyph.component.scss',
 })
 export class TickGlyphComponent {
-  readonly dbl = input(false, { transform: (v: any) => v === '' || !!v });
+  public readonly dbl = input(false, { transform: (v: any) => v === '' || !!v });
 }

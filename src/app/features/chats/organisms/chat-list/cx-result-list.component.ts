@@ -43,47 +43,47 @@ import { CX_SORTS } from '@core/consts/facets.consts';
   templateUrl: './cx-result-list.component.html',
 })
 export class CxResultListComponent implements AfterViewChecked, OnDestroy {
-  readonly store = inject(AppStore);
-  readonly S = new CxStaged(inject(CX_API));
-  private sent = viewChild<ElementRef<HTMLElement>>('sent');
-  private io: IntersectionObserver | null = null;
-  private observed: HTMLElement | null = null;
-  readonly sorts = CX_SORTS;
-  readonly TZ = TZ;
-  readonly skW = skW;
-  readonly s = computed<any>(() => this.store.st());
-  readonly v = this.S.s;
-  readonly terms = computed(() => this.s().cxRan?.terms || []);
-  readonly nAct = computed(() => filtersActive(this.s().cxFilters));
-  readonly loading = computed(() => this.v().phase === 's1');
+  public readonly store = inject(AppStore);
+  public readonly S = new CxStaged(inject(CX_API));
+  private _sent = viewChild<ElementRef<HTMLElement>>('sent');
+  private _io: IntersectionObserver | null = null;
+  private _observed: HTMLElement | null = null;
+  public readonly sorts = CX_SORTS;
+  public readonly TZ = TZ;
+  public readonly skW = skW;
+  public readonly s = computed<any>(() => this.store.st());
+  public readonly v = this.S.s;
+  public readonly terms = computed(() => this.s().cxRan?.terms || []);
+  public readonly nAct = computed(() => filtersActive(this.s().cxFilters));
+  public readonly loading = computed(() => this.v().phase === 's1');
   constructor() {
     effect(() => {
       const s = this.s();
       this.S.bind(s.cxRan, s.cxFilters, s.cxModes, s.cxSort);
     });
   }
-  ngAfterViewChecked(): void {
-    const el = this.sent()?.nativeElement || null,
+  public ngAfterViewChecked(): void {
+    const el = this._sent()?.nativeElement || null,
       can = this.v().phase === 'ready' && !this.v().more && this.v().next != null;
-    if (el === this.observed && !!this.io === can) return;
-    this.io?.disconnect();
-    this.io = null;
-    this.observed = el;
+    if (el === this._observed && !!this._io === can) return;
+    this._io?.disconnect();
+    this._io = null;
+    this._observed = el;
     if (!el || !can) return;
-    this.io = new IntersectionObserver(
+    this._io = new IntersectionObserver(
       (es) => {
         if (es[0].isIntersecting) this.S.loadMore();
       },
       { root: el.closest('.scroll'), rootMargin: '0px 0px 160px 0px' },
     );
-    this.io.observe(el);
+    this._io.observe(el);
   }
-  copyLink(): void {
+  public copyLink(): void {
     stCopy(location.href);
     this.store.dispatch({ type: 'TOAST', text: 'הקישור לתוצאות הועתק · כולל השאילתה והסינונים', icon: 'link' });
   }
-  ngOnDestroy(): void {
-    this.io?.disconnect();
+  public ngOnDestroy(): void {
+    this._io?.disconnect();
     this.S.destroy();
   }
 }

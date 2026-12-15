@@ -12,12 +12,12 @@ import { pvDir } from '@core/domain/file-content.util';
   templateUrl: './pv-doc-page.component.html',
 })
 export class PvDocPageComponent {
-  readonly att = input.required<any>();
-  readonly idx = input(0);
-  readonly total = input(1);
-  readonly lang = input('en');
-  readonly word = input(false);
-  readonly page = computed<DocPage>(() => docPage(this.att(), this.idx(), this.total(), this.lang()));
-  readonly dir = computed(() => pvDir(this.lang()));
-  round = Math.round;
+  public readonly att = input.required<any>();
+  public readonly idx = input(0);
+  public readonly total = input(1);
+  public readonly lang = input('en');
+  public readonly word = input(false);
+  public readonly page = computed<DocPage>(() => docPage(this.att(), this.idx(), this.total(), this.lang()));
+  public readonly dir = computed(() => pvDir(this.lang()));
+  public round = Math.round;
 }

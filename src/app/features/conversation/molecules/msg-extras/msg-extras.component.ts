@@ -15,11 +15,11 @@ import { ReqCenterComponent } from '@shared/molecules/attachment/req-center.comp
   templateUrl: './msg-extras.component.html',
 })
 export class MsgExtrasComponent {
-  readonly msg = input.required<any>();
-  readonly tr = input(false);
-  readonly request = output<any>();
-  T = (s: string) => (this.tr() && phraseTr(s)) || s;
-  readonly callLbl = computed(() => {
+  public readonly msg = input.required<any>();
+  public readonly tr = input(false);
+  public readonly request = output<any>();
+  public T = (s: string) => (this.tr() && phraseTr(s)) || s;
+  public readonly callLbl = computed(() => {
     const m = this.msg(),
       c = m.call,
       out = m.dir === 'out';
@@ -31,9 +31,11 @@ export class MsgExtrasComponent {
           : 'שיחה שלא נענתה'
       : (c.video ? 'שיחת וידאו' : 'שיחה קולית') + (out ? ' יוצאת' : ' נכנסת');
   });
-  readonly pollTot = computed(() => this.msg().poll.opts.reduce((a: number, o: any) => a + o.n, 0) || 1);
-  readonly pollMax = computed(() => Math.max(...this.msg().poll.opts.map((o: any) => o.n)));
-  readonly locState = computed(() => this.msg().loc.state || 'present');
-  readonly ctLetter = computed(() => this.msg().contact.name.replace(/[^\p{L}]/gu, '')[0]);
-  readonly ctColor = computed(() => '#' + (pvHash(this.msg().contact.name) % 0xffffff).toString(16).padStart(6, '8'));
+  public readonly pollTot = computed(() => this.msg().poll.opts.reduce((a: number, o: any) => a + o.n, 0) || 1);
+  public readonly pollMax = computed(() => Math.max(...this.msg().poll.opts.map((o: any) => o.n)));
+  public readonly locState = computed(() => this.msg().loc.state || 'present');
+  public readonly ctLetter = computed(() => this.msg().contact.name.replace(/[^\p{L}]/gu, '')[0]);
+  public readonly ctColor = computed(
+    () => '#' + (pvHash(this.msg().contact.name) % 0xffffff).toString(16).padStart(6, '8'),
+  );
 }

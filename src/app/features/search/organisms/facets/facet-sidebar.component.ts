@@ -18,13 +18,13 @@ import { SK_MS } from '@core/consts/skeleton-clock.consts';
   templateUrl: './facet-sidebar.component.html',
 })
 export class FacetSidebarComponent {
-  readonly store = inject(AppStore);
-  readonly apply = output<void>();
-  readonly terms = computed<string[]>(() => this.store.st().cxRan?.terms || []);
-  readonly results = computed<any[]>(() => this.store.st().cxRan?.results || []);
-  readonly ctx = computed(() => {
+  public readonly store = inject(AppStore);
+  public readonly apply = output<void>();
+  public readonly terms = computed<string[]>(() => this.store.st().cxRan?.terms || []);
+  public readonly results = computed<any[]>(() => this.store.st().cxRan?.results || []);
+  public readonly ctx = computed(() => {
     const s = this.store.st();
     return facetCtx(this.results(), s.cxFilters || emptyFilters(), s.cxModes || emptyModes(), this.terms());
   });
-  loading = () => skelFollow('cx', SK_MS.cx);
+  public loading = () => skelFollow('cx', SK_MS.cx);
 }

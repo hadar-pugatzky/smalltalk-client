@@ -15,26 +15,26 @@ import { AtInfView } from '@shared/types/virtual-list.types';
   templateUrl: './cap-suggest.component.html',
 })
 export class CapSuggestComponent {
-  readonly q = input('');
-  readonly items = input<Capsule[]>([]);
-  readonly loading = input(false);
-  readonly active = input(0);
-  readonly cls = input('', { alias: 'className' });
-  readonly activeChange = output<number>();
-  readonly pick = output<Capsule>();
-  readonly qShown = computed(() => (this.q() || '').replace(/_/g, ' '));
-  private inf = new AtInfinite<Capsule>(
+  public readonly q = input('');
+  public readonly items = input<Capsule[]>([]);
+  public readonly loading = input(false);
+  public readonly active = input(0);
+  public readonly cls = input('', { alias: 'className' });
+  public readonly activeChange = output<number>();
+  public readonly pick = output<Capsule>();
+  public readonly qShown = computed(() => (this.q() || '').replace(/_/g, ' '));
+  private _inf = new AtInfinite<Capsule>(
     () => this.items(),
     () => (this.q() || '') + '|' + this.items().length + '|' + (this.items()[0] ? this.items()[0].id : ''),
     12,
   );
-  readonly view = computed<AtInfView<Capsule>>(() => {
+  public readonly view = computed<AtInfView<Capsule>>(() => {
     const base = {
-      items: this.inf.items(),
-      total: this.inf.total(),
-      loading: this.inf.loading(),
-      more: this.inf.more(),
-      loadMore: () => this.inf.loadMore(),
+      items: this._inf.items(),
+      total: this._inf.total(),
+      loading: this._inf.loading(),
+      more: this._inf.more(),
+      loadMore: () => this._inf.loadMore(),
     };
     return this.loading() ? { ...base, items: [], total: Math.max(base.total, 6), loading: true, more: false } : base;
   });

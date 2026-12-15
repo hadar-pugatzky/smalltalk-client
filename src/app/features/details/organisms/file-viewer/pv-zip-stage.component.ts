@@ -14,11 +14,11 @@ import { pvRand, pvHash, pvTitle, pvPick } from '@core/domain/file-content.util'
   templateUrl: './pv-zip-stage.component.html',
 })
 export class PvZipStageComponent {
-  private store = inject(AppStore);
-  readonly att = input.required<any>();
-  readonly zipColor = fileKindColor('zip');
-  readonly n = computed(() => this.att().files || 10);
-  readonly rows = computed(() => {
+  private _store = inject(AppStore);
+  public readonly att = input.required<any>();
+  public readonly zipColor = fileKindColor('zip');
+  public readonly n = computed(() => this.att().files || 10);
+  public readonly rows = computed(() => {
     const att = this.att(),
       r = pvRand(pvHash(att.name)),
       base = pvTitle(att.name).replace(/\s+/g, '_');
@@ -44,9 +44,9 @@ export class PvZipStageComponent {
       return { nm, e, kb, folder: i % 7 === 0 && !code ? 'extra/' : '' };
     });
   });
-  readonly tot = computed(() => this.rows().reduce((a, x) => a + x.kb, 0));
-  fmtKb = (kb: number) => (kb > 1000 ? (kb / 1000).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB');
-  private kindOf = (e: string) =>
+  public readonly tot = computed(() => this.rows().reduce((a, x) => a + x.kb, 0));
+  public fmtKb = (kb: number) => (kb > 1000 ? (kb / 1000).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB');
+  private _kindOf = (e: string) =>
     (
       ({
         jpg: 'image',
@@ -63,10 +63,10 @@ export class PvZipStageComponent {
         XMP: 'txt',
       }) as any
     )[e] || 'file';
-  kColor = (e: string) => fileKindColor(this.kindOf(e));
-  kIcon = (e: string) => fileKindIcon(this.kindOf(e));
-  pad2 = (n: number) => String(n).padStart(2, '0');
-  toast(text: string): void {
-    this.store.dispatch({ type: 'TOAST', text });
+  public kColor = (e: string) => fileKindColor(this._kindOf(e));
+  public kIcon = (e: string) => fileKindIcon(this._kindOf(e));
+  public pad2 = (n: number) => String(n).padStart(2, '0');
+  public toast(text: string): void {
+    this._store.dispatch({ type: 'TOAST', text });
   }
 }

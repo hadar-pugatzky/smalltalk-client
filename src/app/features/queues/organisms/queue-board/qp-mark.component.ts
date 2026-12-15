@@ -9,9 +9,9 @@ import { Component, ChangeDetectionStrategy, input, computed } from '@angular/co
   templateUrl: './qp-mark.component.html',
 })
 export class QpMarkComponent {
-  readonly text = input('');
-  readonly w = input('');
-  readonly parts = computed(() => {
+  public readonly text = input('');
+  public readonly w = input('');
+  public readonly parts = computed(() => {
     const t = this.text() || '',
       w = this.w() || '';
     if (!t || !w) return null;

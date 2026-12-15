@@ -42,44 +42,44 @@ import { FILE_IC, GS_SRC } from '@features/layout/consts/top-bar.consts';
   templateUrl: './global-search-panel.component.html',
 })
 export class GlobalSearchPanelComponent implements OnDestroy {
-  readonly query = input('');
-  readonly parsed = input.required<NlParse>();
-  readonly results = input<GsResult[]>([]);
-  readonly kbdIndex = input(-1);
-  readonly noApp = input(false);
-  readonly pick = output<GsResult>();
-  readonly hover = output<number>();
-  private res = viewChild<ElementRef<HTMLElement>>('res');
+  public readonly query = input('');
+  public readonly parsed = input.required<NlParse>();
+  public readonly results = input<GsResult[]>([]);
+  public readonly kbdIndex = input(-1);
+  public readonly noApp = input(false);
+  public readonly pick = output<GsResult>();
+  public readonly hover = output<number>();
+  private _res = viewChild<ElementRef<HTMLElement>>('res');
 
-  readonly L = NL_LABEL;
-  readonly F = NL_FIELDS;
-  readonly P = D.P;
-  readonly K = KINDS;
-  readonly FI = FILE_IC;
-  readonly SRC = GS_SRC;
-  readonly TZ = TZ;
-  readonly loading = searchSkel(() => this.query());
-  readonly inf = new Infinite<GsResult>(
+  public readonly L = NL_LABEL;
+  public readonly F = NL_FIELDS;
+  public readonly P = D.P;
+  public readonly K = KINDS;
+  public readonly FI = FILE_IC;
+  public readonly SRC = GS_SRC;
+  public readonly TZ = TZ;
+  public readonly loading = searchSkel(() => this.query());
+  public readonly inf = new Infinite<GsResult>(
     () => this.results(),
     () => this.query(),
     20,
   );
-  private fterms = (fk: string) =>
+  private _fterms = (fk: string) =>
     this.parsed()
       .fields.filter((t: any) => t.fk === fk && !t.neg)
       .map((t: any) => t.w);
-  readonly chatTerms = computed(() => this.fterms('chat'));
-  readonly senderTerms = computed(() => this.fterms('sender'));
-  readonly fnameTerms = computed(() => this.fterms('fname'));
-  readonly fileField = computed(() =>
+  public readonly chatTerms = computed(() => this._fterms('chat'));
+  public readonly senderTerms = computed(() => this._fterms('sender'));
+  public readonly fnameTerms = computed(() => this._fterms('fname'));
+  public readonly fileField = computed(() =>
     this.parsed().fields.some((t: any) => !t.neg && (t.fk === 'kind' || t.fk === 'fname')),
   );
-  hay = (m: any) => stHay(m);
+  public hay = (m: any) => stHay(m);
 
   constructor() {
     effect(() => {
       const k = this.kbdIndex(),
-        box = this.res()?.nativeElement;
+        box = this._res()?.nativeElement;
       if (!box || k < 0) return;
       const el = box.children[k] as HTMLElement;
       if (!el) return;
@@ -88,7 +88,7 @@ export class GlobalSearchPanelComponent implements OnDestroy {
         box.scrollTop = el.offsetTop + el.offsetHeight - box.clientHeight;
     });
   }
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     this.inf.destroy();
   }
 }

@@ -9,7 +9,7 @@ import { Component, ChangeDetectionStrategy, input, output } from '@angular/core
   templateUrl: './switch.component.html',
 })
 export class SwitchComponent {
-  readonly on = input(false);
-  readonly label = input('');
-  readonly change = output<boolean>();
+  public readonly on = input(false);
+  public readonly label = input('');
+  public readonly change = output<boolean>();
 }

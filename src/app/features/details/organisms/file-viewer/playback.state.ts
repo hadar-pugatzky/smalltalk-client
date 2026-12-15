@@ -2,12 +2,12 @@ import { signal } from '@angular/core';
 
 /** playback clock shared by the audio + video stages (fake media: a rAF-driven timer) */
 export class Playback {
-  readonly t = signal(0);
-  readonly on = signal(false);
-  readonly rate = signal(1);
-  private raf = 0;
-  constructor(readonly total: number) {}
-  private run(): void {
+  public readonly t = signal(0);
+  public readonly on = signal(false);
+  public readonly rate = signal(1);
+  private _raf = 0;
+  constructor(public readonly total: number) {}
+  private _run(): void {
     let last = performance.now();
     const f = (now: number) => {
       const dt = (now - last) / 1000;
@@ -19,23 +19,23 @@ export class Playback {
         return;
       }
       this.t.set(n);
-      this.raf = requestAnimationFrame(f);
+      this._raf = requestAnimationFrame(f);
     };
-    this.raf = requestAnimationFrame(f);
+    this._raf = requestAnimationFrame(f);
   }
-  toggle = (): void => {
+  public toggle = (): void => {
     if (this.on()) {
       this.on.set(false);
-      cancelAnimationFrame(this.raf);
+      cancelAnimationFrame(this._raf);
       return;
     }
     if (this.t() >= this.total) this.t.set(0);
     this.on.set(true);
-    this.run();
+    this._run();
   };
-  cycle = (): void => this.rate.update((r) => (r === 1 ? 1.5 : r === 1.5 ? 2 : 1));
-  seek = (f: number): void => this.t.set(Math.max(0, Math.min(this.total, f * this.total)));
-  destroy(): void {
-    cancelAnimationFrame(this.raf);
+  public cycle = (): void => this.rate.update((r) => (r === 1 ? 1.5 : r === 1.5 ? 2 : 1));
+  public seek = (f: number): void => this.t.set(Math.max(0, Math.min(this.total, f * this.total)));
+  public destroy(): void {
+    cancelAnimationFrame(this._raf);
   }
 }

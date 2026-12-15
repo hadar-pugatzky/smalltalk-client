@@ -14,12 +14,12 @@ import { Chat } from '@core/types/corpus.types';
   templateUrl: './deep-link.component.html',
 })
 export class DeepLinkComponent {
-  private store = inject(AppStore);
-  readonly chat = input.required<Chat>();
-  readonly s = computed(() => this.store.st());
-  readonly msg = computed(() => this.s().deepLinkMsg || this.chat().days[0].msgs[0].id);
-  readonly segs = computed(() => `smalltalk://${this.chat().app.id}/${this.chat().id}/${this.msg()}`.split('/'));
-  readonly parts = computed(() => {
+  private _store = inject(AppStore);
+  public readonly chat = input.required<Chat>();
+  public readonly s = computed(() => this._store.st());
+  public readonly msg = computed(() => this.s().deepLinkMsg || this.chat().days[0].msgs[0].id);
+  public readonly segs = computed(() => `smalltalk://${this.chat().app.id}/${this.chat().id}/${this.msg()}`.split('/'));
+  public readonly parts = computed(() => {
     const s = this.s(),
       parts: any[] = [];
     if (s.cxRan) {
@@ -32,7 +32,7 @@ export class DeepLinkComponent {
     if (s.chatSearchOpen && s.chatSearch) parts.push(['cs', s.chatSearch]);
     return parts;
   });
-  copy(): void {
+  public copy(): void {
     const s = this.s(),
       parts = this.parts();
     const qs = parts.map((p) => p[0] + '=' + (p[2] ? p[1] : encodeURIComponent(p[1]))).join('&');
@@ -43,7 +43,7 @@ export class DeepLinkComponent {
       '#' +
       ['app=' + encodeURIComponent(s.appId), 'c=' + this.chat().id, 'm=' + this.msg()].concat(qs ? [qs] : []).join('&');
     stCopy(share);
-    this.store.dispatch({
+    this._store.dispatch({
       type: 'TOAST',
       text: parts.length ? 'הקישור הועתק · כולל ההודעה והחיפושים הפעילים' : 'הקישור להודעה הנוכחית הועתק',
       icon: 'link',

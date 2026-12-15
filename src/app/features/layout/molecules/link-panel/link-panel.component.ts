@@ -15,17 +15,17 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
   styleUrl: './link-panel.component.scss',
 })
 export class LinkPanelComponent {
-  readonly anchor = input.required<HTMLElement>();
-  readonly closed = output<void>();
-  private store = inject(AppStore);
-  r!: DOMRect;
-  left = 8;
-  url = location.href;
-  rows: string[][] = [];
-  ngOnInit(): void {
+  public readonly anchor = input.required<HTMLElement>();
+  public readonly closed = output<void>();
+  private _store = inject(AppStore);
+  public r!: DOMRect;
+  public left = 8;
+  public url = location.href;
+  public rows: string[][] = [];
+  public ngOnInit(): void {
     this.r = this.anchor().getBoundingClientRect();
     this.left = Math.max(8, Math.min(this.r.left, innerWidth - Math.min(380, innerWidth - 16) - 8));
-    const s = this.store.st(),
+    const s = this._store.st(),
       rows: string[][] = [];
     if (s.cxRan)
       rows.push(['filter', 'חיפוש מורכב / כללי', s.gsearch || (s.cx && (s.cx as any).name) || 'שאילתה פעילה']);
@@ -38,9 +38,9 @@ export class LinkPanelComponent {
     if (s.chatSearchOpen && s.chatSearch) rows.push(['search', 'חיפוש בצ׳אט', s.chatSearch]);
     this.rows = rows;
   }
-  copy(): void {
+  public copy(): void {
     stCopy(this.url);
-    this.store.dispatch({ type: 'TOAST', text: 'הקישור הועתק · פתיחתו תשחזר את החיפוש', icon: 'link' });
+    this._store.dispatch({ type: 'TOAST', text: 'הקישור הועתק · פתיחתו תשחזר את החיפוש', icon: 'link' });
     this.closed.emit();
   }
 }

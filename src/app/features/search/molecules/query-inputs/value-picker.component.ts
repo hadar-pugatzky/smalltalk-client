@@ -14,18 +14,18 @@ import { PickOpt } from '@features/search/types/query-builder.types';
   templateUrl: './value-picker.component.html',
 })
 export class ValuePickerComponent {
-  readonly options = input<PickOpt[]>([]);
-  readonly value = input<string[]>([]);
-  readonly placeholder = input('');
-  readonly change = output<string[]>();
-  readonly open = signal(false);
-  readonly q = signal('');
-  readonly sel = computed(() => this.options().filter((o) => this.value().includes(o.id)));
-  readonly list = computed(() => {
+  public readonly options = input<PickOpt[]>([]);
+  public readonly value = input<string[]>([]);
+  public readonly placeholder = input('');
+  public readonly change = output<string[]>();
+  public readonly open = signal(false);
+  public readonly q = signal('');
+  public readonly sel = computed(() => this.options().filter((o) => this.value().includes(o.id)));
+  public readonly list = computed(() => {
     const q = this.q().toLowerCase();
     return this.options().filter((o) => o.label.toLowerCase().includes(q));
   });
-  toggle(id: string): void {
+  public toggle(id: string): void {
     const v = this.value();
     this.change.emit(v.includes(id) ? v.filter((x) => x !== id) : [...v, id]);
   }

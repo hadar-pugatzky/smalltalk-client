@@ -11,14 +11,17 @@ import { CorpusDto } from '../types/corpus.types';
 /** Loads the read-only corpus + capsule list and initialises the client state. */
 @Injectable({ providedIn: 'root' })
 export class CorpusService {
-  private http = inject(HttpClient);
-  private store = inject(AppStore);
+  private _http = inject(HttpClient);
+  private _store = inject(AppStore);
 
-  async boot(): Promise<void> {
-    const [dto] = await Promise.all([firstValueFrom(this.http.get<CorpusDto>('/api/bootstrap')), Caps.init(this.http)]);
+  public async boot(): Promise<void> {
+    const [dto] = await Promise.all([
+      firstValueFrom(this._http.get<CorpusDto>('/api/bootstrap')),
+      Caps.init(this._http),
+    ]);
     hydrateCorpus(dto);
     Nick.init();
     enrichCorpus();
-    this.store.init();
+    this._store.init();
   }
 }

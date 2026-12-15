@@ -22,19 +22,19 @@ import { pvFmt, pvHash, pvDurSec, pvDragSeek } from '@core/domain/file-content.u
   templateUrl: './pv-video-stage.component.html',
 })
 export class PvVideoStageComponent implements OnInit, OnDestroy {
-  readonly item = input.required<any>();
-  private bar = viewChild<ElementRef<HTMLElement>>('bar');
-  pb!: Playback;
-  readonly fmt = pvFmt;
-  floor = Math.floor;
-  readonly ar = computed(() => ['16/9', '9/16', '16/9', '4/3'][pvHash(this.item().name) % 4]);
-  ngOnInit(): void {
+  public readonly item = input.required<any>();
+  private _bar = viewChild<ElementRef<HTMLElement>>('bar');
+  public pb!: Playback;
+  public readonly fmt = pvFmt;
+  public floor = Math.floor;
+  public readonly ar = computed(() => ['16/9', '9/16', '16/9', '4/3'][pvHash(this.item().name) % 4]);
+  public ngOnInit(): void {
     this.pb = new Playback(pvDurSec(this.item().dur));
   }
-  seek(e: PointerEvent): void {
-    pvDragSeek(e, this.bar()!.nativeElement, this.pb.seek);
+  public seek(e: PointerEvent): void {
+    pvDragSeek(e, this._bar()!.nativeElement, this.pb.seek);
   }
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     this.pb?.destroy();
   }
 }

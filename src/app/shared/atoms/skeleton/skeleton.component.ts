@@ -19,10 +19,10 @@ const px = (v: number | string | undefined) => (v == null ? null : typeof v === 
   styleUrl: './skeleton.component.scss',
 })
 export class SkelComponent {
-  readonly w = input<number | string>();
-  readonly h = input<number | string>(12);
-  readonly r = input<number | string>();
-  readonly circle = input(false, { transform: (v: any) => v === '' || !!v });
-  readonly dark = input(false, { transform: (v: any) => v === '' || !!v });
-  readonly px = px;
+  public readonly w = input<number | string>();
+  public readonly h = input<number | string>(12);
+  public readonly r = input<number | string>();
+  public readonly circle = input(false, { transform: (v: any) => v === '' || !!v });
+  public readonly dark = input(false, { transform: (v: any) => v === '' || !!v });
+  public readonly px = px;
 }

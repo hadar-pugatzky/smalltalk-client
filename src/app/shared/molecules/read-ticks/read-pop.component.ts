@@ -27,18 +27,20 @@ import { lazyLoading, range } from '@core/ui-state/skeleton-clock.util';
   styleUrl: './read-pop.component.scss',
 })
 export class ReadPopComponent implements AfterViewInit {
-  readonly rect = input.required<DOMRect>();
-  readonly title = input('');
-  readonly sub = input('');
-  readonly rows = input<ReadRow[]>([]);
-  readonly loadKey = input('');
-  readonly closed = output<void>();
-  private el = viewChild.required<ElementRef<HTMLElement>>('el');
-  readonly pos = signal({ left: -9999, top: -9999 });
-  readonly loading = computed(() => lazyLoading('pop:' + (this.loadKey() || this.title()), !!this.loadKey(), 450, 500));
-  readonly skRows = computed(() => range(Math.min(4, Math.max(2, this.rows().length))));
-  private place = () => {
-    const el = this.el().nativeElement,
+  public readonly rect = input.required<DOMRect>();
+  public readonly title = input('');
+  public readonly sub = input('');
+  public readonly rows = input<ReadRow[]>([]);
+  public readonly loadKey = input('');
+  public readonly closed = output<void>();
+  private _el = viewChild.required<ElementRef<HTMLElement>>('el');
+  public readonly pos = signal({ left: -9999, top: -9999 });
+  public readonly loading = computed(() =>
+    lazyLoading('pop:' + (this.loadKey() || this.title()), !!this.loadKey(), 450, 500),
+  );
+  public readonly skRows = computed(() => range(Math.min(4, Math.max(2, this.rows().length))));
+  private _place = () => {
+    const el = this._el().nativeElement,
       rect = this.rect(),
       r = el.getBoundingClientRect();
     let left = rect.right - r.width,
@@ -48,33 +50,33 @@ export class ReadPopComponent implements AfterViewInit {
     if (top + r.height > innerHeight - 8) top = Math.max(8, rect.top - r.height - 8);
     this.pos.set({ left, top });
   };
-  private down = (e: Event) => {
-    if (!this.el().nativeElement.contains(e.target as Node)) this.closed.emit();
+  private _down = (e: Event) => {
+    if (!this._el().nativeElement.contains(e.target as Node)) this.closed.emit();
   };
   constructor() {
     // re-place when the content swaps from skeleton to the list
     let was: boolean | null = null;
     queueMicrotask(() => {
-      window.addEventListener('mousedown', this.down, true);
-      window.addEventListener('scroll', this.down, true);
+      window.addEventListener('mousedown', this._down, true);
+      window.addEventListener('scroll', this._down, true);
     });
     const iv = setInterval(() => {
       const l = this.loading();
       if (l !== was) {
         was = l;
-        requestAnimationFrame(this.place);
+        requestAnimationFrame(this._place);
       }
       if (!l) clearInterval(iv);
     }, 60);
   }
-  ngAfterViewInit(): void {
-    requestAnimationFrame(this.place);
+  public ngAfterViewInit(): void {
+    requestAnimationFrame(this._place);
   }
-  @HostListener('window:keydown.escape') @HostListener('window:resize') close(): void {
+  @HostListener('window:keydown.escape') @HostListener('window:resize') public close(): void {
     this.closed.emit();
   }
-  ngOnDestroy(): void {
-    window.removeEventListener('mousedown', this.down, true);
-    window.removeEventListener('scroll', this.down, true);
+  public ngOnDestroy(): void {
+    window.removeEventListener('mousedown', this._down, true);
+    window.removeEventListener('scroll', this._down, true);
   }
 }

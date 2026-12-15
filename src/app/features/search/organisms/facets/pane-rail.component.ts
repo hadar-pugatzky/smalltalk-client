@@ -12,11 +12,11 @@ import { RAIL_CLS } from '@features/search/consts/facets.consts';
   templateUrl: './pane-rail.component.html',
 })
 export class PaneRailComponent {
-  readonly kind = input('res');
-  readonly n = input(0);
-  readonly label = input('');
-  readonly icon = input('panel');
-  readonly hidden = input(false);
-  readonly pick = output<void>();
-  readonly cls = computed(() => RAIL_CLS[this.kind()] || 'cxr-rail');
+  public readonly kind = input('res');
+  public readonly n = input(0);
+  public readonly label = input('');
+  public readonly icon = input('panel');
+  public readonly hidden = input(false);
+  public readonly pick = output<void>();
+  public readonly cls = computed(() => RAIL_CLS[this.kind()] || 'cxr-rail');
 }

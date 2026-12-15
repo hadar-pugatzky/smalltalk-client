@@ -14,8 +14,8 @@ import { D } from '@core/data/corpus.db';
   templateUrl: './default-app-sel.component.html',
 })
 export class DefaultAppSelComponent {
-  readonly D = D;
-  readonly value = input.required<string>();
-  readonly pick = output<string>();
-  readonly open = signal(false);
+  public readonly D = D;
+  public readonly value = input.required<string>();
+  public readonly pick = output<string>();
+  public readonly open = signal(false);
 }

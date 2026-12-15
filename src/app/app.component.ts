@@ -68,23 +68,23 @@ import { MenuItem } from '@core/types/ui.types';
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
-  readonly store = inject(AppStore);
-  readonly ctx = inject(ContextMenuService);
-  private bridge = inject(LegacyBridge);
-  private mainEl = viewChild<ElementRef<HTMLElement>>('main');
-  readonly nkEdit = signal<{ id: string; rect: DOMRect; t: number } | null>(null);
-  readonly mainW = signal(0);
-  private ro: ResizeObserver | null = null;
-  private lastW: Record<string, number> = {};
-  private nkV = signal(0);
-  private unsubNick: (() => void) | null = null;
+  public readonly store = inject(AppStore);
+  public readonly ctx = inject(ContextMenuService);
+  private _bridge = inject(LegacyBridge);
+  private _mainEl = viewChild<ElementRef<HTMLElement>>('main');
+  public readonly nkEdit = signal<{ id: string; rect: DOMRect; t: number } | null>(null);
+  public readonly mainW = signal(0);
+  private _ro: ResizeObserver | null = null;
+  private _lastW: Record<string, number> = {};
+  private _nkV = signal(0);
+  private _unsubNick: (() => void) | null = null;
 
-  readonly onProfile = computed(() => {
+  public readonly onProfile = computed(() => {
     const p = this.store.st().page;
     return p === 'profile' || p === 'alerts';
   });
   /** pane widths; on narrow screens users+chats share at most 52% of the main area */
-  readonly lay = computed(() => {
+  public readonly lay = computed(() => {
     const pw = this.store.pw(),
       cxOn = this.store.cxOn(),
       uo = this.store.usrOpen(),
@@ -100,7 +100,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const fit = want > 0 && avail < want ? Math.max(0, avail) / want : 1;
     const usrW = uo ? Math.round(pw.usr * fit) : 42,
       chatW = co ? Math.round(pw.chat * fit) : 42;
-    const L = this.lastW;
+    const L = this._lastW;
     if (uo) L['usr'] = usrW;
     if (co) L['chat'] = chatW;
     if (ro) L['res'] = resW;
@@ -108,37 +108,37 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const zoneW = cxOn ? resW + filW + (ro ? 14 : 0) + (fo ? 14 : 0) : usrW + (uo ? 14 : 0) + chatW + (co ? 14 : 0);
     return { resW, filW, usrW, chatW, zoneW };
   });
-  paneMin(open: boolean, k: string, w: number): number {
-    return open ? w : this.lastW[k] || (this.store.pw() as any)[k];
+  public paneMin(open: boolean, k: string, w: number): number {
+    return open ? w : this._lastW[k] || (this.store.pw() as any)[k];
   }
 
-  ngOnInit(): void {
-    this.bridge.setPanes({ usr: (v) => this.store.usrOpen.set(v), chat: (v) => this.store.chatOpen.set(v) });
+  public ngOnInit(): void {
+    this._bridge.setPanes({ usr: (v) => this.store.usrOpen.set(v), chat: (v) => this.store.chatOpen.set(v) });
     (window as any).STCollapsePanes = () => this.store.collapsePanes();
-    this.unsubNick = Nick.subscribe(() => this.nkV.update((v) => v + 1)) as any;
-    this.runHashQuery();
+    this._unsubNick = Nick.subscribe(() => this._nkV.update((v) => v + 1)) as any;
+    this._runHashQuery();
   }
-  ngAfterViewInit(): void {
-    this.ro = new ResizeObserver(() => {
-      const el = this.mainEl()?.nativeElement;
+  public ngAfterViewInit(): void {
+    this._ro = new ResizeObserver(() => {
+      const el = this._mainEl()?.nativeElement;
       if (el) this.mainW.set(Math.round(el.getBoundingClientRect().width));
     });
     const watch = () => {
-      const el = this.mainEl()?.nativeElement;
-      this.ro?.disconnect();
-      if (el) this.ro?.observe(el);
+      const el = this._mainEl()?.nativeElement;
+      this._ro?.disconnect();
+      if (el) this._ro?.observe(el);
     };
     watch();
     setInterval(watch, 1500);
-    this.bridge.start();
+    this._bridge.start();
   }
-  ngOnDestroy(): void {
-    this.ro?.disconnect();
-    this.unsubNick?.();
+  public ngOnDestroy(): void {
+    this._ro?.disconnect();
+    this._unsubNick?.();
   }
 
   /** a shared query link (#q=…) runs on load */
-  private runHashQuery(): void {
+  private _runHashQuery(): void {
     const q: any = readQueryHash();
     if (!q) return;
     const ran = runQuery(q),
@@ -159,7 +159,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /* ----- global keys ----- */
   @HostListener('window:keydown', ['$event'])
-  onKey(e: KeyboardEvent): void {
+  public onKey(e: KeyboardEvent): void {
     const s = this.store.st();
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyI' && Nick.inGroup) {
       e.preventDefault();
@@ -209,7 +209,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /* ----- name menu (person names everywhere) ----- */
   @HostListener('window:st-namemenu', ['$event'])
-  onNameMenu(e: CustomEvent): void {
+  public onNameMenu(e: CustomEvent): void {
     const N = Nick,
       { id, x, y, rect, extra } = e.detail,
       r = N.rec(id),
@@ -248,12 +248,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
   @HostListener('window:st-nickedit', ['$event'])
-  onNickEdit(e: CustomEvent): void {
+  public onNickEdit(e: CustomEvent): void {
     this.nkEdit.set({ ...e.detail, t: e.detail.t || Date.now() });
   }
 
   /* ----- context menus ----- */
-  openMsgMenu(e: MouseEvent, m: any): void {
+  public openMsgMenu(e: MouseEvent, m: any): void {
     e.preventDefault();
     e.stopPropagation();
     const s = this.store.st(),
@@ -300,7 +300,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     this.ctx.open({ x: e.clientX, y: e.clientY, items });
   }
-  openFileMenu(e: MouseEvent, g: any): void {
+  public openFileMenu(e: MouseEvent, g: any): void {
     e.preventDefault();
     e.stopPropagation();
     const chat = this.store.activeChat()!;

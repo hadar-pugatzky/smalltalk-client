@@ -10,9 +10,9 @@ import { Caps } from '@core/domain/capsules.util';
   templateUrl: './cap-tags.component.html',
 })
 export class CapTagsComponent {
-  readonly ids = input<string[]>([]);
-  readonly hay = input('');
-  readonly hits = computed(() =>
+  public readonly ids = input<string[]>([]);
+  public readonly hay = input('');
+  public readonly hits = computed(() =>
     (this.ids() || [])
       .filter((id) => Caps.hit(id, this.hay()))
       .map((id) => {

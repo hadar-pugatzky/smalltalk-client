@@ -17,11 +17,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   styleUrl: './avatar.component.scss',
 })
 export class AvatarComponent {
-  readonly name = input<string>('');
-  readonly letter = input<string>('');
-  readonly color = input<string>('');
-  readonly size = input<number>(49);
-  readonly square = input(false, { transform: (v: any) => v === '' || !!v });
-  readonly fontSize = input<number>(0);
-  readonly fs = computed(() => this.fontSize() || Math.round(this.size() * 0.42));
+  public readonly name = input<string>('');
+  public readonly letter = input<string>('');
+  public readonly color = input<string>('');
+  public readonly size = input<number>(49);
+  public readonly square = input(false, { transform: (v: any) => v === '' || !!v });
+  public readonly fontSize = input<number>(0);
+  public readonly fs = computed(() => this.fontSize() || Math.round(this.size() * 0.42));
 }

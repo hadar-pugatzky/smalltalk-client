@@ -33,13 +33,13 @@ const hash = (s: string) => {
 
 @Injectable()
 export class MockCxApi implements CxApi {
-  private cache = new WeakMap<RanQuery, Map<string, any>>();
+  private _cache = new WeakMap<RanQuery, Map<string, any>>();
   /** demo: some rows fail on their first stage-2 attempt */
-  private failed = new Set<string>();
+  private _failed = new Set<string>();
 
-  private groups(ran: RanQuery, filters: any, modes: any, sort: string) {
-    let per = this.cache.get(ran);
-    if (!per) this.cache.set(ran, (per = new Map()));
+  private _groups(ran: RanQuery, filters: any, modes: any, sort: string) {
+    let per = this._cache.get(ran);
+    if (!per) this._cache.set(ran, (per = new Map()));
     const k = JSON.stringify([filters, modes, sort || 'hits']);
     if (per.has(k)) return per.get(k);
     const shown = applyFacets(ran.results, filters, modes, ran.terms || []);
@@ -54,9 +54,9 @@ export class MockCxApi implements CxApi {
     return v;
   }
 
-  async stage1({ ran, filters, modes, sort, cursor = 0, signal }: CxStage1Req): Promise<CxStage1Res> {
+  public async stage1({ ran, filters, modes, sort, cursor = 0, signal }: CxStage1Req): Promise<CxStage1Res> {
     await wait(cursor ? 900 : 1300, signal);
-    const { shown, groups } = this.groups(ran, filters, modes, sort);
+    const { shown, groups } = this._groups(ran, filters, modes, sort);
     return {
       total: shown.length,
       chats: groups.length,
@@ -66,7 +66,7 @@ export class MockCxApi implements CxApi {
     };
   }
 
-  async stage2({
+  public async stage2({
     ran,
     filters,
     modes,
@@ -75,13 +75,13 @@ export class MockCxApi implements CxApi {
     signal,
   }: CxStage1Req & { chatIds: string[] }): Promise<Record<string, CxRow>> {
     await wait(1000, signal);
-    const { byChat } = this.groups(ran, filters, modes, sort);
+    const { byChat } = this._groups(ran, filters, modes, sort);
     const terms = ran.terms || [],
       out: Record<string, CxRow> = {};
     chatIds.forEach((id) => {
       const key = id + '|' + JSON.stringify(filters);
-      if (hash(id) % 9 === 0 && !this.failed.has(key)) {
-        this.failed.add(key);
+      if (hash(id) % 9 === 0 && !this._failed.has(key)) {
+        this._failed.add(key);
         out[id] = { err: true };
         return;
       }
@@ -103,7 +103,7 @@ export class MockCxApi implements CxApi {
     return out;
   }
 
-  async stage3({
+  public async stage3({
     ran,
     filters,
     modes,

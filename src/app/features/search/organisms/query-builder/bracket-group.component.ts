@@ -15,10 +15,10 @@ import { newCond, newGroup } from '@core/domain/query.engine';
   templateUrl: './bracket-group.component.html',
 })
 export class BracketGroupComponent {
-  readonly node = input.required<QGroup>();
-  readonly depth = input(0);
-  readonly scopeChats = input<any[]>([]);
-  readonly op = output<TreeOp>();
-  mkCond = () => newCond();
-  mkGroup = (o: 'AND' | 'OR') => newGroup(o);
+  public readonly node = input.required<QGroup>();
+  public readonly depth = input(0);
+  public readonly scopeChats = input<any[]>([]);
+  public readonly op = output<TreeOp>();
+  public mkCond = () => newCond();
+  public mkGroup = (o: 'AND' | 'OR') => newGroup(o);
 }

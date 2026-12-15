@@ -12,19 +12,19 @@ import { ssBuild, ssSpan, ssNavOf } from '@core/domain/smart-summary.util';
   templateUrl: './ss-panel.component.html',
 })
 export class SmartSumPanelComponent implements OnDestroy {
-  private store = inject(AppStore);
-  readonly chat = input.required<Chat>();
-  readonly days = input(1);
-  readonly sk = [[94, 58], [88], [96, 44]];
-  readonly ready = signal(false);
-  private t: any = 0;
-  readonly sum = computed(() => ssBuild(this.chat(), this.days()));
-  readonly span = computed(() => ssSpan(this.days()));
-  readonly live = computed(() => {
-    const n = this.store.st().ssNav;
+  private _store = inject(AppStore);
+  public readonly chat = input.required<Chat>();
+  public readonly days = input(1);
+  public readonly sk = [[94, 58], [88], [96, 44]];
+  public readonly ready = signal(false);
+  private _t: any = 0;
+  public readonly sum = computed(() => ssBuild(this.chat(), this.days()));
+  public readonly span = computed(() => ssSpan(this.days()));
+  public readonly live = computed(() => {
+    const n = this._store.st().ssNav;
     return n && n.chatId === this.chat().id ? n : null;
   });
-  readonly curS = computed(() => {
+  public readonly curS = computed(() => {
     const l = this.live();
     return l ? (l.items[l.i] as any).s : -1;
   });
@@ -34,15 +34,15 @@ export class SmartSumPanelComponent implements OnDestroy {
       this.days();
       const ms = 650 + ((c.id.length * 137) % 600);
       this.ready.set(false);
-      clearTimeout(this.t);
-      this.t = setTimeout(() => this.ready.set(true), ms);
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.ready.set(true), ms);
     });
   }
-  go(si: number): void {
+  public go(si: number): void {
     const n = ssNavOf(this.chat(), this.sum(), this.days());
-    this.store.dispatch({ type: 'SS_GO', nav: n, i: n.items.findIndex((x) => x.s === si) });
+    this._store.dispatch({ type: 'SS_GO', nav: n, i: n.items.findIndex((x) => x.s === si) });
   }
-  ngOnDestroy(): void {
-    clearTimeout(this.t);
+  public ngOnDestroy(): void {
+    clearTimeout(this._t);
   }
 }

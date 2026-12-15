@@ -17,29 +17,29 @@ import { ATT_BY } from '@core/domain/facets.util';
   templateUrl: './facet-cat.component.html',
 })
 export class FacetCatComponent {
-  readonly store = inject(AppStore);
-  readonly cat = input.required<Facet>();
-  readonly ctx = input.required<FacetCtx>();
-  readonly terms = input<string[]>([]);
-  readonly bare = input(false);
-  readonly look = signal('');
-  readonly picked = computed<string[]>(() => this.ctx().filters[this.cat().id] || []);
-  readonly entries = computed<any[]>(() => this.ctx().counts[this.cat().id] || []);
-  readonly peopleRows = computed(() => {
+  public readonly store = inject(AppStore);
+  public readonly cat = input.required<Facet>();
+  public readonly ctx = input.required<FacetCtx>();
+  public readonly terms = input<string[]>([]);
+  public readonly bare = input(false);
+  public readonly look = signal('');
+  public readonly picked = computed<string[]>(() => this.ctx().filters[this.cat().id] || []);
+  public readonly entries = computed<any[]>(() => this.ctx().counts[this.cat().id] || []);
+  public readonly peopleRows = computed(() => {
     const t = this.look().trim().toLowerCase(),
       c = this.cat();
     return t
       ? this.entries().filter((e) => (c.label_for(e.id) + ' ' + (c.sub_for?.(e.id) || '')).toLowerCase().includes(t))
       : this.entries();
   });
-  private top = computed(() => Math.max(1, this.entries().length ? this.entries()[0].n : 1));
-  barW = (n: number) => Math.max(4, Math.round((100 * n) / this.top()));
-  termIx = (id: string) => {
+  private _top = computed(() => Math.max(1, this.entries().length ? this.entries()[0].n : 1));
+  public barW = (n: number) => Math.max(4, Math.round((100 * n) / this._top()));
+  public termIx = (id: string) => {
     const i = this.terms().indexOf(id);
     return i < 0 ? 0 : i;
   };
-  att = (id: string) => ATT_BY[id] || { icon: 'file', label: id };
-  toggle(v: string): void {
+  public att = (id: string) => ATT_BY[id] || { icon: 'file', label: id };
+  public toggle(v: string): void {
     this.store.dispatch({ type: 'TOGGLE_CXF', cat: this.cat().id, value: v });
   }
 }

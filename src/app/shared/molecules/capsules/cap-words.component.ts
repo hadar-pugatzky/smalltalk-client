@@ -24,41 +24,41 @@ import { Capsule } from '@core/types/capsules.types';
   styleUrl: './cap-words.component.scss',
 })
 export class CapWordsComponent implements OnDestroy {
-  readonly cap = input.required<Capsule>();
-  readonly anchor = input<HTMLElement | null>(null);
-  readonly closed = output<void>();
-  private box = viewChild<ElementRef<HTMLElement>>('box');
-  private f = viewChild<ElementRef<HTMLInputElement>>('f');
-  readonly W = 320;
-  top = 0;
-  right = 0;
-  readonly flt = signal('');
-  readonly list = computed(() => {
+  public readonly cap = input.required<Capsule>();
+  public readonly anchor = input<HTMLElement | null>(null);
+  public readonly closed = output<void>();
+  private _box = viewChild<ElementRef<HTMLElement>>('box');
+  private _f = viewChild<ElementRef<HTMLInputElement>>('f');
+  public readonly W = 320;
+  public top = 0;
+  public right = 0;
+  public readonly flt = signal('');
+  public readonly list = computed(() => {
     const t = this.flt().trim().toLowerCase(),
       w = this.cap().words;
     return t ? w.filter((x) => x.toLowerCase().includes(t)) : w;
   });
-  private h = (e: MouseEvent) => {
-    const b = this.box()?.nativeElement,
+  private _h = (e: MouseEvent) => {
+    const b = this._box()?.nativeElement,
       a = this.anchor();
     if (b && !b.contains(e.target as Node) && !(a && a.contains(e.target as Node))) this.closed.emit();
   };
-  private k = (e: KeyboardEvent) => {
+  private _k = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
       this.closed.emit();
     }
   };
-  ngOnInit(): void {
+  public ngOnInit(): void {
     const r = this.anchor() ? this.anchor()!.getBoundingClientRect() : ({ bottom: 0, right: 0 } as DOMRect);
     this.right = Math.min(Math.max(8, innerWidth - r.right), innerWidth - this.W - 8);
     this.top = Math.min(r.bottom + 6, innerHeight - 340);
-    window.addEventListener('mousedown', this.h);
-    window.addEventListener('keydown', this.k, true);
-    setTimeout(() => this.f()?.nativeElement.focus());
+    window.addEventListener('mousedown', this._h);
+    window.addEventListener('keydown', this._k, true);
+    setTimeout(() => this._f()?.nativeElement.focus());
   }
-  ngOnDestroy(): void {
-    window.removeEventListener('mousedown', this.h);
-    window.removeEventListener('keydown', this.k, true);
+  public ngOnDestroy(): void {
+    window.removeEventListener('mousedown', this._h);
+    window.removeEventListener('keydown', this._k, true);
   }
 }

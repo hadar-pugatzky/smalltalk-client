@@ -18,34 +18,34 @@ import { SkelNoteComponent } from '@shared/atoms/skeleton/skel-note.component';
  */
 export class Infinite<T> {
   /** revealed count, valid only for the reset key it was recorded under */
-  private st = signal<{ key: any; n: number; busy: boolean }>({ key: undefined, n: 0, busy: false });
-  private t: any = 0;
+  private _st = signal<{ key: any; n: number; busy: boolean }>({ key: undefined, n: 0, busy: false });
+  private _t: any = 0;
   constructor(
-    private items: () => T[],
-    private resetKey: () => any,
-    private page = 20,
-    private step = page,
+    private _items: () => T[],
+    private _resetKey: () => any,
+    private _page = 20,
+    private _step = _page,
   ) {}
-  private cur = computed(() => {
-    const s = this.st(),
-      k = this.resetKey();
-    return s.key === k ? s : { key: k, n: this.page, busy: false };
+  private _cur = computed(() => {
+    const s = this._st(),
+      k = this._resetKey();
+    return s.key === k ? s : { key: k, n: this._page, busy: false };
   });
-  readonly shown = computed(() => this.items().slice(0, this.cur().n));
-  readonly more = computed(() => this.cur().n < this.items().length);
-  readonly busy = computed(() => this.cur().busy);
-  request(): void {
-    const c = this.cur();
+  public readonly shown = computed(() => this._items().slice(0, this._cur().n));
+  public readonly more = computed(() => this._cur().n < this._items().length);
+  public readonly busy = computed(() => this._cur().busy);
+  public request(): void {
+    const c = this._cur();
     if (c.busy || !this.more()) return;
-    this.st.set({ ...c, busy: true });
-    clearTimeout(this.t);
-    this.t = setTimeout(() => {
-      const k = this.resetKey();
-      if (k === c.key) this.st.set({ key: k, n: c.n + this.step, busy: false });
+    this._st.set({ ...c, busy: true });
+    clearTimeout(this._t);
+    this._t = setTimeout(() => {
+      const k = this._resetKey();
+      if (k === c.key) this._st.set({ key: k, n: c.n + this._step, busy: false });
     }, 550);
   }
-  destroy(): void {
-    clearTimeout(this.t);
+  public destroy(): void {
+    clearTimeout(this._t);
   }
 }
 
@@ -59,33 +59,33 @@ export class Infinite<T> {
   templateUrl: './infinite-scroll.component.html',
 })
 export class InfSentinelComponent implements AfterViewInit, OnDestroy {
-  readonly inf = input.required<Infinite<any>>();
-  private host = inject(ElementRef<HTMLElement>);
-  private io: IntersectionObserver | null = null;
+  public readonly inf = input.required<Infinite<any>>();
+  private _host = inject(ElementRef<HTMLElement>);
+  private _io: IntersectionObserver | null = null;
   constructor() {
     // re-arm after each page: the observer only fires on transitions, so re-observe when busy ends
     effect(() => {
       const b = this.inf().busy();
       this.inf().more();
-      if (!b) queueMicrotask(() => this.arm());
+      if (!b) queueMicrotask(() => this._arm());
     });
   }
-  ngAfterViewInit(): void {
-    this.arm();
+  public ngAfterViewInit(): void {
+    this._arm();
   }
-  private arm(): void {
-    this.io?.disconnect();
-    const el = (this.host.nativeElement as HTMLElement).querySelector('.inf-sent');
+  private _arm(): void {
+    this._io?.disconnect();
+    const el = (this._host.nativeElement as HTMLElement).querySelector('.inf-sent');
     if (!el) return;
-    this.io = new IntersectionObserver(
+    this._io = new IntersectionObserver(
       (es) => {
         if (es[0].isIntersecting) this.inf().request();
       },
       { root: el.closest('.scroll'), rootMargin: '0px 0px 120px 0px' },
     );
-    this.io.observe(el);
+    this._io.observe(el);
   }
-  ngOnDestroy(): void {
-    this.io?.disconnect();
+  public ngOnDestroy(): void {
+    this._io?.disconnect();
   }
 }

@@ -12,8 +12,8 @@ import { SK_BUB } from '@shared/consts/skeletons.consts';
   templateUrl: './skel-messages.component.html',
 })
 export class SkelMessagesComponent {
-  readonly n = input(7);
-  readonly rows = computed(() => range(this.n()));
-  readonly half = computed(() => Math.ceil(this.n() / 2));
-  bub = (i: number) => SK_BUB[i % SK_BUB.length];
+  public readonly n = input(7);
+  public readonly rows = computed(() => range(this.n()));
+  public readonly half = computed(() => Math.ceil(this.n() / 2));
+  public bub = (i: number) => SK_BUB[i % SK_BUB.length];
 }

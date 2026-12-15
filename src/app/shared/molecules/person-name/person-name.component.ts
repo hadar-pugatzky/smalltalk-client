@@ -24,41 +24,41 @@ import { PortalDirective } from '@shared/atoms/portal/portal.directive';
   templateUrl: './person-name.component.html',
 })
 export class PersonNameComponent implements OnDestroy {
-  readonly id = input<string>('');
-  readonly text = input<string | null>(null);
-  readonly cls = input<string>('', { alias: 'className' });
-  readonly extra = input<any>(null);
-  readonly tagSize = input<number>(12);
-  readonly noMenu = input(false, { transform: (v: any) => v === '' || !!v });
+  public readonly id = input<string>('');
+  public readonly text = input<string | null>(null);
+  public readonly cls = input<string>('', { alias: 'className' });
+  public readonly extra = input<any>(null);
+  public readonly tagSize = input<number>(12);
+  public readonly noMenu = input(false, { transform: (v: any) => v === '' || !!v });
 
-  readonly tip = signal<DOMRect | null>(null);
-  readonly pos = signal({ left: -9999, top: -9999 });
-  private tmr: any = 0;
-  private host = inject(ElementRef);
+  public readonly tip = signal<DOMRect | null>(null);
+  public readonly pos = signal({ left: -9999, top: -9999 });
+  private _tmr: any = 0;
+  private _host = inject(ElementRef);
 
-  label(): string {
+  public label(): string {
     Nick.version();
     if (this.text() != null) return this.text()!;
     const p: any = D.P[this.id()] || D.subjectById[this.id()];
     return p ? p.name : this.id();
   }
-  show = () => Nick.show;
-  rec = () => Nick.rec(this.id());
-  orig = () => Nick.orig(this.id());
-  by = () => {
+  public show = () => Nick.show;
+  public rec = () => Nick.rec(this.id());
+  public orig = () => Nick.orig(this.id());
+  public by = () => {
     const r = this.rec();
     return !r ? '' : r.setBy === Nick.me.id ? 'על ידך' : 'ע״י ' + Nick.member(r.setBy).name;
   };
-  when = () => {
+  public when = () => {
     const r = this.rec();
     return r ? Nick.when(r.setAt) : '';
   };
 
-  enter(e: MouseEvent): void {
+  public enter(e: MouseEvent): void {
     if (!nkOn(this.id())) return;
     const el = e.currentTarget as HTMLElement;
-    clearTimeout(this.tmr);
-    this.tmr = setTimeout(() => {
+    clearTimeout(this._tmr);
+    this._tmr = setTimeout(() => {
       const rect = el.getBoundingClientRect();
       this.tip.set(rect);
       requestAnimationFrame(() => {
@@ -73,17 +73,17 @@ export class PersonNameComponent implements OnDestroy {
       });
     }, 400);
   }
-  leave(): void {
-    clearTimeout(this.tmr);
+  public leave(): void {
+    clearTimeout(this._tmr);
     this.tip.set(null);
     this.pos.set({ left: -9999, top: -9999 });
   }
-  menu(e: MouseEvent): void {
+  public menu(e: MouseEvent): void {
     if (this.noMenu()) return;
     this.leave();
     stNameMenu(e, this.id(), this.extra());
   }
-  ngOnDestroy(): void {
-    clearTimeout(this.tmr);
+  public ngOnDestroy(): void {
+    clearTimeout(this._tmr);
   }
 }

@@ -13,42 +13,42 @@ import { PDV_TITLES } from '@features/search/consts/facets.consts';
   styleUrl: './pane-divider.component.scss',
 })
 export class PaneDividerComponent {
-  readonly side = input('res');
-  readonly open = input(false);
-  readonly always = input(false);
-  readonly minW = input(42);
-  readonly maxW = input(560);
-  readonly closed = output<void>();
-  readonly opened = output<void>();
-  readonly resized = output<number>();
-  readonly titles = PDV_TITLES;
-  readonly on = computed(() => this.open() || this.always());
-  private d: any = null;
-  private host = inject(ElementRef);
-  toggle(): void {
+  public readonly side = input('res');
+  public readonly open = input(false);
+  public readonly always = input(false);
+  public readonly minW = input(42);
+  public readonly maxW = input(560);
+  public readonly closed = output<void>();
+  public readonly opened = output<void>();
+  public readonly resized = output<number>();
+  public readonly titles = PDV_TITLES;
+  public readonly on = computed(() => this.open() || this.always());
+  private _d: any = null;
+  private _host = inject(ElementRef);
+  public toggle(): void {
     if (this.open()) this.closed.emit();
     else this.opened.emit();
   }
-  private setW(el: HTMLElement, w: number) {
+  private _setW(el: HTMLElement, w: number) {
     el.style.flexBasis = w + 'px';
     el.style.width = w + 'px';
   }
-  down(e: PointerEvent): void {
+  public down(e: PointerEvent): void {
     if (e.button !== 0) return;
     const btn = e.currentTarget as HTMLElement;
     // the pane is the previous element sibling of the divider (host uses display:contents)
     let tgt = btn.previousElementSibling as HTMLElement | null;
     if (!tgt) {
-      const h = this.host.nativeElement as HTMLElement;
+      const h = this._host.nativeElement as HTMLElement;
       tgt = h.previousElementSibling as HTMLElement | null;
       while (tgt && getComputedStyle(tgt).display === 'contents') tgt = tgt.lastElementChild as HTMLElement | null;
     }
     if (!tgt) return;
-    const par = (this.host.nativeElement as HTMLElement).parentElement,
+    const par = (this._host.nativeElement as HTMLElement).parentElement,
       zone = par && par.classList.contains('fr-zone') ? par : null;
     const tr = tgt.getBoundingClientRect(),
       br = btn.getBoundingClientRect();
-    this.d = {
+    this._d = {
       x: e.clientX,
       moved: false,
       btn,
@@ -63,8 +63,8 @@ export class PaneDividerComponent {
     };
     btn.setPointerCapture(e.pointerId);
   }
-  move(e: PointerEvent): void {
-    const d = this.d;
+  public move(e: PointerEvent): void {
+    const d = this._d;
     if (!d) return;
     const dx = (e.clientX - d.x) * d.sign;
     if (!d.moved) {
@@ -74,16 +74,16 @@ export class PaneDividerComponent {
     }
     const w = Math.max(this.minW(), Math.min(this.maxW(), d.w0 - dx));
     d.w = w;
-    this.setW(d.tgt, w);
-    if (d.zone) this.setW(d.zone, d.z0 - (d.w0 - w));
+    this._setW(d.tgt, w);
+    if (d.zone) this._setW(d.zone, d.z0 - (d.w0 - w));
     const cut = this.minW() + 110,
       arm = this.open() ? w < cut : w >= cut;
     d.btn.classList.toggle('arm', arm);
     d.arm = arm;
   }
-  up(): void {
-    const d = this.d;
-    this.d = null;
+  public up(): void {
+    const d = this._d;
+    this._d = null;
     if (!d) return;
     d.btn.classList.remove('arm');
     if (!d.moved) {

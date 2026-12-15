@@ -28,54 +28,54 @@ import { CAP_PREFIX } from '@core/consts/capsules.consts';
   templateUrl: './word-chips.component.html',
 })
 export class WordChipsComponent {
-  readonly value = input<string[]>([]);
-  readonly tone = input('must');
-  readonly placeholder = input('');
-  readonly change = output<string[]>();
-  private box = viewChild<ElementRef<HTMLElement>>('box');
-  private inp = viewChild<ElementRef<HTMLInputElement>>('inp');
-  readonly draft = signal('');
-  readonly focus = signal(false);
-  readonly act = signal(0);
-  readonly off = signal(false);
-  readonly capQ = computed(() => (this.draft().startsWith('#') ? this.draft().slice(1) : null));
-  readonly capOn = computed(() => this.focus() && this.capQ() !== null && !this.off());
-  readonly sug = new CapSearch(
+  public readonly value = input<string[]>([]);
+  public readonly tone = input('must');
+  public readonly placeholder = input('');
+  public readonly change = output<string[]>();
+  private _box = viewChild<ElementRef<HTMLElement>>('box');
+  private _inp = viewChild<ElementRef<HTMLInputElement>>('inp');
+  public readonly draft = signal('');
+  public readonly focus = signal(false);
+  public readonly act = signal(0);
+  public readonly off = signal(false);
+  public readonly capQ = computed(() => (this.draft().startsWith('#') ? this.draft().slice(1) : null));
+  public readonly capOn = computed(() => this.focus() && this.capQ() !== null && !this.off());
+  public readonly sug = new CapSearch(
     () => this.capQ() || '',
     () => this.capOn(),
   );
-  readonly items = computed<Capsule[]>(() => {
+  public readonly items = computed<Capsule[]>(() => {
     if (!this.capOn()) return [];
     const s = this.sug.st(),
       q = this.capQ()!;
     return s.q === q ? s.items : Caps.cached(q) || s.items;
   });
-  readonly actIx = computed(() => Math.min(this.act(), Math.max(0, this.items().length - 1)));
-  isCap = isCapTok;
-  capId = capTokId;
-  innerW = () => window.innerWidth;
-  sugW = (r: DOMRect) => Math.max(300, Math.min(r.width, 380));
-  rect(): DOMRect | null {
-    return this.box()?.nativeElement.getBoundingClientRect() || null;
+  public readonly actIx = computed(() => Math.min(this.act(), Math.max(0, this.items().length - 1)));
+  public isCap = isCapTok;
+  public capId = capTokId;
+  public innerW = () => window.innerWidth;
+  public sugW = (r: DOMRect) => Math.max(300, Math.min(r.width, 380));
+  public rect(): DOMRect | null {
+    return this._box()?.nativeElement.getBoundingClientRect() || null;
   }
-  focusInput(): void {
-    this.inp()?.nativeElement.focus();
+  public focusInput(): void {
+    this._inp()?.nativeElement.focus();
   }
-  removeW(w: string): void {
+  public removeW(w: string): void {
     this.change.emit(this.value().filter((x) => x !== w));
   }
-  commit(): void {
+  public commit(): void {
     const w = this.draft().trim();
     if (w && w !== '#' && !this.value().includes(w)) this.change.emit([...this.value(), w]);
     this.draft.set('');
   }
-  pickCap(c: Capsule): void {
+  public pickCap(c: Capsule): void {
     const t = CAP_PREFIX + c.id;
     if (!this.value().includes(t)) this.change.emit([...this.value(), t]);
     this.draft.set('');
     this.act.set(0);
   }
-  onKey(e: KeyboardEvent): void {
+  public onKey(e: KeyboardEvent): void {
     const its = this.items(),
       on = this.capOn();
     if (on && its.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
@@ -95,7 +95,7 @@ export class WordChipsComponent {
     } else if (e.key === 'Backspace' && !this.draft() && this.value().length)
       this.change.emit(this.value().slice(0, -1));
   }
-  onBlur(): void {
+  public onBlur(): void {
     this.focus.set(false);
     if (this.capQ() === null) this.commit();
   }

@@ -42,71 +42,77 @@ import { CAP_KINDS } from '@features/conversation/consts/message.consts';
   templateUrl: './message.component.html',
 })
 export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
-  readonly m = input.required<any>();
-  readonly chat = input.required<Chat>();
-  readonly search = input('');
-  readonly curMatch = input(-1);
-  readonly matchBase = input(0);
-  readonly cxTerms = input<string[]>([]);
-  readonly cxCur = input(false);
-  readonly ssMark = input<string | null>(null);
-  readonly transOn = input(false);
-  readonly trState = input<'idle' | 'loading' | 'done'>('idle');
-  readonly marked = input(false);
+  public readonly m = input.required<any>();
+  public readonly chat = input.required<Chat>();
+  public readonly search = input('');
+  public readonly curMatch = input(-1);
+  public readonly matchBase = input(0);
+  public readonly cxTerms = input<string[]>([]);
+  public readonly cxCur = input(false);
+  public readonly ssMark = input<string | null>(null);
+  public readonly transOn = input(false);
+  public readonly trState = input<'idle' | 'loading' | 'done'>('idle');
+  public readonly marked = input(false);
   /** registry of rendered rows (conversation uses it for scrolling / visibility scans) */
-  readonly rowRegistry = input<Record<string, HTMLElement>>({});
-  readonly ctx = output<MouseEvent>();
-  readonly openAtt = output<any>();
-  readonly request = output<any>();
-  readonly jump = output<string>();
+  public readonly rowRegistry = input<Record<string, HTMLElement>>({});
+  public readonly ctx = output<MouseEvent>();
+  public readonly openAtt = output<any>();
+  public readonly request = output<any>();
+  public readonly jump = output<string>();
 
-  private host = inject(ElementRef<HTMLElement>);
-  private vtRef = viewChild<ElementRef<HTMLElement>>('vt');
-  readonly vtOpen = signal(false);
-  readonly vtLong = signal(false);
-  readonly TZ = TZ;
-  readonly P = D.P;
-  readonly kindIcon = fileKindIcon;
-  readonly describe = describe;
+  private _host = inject(ElementRef<HTMLElement>);
+  private _vtRef = viewChild<ElementRef<HTMLElement>>('vt');
+  public readonly vtOpen = signal(false);
+  public readonly vtLong = signal(false);
+  public readonly TZ = TZ;
+  public readonly P = D.P;
+  public readonly kindIcon = fileKindIcon;
+  public readonly describe = describe;
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     queueMicrotask(() => {
-      const el = (this.host.nativeElement as HTMLElement).querySelector('.msg-row') as HTMLElement;
+      const el = (this._host.nativeElement as HTMLElement).querySelector('.msg-row') as HTMLElement;
       if (el) this.rowRegistry()[this.m().id] = el;
     });
   }
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     const r = this.rowRegistry(),
       id = this.m().id,
       el = r[id];
     if (el && !el.isConnected) delete r[id];
   }
-  ngAfterViewChecked(): void {
-    const el = this.vtRef()?.nativeElement;
+  public ngAfterViewChecked(): void {
+    const el = this._vtRef()?.nativeElement;
     if (el && !this.vtOpen()) {
       const long = el.scrollHeight > el.clientHeight + 1;
       if (long !== this.vtLong()) queueMicrotask(() => this.vtLong.set(long));
     }
   }
 
-  readonly sender = computed<any>(() => D.P[this.m().sender]);
-  readonly showSender = computed(() => this.chat().type === 'group' && this.m().dir === 'in');
-  readonly hasText = computed(() => !!this.m().text);
-  readonly hasTerms = computed(() => !!(this.cxTerms() && this.cxTerms().length));
-  readonly trLoading = computed(() => this.transOn() && this.hasText() && this.trState() === 'loading');
-  readonly trShown = computed(() => this.transOn() && this.hasText() && this.trState() === 'done');
-  readonly trDone = computed(() => this.transOn() && this.trState() === 'done');
-  readonly txtDir = computed(() => (this.m().text ? dirOf(this.m().text) : 'rtl'));
-  private termHit = (s: string) => !!s && this.cxTerms().some((w) => w && s.toLowerCase().includes(w.toLowerCase()));
-  readonly vtN = computed(() => (this.search() ? countMatches(this.m().vtText, this.search()) : 0));
-  readonly vtHit = computed(() => (this.search() ? this.vtN() > 0 : this.hasTerms() && this.termHit(this.m().vtText)));
-  readonly vtBase = computed(() => this.matchBase() + (this.search() ? countMatches(this.m().text, this.search()) : 0));
-  readonly fcBase = computed(() => this.vtBase() + this.vtN());
-  readonly fcN = computed(() => (this.search() ? countMatches(this.m().fc ? this.m().fc.text : '', this.search()) : 0));
-  readonly fcHit = computed(() =>
-    this.search() ? this.fcN() > 0 : this.hasTerms() && this.termHit(this.m().fc ? this.m().fc.text : ''),
+  public readonly sender = computed<any>(() => D.P[this.m().sender]);
+  public readonly showSender = computed(() => this.chat().type === 'group' && this.m().dir === 'in');
+  public readonly hasText = computed(() => !!this.m().text);
+  public readonly hasTerms = computed(() => !!(this.cxTerms() && this.cxTerms().length));
+  public readonly trLoading = computed(() => this.transOn() && this.hasText() && this.trState() === 'loading');
+  public readonly trShown = computed(() => this.transOn() && this.hasText() && this.trState() === 'done');
+  public readonly trDone = computed(() => this.transOn() && this.trState() === 'done');
+  public readonly txtDir = computed(() => (this.m().text ? dirOf(this.m().text) : 'rtl'));
+  private _termHit = (s: string) => !!s && this.cxTerms().some((w) => w && s.toLowerCase().includes(w.toLowerCase()));
+  public readonly vtN = computed(() => (this.search() ? countMatches(this.m().vtText, this.search()) : 0));
+  public readonly vtHit = computed(() =>
+    this.search() ? this.vtN() > 0 : this.hasTerms() && this._termHit(this.m().vtText),
   );
-  readonly fcPages = computed(() => {
+  public readonly vtBase = computed(
+    () => this.matchBase() + (this.search() ? countMatches(this.m().text, this.search()) : 0),
+  );
+  public readonly fcBase = computed(() => this.vtBase() + this.vtN());
+  public readonly fcN = computed(() =>
+    this.search() ? countMatches(this.m().fc ? this.m().fc.text : '', this.search()) : 0,
+  );
+  public readonly fcHit = computed(() =>
+    this.search() ? this.fcN() > 0 : this.hasTerms() && this._termHit(this.m().fc ? this.m().fc.text : ''),
+  );
+  public readonly fcPages = computed(() => {
     const m = this.m(),
       search = this.search();
     if (!m.fc || !this.fcHit()) return [];
@@ -115,7 +121,7 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
       out: any[] = [];
     m.fc.pages.forEach((p: any) => {
       if (!search) {
-        if (this.termHit(p.text)) out.push({ ...p, key: p.n, base: b });
+        if (this._termHit(p.text)) out.push({ ...p, key: p.n, base: b });
         return;
       }
       const lo = p.text.toLowerCase(),
@@ -151,24 +157,28 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
     return out;
   });
-  readonly stkHit = computed(() =>
+  public readonly stkHit = computed(() =>
     this.search()
       ? countMatches(this.m().stkText, this.search()) > 0
-      : this.hasTerms() && this.termHit(this.m().stkText),
+      : this.hasTerms() && this._termHit(this.m().stkText),
   );
-  readonly hasPhrase = computed(() => {
+  public readonly hasPhrase = computed(() => {
     const m = this.m();
     return !!((m.loc && (phraseTr(m.loc.name) || phraseTr(m.loc.addr))) || (m.poll && phraseTr(m.poll.q)));
   });
-  readonly vtShowTr = computed(() => this.transOn() && !!this.m().vt && this.trState() === 'done' && !!this.m().vtTr);
-  readonly vtLoad = computed(() => this.transOn() && !!this.m().vt && this.trState() === 'loading' && !!this.m().vtTr);
-  readonly vtMain = computed(() => (this.vtShowTr() ? this.m().vtTr : this.m().vtText));
-  readonly vtMainHit = computed(() => (this.vtShowTr() ? false : this.vtHit()));
-  readonly nameTr = computed(() => {
+  public readonly vtShowTr = computed(
+    () => this.transOn() && !!this.m().vt && this.trState() === 'done' && !!this.m().vtTr,
+  );
+  public readonly vtLoad = computed(
+    () => this.transOn() && !!this.m().vt && this.trState() === 'loading' && !!this.m().vtTr,
+  );
+  public readonly vtMain = computed(() => (this.vtShowTr() ? this.m().vtTr : this.m().vtText));
+  public readonly vtMainHit = computed(() => (this.vtShowTr() ? false : this.vtHit()));
+  public readonly nameTr = computed(() => {
     const m = this.m();
     return this.transOn() && m.attach && !(m.attach.kind === 'audio' && m.attach.voice) ? nameTr(m.attach.name) : null;
   });
-  readonly bubbleCls = computed(() => {
+  public readonly bubbleCls = computed(() => {
     const m = this.m();
     return (
       'bubble' +

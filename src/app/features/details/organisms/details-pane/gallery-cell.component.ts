@@ -13,15 +13,15 @@ import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kind
   templateUrl: './gallery-cell.component.html',
 })
 export class GalleryCellComponent {
-  readonly item = input.required<any>();
-  readonly pick = output<void>();
-  readonly request = output<void>();
-  readonly ctx = output<MouseEvent>();
-  readonly REQ = ST_REQ_ICON;
-  readonly media = computed(() => isMediaKind(this.item().kind));
-  readonly color = computed(() => fileKindColor(this.item().kind));
-  readonly icon = computed(() => fileKindIcon(this.item().kind));
-  readonly lbl = computed(() => {
+  public readonly item = input.required<any>();
+  public readonly pick = output<void>();
+  public readonly request = output<void>();
+  public readonly ctx = output<MouseEvent>();
+  public readonly REQ = ST_REQ_ICON;
+  public readonly media = computed(() => isMediaKind(this.item().kind));
+  public readonly color = computed(() => fileKindColor(this.item().kind));
+  public readonly icon = computed(() => fileKindIcon(this.item().kind));
+  public readonly lbl = computed(() => {
     const g = this.item();
     return g.kind === 'location' ? 'מיקום' : g.kind === 'audio' ? (g.voice ? 'הקלטה' : 'אודיו') : g.kind.toUpperCase();
   });

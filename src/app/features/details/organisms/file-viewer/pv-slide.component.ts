@@ -13,9 +13,9 @@ import { pvDir } from '@core/domain/file-content.util';
   templateUrl: './pv-slide.component.html',
 })
 export class PvSlideComponent {
-  readonly att = input.required<any>();
-  readonly idx = input(0);
-  readonly lang = input('en');
-  readonly slide = computed(() => slideModel(this.att(), this.idx(), this.lang()));
-  readonly dir = computed(() => pvDir(this.lang()));
+  public readonly att = input.required<any>();
+  public readonly idx = input(0);
+  public readonly lang = input('en');
+  public readonly slide = computed(() => slideModel(this.att(), this.idx(), this.lang()));
+  public readonly dir = computed(() => pvDir(this.lang()));
 }

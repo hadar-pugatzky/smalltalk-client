@@ -9,5 +9,5 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
   templateUrl: './skel-note.component.html',
 })
 export class SkelNoteComponent {
-  readonly text = input('');
+  public readonly text = input('');
 }

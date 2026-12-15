@@ -21,10 +21,10 @@ import { EVENODD, ICONS, STROKE } from '@shared/consts/icon.consts';
   styleUrl: './icon.component.scss',
 })
 export class IconComponent {
-  readonly name = input<string>('');
-  readonly size = input<number>(22);
-  readonly stroke = input<boolean>(false);
-  readonly d = computed(() => ICONS[this.name()] || '');
-  readonly useStroke = computed(() => this.stroke() || STROKE.includes(this.name()));
-  readonly evenodd = computed(() => EVENODD.includes(this.name()));
+  public readonly name = input<string>('');
+  public readonly size = input<number>(22);
+  public readonly stroke = input<boolean>(false);
+  public readonly d = computed(() => ICONS[this.name()] || '');
+  public readonly useStroke = computed(() => this.stroke() || STROKE.includes(this.name()));
+  public readonly evenodd = computed(() => EVENODD.includes(this.name()));
 }

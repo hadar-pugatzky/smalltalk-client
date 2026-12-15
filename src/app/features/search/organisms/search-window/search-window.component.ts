@@ -37,34 +37,34 @@ function cxwAnchor() {
   templateUrl: './search-window.component.html',
 })
 export class SearchWindowComponent {
-  readonly store = inject(AppStore);
-  private src: Query = this.store.st().cx || defaultQuery(this.store.st().appId);
-  readonly tree = signal<QGroup>(this.src.tree);
-  readonly box = signal(cxwAnchor());
-  readonly savePanel = signal<'save' | 'list' | null>(null);
-  readonly name = signal(this.src.name || '');
-  readonly appId = computed(() => this.store.st().appId);
-  readonly editing = computed<any>(() => {
+  public readonly store = inject(AppStore);
+  private _src: Query = this.store.st().cx || defaultQuery(this.store.st().appId);
+  public readonly tree = signal<QGroup>(this._src.tree);
+  public readonly box = signal(cxwAnchor());
+  public readonly savePanel = signal<'save' | 'list' | null>(null);
+  public readonly name = signal(this._src.name || '');
+  public readonly appId = computed(() => this.store.st().appId);
+  public readonly editing = computed<any>(() => {
     const s = this.store.st();
     return s.savedSearches.find((x: any) => x.id === s.cxEditId) || null;
   });
-  readonly scopeChats = computed(() => D.chats.filter((c) => appHas(this.appId(), c.appId)));
-  readonly hits = computed(() => {
+  public readonly scopeChats = computed(() => D.chats.filter((c) => appHas(this.appId(), c.appId)));
+  public readonly hits = computed(() => {
     const r = this.store.st().cxRan;
     return r ? r.results.length : null;
   });
-  readonly nConds = computed(() => countConds(this.tree()));
-  readonly savedInf = new Infinite<any>(
+  public readonly nConds = computed(() => countConds(this.tree()));
+  public readonly savedInf = new Infinite<any>(
     () => this.store.st().savedSearches,
     () => this.savePanel(),
     10,
     8,
   );
 
-  private query(): Query {
-    return { appId: this.appId(), contacts: [], rooms: [], tree: this.tree(), name: this.src.name || '' };
+  private _query(): Query {
+    return { appId: this.appId(), contacts: [], rooms: [], tree: this.tree(), name: this._src.name || '' };
   }
-  apply(o: TreeOp): void {
+  public apply(o: TreeOp): void {
     this.tree.update(
       (t) =>
         (o.k === 'upd'
@@ -74,14 +74,14 @@ export class SearchWindowComponent {
             : treeAdd(t, o.groupId, o.child)) as QGroup,
     );
   }
-  close(): void {
+  public close(): void {
     this.store.dispatch({ type: 'CLOSE_CX' });
   }
-  run(): void {
-    this.store.dispatch({ type: 'RUN_CX', cx: this.query() });
+  public run(): void {
+    this.store.dispatch({ type: 'RUN_CX', cx: this._query() });
     this.close();
   }
-  saveNew(): void {
+  public saveNew(): void {
     const n = this.name().trim();
     if (!n) return;
     this.store.dispatch({
@@ -90,7 +90,7 @@ export class SearchWindowComponent {
     });
     this.savePanel.set(null);
   }
-  update(): void {
+  public update(): void {
     const ed = this.editing();
     if (!ed) return;
     this.store.dispatch({
@@ -100,31 +100,31 @@ export class SearchWindowComponent {
     });
     this.savePanel.set(null);
   }
-  load(s: any): void {
+  public load(s: any): void {
     this.savePanel.set(null);
     this.store.dispatch({ type: 'LOAD_SEARCH', search: s });
     this.close();
   }
-  editS(s: any): void {
+  public editS(s: any): void {
     const ed = this.editing();
     this.savePanel.set(null);
     this.store.dispatch({ type: ed && ed.id === s.id ? 'DETACH_SEARCH' : 'EDIT_SEARCH', search: s });
   }
-  reset(): void {
+  public reset(): void {
     this.name.set('');
     this.savePanel.set(null);
     this.tree.set(defaultQuery(this.appId()).tree);
     this.store.dispatch({ type: 'NEW_CX' });
   }
-  copyLink(): void {
-    writeQueryHash(this.query());
+  public copyLink(): void {
+    writeQueryHash(this._query());
     stCopy(location.href);
     this.store.dispatch({ type: 'TOAST', text: 'הקישור לחיפוש הועתק', icon: 'link' });
   }
-  @HostListener('window:keydown', ['$event']) onKey(e: KeyboardEvent): void {
+  @HostListener('window:keydown', ['$event']) public onKey(e: KeyboardEvent): void {
     if (e.key === 'Escape') this.close();
   }
-  @HostListener('window:resize') onResize(): void {
+  @HostListener('window:resize') public onResize(): void {
     this.box.set(cxwAnchor());
   }
 }

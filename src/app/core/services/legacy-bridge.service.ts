@@ -11,28 +11,28 @@ import { startTour } from './engines/tour.engine';
  */
 @Injectable({ providedIn: 'root' })
 export class LegacyBridge {
-  private store = inject(AppStore);
-  private zone = inject(NgZone);
-  private started = false;
+  private _store = inject(AppStore);
+  private _zone = inject(NgZone);
+  private _started = false;
   constructor() {
     const w = window as any;
     w.STData = D;
     w.TZ = TZ;
     w.STAppHas = appHas;
     w.STChatInRange = chatInRange;
-    w.STDispatch = (a: any) => this.zone.run(() => this.store.dispatch(a));
+    w.STDispatch = (a: any) => this._zone.run(() => this._store.dispatch(a));
     effect(() => {
-      w.STState = this.store.st();
+      w.STState = this._store.st();
     });
   }
   /** panes API used by the tour helpers (set by the shell) */
-  setPanes(p: { usr: (on: boolean) => void; chat: (on: boolean) => void }): void {
+  public setPanes(p: { usr: (on: boolean) => void; chat: (on: boolean) => void }): void {
     (window as any).STPanes = p;
   }
-  start(): void {
-    if (this.started) return;
-    this.started = true;
-    this.zone.runOutsideAngular(() => {
+  public start(): void {
+    if (this._started) return;
+    this._started = true;
+    this._zone.runOutsideAngular(() => {
       startKeyboard();
       startTour();
     });

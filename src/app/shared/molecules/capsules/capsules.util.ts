@@ -4,7 +4,7 @@ import { Caps } from '@core/domain/capsules.util';
 
 /** async capsule-name search (cached) — prototype useCapSearch */
 export class CapSearch {
-  readonly st = signal<{ q: string | null; items: Capsule[]; loading: boolean }>({
+  public readonly st = signal<{ q: string | null; items: Capsule[]; loading: boolean }>({
     q: null,
     items: [],
     loading: false,

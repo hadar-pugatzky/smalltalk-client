@@ -9,35 +9,35 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal, u
   templateUrl: './details-slot.component.html',
 })
 export class DetailsSlotComponent implements OnDestroy {
-  readonly open = input(false);
-  readonly wide = input(false);
-  readonly mounted = signal(false);
-  readonly on = signal(false);
-  private t: any = 0;
-  private r1 = 0;
-  private r2 = 0;
+  public readonly open = input(false);
+  public readonly wide = input(false);
+  public readonly mounted = signal(false);
+  public readonly on = signal(false);
+  private _t: any = 0;
+  private _r1 = 0;
+  private _r2 = 0;
   constructor() {
     effect(() => {
       const open = this.open();
       untracked(() => {
-        clearTimeout(this.t);
-        cancelAnimationFrame(this.r1);
-        cancelAnimationFrame(this.r2);
+        clearTimeout(this._t);
+        cancelAnimationFrame(this._r1);
+        cancelAnimationFrame(this._r2);
         if (open) {
           this.mounted.set(true);
-          this.r1 = requestAnimationFrame(() => {
-            this.r2 = requestAnimationFrame(() => this.on.set(true));
+          this._r1 = requestAnimationFrame(() => {
+            this._r2 = requestAnimationFrame(() => this.on.set(true));
           });
         } else {
           this.on.set(false);
-          this.t = setTimeout(() => this.mounted.set(false), 540);
+          this._t = setTimeout(() => this.mounted.set(false), 540);
         }
       });
     });
   }
-  ngOnDestroy(): void {
-    clearTimeout(this.t);
-    cancelAnimationFrame(this.r1);
-    cancelAnimationFrame(this.r2);
+  public ngOnDestroy(): void {
+    clearTimeout(this._t);
+    cancelAnimationFrame(this._r1);
+    cancelAnimationFrame(this._r2);
   }
 }

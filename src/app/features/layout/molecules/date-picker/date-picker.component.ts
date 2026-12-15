@@ -17,25 +17,25 @@ const fmt = (d: Date) =>
   styleUrl: './date-picker.component.scss',
 })
 export class DatePickerComponent {
-  readonly anchor = input.required<HTMLElement>();
-  readonly range = input.required<DateRange>();
-  readonly apply = output<DateRange>();
-  readonly closed = output<void>();
-  readonly presets = DATE_PRESETS;
-  r!: DOMRect;
-  vw = innerWidth;
-  readonly cal = signal<'from' | 'to' | null>(null);
-  readonly preset = signal('custom');
-  readonly from = signal<string | null>(null);
-  readonly to = signal<string | null>(null);
-  ngOnInit(): void {
+  public readonly anchor = input.required<HTMLElement>();
+  public readonly range = input.required<DateRange>();
+  public readonly apply = output<DateRange>();
+  public readonly closed = output<void>();
+  public readonly presets = DATE_PRESETS;
+  public r!: DOMRect;
+  public vw = innerWidth;
+  public readonly cal = signal<'from' | 'to' | null>(null);
+  public readonly preset = signal('custom');
+  public readonly from = signal<string | null>(null);
+  public readonly to = signal<string | null>(null);
+  public ngOnInit(): void {
     this.r = this.anchor().getBoundingClientRect();
     const rg: any = this.range();
     this.preset.set(rg.preset === 'all' ? 'custom' : rg.preset);
     this.from.set(rg.from);
     this.to.set(rg.to);
   }
-  pick(p: string): void {
+  public pick(p: string): void {
     this.preset.set(p);
     const today = new Date();
     const back = (n: number) => {
