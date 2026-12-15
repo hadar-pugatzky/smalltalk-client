@@ -9,14 +9,6 @@
 }
 
 // from styles/molecules/multi-app
-.apchip.on {
-  border-color: var(--c-accent);
-  color: var(--c-text);
-  background: color-mix(in oklch, var(--c-accent) 10%, var(--c-surface));
-}
-.cxw2-appbtn.on {
-  border-color: var(--c-accent);
-}
 
 // from styles/organisms/complex-search
 .fr-cnt {
@@ -252,51 +244,15 @@
   padding: 0 6px;
   flex: 0 0 auto;
 }
-.cx-entry.on {
-  background: var(--c-accent);
-  color: #fff;
-}
 .sv-entry.on {
   background: var(--c-surface-3);
   color: var(--c-text);
 }
 
 // from styles/pages/profile
-.pg-tab.on {
-  background: var(--c-bg);
-  border-color: var(--c-border);
-  color: var(--c-accent);
-}
-.zpill.on {
-  border-color: var(--c-accent);
-  background: color-mix(in oklch, var(--c-accent) 10%, transparent);
-  color: var(--c-accent);
-  font-weight: 600;
-}
-.tzb.on {
-  border-color: var(--c-accent);
-  background: color-mix(in oklch, var(--c-accent) 11%, transparent);
-}
 .da.on {
   border-color: var(--c-accent);
   background: color-mix(in oklch, var(--c-accent) 11%, transparent);
 }
-.al-dot.on {
-  background: #2ecb70;
-  box-shadow: 0 0 0 4px color-mix(in oklch, #2ecb70 22%, transparent);
-}
-.pf-utc.on {
-  border-color: var(--c-accent);
-  background: color-mix(in oklch, var(--c-accent) 8%, transparent);
-}
-.pg-tab.on {
-  background: var(--pg-bg);
-}
 
 // from styles/pages/queues
-.q-ind.on {
-  background: var(--c-surface-2);
-}
-.qm-r.zero {
-  color: var(--c-text-3);
-}

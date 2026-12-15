@@ -84,5 +84,6 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
 
 ## Deferred
 - Hebrew UI strings → `*.label-map.ts` files, and removing magic numbers: planned for a later round.
-- `app.component.scss` holds ~400 rules whose classes no template uses (likely prototype leftovers, or class names built at runtime): verify in the running app and delete the dead ones.
 - Component SCSS is still flat (moved rule by rule); nesting to mirror the HTML is a later pass.
+- Component selectors: rename the `st-*` prefix to `app-*` (e.g. `st-chat-row` → `app-chat-row`; `app-root` and `app-complex-search` already use it). Directive selectors (`[stOutside]`, `[stPortal]`, `[stStopClick]`, `[st-avatar]`, `svg[st-tick]`) follow the same change (`[appOutside]` …). Before renaming, grep SCSS and the legacy engines for element selectors (`st-…`), because they break silently.
+- Variable names: use full words, not single letters or abbreviations (e.g. `(m) => m.id` → `(message) => message.id`, `c` → `chat`). This covers lambda parameters too.
