@@ -612,7 +612,27 @@ export class AppStore {
       }
       case 'RESET_ALL':
         writeLS('st.subject', null);
-        this.set({ ...CLOSED_CHAT, page: 'chats', appId: 'none', subjectId: null, listSearch: '', gsearch: '' });
+        writeQueryHash(null);
+        this.set({
+          ...CLOSED_CHAT,
+          page: 'chats',
+          appId: 'none',
+          subjectId: null,
+          ssNav: null,
+          cx: null,
+          cxOpen: false,
+          cxRan: null,
+          cxKey: st.cxKey + 1,
+          cxEditId: null,
+          cxFilters: emptyFilters(),
+          cxModes: emptyModes(),
+          cxSort: 'hits',
+          gsearch: '',
+          listSearch: '',
+          usrSearch: '',
+          deepLinkMsg: null,
+        });
+        this.$cxApplied.set({ f: this.$st().cxFilters, m: this.$st().cxModes });
         break;
       case 'CLEAR_SUBJECT':
         writeLS('st.subject', null);
