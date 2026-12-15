@@ -54,11 +54,16 @@ export const pvDragSeek = (e, el, fn) => {
   e.stopPropagation();
   fn(pvSeekFrac(e, el));
   const mv = (ev) => fn(pvSeekFrac(ev, el)),
+    shield = document.createElement('div'),
     up = () => {
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
       document.body.classList.remove('pv-dragging');
+      shield.remove();
     };
+  // full-screen layer: keeps the grabbing cursor over every element while scrubbing
+  shield.className = 'pv-drag-shield';
+  document.body.appendChild(shield);
   document.body.classList.add('pv-dragging');
   window.addEventListener('pointermove', mv);
   window.addEventListener('pointerup', up);

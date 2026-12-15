@@ -22,7 +22,7 @@
   place-items: center;
   color: #fff;
   margin-bottom: 6px;
-  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 5px, transparent 5px 10px) !important;
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 5px, transparent 5px 10px);
 }
 .pv-missing.u .pvm-ic {
   filter: grayscale(1) brightness(0.7);

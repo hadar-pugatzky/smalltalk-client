@@ -120,7 +120,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const zoneW = isCxOn
       ? resW + filW + (isRo ? 14 : 0) + (isFo ? 14 : 0)
       : usrW + (isUo ? 14 : 0) + chatW + (isCo ? 14 : 0);
-    return { resW, filW, usrW, chatW, zoneW };
+    // narrow screen, users pane open and a chat open: the users zone takes the free room
+    const isUsrFill = !isCxOn && isUo && !!this.store.$activeChat() && window.innerWidth <= 1240;
+    return { resW, filW, usrW, chatW, zoneW, isUsrFill };
   });
   public paneMin(open: boolean, k: string, w: number): number {
     return open ? w : this._lastW[k] || (this.store.$pw() as any)[k];

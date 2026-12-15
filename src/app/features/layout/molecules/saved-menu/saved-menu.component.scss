@@ -20,8 +20,9 @@
 .sv-pin:focus-visible {
   opacity: 0.6;
 }
-.sv-pin:hover {
-  opacity: 1 !important;
+// outranks .sv-vrow:hover .sv-pin
+.sv-vrow .sv-pin.sv-pin:hover {
+  opacity: 1;
   background: var(--c-surface-2);
 }
 .sv-pin.on {

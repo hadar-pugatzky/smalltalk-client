@@ -64,10 +64,10 @@
 .ant-input,
 .ant-input-affix-wrapper,
 .ant-select-selector {
-  background: var(--c-surface) !important;
+  background: var(--c-surface);
   color: var(--c-text);
-  border-color: var(--c-border-2) !important;
-  border-radius: 8px !important;
+  border-color: var(--c-border-2);
+  border-radius: 8px;
 }
 .ant-input::placeholder {
   color: var(--c-text-3);

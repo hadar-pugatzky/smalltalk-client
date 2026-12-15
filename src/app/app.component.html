@@ -42,8 +42,8 @@
                 ? 'cx' + (resOpen && filOpen ? ' both' : !resOpen && !filOpen ? ' none' : '')
                 : 'plain usr' + (usrOpen ? ' wide' : ''))
             "
-            [style.flex]="(cxOn ? '0 0 ' : '0 1 ') + L.zoneW + 'px'"
-            [style.width.px]="L.zoneW"
+            [style.flex]="L.isUsrFill ? '1 1 auto' : (cxOn ? '0 0 ' : '0 1 ') + L.zoneW + 'px'"
+            [style.width]="L.isUsrFill ? 'auto' : L.zoneW + 'px'"
           >
             @if (!cxOn) {
               <div
@@ -79,8 +79,8 @@
             <div
               class="fr-slot"
               [class.is-rail]="!cxOn && !chatOpen"
-              [style.flex]="cxOn ? '0 0 ' + L.resW + 'px' : (chatOpen ? '0 1 ' : '0 0 ') + L.chatW + 'px'"
-              [style.width.px]="cxOn ? L.resW : L.chatW"
+              [style.flex]="cxOn ? '0 0 ' + L.resW + 'px' : !chatOpen ? '0 0 42px' : '0 1 ' + L.chatW + 'px'"
+              [style.width.px]="cxOn ? L.resW : !chatOpen ? 42 : L.chatW"
               [style.min-width.px]="cxOn ? null : 0"
             >
               @if (cxOn) {

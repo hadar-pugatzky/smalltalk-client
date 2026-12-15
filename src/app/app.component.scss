@@ -2494,8 +2494,9 @@ app-root {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fr-slot > * {
-    animation: none !important;
+  // doubled class outranks .fr-slot > .cxr-rail and component animations
+  .fr-zone .fr-slot.fr-slot > * {
+    animation: none;
   }
 }
 .fr-pane {
@@ -2524,14 +2525,11 @@ body.pdv-dragging {
   cursor: col-resize;
   user-select: none;
 }
-body.pdv-dragging .fr-zone,
-body.pdv-dragging .fr-slot,
-body.pdv-dragging .navdrawer {
-  transition: none !important;
-}
-.main .fr-zone.usr > .fr-slot.is-rail.is-rail.is-rail.is-rail {
-  flex: 0 0 42px !important;
-  width: 42px !important;
+// doubled classes outrank the pane transitions (.fr-zone.cx > .fr-slot) while dragging
+body.pdv-dragging.pdv-dragging .fr-zone,
+body.pdv-dragging.pdv-dragging .fr-slot.fr-slot,
+body.pdv-dragging.pdv-dragging .navdrawer {
+  transition: none;
 }
 @media (max-width: 1240px) {
   .main:has(.fr-zone.both) .pane-convo {
@@ -4510,10 +4508,6 @@ body.pdv-dragging .navdrawer {
   }
 }
 @media (max-width: 1240px) {
-  .fr-zone.usr.wide:not(:has(~ .pane-convo)) {
-    flex: 1 1 auto !important;
-    width: auto !important;
-  }
 }
 @media (max-width: 1240px) {
   .pane-convo {
@@ -4821,10 +4815,6 @@ body.pdv-dragging .navdrawer {
 .av-rt > .rt-sk {
   background: var(--c-surface);
 }
-.av-rt > .rt-sk > * {
-  width: 11px !important;
-  height: 7px !important;
-}
 .av-rt > .rt {
   transition: background 0.1s;
 }
@@ -4877,10 +4867,11 @@ body.pdv-dragging .navdrawer {
   font-size: 11px;
   color: var(--c-text-3);
 }
-.bubble.sticker {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: 0 !important;
+// doubled class outranks .msg-row.in .bubble
+.msg-row .bubble.sticker.sticker {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
   padding: 0 2px 2px;
 }
 .bubble.sticker .stk {
@@ -5113,11 +5104,14 @@ a:hover {
   border-radius: 3px;
 }
 body.pv-dragging {
-  cursor: grabbing !important;
   user-select: none;
 }
-body.pv-dragging * {
-  cursor: grabbing !important;
+// full-screen layer added while scrubbing media, so the grabbing cursor wins over every element's own cursor
+.pv-drag-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  cursor: grabbing;
 }
 .rq-ic {
   position: relative;
@@ -5482,7 +5476,7 @@ body.pv-dragging * {
   box-shadow: none;
 }
 .ex-cap {
-  color: var(--c-cap) !important;
+  color: var(--c-cap);
   font-weight: 700;
 }
 .capsug-compact .capsug-ic svg {
@@ -5915,9 +5909,10 @@ html.kb-modal body {
     width 0.16s ease-out,
     height 0.16s ease-out;
 }
+// repeated class outranks .tg.do .tg-blk while the tour probes a target
 .tg-probe,
-.tg-probe * {
-  pointer-events: none !important;
+.tg-probe.tg-probe.tg-probe.tg-probe * {
+  pointer-events: none;
 }
 .tg.do .tg-blk {
   background: rgba(11, 20, 26, 0.52);
@@ -6538,8 +6533,10 @@ html.kb-modal body {
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
+  ::view-transition-new(*),
+  ::view-transition-old(*):only-child,
+  ::view-transition-new(*):only-child {
+    animation: none;
   }
 }
 .dense .qp-cb {
@@ -6580,8 +6577,9 @@ html.kb-modal body {
   border-color: var(--c-accent-2);
   color: var(--c-accent);
 }
-.qp-who * {
-  max-width: none !important;
+// repeated class outranks the name component's own .pname max-width
+.qp-who.qp-who.qp-who * {
+  max-width: none;
 }
 .qp-oth span {
   display: inline-flex;

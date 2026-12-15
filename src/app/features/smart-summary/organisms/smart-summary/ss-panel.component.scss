@@ -103,9 +103,10 @@
   gap: 6px;
   padding-top: 2px;
 }
-.ss-skli::before {
-  border-color: var(--c-border-2) !important;
-  background: var(--c-surface-2) !important;
+// doubled class outranks .ss-ul li:hover::before
+.ss-skli.ss-skli::before {
+  border-color: var(--c-border-2);
+  background: var(--c-surface-2);
   animation: ss-pulse 1.3s ease-in-out infinite;
 }
 .ss-skli .sk {
