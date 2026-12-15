@@ -5,6 +5,8 @@
   [style.top.px]="$box().y"
   [style.width.px]="$box().w"
   [style.max-height]="'calc(100vh - ' + ($box().y + 12) + 'px)'"
+  [outsideIgnore]="[toggles]"
+  (stOutside)="close()"
 >
   <div class="cxw2-head">
     <div class="cxw-t">

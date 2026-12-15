@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input, output } from '@angular/core
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { CondRow2Component } from './cond-row2.component';
 import { QGroup } from '@core/types/query.types';
-import { TreeOp } from '@features/search/types/query-builder.types';
+import { TreeOp } from '@features/complex-search/types/query-builder.types';
 import { newCond, newGroup } from '@core/domain/query.engine';
 
 /** Organism · bracket group: the operator lives ON the bracket */

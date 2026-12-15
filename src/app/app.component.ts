@@ -31,10 +31,10 @@ import { ChatListComponent } from '@features/chats/organisms/chat-list/chat-list
 import { ConversationComponent } from '@features/conversation/organisms/conversation/conversation.component';
 import { DetailsPaneComponent } from '@features/details/organisms/details-pane/details-pane.component';
 import { FileViewerComponent } from '@features/details/organisms/file-viewer/file-viewer.component';
-import { SearchWindowComponent } from '@features/search/organisms/search-window/search-window.component';
-import { FacetSidebarComponent } from '@features/search/organisms/facets/facet-sidebar.component';
-import { PaneDividerComponent } from '@features/search/organisms/facets/pane-divider.component';
-import { PaneRailComponent } from '@features/search/organisms/facets/pane-rail.component';
+import { ComplexSearchComponent } from '@features/complex-search/organisms/complex-search/complex-search.component';
+import { FacetSidebarComponent } from '@features/complex-search/organisms/facets/facet-sidebar.component';
+import { PaneDividerComponent } from '@features/complex-search/organisms/facets/pane-divider.component';
+import { PaneRailComponent } from '@features/complex-search/organisms/facets/pane-rail.component';
 import { DetailsSlotComponent } from '@features/layout/organisms/details-slot/details-slot.component';
 import { ProfilePageComponent } from '@core/routes/profile/profile-page.component';
 import { QueuesPageComponent } from '@core/routes/queues/queues-page.component';
@@ -56,7 +56,7 @@ import { MenuItem } from '@core/types/ui.types';
     ConversationComponent,
     DetailsPaneComponent,
     FileViewerComponent,
-    SearchWindowComponent,
+    ComplexSearchComponent,
     FacetSidebarComponent,
     PaneDividerComponent,
     PaneRailComponent,

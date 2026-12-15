@@ -1,11 +1,11 @@
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { FormsModule } from '@angular/forms';
-import { WordChipsComponent } from '@features/search/molecules/query-inputs/word-chips.component';
-import { ValuePickerComponent } from '@features/search/molecules/query-inputs/value-picker.component';
+import { WordChipsComponent } from '@features/complex-search/molecules/query-inputs/word-chips.component';
+import { ValuePickerComponent } from '@features/complex-search/molecules/query-inputs/value-picker.component';
 import { QCond } from '@core/types/query.types';
 import { OPS, FIELDS, KINDS, LANGS, OP_TONE } from '@core/consts/query.consts';
-import { PickOpt } from '@features/search/types/query-builder.types';
+import { PickOpt } from '@features/complex-search/types/query-builder.types';
 import { isCapTok } from '@core/domain/capsules.util';
 import { D } from '@core/data/corpus.db';
 

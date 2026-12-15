@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, computed, inject, ElementRef } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { PDV_TITLES } from '@features/search/consts/facets.consts';
+import { PDV_TITLES } from '@features/complex-search/consts/facets.consts';
 
 /** Atom · edge strip per pane: click toggles, drag toward the pane collapses, drag away resizes */
 /** a `display: contents` wrapper has no box of its own: descend to its last child until one does */

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { RAIL_CLS } from '@features/search/consts/facets.consts';
+import { RAIL_CLS } from '@features/complex-search/consts/facets.consts';
 
 /** Atom · collapsed rail for a pane (always mounted, hidden when the pane is open) */
 @Component({

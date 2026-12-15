@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input, output, signal, computed } f
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { FormsModule } from '@angular/forms';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
-import { PickOpt } from '@features/search/types/query-builder.types';
+import { PickOpt } from '@features/complex-search/types/query-builder.types';
 
 /** Molecule · multi-select value picker (senders / chats / languages) */
 @Component({

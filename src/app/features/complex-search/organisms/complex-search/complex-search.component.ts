@@ -12,11 +12,12 @@ import {
 } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
+import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { Infinite, InfSentinelComponent } from '@shared/molecules/infinite/infinite-scroll.component';
-import { BracketGroupComponent } from '@features/search/organisms/query-builder/bracket-group.component';
+import { BracketGroupComponent } from '@features/complex-search/organisms/query-builder/bracket-group.component';
 import { QGroup, Query } from '@core/types/query.types';
-import { TreeOp } from '@features/search/types/query-builder.types';
+import { TreeOp } from '@features/complex-search/types/query-builder.types';
 
 function cxwAnchor() {
   const g = document.querySelector('.gs-inline');
@@ -31,15 +32,17 @@ function cxwAnchor() {
 
 /** Organism · the floating complex-search window (bracket tree builder + saved searches) */
 @Component({
-  selector: 'st-search-window',
+  selector: 'app-complex-search',
   standalone: true,
-  imports: [IconComponent, FormsModule, SkelComponent, InfSentinelComponent, BracketGroupComponent],
+  imports: [IconComponent, FormsModule, SkelComponent, InfSentinelComponent, BracketGroupComponent, OutsideDirective],
   changeDetection: ChangeDetectionStrategy.Default,
-  styleUrl: './search-window.component.scss',
-  templateUrl: './search-window.component.html',
+  styleUrl: './complex-search.component.scss',
+  templateUrl: './complex-search.component.html',
 })
-export class SearchWindowComponent {
+export class ComplexSearchComponent {
   public readonly store = inject(AppStore);
+  /** the top-bar star/branch buttons toggle the window themselves, so they don't count as "outside" */
+  public readonly toggles = document.querySelector('.gs-inline');
   private _src: Query = this.store.$st().cx || defaultQuery(this.store.$st().appId);
   public readonly $tree = signal<QGroup>(this._src.tree);
   public readonly $box = signal(cxwAnchor());
