@@ -1,8 +1,8 @@
-@let c = chat();
+@let c = $chat();
 <div class="pane-convo">
   <div
     class="convo-wall"
-    [class.off]="!s().wallpaper"
+    [class.off]="!$s().wallpaper"
   ></div>
 
   <!-- header -->
@@ -19,9 +19,9 @@
       (click)="store.dispatch({ type: 'TOGGLE_DETAILS' })"
     >
       <div class="ttl">
-        @if (peer()) {
+        @if ($peer()) {
           <st-pname
-            [id]="peer()!"
+            [id]="$peer()!"
             [text]="peerText()"
           />
         } @else {
@@ -29,10 +29,10 @@
         }
       </div>
       <div class="sub">
-        @if (c.type === 'group' && onlineNames().length > 0) {
-          {{ c.participants.length }} משתתפים · <span class="on">{{ onlineNames().length }} מחוברים</span>
+        @if (c.type === 'group' && $onlineNames().length > 0) {
+          {{ c.participants.length }} משתתפים · <span class="on">{{ $onlineNames().length }} מחוברים</span>
         } @else {
-          {{ subText() }}
+          {{ $subText() }}
         }
       </div>
     </div>
@@ -55,9 +55,9 @@
         <button
           class="icon-btn"
           title="תרגום"
-          (click)="transOpen.set(!transOpen())"
-          [style.color]="s().transOn ? 'var(--c-accent)' : null"
-          [style.background]="s().transOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
+          (click)="$transOpen.set(!$transOpen())"
+          [style.color]="$s().transOn ? 'var(--c-accent)' : null"
+          [style.background]="$s().transOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
         >
           <svg
             st-icon
@@ -65,7 +65,7 @@
             [size]="20"
           ></svg>
         </button>
-        @if (transOpen()) {
+        @if ($transOpen()) {
           <div
             class="dd"
             style="position: absolute; top: 44px; inset-inline-end: 0; width: 240px; padding: 7px"
@@ -76,7 +76,7 @@
             @for (t of D.translators; track t.id) {
               <div
                 class="dd-app-item"
-                [class.on]="s().transOn && s().transId === t.id"
+                [class.on]="$s().transOn && $s().transId === t.id"
                 (click)="pickTrans(t.id)"
               >
                 <span style="color: var(--c-accent)"
@@ -95,7 +95,7 @@
             <div style="height: 1px; background: var(--c-border); margin: 6px 4px"></div>
             <div
               class="dd-app-item"
-              [class.on]="!s().transOn"
+              [class.on]="!$s().transOn"
               (click)="pickTrans(null)"
             >
               <span style="color: var(--c-text-2)"
@@ -128,7 +128,7 @@
   </div>
 
   <!-- in-chat search -->
-  @if (s().chatSearchOpen) {
+  @if ($s().chatSearchOpen) {
     <div class="chat-srch">
       <svg
         st-icon
@@ -139,16 +139,16 @@
       <input
         autofocus
         placeholder="חיפוש בתוך הצ׳אט…"
-        [value]="s().chatSearch"
+        [value]="$s().chatSearch"
         (input)="store.dispatch({ type: 'SET', chatSearch: $any($event.target).value })"
         (keydown)="searchKey($event)"
       />
       <span class="nav-count">{{
-        totalMatches() ? curMatch() + 1 + ' / ' + totalMatches() : search() ? 'אין' : '0'
+        $totalMatches() ? $curMatch() + 1 + ' / ' + $totalMatches() : $search() ? 'אין' : '0'
       }}</span>
       <div class="arrows">
         <button
-          [disabled]="!totalMatches()"
+          [disabled]="!$totalMatches()"
           (click)="stepMatch(-1)"
         >
           <svg
@@ -158,7 +158,7 @@
           ></svg>
         </button>
         <button
-          [disabled]="!totalMatches()"
+          [disabled]="!$totalMatches()"
           (click)="stepMatch(1)"
         >
           <svg
@@ -183,32 +183,32 @@
   }
 
   <!-- messages -->
-  @if (jumping()) {
+  @if ($jumping()) {
     <div class="jump-veil">
       <st-skel-messages [n]="7" />
       <div class="jump-pill">
-        <span class="hist-spin"></span>{{ jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
+        <span class="hist-spin"></span>{{ $jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
       </div>
     </div>
   }
   <div
     #scroller
     class="convo-scroll scroll"
-    [class.jumping]="!!jumping()"
+    [class.jumping]="!!$jumping()"
     (scroll)="onScroll()"
     (wheel)="stopLand()"
     (touchstart)="stopLand()"
-    [style.padding-top.px]="s().chatSearchOpen ? 66 : null"
+    [style.padding-top.px]="$s().chatSearchOpen ? 66 : null"
   >
-    @if (loading()) {
+    @if ($loading()) {
       <st-skel-messages [n]="7" />
     } @else {
-      @if (histLeft() > 0) {
+      @if ($histLeft() > 0) {
         <div
           class="hist-bar"
           (click)="loadOlder()"
         >
-          @if (histBusy()) {
+          @if ($histBusy()) {
             <span class="hist-spin"></span><span>טוען הודעות קודמות…</span>
           } @else {
             <svg
@@ -216,12 +216,12 @@
               name="chevup"
               [size]="16"
             ></svg
-            ><span>גלול למעלה לטעינת {{ histLeft() < HIST_BATCH ? histLeft() : HIST_BATCH }} הודעות</span>
+            ><span>גלול למעלה לטעינת {{ $histLeft() < HIST_BATCH ? $histLeft() : HIST_BATCH }} הודעות</span>
           }
-          <span class="pill">{{ histLeft() }} נותרו בטווח</span>
+          <span class="pill">{{ $histLeft() }} נותרו בטווח</span>
         </div>
       }
-      @if (histLeft() === 0 && remaining().up > 0) {
+      @if ($histLeft() === 0 && $remaining().up > 0) {
         <div
           class="load-bar"
           (click)="extendBack()"
@@ -231,10 +231,10 @@
             name="chevup"
             [size]="18"
           ></svg
-          ><span>תחילת הטווח הנוכחי · הרחב חודש אחורה</span><span class="pill">{{ remaining().up }} מעבר לטווח</span>
+          ><span>תחילת הטווח הנוכחי · הרחב חודש אחורה</span><span class="pill">{{ $remaining().up }} מעבר לטווח</span>
         </div>
       }
-      @for (d of model().blocks; track $index) {
+      @for (d of $model().blocks; track $index) {
         <div class="day-sep">
           <span>{{ d.date }}</span>
         </div>
@@ -242,15 +242,15 @@
           <st-message
             [m]="x.m"
             [chat]="c"
-            [search]="search()"
-            [curMatch]="curMatch()"
+            [search]="$search()"
+            [curMatch]="$curMatch()"
             [matchBase]="x.base"
-            [cxTerms]="cxTerms()"
-            [cxCur]="cxShow() && cxRows()[cxi()]?.msg.id === x.m.id"
+            [cxTerms]="$cxTerms()"
+            [cxCur]="$cxShow() && $cxRows()[$cxi()]?.msg.id === x.m.id"
             [ssMark]="ssMark(x.m.id)"
-            [transOn]="s().transOn"
+            [transOn]="$s().transOn"
             [trState]="trState(x.m.id)"
-            [marked]="s().markedMsg === x.m.id"
+            [marked]="$s().markedMsg === x.m.id"
             [rowRegistry]="msgEls"
             (ctx)="msgContext.emit({ e: $event, m: x.m })"
             (openAtt)="openAtt(x.m, $event)"
@@ -259,7 +259,7 @@
           />
         }
       }
-      @if (remaining().down > 0) {
+      @if ($remaining().down > 0) {
         <div
           class="load-bar"
           (click)="extendFwd()"
@@ -269,7 +269,7 @@
             name="chevdown"
             [size]="18"
           ></svg
-          ><span>טען הודעות חדשות יותר</span><span class="pill">{{ remaining().down }} מעבר לטווח</span>
+          ><span>טען הודעות חדשות יותר</span><span class="pill">{{ $remaining().down }} מעבר לטווח</span>
         </div>
       }
     }
@@ -277,7 +277,7 @@
 
   <button
     class="fab-top"
-    [class.show]="showFab()"
+    [class.show]="$showFab()"
     title="לתחילת השיחה בטווח הנוכחי"
     (click)="jumpToRangeTop()"
   >
@@ -286,23 +286,23 @@
       name="arrowup"
       [size]="19"
     ></svg>
-    @if (histLeft() > 0) {
-      <span class="fab-badge">{{ histLeft() }}</span>
+    @if ($histLeft() > 0) {
+      <span class="fab-badge">{{ $histLeft() }}</span>
     }
   </button>
 
-  @if (ssNav() && !search()) {
-    <st-ss-pill [nav]="ssNav()" />
+  @if ($ssNav() && !$search()) {
+    <st-ss-pill [nav]="$ssNav()" />
   }
 
-  @if (cxM.s().loading && !pillOff() && !search() && !ssNav()) {
+  @if (cxM.$s().loading && !$pillOff() && !$search() && !$ssNav()) {
     <div class="cx-pill"><st-skel-note text="מאתר התאמות…" /></div>
   }
-  @if (cxShow()) {
+  @if ($cxShow()) {
     <div class="cx-pill">
       <button
         title="התאמה קודמת"
-        [disabled]="cxRows().length < 2"
+        [disabled]="$cxRows().length < 2"
         (click)="cxGo(-1)"
       >
         <svg
@@ -311,10 +311,10 @@
           [size]="18"
         ></svg>
       </button>
-      <span class="cxp-n">{{ cxi() + 1 }} מתוך {{ cxRows().length }}</span>
+      <span class="cxp-n">{{ $cxi() + 1 }} מתוך {{ $cxRows().length }}</span>
       <button
         title="התאמה הבאה"
-        [disabled]="cxRows().length < 2"
+        [disabled]="$cxRows().length < 2"
         (click)="cxGo(1)"
       >
         <svg
@@ -325,8 +325,8 @@
       </button>
       <span class="cxp-sep"></span>
       <span class="cxp-w">
-        @if (cxHit().length) {
-          @for (w of cxHit(); track w) {
+        @if ($cxHit().length) {
+          @for (w of $cxHit(); track w) {
             <mark [class]="'hl term-' + termIdx(w)">{{ w }}</mark>
           }
         } @else {
@@ -336,7 +336,7 @@
       <button
         class="cxp-x"
         title="סגור ניווט התאמות"
-        (click)="pillOff.set(true)"
+        (click)="$pillOff.set(true)"
       >
         <svg
           st-icon

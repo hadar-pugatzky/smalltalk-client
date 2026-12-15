@@ -10,29 +10,29 @@
     <input
       autofocus
       placeholder="חיפוש אפליקציה…"
-      [ngModel]="q()"
-      (ngModelChange)="q.set($event)"
-      (keydown.enter)="sel().length && apply()"
+      [ngModel]="$q()"
+      (ngModelChange)="$q.set($event)"
+      (keydown.enter)="$sel().length && apply()"
     />
   </div>
-  @if (!q()) {
+  @if (!$q()) {
     <div
       class="dd-app-item"
-      [class.on]="allOn()"
-      (click)="sel.set(allOn() ? [] : realIds)"
+      [class.on]="$allOn()"
+      (click)="$sel.set($allOn() ? [] : realIds)"
     >
       <span
         class="ap-ck"
-        [class.on]="allOn()"
-        [class.mid]="!allOn() && sel().length"
+        [class.on]="$allOn()"
+        [class.mid]="!$allOn() && $sel().length"
       >
-        @if (allOn()) {
+        @if ($allOn()) {
           <svg
             st-icon
             name="check"
             [size]="13"
           ></svg>
-        } @else if (sel().length) {
+        } @else if ($sel().length) {
           <i></i>
         }
       </span>
@@ -45,22 +45,22 @@
         [fontSize]="13"
       ></div>
       <span class="nm">כל האפליקציות</span>
-      <span class="ct">{{ sel().length && !allOn() ? sel().length + ' מתוך ' + real.length : real.length }}</span>
+      <span class="ct">{{ $sel().length && !$allOn() ? $sel().length + ' מתוך ' + real.length : real.length }}</span>
     </div>
     <div class="ap-sep"></div>
   }
   <div class="ap-list scroll">
-    @for (a of inf.shown(); track a.id) {
+    @for (a of inf.$shown(); track a.id) {
       <div
         class="dd-app-item"
-        [class.on]="sel().includes(a.id)"
+        [class.on]="$sel().includes(a.id)"
         (click)="toggle(a.id)"
       >
         <span
           class="ap-ck"
-          [class.on]="sel().includes(a.id)"
+          [class.on]="$sel().includes(a.id)"
         >
-          @if (sel().includes(a.id)) {
+          @if ($sel().includes(a.id)) {
             <svg
               st-icon
               name="check"
@@ -100,10 +100,10 @@
     </div>
     <button
       class="dd-apply"
-      [disabled]="!sel().length"
+      [disabled]="!$sel().length"
       (click)="apply()"
     >
-      {{ lbl() }}
+      {{ $lbl() }}
     </button>
     <div class="ap-adm">
       <svg

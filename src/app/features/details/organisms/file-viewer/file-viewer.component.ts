@@ -40,14 +40,14 @@ export class FileViewerComponent implements OnDestroy {
   public ext = pvExt;
   public down: EventTarget | null = null;
 
-  public readonly v = computed(() => this.store.st().viewer);
-  public readonly chat = computed<any>(() => {
-    const v = this.v();
+  public readonly $v = computed(() => this.store.$st().viewer);
+  public readonly $chat = computed<any>(() => {
+    const v = this.$v();
     return v ? D.chats.find((c) => c.id === v.chatId) : null;
   });
-  public readonly items = computed<any[]>(() => {
-    const v = this.v(),
-      chat = this.chat();
+  public readonly $items = computed<any[]>(() => {
+    const v = this.$v(),
+      chat = this.$chat();
     if (!v) return [];
     const L = untracked(loadedAtt);
     const loaded = L && chat && L.chatId === chat.id ? L.items : chat ? chat.gallery.filter((g: any) => g.msgId) : [];
@@ -57,28 +57,28 @@ export class FileViewerComponent implements OnDestroy {
       list.unshift({ id: v.fileId, ...a, sender: a.sender || chat?.participants[1], time: a.time || '' });
     return list;
   });
-  public readonly idx = signal(0);
-  public readonly ix = computed(() => Math.min(this.idx(), Math.max(0, this.items().length - 1)));
-  public readonly cur = computed<any>(() => this.items()[this.ix()] || null);
-  public readonly day = computed(() => {
-    const cur = this.cur(),
-      chat = this.chat();
+  public readonly $idx = signal(0);
+  public readonly $ix = computed(() => Math.min(this.$idx(), Math.max(0, this.$items().length - 1)));
+  public readonly $cur = computed<any>(() => this.$items()[this.$ix()] || null);
+  public readonly $day = computed(() => {
+    const cur = this.$cur(),
+      chat = this.$chat();
     if (!cur || !chat) return '';
     if (cur.day) return cur.day;
     for (const d of chat.days) if (d.msgs.some((m: any) => m.id === cur.msgId)) return d.date;
     return '';
   });
-  public readonly info = signal(window.innerWidth > 1150);
-  public readonly tr = signal<'off' | 'loading' | 'on'>('off');
+  public readonly $info = signal(window.innerWidth > 1150);
+  public readonly $tr = signal<'off' | 'loading' | 'on'>('off');
   private _trT: any = 0;
 
   constructor() {
     effect(() => {
-      const v = this.v(),
-        items = this.items();
+      const v = this.$v(),
+        items = this.$items();
       if (!v) return;
       untracked(() =>
-        this.idx.set(
+        this.$idx.set(
           Math.max(
             0,
             items.findIndex((g) => g.id === v.fileId),
@@ -87,31 +87,31 @@ export class FileViewerComponent implements OnDestroy {
       );
     });
     effect(() => {
-      this.ix();
-      this.v();
+      this.$ix();
+      this.$v();
       untracked(() => {
         clearTimeout(this._trT);
-        this.tr.set('off');
+        this.$tr.set('off');
       });
     });
   }
 
   public setIdx(i: number): void {
-    this.idx.set(Math.max(0, Math.min(this.items().length - 1, i)));
+    this.$idx.set(Math.max(0, Math.min(this.$items().length - 1, i)));
   }
   public onTr(): void {
-    if (this.tr() === 'on') {
-      this.tr.set('off');
+    if (this.$tr() === 'on') {
+      this.$tr.set('off');
       return;
     }
-    this.tr.set('loading');
-    this._trT = setTimeout(() => this.tr.set('on'), 900);
+    this.$tr.set('loading');
+    this._trT = setTimeout(() => this.$tr.set('on'), 900);
   }
   public close(): void {
     this.store.dispatch({ type: 'CLOSE_VIEWER' });
   }
   public gotoMsg(cur: any): void {
-    const id = this.chat().id;
+    const id = this.$chat().id;
     this.close();
     this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: id, msgId: cur.msgId });
   }
@@ -123,11 +123,11 @@ export class FileViewerComponent implements OnDestroy {
 
   @HostListener('window:keydown', ['$event'])
   public onKey(e: KeyboardEvent): void {
-    if (!this.v()) return;
+    if (!this.$v()) return;
     if (/INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName) && e.key !== 'Escape') return;
     if (e.key === 'Escape') this.close();
-    else if (e.key === 'ArrowLeft') this.setIdx(this.ix() + 1);
-    else if (e.key === 'ArrowRight') this.setIdx(this.ix() - 1);
+    else if (e.key === 'ArrowLeft') this.setIdx(this.$ix() + 1);
+    else if (e.key === 'ArrowRight') this.setIdx(this.$ix() - 1);
   }
   public ngOnDestroy(): void {
     clearTimeout(this._trT);

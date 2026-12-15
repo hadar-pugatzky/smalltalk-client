@@ -1,8 +1,8 @@
-@let n = node();
+@let n = $node();
 @let many = n.children.length > 1;
 <div
-  [class]="'bgrp op-' + n.op + (depth() === 0 ? ' root' : '')"
-  [attr.data-depth]="depth()"
+  [class]="'bgrp op-' + n.op + ($depth() === 0 ? ' root' : '')"
+  [attr.data-depth]="$depth()"
 >
   <div class="bgrp-rail">
     <span class="bgrp-line"></span>
@@ -18,7 +18,7 @@
     <span class="bgrp-line"></span>
   </div>
   <div class="bgrp-kids">
-    @if (depth() > 0) {
+    @if ($depth() > 0) {
       <div class="bgrp-head">
         <span class="bgrp-tag">קבוצה</span>
         <span class="bgrp-hint">{{
@@ -41,15 +41,15 @@
       @if (c.type === 'group') {
         <st-bracket-group
           [node]="$any(c)"
-          [depth]="depth() + 1"
-          [scopeChats]="scopeChats()"
+          [depth]="$depth() + 1"
+          [scopeChats]="$scopeChats()"
           (op)="op.emit($event)"
         />
       } @else {
         <st-cond-row2
           [node]="$any(c)"
-          [scopeChats]="scopeChats()"
-          [canRemove]="many || depth() > 0"
+          [scopeChats]="$scopeChats()"
+          [canRemove]="many || $depth() > 0"
           (patch)="op.emit({ k: 'upd', id: c.id, patch: $event })"
           (remove)="op.emit({ k: 'rm', id: c.id })"
         />

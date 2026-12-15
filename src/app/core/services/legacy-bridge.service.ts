@@ -13,7 +13,7 @@ import { startTour } from './engines/tour.engine';
 export class LegacyBridge {
   private _store = inject(AppStore);
   private _zone = inject(NgZone);
-  private _started = false;
+  private _isStarted = false;
   constructor() {
     const w = window as any;
     w.STData = D;
@@ -22,7 +22,7 @@ export class LegacyBridge {
     w.STChatInRange = chatInRange;
     w.STDispatch = (a: any) => this._zone.run(() => this._store.dispatch(a));
     effect(() => {
-      w.STState = this._store.st();
+      w.STState = this._store.$st();
     });
   }
   /** panes API used by the tour helpers (set by the shell) */
@@ -30,8 +30,8 @@ export class LegacyBridge {
     (window as any).STPanes = p;
   }
   public start(): void {
-    if (this._started) return;
-    this._started = true;
+    if (this._isStarted) return;
+    this._isStarted = true;
     this._zone.runOutsideAngular(() => {
       startKeyboard();
       startTour();

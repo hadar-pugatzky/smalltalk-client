@@ -13,8 +13,8 @@ import { range, skW } from '@core/ui-state/skeleton-clock.util';
   templateUrl: './skel-chat-rows.component.html',
 })
 export class SkelChatRowsComponent {
-  public readonly n = input(8);
-  public readonly badge = input(false, { transform: (v: any) => v === '' || !!v });
-  public readonly rows = computed(() => range(this.n()));
+  public readonly $n = input(8, { alias: 'n' });
+  public readonly $badge = input(false, { alias: 'badge', transform: (v: any) => v === '' || !!v });
+  public readonly $rows = computed(() => range(this.$n()));
   public readonly skW = skW;
 }

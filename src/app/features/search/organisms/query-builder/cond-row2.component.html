@@ -1,8 +1,8 @@
-@let n = node();
-<div [class]="'crow tone-' + tone()">
+@let n = $node();
+<div [class]="'crow tone-' + $tone()">
   <svg
     st-icon
-    [name]="f().icon"
+    [name]="$f().icon"
     [size]="14"
     class="crow-ic"
   ></svg>
@@ -16,11 +16,11 @@
     }
   </select>
   <select
-    [class]="'crow-op tone-' + tone()"
+    [class]="'crow-op tone-' + $tone()"
     [ngModel]="n.op"
     (ngModelChange)="patch.emit({ op: $event })"
   >
-    @for (o of ops(); track o) {
+    @for (o of $ops(); track o) {
       <option [value]="o">{{ OPS[o] }}</option>
     }
   </select>
@@ -29,14 +29,14 @@
       @case ('content') {
         <st-word-chips
           [value]="n.words"
-          [tone]="tone()"
+          [tone]="$tone()"
           (change)="setWords($event)"
           [placeholder]="n.op === 'phrase' ? 'ביטוי מדויק + Enter' : 'מילה + Enter · # לכמוסה'"
         />
       }
       @case ('sender') {
         <st-value-picker
-          [options]="senderOpts()"
+          [options]="$senderOpts()"
           [value]="n.values"
           (change)="patch.emit({ values: $event })"
           placeholder="בחר אנשי קשר…"
@@ -44,7 +44,7 @@
       }
       @case ('chat') {
         <st-value-picker
-          [options]="chatOpts()"
+          [options]="$chatOpts()"
           [value]="n.values"
           (change)="patch.emit({ values: $event })"
           placeholder="בחר צ׳אטים…"
@@ -96,7 +96,7 @@
   <button
     class="crow-x"
     (click)="remove.emit()"
-    [disabled]="!canRemove()"
+    [disabled]="!$canRemove()"
     title="הסר תנאי"
   >
     <svg

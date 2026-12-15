@@ -1,10 +1,10 @@
 <div
   class="pv-text scroll"
-  [class.log]="log()"
-  [attr.dir]="log() ? 'ltr' : dir()"
+  [class.log]="$log()"
+  [attr.dir]="$log() ? 'ltr' : $dir()"
   (click)="$event.stopPropagation()"
 >
-  @for (l of lines(); track $index; let i = $index) {
+  @for (l of $lines(); track $index; let i = $index) {
     <div
       class="ln"
       [class.err]="l.includes('ERROR')"

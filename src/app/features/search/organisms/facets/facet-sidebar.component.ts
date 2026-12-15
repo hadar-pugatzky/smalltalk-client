@@ -20,11 +20,11 @@ import { SK_MS } from '@core/consts/skeleton-clock.consts';
 export class FacetSidebarComponent {
   public readonly store = inject(AppStore);
   public readonly apply = output<void>();
-  public readonly terms = computed<string[]>(() => this.store.st().cxRan?.terms || []);
-  public readonly results = computed<any[]>(() => this.store.st().cxRan?.results || []);
-  public readonly ctx = computed(() => {
-    const s = this.store.st();
-    return facetCtx(this.results(), s.cxFilters || emptyFilters(), s.cxModes || emptyModes(), this.terms());
+  public readonly $terms = computed<string[]>(() => this.store.$st().cxRan?.terms || []);
+  public readonly $results = computed<any[]>(() => this.store.$st().cxRan?.results || []);
+  public readonly $ctx = computed(() => {
+    const s = this.store.$st();
+    return facetCtx(this.$results(), s.cxFilters || emptyFilters(), s.cxModes || emptyModes(), this.$terms());
   });
   public loading = () => skelFollow('cx', SK_MS.cx);
 }

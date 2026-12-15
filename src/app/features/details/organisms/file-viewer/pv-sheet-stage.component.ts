@@ -11,26 +11,26 @@ import { fileKindColor } from '@core/domain/file-kinds.util';
   templateUrl: './pv-sheet-stage.component.html',
 })
 export class PvSheetStageComponent {
-  public readonly att = input.required<any>();
+  public readonly $att = input.required<any>({ alias: 'att' });
   public readonly letters = 'ABCDEFGHIJ';
-  public readonly lang = computed(() => pvLang(this.att().name));
-  public readonly csv = computed(() => this.att().kind === 'csv');
-  public readonly tabs = computed(() => (this.csv() ? [this.att().name] : pvT(this.lang()).sheets));
-  public readonly color = computed(() => fileKindColor(this.att().kind));
-  public readonly dir = computed(() => pvDir(this.lang()));
-  public readonly tab = signal(0);
-  public readonly sel = signal<[number, number]>([1, 1]);
-  public readonly data = computed(() => {
-    const att = this.att(),
-      T = pvT(this.lang()),
-      csv = this.csv(),
-      r = pvRand(pvHash(att.name + this.tab()));
+  public readonly $lang = computed(() => pvLang(this.$att().name));
+  public readonly $csv = computed(() => this.$att().kind === 'csv');
+  public readonly $tabs = computed(() => (this.$csv() ? [this.$att().name] : pvT(this.$lang()).sheets));
+  public readonly $color = computed(() => fileKindColor(this.$att().kind));
+  public readonly $dir = computed(() => pvDir(this.$lang()));
+  public readonly $tab = signal(0);
+  public readonly $sel = signal<[number, number]>([1, 1]);
+  public readonly $data = computed(() => {
+    const att = this.$att(),
+      T = pvT(this.$lang()),
+      isCsv = this.$csv(),
+      r = pvRand(pvHash(att.name + this.$tab()));
     let cols = T.cols;
-    if (csv && /bench/i.test(att.name)) cols = ['engine', 'dataset', 'p50_ms', 'p99_ms', 'qps', 'recall@10'];
-    else if (csv) cols = ['id', 'age', 'sex', 'lactate', 'wbc', 'outcome'];
+    if (isCsv && /bench/i.test(att.name)) cols = ['engine', 'dataset', 'p50_ms', 'p99_ms', 'qps', 'recall@10'];
+    else if (isCsv) cols = ['id', 'age', 'sex', 'lactate', 'wbc', 'outcome'];
     const rows: any[][] = [cols];
     for (let i = 0; i < 28; i++) {
-      if (csv && /bench/i.test(att.name))
+      if (isCsv && /bench/i.test(att.name))
         rows.push([
           pvPick(r, ['qdrant', 'milvus', 'pgvector']),
           pvPick(r, ['sift-1m', 'glove-100', 'deep-10m']),
@@ -39,7 +39,7 @@ export class PvSheetStageComponent {
           Math.round(800 + r() * 4000),
           (0.9 + r() * 0.09).toFixed(3),
         ]);
-      else if (csv)
+      else if (isCsv)
         rows.push([
           `P${String(1001 + i)}`,
           18 + Math.floor(r() * 70),
@@ -62,9 +62,9 @@ export class PvSheetStageComponent {
     }
     return rows;
   });
-  public readonly val = computed(() => {
-    const d = this.data(),
-      s = this.sel();
+  public readonly $val = computed(() => {
+    const d = this.$data(),
+      s = this.$sel();
     return String((d[s[0]] ? d[s[0]][s[1]] : '') ?? '');
   });
   public isNum = (v: any) => typeof v === 'number' || /^[\d.,]+$/.test(v);

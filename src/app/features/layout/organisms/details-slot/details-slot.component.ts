@@ -9,28 +9,28 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal, u
   templateUrl: './details-slot.component.html',
 })
 export class DetailsSlotComponent implements OnDestroy {
-  public readonly open = input(false);
-  public readonly wide = input(false);
-  public readonly mounted = signal(false);
-  public readonly on = signal(false);
+  public readonly $open = input(false, { alias: 'open' });
+  public readonly $wide = input(false, { alias: 'wide' });
+  public readonly $mounted = signal(false);
+  public readonly $on = signal(false);
   private _t: any = 0;
   private _r1 = 0;
   private _r2 = 0;
   constructor() {
     effect(() => {
-      const open = this.open();
+      const isOpen = this.$open();
       untracked(() => {
         clearTimeout(this._t);
         cancelAnimationFrame(this._r1);
         cancelAnimationFrame(this._r2);
-        if (open) {
-          this.mounted.set(true);
+        if (isOpen) {
+          this.$mounted.set(true);
           this._r1 = requestAnimationFrame(() => {
-            this._r2 = requestAnimationFrame(() => this.on.set(true));
+            this._r2 = requestAnimationFrame(() => this.$on.set(true));
           });
         } else {
-          this.on.set(false);
-          this._t = setTimeout(() => this.mounted.set(false), 540);
+          this.$on.set(false);
+          this._t = setTimeout(() => this.$mounted.set(false), 540);
         }
       });
     });

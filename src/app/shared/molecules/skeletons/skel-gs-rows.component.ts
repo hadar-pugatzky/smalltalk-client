@@ -11,7 +11,7 @@ import { range, skW } from '@core/ui-state/skeleton-clock.util';
   templateUrl: './skel-gs-rows.component.html',
 })
 export class SkelGsRowsComponent {
-  public readonly n = input(6);
-  public readonly rows = computed(() => range(this.n()));
+  public readonly $n = input(6, { alias: 'n' });
+  public readonly $rows = computed(() => range(this.$n()));
   public readonly skW = skW;
 }

@@ -1,39 +1,39 @@
 <div
   class="qp-sort"
-  (stOutside)="o.set(false)"
-  (keydown.escape)="o.set(false)"
+  (stOutside)="$o.set(false)"
+  (keydown.escape)="$o.set(false)"
 >
   <button
     class="qp-sel"
-    [class.on]="o()"
-    (click)="o.set(!o())"
+    [class.on]="$o()"
+    (click)="$o.set(!$o())"
   >
     <svg
       st-icon
       name="sort"
       [size]="13"
     ></svg
-    ><span>{{ cur()[1] }}</span>
+    ><span>{{ $cur()[1] }}</span>
   </button>
-  @if (o()) {
+  @if ($o()) {
     <div
       class="qp-sm"
       role="menu"
     >
       <div class="qp-sm-h">מיון</div>
-      @for (x of opts(); track x[0]) {
+      @for (x of $opts(); track x[0]) {
         <button
           role="menuitemradio"
-          [attr.aria-checked]="v() === x[0]"
+          [attr.aria-checked]="$v() === x[0]"
           class="qp-sm-i"
-          [class.on]="v() === x[0]"
-          (click)="set.emit(x[0]); o.set(false)"
+          [class.on]="$v() === x[0]"
+          (click)="set.emit(x[0]); $o.set(false)"
         >
           <span class="qp-sm-t"
             ><b>{{ x[1] }}</b
             ><small>{{ x[2] }}</small></span
           >
-          @if (v() === x[0]) {
+          @if ($v() === x[0]) {
             <svg
               st-icon
               name="check"

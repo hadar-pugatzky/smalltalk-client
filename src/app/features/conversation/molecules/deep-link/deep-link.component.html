@@ -10,7 +10,7 @@
     class="dl-url"
     dir="ltr"
   >
-    @for (p of segs(); track $index; let i = $index; let last = $last) {
+    @for (p of $segs(); track $index; let i = $index; let last = $last) {
       @if (last) {
         <b>/{{ p }}</b>
       } @else if (i === 0) {
@@ -19,10 +19,10 @@
         /{{ p }}
       }
     }
-    @if (parts().length) {
+    @if ($parts().length) {
       <span class="dl-q"
         >?
-        @for (p of parts(); track $index; let i = $index) {
+        @for (p of $parts(); track $index; let i = $index) {
           @if (i > 0) {
             &amp;
           }

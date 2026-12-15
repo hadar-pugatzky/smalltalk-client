@@ -1,5 +1,5 @@
 <div class="sv-expr">
-  @for (t of toks(); track $index) {
+  @for (t of $toks(); track $index) {
     <span [class]="t.cls">{{ t.t }}</span>
   }
 </div>

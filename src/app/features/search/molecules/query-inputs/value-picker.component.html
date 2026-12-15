@@ -1,15 +1,15 @@
 <div
   class="vpick"
-  (stOutside)="open.set(false)"
+  (stOutside)="$open.set(false)"
 >
   <div
     class="vpick-field"
-    (click)="open.set(!open())"
+    (click)="$open.set(!$open())"
   >
-    @if (!sel().length) {
-      <span class="vph">{{ placeholder() }}</span>
+    @if (!$sel().length) {
+      <span class="vph">{{ $placeholder() }}</span>
     }
-    @for (o of sel(); track o.id) {
+    @for (o of $sel(); track o.id) {
       <span class="wchip">
         @if (o.color) {
           <i
@@ -33,24 +33,24 @@
       class="vpick-chev"
     ></svg>
   </div>
-  @if (open()) {
+  @if ($open()) {
     <div class="vpick-menu scroll">
       <input
         #s
         class="vpick-srch"
-        [ngModel]="q()"
-        (ngModelChange)="q.set($event)"
+        [ngModel]="$q()"
+        (ngModelChange)="$q.set($event)"
         placeholder="סינון…"
         [attr.autofocus]="true"
       />
-      @for (o of list(); track o.id) {
+      @for (o of $list(); track o.id) {
         <div
           class="vpick-item"
-          [class.on]="value().includes(o.id)"
+          [class.on]="$value().includes(o.id)"
           (click)="toggle(o.id)"
         >
           <span class="vchk">
-            @if (value().includes(o.id)) {
+            @if ($value().includes(o.id)) {
               <svg
                 st-icon
                 name="check"
@@ -70,7 +70,7 @@
           }
         </div>
       }
-      @if (!list().length) {
+      @if (!$list().length) {
         <div class="vpick-empty">אין תוצאות</div>
       }
     </div>

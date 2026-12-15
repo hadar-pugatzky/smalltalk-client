@@ -12,10 +12,10 @@ import { ssSpan } from '@core/domain/smart-summary.util';
   templateUrl: './ss-bar.component.html',
 })
 export class SmartSumBarComponent {
-  public readonly days = input(1);
-  public readonly nOpen = input(0);
-  public readonly total = input(0);
+  public readonly $days = input(1, { alias: 'days' });
+  public readonly $nOpen = input(0, { alias: 'nOpen' });
+  public readonly $total = input(0, { alias: 'total' });
   public readonly toggleAll = output<boolean>();
-  public readonly all = computed(() => this.total() > 0 && this.nOpen() >= this.total());
-  public readonly span = computed(() => ssSpan(this.days()));
+  public readonly $all = computed(() => this.$total() > 0 && this.$nOpen() >= this.$total());
+  public readonly $span = computed(() => ssSpan(this.$days()));
 }

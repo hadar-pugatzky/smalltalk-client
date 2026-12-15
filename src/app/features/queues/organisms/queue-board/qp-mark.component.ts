@@ -9,11 +9,11 @@ import { Component, ChangeDetectionStrategy, input, computed } from '@angular/co
   templateUrl: './qp-mark.component.html',
 })
 export class QpMarkComponent {
-  public readonly text = input('');
-  public readonly w = input('');
-  public readonly parts = computed(() => {
-    const t = this.text() || '',
-      w = this.w() || '';
+  public readonly $text = input('', { alias: 'text' });
+  public readonly $w = input('', { alias: 'w' });
+  public readonly $parts = computed(() => {
+    const t = this.$text() || '',
+      w = this.$w() || '';
     if (!t || !w) return null;
     const i = t.toLowerCase().indexOf(w.toLowerCase());
     if (i < 0) return null;

@@ -1,10 +1,10 @@
-@let c = chat();
+@let c = $chat();
 <div
   class="pane-details"
-  [class.wide]="wide()"
+  [class.wide]="$wide()"
 >
   <div class="det-head">
-    @if (wide()) {
+    @if ($wide()) {
       <button
         class="icon-btn"
         style="width: 34px; height: 34px"
@@ -18,7 +18,7 @@
         ></svg>
       </button>
     }
-    <span class="t">{{ wide() ? 'גלריה' : 'פרטי צ׳אט' }}</span>
+    <span class="t">{{ $wide() ? 'גלריה' : 'פרטי צ׳אט' }}</span>
     <div style="flex: 1"></div>
     <button
       class="icon-btn"
@@ -34,7 +34,7 @@
   </div>
 
   <div class="det-scroll scroll">
-    @if (!wide()) {
+    @if (!$wide()) {
       <div class="det-hero">
         <div
           st-avatar
@@ -44,7 +44,7 @@
           [size]="104"
           [fontSize]="42"
         ></div>
-        @if (peer(); as pe) {
+        @if ($peer(); as pe) {
           <div class="name">
             <st-pname
               [id]="pe"
@@ -73,7 +73,7 @@
       </div>
     }
 
-    @if (!wide() && peer() && N.inGroup) {
+    @if (!$wide() && $peer() && N.inGroup) {
       <div class="det-block nk-fld">
         <span class="l">כינוי</span>
         @if (rec(); as r) {
@@ -95,43 +95,43 @@
     }
 
     <div class="det-block">
-      @if (!wide()) {
+      @if (!$wide()) {
         <h4>מדיה, קבצים וקישורים <a (click)="store.dispatch({ type: 'SET', detailsWide: true })">הצג הכל ›</a></h4>
       }
       <div class="gal-tabs">
         <button
-          [class.on]="tab() === 'all'"
-          (click)="tab.set('all')"
+          [class.on]="$tab() === 'all'"
+          (click)="$tab.set('all')"
         >
-          הכל · {{ mediaAll().length + filesAll().length }}
+          הכל · {{ $mediaAll().length + $filesAll().length }}
         </button>
         <button
-          [class.on]="tab() === 'gallery'"
-          (click)="tab.set('gallery')"
+          [class.on]="$tab() === 'gallery'"
+          (click)="$tab.set('gallery')"
         >
-          גלריה · {{ mediaAll().length }}
+          גלריה · {{ $mediaAll().length }}
         </button>
         <button
-          [class.on]="tab() === 'files'"
-          (click)="tab.set('files')"
+          [class.on]="$tab() === 'files'"
+          (click)="$tab.set('files')"
         >
-          קבצים · {{ filesAll().length }}
+          קבצים · {{ $filesAll().length }}
         </button>
       </div>
       <div class="gal-stf">
         @for (x of STF; track x[0]) {
           <button
-            [class.on]="stf() === x[0]"
-            (click)="stf.set(x[0])"
+            [class.on]="$stf() === x[0]"
+            (click)="$stf.set(x[0])"
           >
             {{ x[1] }} <b>{{ cnt(x[0]) }}</b>
           </button>
         }
       </div>
 
-      @if (tab() !== 'files') {
+      @if ($tab() !== 'files') {
         <div class="gal-grid">
-          @for (g of mediaShown(); track g.id) {
+          @for (g of $mediaShown(); track g.id) {
             <st-gallery-cell
               [item]="g"
               (pick)="g.state === 'present' && openFile(g)"
@@ -139,18 +139,18 @@
               (ctx)="fileContext.emit({ e: $event, g: g })"
             />
           }
-          @if (!media().length) {
+          @if (!$media().length) {
             <div
               class="muted"
               style="grid-column: 1/-1; padding: 16px; text-align: center"
             >
-              {{ emptyMsg() }}
+              {{ $emptyMsg() }}
             </div>
           }
         </div>
       } @else {
         <div class="gal-files">
-          @for (g of files(); track g.id) {
+          @for (g of $files(); track g.id) {
             <div
               [class]="'gal-file st-' + g.state"
               (contextmenu)="g.kind !== 'location' && fileContext.emit({ e: $event, g: g })"
@@ -193,22 +193,22 @@
               }
             </div>
           }
-          @if (!files().length) {
+          @if (!$files().length) {
             <div
               class="muted"
               style="padding: 16px; text-align: center"
             >
-              {{ emptyMsg() }}
+              {{ $emptyMsg() }}
             </div>
           }
         </div>
       }
     </div>
 
-    @if (!wide()) {
+    @if (!$wide()) {
       <div class="det-block">
-        <h4>{{ c.type === 'group' ? 'משתתפים · ' + allParts().length : 'אנשי קשר' }}</h4>
-        @for (p of allParts(); track p.id) {
+        <h4>{{ c.type === 'group' ? 'משתתפים · ' + $allParts().length : 'אנשי קשר' }}</h4>
+        @for (p of $allParts(); track p.id) {
           <div class="part-row">
             <div
               st-avatar

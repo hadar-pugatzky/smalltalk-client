@@ -13,8 +13,8 @@ import { AppStore } from '@core/state/app.store';
 })
 export class SsNavPillComponent {
   public readonly store = inject(AppStore);
-  public readonly nav = input.required<any>();
-  public readonly it = computed(() => this.nav().items[this.nav().i]);
-  public readonly inS = computed(() => this.nav().items.filter((x: any) => x.s === this.it().s));
-  public readonly k = computed(() => this.inS().findIndex((x: any) => x.id === this.it().id));
+  public readonly $nav = input.required<any>({ alias: 'nav' });
+  public readonly $it = computed(() => this.$nav().items[this.$nav().i]);
+  public readonly $inS = computed(() => this.$nav().items.filter((x: any) => x.s === this.$it().s));
+  public readonly $k = computed(() => this.$inS().findIndex((x: any) => x.id === this.$it().id));
 }

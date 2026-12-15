@@ -1,9 +1,9 @@
-@if (cap(); as c) {
+@if ($cap(); as c) {
   <span
     #ref
-    [class]="'capchip capchip-tag' + (size() ? ' capchip-' + size() : '') + (open() ? ' open' : '')"
+    [class]="'capchip capchip-tag' + ($size() ? ' capchip-' + $size() : '') + ($open() ? ' open' : '')"
     title="כמוסה — לחץ להצגת המילים"
-    (click)="$event.stopPropagation(); open.set(!open())"
+    (click)="$event.stopPropagation(); $open.set(!$open())"
   >
     <span class="capchip-hash"
       ><svg
@@ -14,7 +14,7 @@
     ></span>
     <bdi class="capchip-nm">{{ c.name }}</bdi>
     <span class="capchip-n">{{ c.words.length }}</span>
-    @if (removable()) {
+    @if ($removable()) {
       <button
         class="capchip-x"
         title="הסר כמוסה"
@@ -28,13 +28,13 @@
       </button>
     }
   </span>
-  @if (open()) {
+  @if ($open()) {
     <st-cap-words
       [cap]="c"
       [anchor]="ref"
-      (closed)="open.set(false)"
+      (closed)="$open.set(false)"
     />
   }
 } @else {
-  <span class="capchip capchip-missing">#{{ id() }}</span>
+  <span class="capchip capchip-missing">#{{ $id() }}</span>
 }

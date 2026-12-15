@@ -15,9 +15,9 @@ import { newCond, newGroup } from '@core/domain/query.engine';
   templateUrl: './bracket-group.component.html',
 })
 export class BracketGroupComponent {
-  public readonly node = input.required<QGroup>();
-  public readonly depth = input(0);
-  public readonly scopeChats = input<any[]>([]);
+  public readonly $node = input.required<QGroup>({ alias: 'node' });
+  public readonly $depth = input(0, { alias: 'depth' });
+  public readonly $scopeChats = input<any[]>([], { alias: 'scopeChats' });
   public readonly op = output<TreeOp>();
   public mkCond = () => newCond();
   public mkGroup = (o: 'AND' | 'OR') => newGroup(o);

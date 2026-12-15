@@ -1,27 +1,27 @@
 <div
   class="qp-cb scroll"
-  [class.qp-cb-in]="fade()"
+  [class.qp-cb-in]="$fade()"
   (scroll)="onScroll($event)"
 >
-  @if (loading()) {
-    <ng-container *ngTemplateOutlet="sk; context: { n: dense() ? 8 : 4 }" />
-  } @else if (G().length) {
+  @if ($loading()) {
+    <ng-container *ngTemplateOutlet="sk; context: { n: $dense() ? 8 : 4 }" />
+  } @else if ($G().length) {
     <div class="qp-vl">
-      @for (g of inf.shown(); track kOf(g)) {
-        <div [attr.data-vk]="kOf(g)"><ng-container *ngTemplateOutlet="card(); context: { $implicit: g }" /></div>
+      @for (g of inf.$shown(); track kOf(g)) {
+        <div [attr.data-vk]="kOf(g)"><ng-container *ngTemplateOutlet="$card(); context: { $implicit: g }" /></div>
       }
     </div>
-    @if (inf.busy()) {
+    @if (inf.$busy()) {
       <ng-container *ngTemplateOutlet="sk; context: { n: 2 }" /><st-skel-note text="טוען עוד…" />
     }
   } @else {
     <div class="qp-empty">
       <svg
         st-icon
-        [name]="empty() ? 'queue' : 'check'"
+        [name]="$empty() ? 'queue' : 'check'"
         [size]="22"
       ></svg
-      ><span>{{ empty() || 'אין פריטים ממתינים' }}</span>
+      ><span>{{ $empty() || 'אין פריטים ממתינים' }}</span>
     </div>
   }
 </div>
@@ -31,7 +31,7 @@
 >
   <div class="qp-vl">
     @for (i of rng(n); track i) {
-      @if (dense()) {
+      @if ($dense()) {
         <div class="qp-dc sk-qd">
           <div class="sk-l">
             <span

@@ -10,7 +10,7 @@ export function docPage(att: any, idx: number, total: number, lang: string): Doc
   const T = pvT(lang),
     r = pvRand(pvHash(att.name + idx)),
     L = T.L;
-  const invoice = PV_INVOICE.test(att.name);
+  const isInvoice = PV_INVOICE.test(att.name);
   const org = T.org[pvHash(att.name) % T.org.length];
   const blocks: DocBlock[] = [];
   const table = (rows: number) => {
@@ -29,7 +29,7 @@ export function docPage(att: any, idx: number, total: number, lang: string): Doc
       ref: `${L.ref} ${1000 + (pvHash(att.name) % 9000)} · ${L.date} 12.09.2024`,
     });
     blocks.push({ t: 'title', text: pvTitle(att.name) });
-    if (invoice) {
+    if (isInvoice) {
       blocks.push({ t: 'small', text: `${L.to}: ${pvPick(r, T.people)}`, mb: 14 });
       table(6 + Math.floor(r() * 4));
       blocks.push({ t: 'p', text: pvPick(r, T.para) });

@@ -13,20 +13,20 @@ import { PDV_TITLES } from '@features/search/consts/facets.consts';
   styleUrl: './pane-divider.component.scss',
 })
 export class PaneDividerComponent {
-  public readonly side = input('res');
-  public readonly open = input(false);
-  public readonly always = input(false);
-  public readonly minW = input(42);
-  public readonly maxW = input(560);
+  public readonly $side = input('res', { alias: 'side' });
+  public readonly $open = input(false, { alias: 'open' });
+  public readonly $always = input(false, { alias: 'always' });
+  public readonly $minW = input(42, { alias: 'minW' });
+  public readonly $maxW = input(560, { alias: 'maxW' });
   public readonly closed = output<void>();
   public readonly opened = output<void>();
   public readonly resized = output<number>();
   public readonly titles = PDV_TITLES;
-  public readonly on = computed(() => this.open() || this.always());
+  public readonly $on = computed(() => this.$open() || this.$always());
   private _d: any = null;
   private _host = inject(ElementRef);
   public toggle(): void {
-    if (this.open()) this.closed.emit();
+    if (this.$open()) this.closed.emit();
     else this.opened.emit();
   }
   private _setW(el: HTMLElement, w: number) {
@@ -72,14 +72,14 @@ export class PaneDividerComponent {
       d.moved = true;
       document.body.classList.add('pdv-dragging');
     }
-    const w = Math.max(this.minW(), Math.min(this.maxW(), d.w0 - dx));
+    const w = Math.max(this.$minW(), Math.min(this.$maxW(), d.w0 - dx));
     d.w = w;
     this._setW(d.tgt, w);
     if (d.zone) this._setW(d.zone, d.z0 - (d.w0 - w));
-    const cut = this.minW() + 110,
-      arm = this.open() ? w < cut : w >= cut;
-    d.btn.classList.toggle('arm', arm);
-    d.arm = arm;
+    const cut = this.$minW() + 110,
+      isArm = this.$open() ? w < cut : w >= cut;
+    d.btn.classList.toggle('arm', isArm);
+    d.arm = isArm;
   }
   public up(): void {
     const d = this._d;
@@ -90,15 +90,15 @@ export class PaneDividerComponent {
       this.toggle();
       return;
     }
-    const open = this.open(),
-      keep = open ? !d.arm : d.arm;
+    const isOpen = this.$open(),
+      keep = isOpen ? !d.arm : d.arm;
     if (!keep) document.body.classList.remove('pdv-dragging');
     d.tgt.style.cssText = d.sv[0];
     if (d.zone) d.zone.style.cssText = d.sv[1];
     if (keep) {
       this.resized.emit(Math.round(d.w));
-      if (!open) this.toggle();
+      if (!isOpen) this.toggle();
       requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('pdv-dragging')));
-    } else if (open) this.toggle();
+    } else if (isOpen) this.toggle();
   }
 }

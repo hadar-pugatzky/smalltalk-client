@@ -13,9 +13,9 @@ import { rqTip } from './attachment.util';
   templateUrl: './req-center.component.html',
 })
 export class ReqCenterComponent {
-  public readonly state = input('');
-  public readonly what = input('');
+  public readonly $state = input('', { alias: 'state' });
+  public readonly $what = input('', { alias: 'what' });
   public readonly request = output<void>();
   public readonly REQ = ST_REQ_ICON;
-  public readonly tip = computed(() => rqTip(this.state(), this.what()));
+  public readonly $tip = computed(() => rqTip(this.$state(), this.$what()));
 }

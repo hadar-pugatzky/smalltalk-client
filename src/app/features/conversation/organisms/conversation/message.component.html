@@ -1,16 +1,16 @@
-@let msg = m();
+@let msg = $m();
 <div
   [class]="'msg-row ' + msg.dir"
   [attr.data-msgid]="msg.id"
 >
   <div
-    [class]="bubbleCls()"
+    [class]="$bubbleCls()"
     (contextmenu)="ctx.emit($event)"
   >
-    @if (showSender()) {
+    @if ($showSender()) {
       <div
         class="sender"
-        [style.color]="sender()?.color"
+        [style.color]="$sender()?.color"
       >
         <st-pname [id]="msg.sender" />
       </div>
@@ -32,7 +32,7 @@
         (click)="jump.emit(msg.reply.msgId)"
       >
         <div class="qn">
-          @if (msg.reply.sender === chat().owner) {
+          @if (msg.reply.sender === $chat().owner) {
             את/ה
           } @else {
             <st-pname
@@ -69,7 +69,7 @@
     @if (msg.sticker) {
       <div class="stk">{{ msg.sticker }}</div>
     }
-    @if (stkHit()) {
+    @if ($stkHit()) {
       <div class="trans fc">
         <div class="tlabel">
           <svg
@@ -85,20 +85,20 @@
         >
           <st-hl-or
             [text]="msg.stkText"
-            [search]="search()"
-            [current]="curMatch()"
-            [base]="fcBase() + fcN()"
-            [terms]="cxTerms()"
+            [search]="$search()"
+            [current]="$curMatch()"
+            [base]="$fcBase() + $fcN()"
+            [terms]="$cxTerms()"
           />
         </div>
       </div>
     }
     <st-msg-extras
       [msg]="msg"
-      [tr]="trDone()"
+      [tr]="$trDone()"
       (request)="request.emit($event)"
     />
-    @if (trDone() && hasPhrase()) {
+    @if ($trDone() && $hasPhrase()) {
       <span class="tfrom"
         ><svg
           st-icon
@@ -116,7 +116,7 @@
         (ctx)="ctx.emit($event)"
       />
     }
-    @if (fcHit()) {
+    @if ($fcHit()) {
       <div class="trans fc">
         <div class="tlabel">
           <svg
@@ -126,10 +126,10 @@
           ></svg>
           {{ msg.fc.label }}<span class="tmatch">ההתאמה בתוך הקובץ</span>
         </div>
-        @for (p of fcPages(); track p.key) {
+        @for (p of $fcPages(); track p.key) {
           <div
             class="ttext fc-pg"
-            [class.fc-ex]="!!search()"
+            [class.fc-ex]="!!$search()"
             dir="auto"
           >
             @if (msg.fc.unit) {
@@ -137,28 +137,28 @@
             }
             <st-hl-or
               [text]="p.text"
-              [search]="search()"
-              [current]="curMatch()"
+              [search]="$search()"
+              [current]="$curMatch()"
               [base]="p.base"
-              [terms]="cxTerms()"
+              [terms]="$cxTerms()"
             />
           </div>
         }
       </div>
     }
-    @if (nameTr() && trState() === 'loading') {
+    @if ($nameTr() && $trState() === 'loading') {
       <div class="att-ntr tsk-txt">
-        <span>{{ nameTr() }}</span>
+        <span>{{ $nameTr() }}</span>
       </div>
     }
-    @if (nameTr() && trState() === 'done') {
+    @if ($nameTr() && $trState() === 'done') {
       <div class="att-ntr">
         <svg
           st-icon
           name="translate"
           [size]="12"
         ></svg
-        ><bdi>{{ nameTr() }}</bdi>
+        ><bdi>{{ $nameTr() }}</bdi>
       </div>
     }
     @if (msg.vt) {
@@ -170,11 +170,11 @@
             [size]="13"
           ></svg>
           תמלול הקלטה
-          @if (vtHit()) {
+          @if ($vtHit()) {
             <span class="tmatch">ההתאמה בתמלול</span>
           }
         </div>
-        @if (vtLoad()) {
+        @if ($vtLoad()) {
           <div
             class="ttext tsk-txt"
             dir="auto"
@@ -185,31 +185,31 @@
           <div
             #vt
             class="ttext"
-            [class.vt-clamp]="!vtOpen() && !vtMainHit()"
-            [attr.dir]="vtShowTr() ? 'rtl' : 'auto'"
+            [class.vt-clamp]="!$vtOpen() && !$vtMainHit()"
+            [attr.dir]="$vtShowTr() ? 'rtl' : 'auto'"
           >
-            @if (vtShowTr()) {
-              {{ vtMain() }}
+            @if ($vtShowTr()) {
+              {{ $vtMain() }}
             } @else {
               <st-hl-or
-                [text]="vtMain()"
-                [search]="search()"
-                [current]="curMatch()"
-                [base]="vtBase()"
-                [terms]="cxTerms()"
+                [text]="$vtMain()"
+                [search]="$search()"
+                [current]="$curMatch()"
+                [base]="$vtBase()"
+                [terms]="$cxTerms()"
               />
             }
           </div>
         }
-        @if (!vtLoad() && vtLong() && !vtMainHit()) {
+        @if (!$vtLoad() && $vtLong() && !$vtMainHit()) {
           <a
             href="#"
             class="vt-more"
-            (click)="$event.preventDefault(); vtOpen.set(!vtOpen())"
-            >{{ vtOpen() ? 'הצג פחות' : 'קרא עוד' }}</a
+            (click)="$event.preventDefault(); $vtOpen.set(!$vtOpen())"
+            >{{ $vtOpen() ? 'הצג פחות' : 'קרא עוד' }}</a
           >
         }
-        @if (vtShowTr()) {
+        @if ($vtShowTr()) {
           <span class="tfrom vt-from"
             ><svg
               st-icon
@@ -221,30 +221,30 @@
         }
       </div>
     }
-    @if (hasText() && !trLoading() && !trShown()) {
-      <div [class]="'txt ' + txtDir()">
+    @if ($hasText() && !$trLoading() && !$trShown()) {
+      <div [class]="'txt ' + $txtDir()">
         <st-hl-or
           [text]="msg.text"
-          [search]="search()"
-          [current]="curMatch()"
-          [base]="matchBase()"
-          [terms]="cxTerms()"
+          [search]="$search()"
+          [current]="$curMatch()"
+          [base]="$matchBase()"
+          [terms]="$cxTerms()"
         />
       </div>
     }
-    @if (trLoading()) {
+    @if ($trLoading()) {
       <div
-        [class]="'txt tsk-txt ' + txtDir()"
+        [class]="'txt tsk-txt ' + $txtDir()"
         aria-label="מתרגם"
         aria-busy="true"
       >
         <span>{{ msg.text }}</span>
       </div>
     }
-    @if (trShown()) {
+    @if ($trShown()) {
       <div class="txt rtl">{{ msg.tr || msg.text }}</div>
     }
-    @if (trShown()) {
+    @if ($trShown()) {
       <span class="tfrom"
         ><svg
           st-icon
@@ -260,7 +260,7 @@
       }
       <span class="time">{{ TZ(msg.t) }}</span>
       <st-read-ticks
-        [chatId]="chat().id"
+        [chatId]="$chat().id"
         [msgId]="msg.id"
         [time]="msg.t"
       />

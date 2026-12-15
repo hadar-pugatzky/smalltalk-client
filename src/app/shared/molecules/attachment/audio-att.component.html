@@ -1,8 +1,8 @@
 <div
-  [class]="'file-att audio-att' + (music() ? ' music' : '') + (present() ? '' : ' off rq-' + att().state)"
+  [class]="'file-att audio-att' + ($music() ? ' music' : '') + ($present() ? '' : ' off rq-' + $att().state)"
   (contextmenu)="ctx.emit($event)"
 >
-  @if (music()) {
+  @if ($music()) {
     <div class="mcover">
       <svg
         st-icon
@@ -11,28 +11,28 @@
       ></svg>
     </div>
   }
-  @if (att().state === 'unavailable') {
+  @if ($att().state === 'unavailable') {
     <span class="rq-tip">לא ניתן לבקש את קובץ זה</span>
   } @else {
     <button
       class="pbtn"
-      [class.rq-ic]="!present()"
-      [attr.data-tip]="present() ? null : tip()"
-      (click)="present() ? toggle() : request.emit()"
+      [class.rq-ic]="!$present()"
+      [attr.data-tip]="$present() ? null : $tip()"
+      (click)="$present() ? toggle() : request.emit()"
     >
       <svg
         st-icon
-        [name]="!present() ? REQ : on() ? 'pause' : 'play'"
+        [name]="!$present() ? REQ : $on() ? 'pause' : 'play'"
         [size]="18"
       ></svg>
     </button>
   }
   <div class="acol">
-    @if (!att().voice) {
+    @if (!$att().voice) {
       <div class="aname">
-        <bdi>{{ music() ? att().name.replace(ext, '') : att().name }}</bdi>
-        @if (music() && att().artist) {
-          <span> · {{ att().artist }}</span>
+        <bdi>{{ $music() ? $att().name.replace(ext, '') : $att().name }}</bdi>
+        @if ($music() && $att().artist) {
+          <span> · {{ $att().artist }}</span>
         }
       </div>
     }
@@ -42,30 +42,30 @@
       (pointerdown)="seek($event)"
     >
       <div class="wv">
-        @for (h of bars(); track $index) {
+        @for (h of $bars(); track $index) {
           <i [style.height]="min100(h) + '%'"></i>
         }
       </div>
       <div
         class="wv on"
-        [style.clip-path]="'inset(0 ' + (100 - min100((t() / total()) * 100)) + '% 0 0)'"
+        [style.clip-path]="'inset(0 ' + (100 - min100(($t() / $total()) * 100)) + '% 0 0)'"
       >
-        @for (h of bars(); track $index) {
+        @for (h of $bars(); track $index) {
           <i [style.height]="min100(h) + '%'"></i>
         }
       </div>
     </div>
     <div class="arow">
-      <span class="adur">{{ t() > 0 ? fmt(t()) : att().dur || '0:14' }}</span>
-      @if (present()) {
+      <span class="adur">{{ $t() > 0 ? fmt($t()) : $att().dur || '0:14' }}</span>
+      @if ($present()) {
         <button
           class="arate"
           (click)="cycleRate()"
         >
-          {{ rate() }}×
+          {{ $rate() }}×
         </button>
       }
-      @if (present()) {
+      @if ($present()) {
         <button
           class="aopen"
           title="פתח בתצוגה מקדימה"

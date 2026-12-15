@@ -45,31 +45,31 @@ import { CX_SORTS } from '@core/consts/facets.consts';
 export class CxResultListComponent implements AfterViewChecked, OnDestroy {
   public readonly store = inject(AppStore);
   public readonly S = new CxStaged(inject(CX_API));
-  private _sent = viewChild<ElementRef<HTMLElement>>('sent');
+  private _$sent = viewChild<ElementRef<HTMLElement>>('sent');
   private _io: IntersectionObserver | null = null;
   private _observed: HTMLElement | null = null;
   public readonly sorts = CX_SORTS;
   public readonly TZ = TZ;
   public readonly skW = skW;
-  public readonly s = computed<any>(() => this.store.st());
-  public readonly v = this.S.s;
-  public readonly terms = computed(() => this.s().cxRan?.terms || []);
-  public readonly nAct = computed(() => filtersActive(this.s().cxFilters));
-  public readonly loading = computed(() => this.v().phase === 's1');
+  public readonly $s = computed<any>(() => this.store.$st());
+  public readonly $v = this.S.$s;
+  public readonly $terms = computed(() => this.$s().cxRan?.terms || []);
+  public readonly $nAct = computed(() => filtersActive(this.$s().cxFilters));
+  public readonly $loading = computed(() => this.$v().phase === 's1');
   constructor() {
     effect(() => {
-      const s = this.s();
+      const s = this.$s();
       this.S.bind(s.cxRan, s.cxFilters, s.cxModes, s.cxSort);
     });
   }
   public ngAfterViewChecked(): void {
-    const el = this._sent()?.nativeElement || null,
-      can = this.v().phase === 'ready' && !this.v().more && this.v().next != null;
-    if (el === this._observed && !!this._io === can) return;
+    const el = this._$sent()?.nativeElement || null,
+      isCan = this.$v().phase === 'ready' && !this.$v().more && this.$v().next != null;
+    if (el === this._observed && !!this._io === isCan) return;
     this._io?.disconnect();
     this._io = null;
     this._observed = el;
-    if (!el || !can) return;
+    if (!el || !isCan) return;
     this._io = new IntersectionObserver(
       (es) => {
         if (es[0].isIntersecting) this.S.loadMore();

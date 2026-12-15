@@ -1,8 +1,8 @@
 <nav
   class="navdrawer"
-  [class.mini]="mini()"
-  [style.flex-basis.px]="mini() || !w() ? null : w()"
-  [style.width.px]="mini() || !w() ? null : w()"
+  [class.mini]="$mini()"
+  [style.flex-basis.px]="$mini() || !$w() ? null : $w()"
+  [style.width.px]="$mini() || !$w() ? null : $w()"
 >
   <div class="nd-brand">
     <div
@@ -22,11 +22,11 @@
     </div>
   </div>
   <div class="nd-items">
-    @for (it of items(); track it.page) {
+    @for (it of $items(); track it.page) {
       <button
-        [title]="mini() ? it.label : ''"
+        [title]="$mini() ? it.label : ''"
         class="nd-item"
-        [class.on]="it.match.includes(s().page)"
+        [class.on]="it.match.includes($s().page)"
         (click)="store.dispatch({ type: 'SET', page: it.page })"
       >
         <svg
@@ -35,7 +35,7 @@
           [size]="19"
         ></svg>
         <span class="nd-l">{{ it.label }}</span>
-        @if (it.load && !loaded()) {
+        @if (it.load && !$loaded()) {
           <span
             class="nd-n ld"
             aria-label="טוען"
@@ -51,7 +51,7 @@
       </button>
     }
   </div>
-  @if (s().savedSearches.length > 0) {
+  @if ($s().savedSearches.length > 0) {
     <div class="nd-sec">
       <div
         class="nd-sec-t"
@@ -65,7 +65,7 @@
         ></svg
         ><span>חיפושים שמורים</span>
       </div>
-      @for (x of s().savedSearches.slice(0, 4); track x.id) {
+      @for (x of $s().savedSearches.slice(0, 4); track x.id) {
         <button
           class="nd-sub"
           [title]="'הרץ את החיפוש “' + x.name + '”'"

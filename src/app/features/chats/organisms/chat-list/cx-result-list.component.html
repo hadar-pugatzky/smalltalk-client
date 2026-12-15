@@ -7,11 +7,11 @@
         [size]="16"
       ></svg>
       תוצאות חיפוש מורכב
-      @if (s().cx?.name) {
+      @if ($s().cx?.name) {
         <span
           class="cxr-name"
-          [title]="s().cx.name"
-          >· {{ s().cx.name }}</span
+          [title]="$s().cx.name"
+          >· {{ $s().cx.name }}</span
         >
       }
       <div class="cxr-acts">
@@ -54,9 +54,9 @@
       </div>
     </div>
     <div class="cxr-sum">
-      @if (loading()) {
+      @if ($loading()) {
         <span class="cxs-run"
-          ><span class="sk-spin"></span>{{ nAct() > 0 ? 'מסנן תוצאות…' : 'מחפש…'
+          ><span class="sk-spin"></span>{{ $nAct() > 0 ? 'מסנן תוצאות…' : 'מחפש…'
           }}<button
             class="cxs-cancel"
             (click)="S.cancel()"
@@ -69,17 +69,17 @@
             בטל חיפוש
           </button></span
         >
-      } @else if (v().total != null) {
+      } @else if ($v().total != null) {
         <span
-          ><b>{{ v().total }}</b> {{ v().total === 1 ? 'הודעה תואמת' : 'הודעות תואמות' }}
-          @if (v().chats === 1) {
+          ><b>{{ $v().total }}</b> {{ $v().total === 1 ? 'הודעה תואמת' : 'הודעות תואמות' }}
+          @if ($v().chats === 1) {
             בצ׳אט אחד
           } @else {
-            ב־<b>{{ v().chats }}</b> צ׳אטים
+            ב־<b>{{ $v().chats }}</b> צ׳אטים
           }
         </span>
-        @if (nAct() > 0) {
-          <span class="cxr-of">מתוך {{ v().before }} לפני סינון</span>
+        @if ($nAct() > 0) {
+          <span class="cxr-of">מתוך {{ $v().before }} לפני סינון</span>
         }
       }
     </div>
@@ -93,7 +93,7 @@
       <div class="fr-seg">
         @for (x of sorts; track x.id) {
           <button
-            [class.on]="(s().cxSort || 'hits') === x.id"
+            [class.on]="($s().cxSort || 'hits') === x.id"
             (click)="store.dispatch({ type: 'SET_CXSORT', sort: x.id })"
           >
             {{ x.label }}
@@ -103,13 +103,13 @@
     </div>
   </div>
   <div class="list-scroll scroll">
-    @if (loading()) {
+    @if ($loading()) {
       <st-skel-chat-rows
         [n]="8"
         badge
       />
     }
-    @if (v().phase === 'cancelled') {
+    @if ($v().phase === 'cancelled') {
       <div class="empty-list cxs-msg">
         החיפוש בוטל.<button
           class="cxr-b"
@@ -124,7 +124,7 @@
         </button>
       </div>
     }
-    @if (v().phase === 'error') {
+    @if ($v().phase === 'error') {
       <div class="empty-list cxs-msg">
         החיפוש נכשל.<button
           class="cxr-b"
@@ -139,16 +139,18 @@
         </button>
       </div>
     }
-    @if (v().phase === 'ready' && !v().items.length) {
+    @if ($v().phase === 'ready' && !$v().items.length) {
       <div class="empty-list">
         {{
-          nAct() > 0 ? 'אין תוצאות לסינון הזה — הסר או שנה סינון.' : 'אין הודעות תואמות — ערוך את השאילתה בחלון החיפוש.'
+          $nAct() > 0
+            ? 'אין תוצאות לסינון הזה — הסר או שנה סינון.'
+            : 'אין הודעות תואמות — ערוך את השאילתה בחלון החיפוש.'
         }}
       </div>
     }
-    @if (v().phase === 'ready') {
-      @for (it of v().items; track it.chatId) {
-        @let row = v().rows[it.chatId];
+    @if ($v().phase === 'ready') {
+      @for (it of $v().items; track it.chatId) {
+        @let row = $v().rows[it.chatId];
         @if (!row) {
           <div class="chat-row cxrow sk-row cxs-s2">
             <span
@@ -221,7 +223,7 @@
           @let c = row.chat!;
           <div
             class="chat-row cxrow"
-            [class.active]="s().activeChat === c.id"
+            [class.active]="$s().activeChat === c.id"
             (click)="store.dispatch({ type: 'OPEN_CX_CHAT', chatId: c.id, msgId: row.msgId })"
           >
             <div
@@ -280,7 +282,7 @@
                 <span class="preview cx-snip"
                   ><st-mhl
                     [text]="row.snippet"
-                    [terms]="terms()"
+                    [terms]="$terms()"
                 /></span>
                 @if (row.attach && row.src !== 'fc') {
                   <span class="cx-clip"
@@ -297,12 +299,12 @@
           </div>
         }
       }
-      @if (v().next != null) {
+      @if ($v().next != null) {
         <div
           #sent
           class="inf-sent"
         >
-          @if (v().more) {
+          @if ($v().more) {
             <st-skel-chat-rows
               [n]="2"
               badge

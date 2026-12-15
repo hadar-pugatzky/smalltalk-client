@@ -9,11 +9,11 @@ import { EVENODD, ICONS, STROKE } from '@shared/consts/icon.consts';
   host: {
     viewBox: '0 0 24 24',
     'aria-hidden': 'true',
-    '[attr.width]': 'size()',
-    '[attr.height]': 'size()',
-    '[attr.fill]': 'name() === "potion" ? null : (useStroke() ? "none" : "currentColor")',
-    '[attr.stroke]': 'name() === "potion" ? null : (useStroke() ? "currentColor" : "none")',
-    '[attr.stroke-width]': 'name() === "potion" ? null : (useStroke() ? 2 : 0)',
+    '[attr.width]': '$size()',
+    '[attr.height]': '$size()',
+    '[attr.fill]': '$name() === "potion" ? null : ($useStroke() ? "none" : "currentColor")',
+    '[attr.stroke]': '$name() === "potion" ? null : ($useStroke() ? "currentColor" : "none")',
+    '[attr.stroke-width]': '$name() === "potion" ? null : ($useStroke() ? 2 : 0)',
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
   },
@@ -21,10 +21,10 @@ import { EVENODD, ICONS, STROKE } from '@shared/consts/icon.consts';
   styleUrl: './icon.component.scss',
 })
 export class IconComponent {
-  public readonly name = input<string>('');
-  public readonly size = input<number>(22);
-  public readonly stroke = input<boolean>(false);
-  public readonly d = computed(() => ICONS[this.name()] || '');
-  public readonly useStroke = computed(() => this.stroke() || STROKE.includes(this.name()));
-  public readonly evenodd = computed(() => EVENODD.includes(this.name()));
+  public readonly $name = input<string>('', { alias: 'name' });
+  public readonly $size = input<number>(22, { alias: 'size' });
+  public readonly $stroke = input<boolean>(false, { alias: 'stroke' });
+  public readonly $d = computed(() => ICONS[this.$name()] || '');
+  public readonly $useStroke = computed(() => this.$stroke() || STROKE.includes(this.$name()));
+  public readonly $evenodd = computed(() => EVENODD.includes(this.$name()));
 }

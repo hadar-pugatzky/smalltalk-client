@@ -1,20 +1,20 @@
-@let g = item();
+@let g = $item();
 <div
   [class]="'gal-cell ' + g.state"
   (click)="pick.emit()"
   (contextmenu)="ctx.emit($event)"
 >
-  @if (!media()) {
+  @if (!$media()) {
     <div class="ph pdf">
       <span
         class="pdf-ic"
-        [style.background]="g.kind === 'location' ? '#e0453a' : color()"
+        [style.background]="g.kind === 'location' ? '#e0453a' : $color()"
         ><svg
           st-icon
-          [name]="g.kind === 'location' ? 'location' : icon()"
+          [name]="g.kind === 'location' ? 'location' : $icon()"
           [size]="20"
         ></svg></span
-      ><span class="pdf-lb">{{ lbl() }}</span>
+      ><span class="pdf-lb">{{ $lbl() }}</span>
     </div>
   } @else {
     <div class="ph">

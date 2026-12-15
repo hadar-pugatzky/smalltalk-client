@@ -4,7 +4,7 @@ import { Caps } from '@core/domain/capsules.util';
 
 /** async capsule-name search (cached) — prototype useCapSearch */
 export class CapSearch {
-  public readonly st = signal<{ q: string | null; items: Capsule[]; loading: boolean }>({
+  public readonly $st = signal<{ q: string | null; items: Capsule[]; loading: boolean }>({
     q: null,
     items: [],
     loading: false,
@@ -16,13 +16,13 @@ export class CapSearch {
       if (!enabled()) return;
       const hit = Caps.cached(query);
       if (hit) {
-        this.st.set({ q: query, items: hit, loading: false });
+        this.$st.set({ q: query, items: hit, loading: false });
         return;
       }
       const t = ++live;
-      this.st.update((s) => ({ ...s, loading: true }));
+      this.$st.update((s) => ({ ...s, loading: true }));
       Caps.search(query).then((items) => {
-        if (t === live) this.st.set({ q: query, items, loading: false });
+        if (t === live) this.$st.set({ q: query, items, loading: false });
       });
     });
   }

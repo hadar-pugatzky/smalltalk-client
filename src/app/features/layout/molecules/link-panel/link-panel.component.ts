@@ -15,7 +15,7 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
   styleUrl: './link-panel.component.scss',
 })
 export class LinkPanelComponent {
-  public readonly anchor = input.required<HTMLElement>();
+  public readonly $anchor = input.required<HTMLElement>({ alias: 'anchor' });
   public readonly closed = output<void>();
   private _store = inject(AppStore);
   public r!: DOMRect;
@@ -23,9 +23,9 @@ export class LinkPanelComponent {
   public url = location.href;
   public rows: string[][] = [];
   public ngOnInit(): void {
-    this.r = this.anchor().getBoundingClientRect();
+    this.r = this.$anchor().getBoundingClientRect();
     this.left = Math.max(8, Math.min(this.r.left, innerWidth - Math.min(380, innerWidth - 16) - 8));
-    const s = this._store.st(),
+    const s = this._store.$st(),
       rows: string[][] = [];
     if (s.cxRan)
       rows.push(['filter', 'חיפוש מורכב / כללי', s.gsearch || (s.cx && (s.cx as any).name) || 'שאילתה פעילה']);

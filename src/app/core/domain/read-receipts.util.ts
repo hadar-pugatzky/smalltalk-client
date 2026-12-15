@@ -42,8 +42,8 @@ const offsetFor = (msgId: string, aid: string) => 2 + (h32('o|' + msgId + '|' + 
 function forMsg(chatId: string, msgId: string): { id: string; off: number }[] {
   const out: { id: string; off: number }[] = [];
   ANALYSTS.forEach((a) => {
-    const on = a.me && msgId in overrides ? overrides[msgId] : didRead(chatId, msgId, a.id);
-    if (on) out.push({ id: a.id, off: offsetFor(msgId, a.id) });
+    const isOn = a.me && msgId in overrides ? overrides[msgId] : didRead(chatId, msgId, a.id);
+    if (isOn) out.push({ id: a.id, off: offsetFor(msgId, a.id) });
   });
   return out.sort((x, y) => x.off - y.off);
 }
@@ -69,10 +69,10 @@ const chatState = (chat: Chat): ReadState => {
   return !r.length ? 'none' : r.includes('me') ? 'me' : 'others';
 };
 function toggleMine(chatId: string, msgId: string): boolean {
-  const cur = msgId in overrides ? overrides[msgId] : didRead(chatId, msgId, 'me');
-  overrides[msgId] = !cur;
+  const isCur = msgId in overrides ? overrides[msgId] : didRead(chatId, msgId, 'me');
+  overrides[msgId] = !isCur;
   emit();
-  return !cur;
+  return !isCur;
 }
 /* auto-read on view: only if I haven't read it and haven't manually set its state */
 function markSeen(chatId: string, msgId: string): void {
@@ -91,10 +91,10 @@ function readTime(msgTime: string, off: number): { time: string; next: boolean }
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(msgTime || '').trim());
   if (!m) return { time: msgTime, next: false };
   const total = +m[1] * 60 + +m[2] + off;
-  const next = total >= 1440;
+  const isNext = total >= 1440;
   const t = total % 1440;
   const s = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-  return { time: TZ(s), next };
+  return { time: TZ(s), next: isNext };
 }
 
 export const Reads = {

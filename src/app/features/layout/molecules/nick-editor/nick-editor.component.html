@@ -2,8 +2,8 @@
   stPortal
   #box
   class="nk-ed"
-  [style.left.px]="pos().left"
-  [style.top.px]="pos().top"
+  [style.left.px]="$pos().left"
+  [style.top.px]="$pos().top"
   (contextmenu)="$event.stopPropagation()"
 >
   <div class="nk-ed-t">
@@ -14,25 +14,25 @@
   </div>
   <div
     class="nk-inp"
-    [class.err]="over()"
+    [class.err]="$over()"
   >
     <input
       #inp
-      [ngModel]="v()"
-      (ngModelChange)="v.set($event)"
+      [ngModel]="$v()"
+      (ngModelChange)="$v.set($event)"
       dir="auto"
       placeholder="הקלד כינוי…"
       maxlength="64"
       (keydown.enter)="$event.preventDefault(); save()"
     />
-    <span class="c">{{ t().length }}/{{ max }}</span>
+    <span class="c">{{ $t().length }}/{{ max }}</span>
   </div>
-  @if (over()) {
+  @if ($over()) {
     <div class="nk-help err">
       <span>עד {{ max }} תווים</span>
     </div>
   }
-  @if (other()) {
+  @if ($other()) {
     <div class="nk-warn">
       הכינוי הנוכחי
       <b
@@ -42,16 +42,16 @@
       ניתן ע״י {{ member(rec!.setBy) }} {{ when(rec!.setAt) }}. אם תשמור, הוא יוחלף אצל כל חברי הקבוצה.
     </div>
   }
-  @if (dupId()) {
+  @if ($dupId()) {
     <div class="nk-warn">
-      ״<bdi>{{ t() }}</bdi
+      ״<bdi>{{ $t() }}</bdi
       >״ הוא כבר הכינוי של
       <b
-        ><bdi>{{ origOf(dupId()!) }}</bdi></b
+        ><bdi>{{ origOf($dupId()!) }}</bdi></b
       >. עדיין אפשר לשמור.
     </div>
   }
-  @if (!other() && !dupId() && !over()) {
+  @if (!$other() && !$dupId() && !$over()) {
     <div class="nk-help">
       <span class="nk-avs">
         @for (m of mem; track m.id) {
@@ -82,10 +82,10 @@
     </button>
     <button
       class="nk-b"
-      [disabled]="over() || (!t() && !rec)"
+      [disabled]="$over() || (!$t() && !rec)"
       (click)="save()"
     >
-      {{ dupId() ? 'שמור בכל זאת' : 'שמור' }}
+      {{ $dupId() ? 'שמור בכל זאת' : 'שמור' }}
     </button>
   </div>
 </div>

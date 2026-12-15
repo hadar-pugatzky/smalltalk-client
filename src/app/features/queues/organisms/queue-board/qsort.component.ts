@@ -12,14 +12,14 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
   templateUrl: './qsort.component.html',
 })
 export class QSortComponent {
-  public readonly v = input('new');
-  public readonly grouped = input(true);
+  public readonly $v = input('new', { alias: 'v' });
+  public readonly $grouped = input(true, { alias: 'grouped' });
   public readonly set = output<string>();
-  public readonly o = signal(false);
-  public readonly opts = computed(() => [
+  public readonly $o = signal(false);
+  public readonly $opts = computed(() => [
     ['new', 'נכנס אחרון', 'החדש ביותר למעלה'],
     ['old', 'נכנס ראשון', 'הוותיק ביותר למעלה'],
-    ['sender', this.grouped() ? 'לפי צ׳אט' : 'לפי שולח', 'סדר א׳–ב׳'],
+    ['sender', this.$grouped() ? 'לפי צ׳אט' : 'לפי שולח', 'סדר א׳–ב׳'],
   ]);
-  public readonly cur = computed(() => this.opts().find((x) => x[0] === this.v()) || this.opts()[0]);
+  public readonly $cur = computed(() => this.$opts().find((x) => x[0] === this.$v()) || this.$opts()[0]);
 }

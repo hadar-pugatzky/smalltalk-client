@@ -1,19 +1,19 @@
-@let s = store.st();
-@let pw = store.pw();
-@let cxOn = store.cxOn();
-@let usrOpen = store.usrOpen();
-@let chatOpen = store.chatOpen();
-@let resOpen = store.resOpen();
-@let filOpen = store.filOpen();
-@let L = lay();
+@let s = store.$st();
+@let pw = store.$pw();
+@let cxOn = store.$cxOn();
+@let usrOpen = store.$usrOpen();
+@let chatOpen = store.$chatOpen();
+@let resOpen = store.$resOpen();
+@let filOpen = store.$filOpen();
+@let L = $lay();
 <div class="app app-row">
   <st-nav-drawer
-    [mini]="store.navMini()"
+    [mini]="store.$navMini()"
     [w]="pw.nav"
   />
   <st-pane-divider
     side="nav"
-    [open]="!store.navMini()"
+    [open]="!store.$navMini()"
     [always]="true"
     [minW]="62"
     [maxW]="360"
@@ -22,11 +22,11 @@
     (opened)="store.setNavMini(false)"
   />
   <div class="app-col">
-    @if (!onProfile()) {
+    @if (!$onProfile()) {
       <st-top-bar />
     }
     <div class="app-shell">
-      @if (onProfile()) {
+      @if ($onProfile()) {
         <div class="main"><st-profile-page /></div>
       } @else if (s.page === 'queues') {
         <div class="main"><st-queues-page /></div>
@@ -57,7 +57,7 @@
                   label="משתמשים"
                   [hidden]="usrOpen"
                   [n]="0"
-                  (pick)="store.usrOpen.set(true)"
+                  (pick)="store.$usrOpen.set(true)"
                 />
                 <div
                   class="fr-pane"
@@ -71,7 +71,7 @@
                 <st-pane-divider
                   side="usr"
                   [open]="true"
-                  (closed)="store.usrOpen.set(false)"
+                  (closed)="store.$usrOpen.set(false)"
                   (resized)="store.setPw('usr', $event)"
                 />
               }
@@ -90,7 +90,7 @@
                   label="תוצאות"
                   [hidden]="resOpen"
                   [n]="s.cxRan?.results.length || 0"
-                  (pick)="store.resOpen.set(true)"
+                  (pick)="store.$resOpen.set(true)"
                 />
               } @else {
                 <st-pane-rail
@@ -98,8 +98,8 @@
                   icon="msgmatch"
                   label="צ׳אטים"
                   [hidden]="chatOpen"
-                  [n]="store.visibleChats().length"
-                  (pick)="store.chatOpen.set(true)"
+                  [n]="store.$visibleChats().length"
+                  (pick)="store.$chatOpen.set(true)"
                 />
               }
               <div
@@ -107,7 +107,7 @@
                 [class.fr-off]="!(cxOn ? resOpen : chatOpen)"
                 [style.min-width.px]="cxOn ? paneMin(resOpen, 'res', L.resW) : paneMin(chatOpen, 'chat', L.chatW)"
               >
-                @for (k of [store.reload()]; track k) {
+                @for (k of [store.$reload()]; track k) {
                   <st-chat-list />
                 }
               </div>
@@ -116,7 +116,7 @@
               <st-pane-divider
                 side="chat"
                 [open]="true"
-                (closed)="store.chatOpen.set(false)"
+                (closed)="store.$chatOpen.set(false)"
                 (resized)="store.setPw('chat', $event)"
               />
             }
@@ -125,7 +125,7 @@
                 <st-pane-divider
                   side="res"
                   [open]="true"
-                  (closed)="store.resOpen.set(false)"
+                  (closed)="store.$resOpen.set(false)"
                   (resized)="store.setPw('res', $event)"
                 />
               }
@@ -154,13 +154,13 @@
                 <st-pane-divider
                   side="fil"
                   [open]="true"
-                  (closed)="store.revertDraft(); store.filOpen.set(false)"
+                  (closed)="store.revertDraft(); store.$filOpen.set(false)"
                   (resized)="store.setPw('fil', $event)"
                 />
               }
             }
           </div>
-          @if (store.activeChat(); as ac) {
+          @if (store.$activeChat(); as ac) {
             <st-conversation
               [chat]="ac"
               (msgContext)="openMsgMenu($event.e, $event.m)"
@@ -206,7 +206,7 @@
   @if (s.viewer) {
     <st-file-viewer />
   }
-  @if (ctx.menu(); as m) {
+  @if (ctx.$menu(); as m) {
     <st-context-menu
       [x]="m.x"
       [y]="m.y"
@@ -215,12 +215,12 @@
       (closed)="ctx.close()"
     />
   }
-  @if (nkEdit(); as ne) {
+  @if ($nkEdit(); as ne) {
     @for (k of [ne.id + ne.t]; track k) {
       <st-nick-editor
         [id]="ne.id"
         [rect]="ne.rect"
-        (closed)="nkEdit.set(null)"
+        (closed)="$nkEdit.set(null)"
       />
     }
   }

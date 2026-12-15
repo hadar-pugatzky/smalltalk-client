@@ -4,7 +4,7 @@
 >
   <div
     class="pvv-screen"
-    [style.aspect-ratio]="ar()"
+    [style.aspect-ratio]="$ar()"
     (click)="pb.toggle()"
   >
     <div class="pvv-frame">
@@ -13,10 +13,10 @@
         name="video"
         [size]="46"
       ></svg
-      ><span>{{ item().name }}</span
-      ><span class="fr">frame {{ fmt(pb.t()) }} · {{ floor(pb.t() * 30) }}</span>
+      ><span>{{ $item().name }}</span
+      ><span class="fr">frame {{ fmt(pb.$t()) }} · {{ floor(pb.$t() * 30) }}</span>
     </div>
-    @if (!pb.on()) {
+    @if (!pb.$on()) {
       <div class="pvv-big">
         <svg
           st-icon
@@ -32,23 +32,23 @@
       <button (click)="pb.toggle()">
         <svg
           st-icon
-          [name]="pb.on() ? 'pause' : 'play'"
+          [name]="pb.$on() ? 'pause' : 'play'"
           [size]="20"
         ></svg>
       </button>
-      <span class="tm">{{ fmt(pb.t()) }} / {{ fmt(pb.total) }}</span>
+      <span class="tm">{{ fmt(pb.$t()) }} / {{ fmt(pb.total) }}</span>
       <div
         class="pvv-track"
         #bar
         (pointerdown)="seek($event)"
       >
-        <i [style.width]="(pb.t() / pb.total) * 100 + '%'"></i>
+        <i [style.width]="(pb.$t() / pb.total) * 100 + '%'"></i>
       </div>
       <button
         class="rate"
         (click)="pb.cycle()"
       >
-        {{ pb.rate() }}×
+        {{ pb.$rate() }}×
       </button>
       <button>
         <svg

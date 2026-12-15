@@ -1,8 +1,8 @@
-@for (c of ctx().cats; track c.id) {
+@for (c of $ctx().cats; track c.id) {
   <st-facet-cat
     [cat]="c"
-    [ctx]="ctx()"
-    [terms]="terms()"
+    [ctx]="$ctx()"
+    [terms]="$terms()"
   />
 }
-<st-period-cat [ctx]="ctx()" />
+<st-period-cat [ctx]="$ctx()" />

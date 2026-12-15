@@ -15,36 +15,36 @@ import { pvRand, pvHash, pvTitle, pvPick } from '@core/domain/file-content.util'
 })
 export class PvZipStageComponent {
   private _store = inject(AppStore);
-  public readonly att = input.required<any>();
+  public readonly $att = input.required<any>({ alias: 'att' });
   public readonly zipColor = fileKindColor('zip');
-  public readonly n = computed(() => this.att().files || 10);
-  public readonly rows = computed(() => {
-    const att = this.att(),
+  public readonly $n = computed(() => this.$att().files || 10);
+  public readonly $rows = computed(() => {
+    const att = this.$att(),
       r = pvRand(pvHash(att.name)),
       base = pvTitle(att.name).replace(/\s+/g, '_');
-    const photo = /select|raw|port|photo|screen|скрин|отзыв/i.test(att.name),
-      code = /script|monitor|hotfix|analysis/i.test(att.name);
-    const exts = photo
+    const isPhoto = /select|raw|port|photo|screen|скрин|отзыв/i.test(att.name),
+      isCode = /script|monitor|hotfix|analysis/i.test(att.name);
+    const exts = isPhoto
       ? /raw/i.test(att.name)
         ? ['CR3', 'CR3', 'XMP']
         : ['jpg', 'png']
-      : code
+      : isCode
         ? ['py', 'yml', 'sh', 'json', 'md']
         : ['pdf', 'pdf', 'docx', 'xlsx', 'jpg'];
-    return Array.from({ length: Math.min(this.n(), 120) }, (_, i) => {
+    return Array.from({ length: Math.min(this.$n(), 120) }, (_, i) => {
       const e = pvPick(r, exts);
-      const nm = code
+      const nm = isCode
         ? pvPick(r, ['main', 'config', 'deploy', 'alerts', 'utils', 'README', 'requirements', 'cleanup']) +
           '_' +
           (i + 1) +
           '.' +
           e
         : `${base}_${String(i + 1).padStart(3, '0')}.${e}`;
-      const kb = photo ? 2000 + r() * 30000 : code ? 1 + r() * 40 : 40 + r() * 900;
-      return { nm, e, kb, folder: i % 7 === 0 && !code ? 'extra/' : '' };
+      const kb = isPhoto ? 2000 + r() * 30000 : isCode ? 1 + r() * 40 : 40 + r() * 900;
+      return { nm, e, kb, folder: i % 7 === 0 && !isCode ? 'extra/' : '' };
     });
   });
-  public readonly tot = computed(() => this.rows().reduce((a, x) => a + x.kb, 0));
+  public readonly $tot = computed(() => this.$rows().reduce((a, x) => a + x.kb, 0));
   public fmtKb = (kb: number) => (kb > 1000 ? (kb / 1000).toFixed(1) + ' MB' : Math.max(1, Math.round(kb)) + ' KB');
   private _kindOf = (e: string) =>
     (

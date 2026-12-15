@@ -2,32 +2,34 @@
   class="pv-image"
   (click)="$event.stopPropagation()"
   (wheel)="onWheel($event)"
-  (mousedown)="drag = [$event.clientX - pan()[0], $event.clientY - pan()[1]]"
+  (mousedown)="drag = [$event.clientX - $pan()[0], $event.clientY - $pan()[1]]"
   (mousemove)="move($event)"
   (mouseup)="drag = null"
   (mouseleave)="drag = null"
-  [style.cursor]="z() > 1 ? 'grab' : 'zoom-in'"
-  (dblclick)="z.set(z() > 1 ? 1 : 2)"
+  [style.cursor]="$z() > 1 ? 'grab' : 'zoom-in'"
+  (dblclick)="$z.set($z() > 1 ? 1 : 2)"
 >
   <div
     class="pvi-img"
-    [style.aspect-ratio]="ar()"
-    [style.transform]="'translate(' + pan()[0] + 'px,' + pan()[1] + 'px) scale(' + z() + ') rotate(' + rot() + 'deg)'"
+    [style.aspect-ratio]="$ar()"
+    [style.transform]="
+      'translate(' + $pan()[0] + 'px,' + $pan()[1] + 'px) scale(' + $z() + ') rotate(' + $rot() + 'deg)'
+    "
   >
     <svg
       st-icon
       name="image"
       [size]="52"
     ></svg
-    ><span>{{ item().name }}</span>
-    @if (item().kind === 'gif') {
+    ><span>{{ $item().name }}</span>
+    @if ($item().kind === 'gif') {
       <span class="gif-badge big">GIF</span>
     }
   </div>
   <div class="pvi-tools">
     <button
       class="pvt"
-      (click)="z.set(max(0.4, +(z() - 0.25).toFixed(2)))"
+      (click)="$z.set(max(0.4, +($z() - 0.25).toFixed(2)))"
     >
       <svg
         st-icon
@@ -35,10 +37,10 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-num">{{ round(z() * 100) }}%</span>
+    <span class="pvt-num">{{ round($z() * 100) }}%</span>
     <button
       class="pvt"
-      (click)="z.set(min(5, +(z() + 0.25).toFixed(2)))"
+      (click)="$z.set(min(5, +($z() + 0.25).toFixed(2)))"
     >
       <svg
         st-icon
@@ -49,7 +51,7 @@
     <button
       class="pvt"
       title="סובב"
-      (click)="rot.set(rot() + 90)"
+      (click)="$rot.set($rot() + 90)"
     >
       <svg
         st-icon

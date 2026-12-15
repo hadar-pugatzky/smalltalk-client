@@ -97,7 +97,7 @@ export function pvDocPagesText(att) {
     T = pvT(lang),
     L = T.L,
     total = pvPages(att),
-    inv = PV_INVOICE.test(att.name);
+    isInv = PV_INVOICE.test(att.name);
   const org = T.org[pvHash(att.name) % T.org.length],
     out = [];
   for (let idx = 0; idx < total; idx++) {
@@ -112,7 +112,7 @@ export function pvDocPagesText(att) {
       }).join(' · ');
     if (idx === 0) {
       x.push(org, L.ref + ' ' + (1000 + (pvHash(att.name) % 9000)) + ' · ' + L.date + ' 12.09.2024', pvTitle(att.name));
-      if (inv) {
+      if (isInv) {
         x.push(L.to + ': ' + pvPick(r, T.people));
         x.push(table(6 + Math.floor(r() * 4)));
         x.push(pvPick(r, T.para));

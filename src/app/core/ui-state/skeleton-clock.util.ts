@@ -50,7 +50,7 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
  *  Call in an injection context. */
 export function searchSkel(term: () => string, ms = SK_MS.q): Signal<boolean> {
   const on = signal(false);
-  let first = true,
+  let isFirst = true,
     h: any = 0,
     last: string | null = null;
   effect(() => {
@@ -58,8 +58,8 @@ export function searchSkel(term: () => string, ms = SK_MS.q): Signal<boolean> {
     if (t === last) return;
     last = t;
     clearTimeout(h);
-    if (first) {
-      first = false;
+    if (isFirst) {
+      isFirst = false;
       if (!t) return;
     }
     if (!t) {

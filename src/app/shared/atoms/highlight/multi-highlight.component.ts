@@ -10,7 +10,7 @@ import { multiHighlight } from '@core/domain/query.engine';
   styleUrl: './multi-highlight.component.scss',
 })
 export class MultiHighlightComponent {
-  public readonly text = input<string>('');
-  public readonly terms = input<string[]>([]);
-  public readonly segs = computed(() => multiHighlight(this.text() || '', this.terms() || []));
+  public readonly $text = input<string>('', { alias: 'text' });
+  public readonly $terms = input<string[]>([], { alias: 'terms' });
+  public readonly $segs = computed(() => multiHighlight(this.$text() || '', this.$terms() || []));
 }

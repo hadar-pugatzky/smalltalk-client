@@ -12,9 +12,9 @@ import { MultiHighlightComponent } from './multi-highlight.component';
   templateUrl: './highlight-or.component.html',
 })
 export class HlOrComponent {
-  public readonly text = input('');
-  public readonly search = input('');
-  public readonly current = input(-1);
-  public readonly base = input(0);
-  public readonly terms = input<string[]>([]);
+  public readonly $text = input('', { alias: 'text' });
+  public readonly $search = input('', { alias: 'search' });
+  public readonly $current = input(-1, { alias: 'current' });
+  public readonly $base = input(0, { alias: 'base' });
+  public readonly $terms = input<string[]>([], { alias: 'terms' });
 }

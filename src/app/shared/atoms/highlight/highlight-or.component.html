@@ -1,15 +1,15 @@
-@if (search()) {
+@if ($search()) {
   <st-hl
-    [text]="text()"
-    [query]="search()"
-    [current]="current()"
-    [base]="base()"
+    [text]="$text()"
+    [query]="$search()"
+    [current]="$current()"
+    [base]="$base()"
   />
-} @else if (terms()?.length) {
+} @else if ($terms()?.length) {
   <st-mhl
-    [text]="text()"
-    [terms]="terms()"
+    [text]="$text()"
+    [terms]="$terms()"
   />
 } @else {
-  {{ text() }}
+  {{ $text() }}
 }

@@ -14,15 +14,15 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 })
 export class NavDrawerComponent implements OnDestroy {
   public readonly store = inject(AppStore);
-  public readonly mini = input(false);
-  public readonly w = input<number>(0);
-  public readonly loaded = signal(false);
-  private _t = setTimeout(() => this.loaded.set(true), 900 + Math.random() * 900);
-  public readonly s = computed(() => this.store.st());
-  public readonly items = computed(() => [
+  public readonly $mini = input(false, { alias: 'mini' });
+  public readonly $w = input<number>(0, { alias: 'w' });
+  public readonly $loaded = signal(false);
+  private _t = setTimeout(() => this.$loaded.set(true), 900 + Math.random() * 900);
+  public readonly $s = computed(() => this.store.$st());
+  public readonly $items = computed(() => [
     { page: 'chats', match: ['chats'], icon: 'home', label: 'עמוד ראשי', n: 0, load: false },
     { page: 'profile', match: ['profile', 'alerts'], icon: 'user', label: 'הפרופיל שלי', n: 0, load: false },
-    { page: 'queues', match: ['queues'], icon: 'queue', label: 'תורים', n: STQ.total(this.s()), load: true },
+    { page: 'queues', match: ['queues'], icon: 'queue', label: 'תורים', n: STQ.total(this.$s()), load: true },
   ]);
   public ngOnDestroy(): void {
     clearTimeout(this._t);

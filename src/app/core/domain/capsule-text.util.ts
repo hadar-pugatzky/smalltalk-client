@@ -54,16 +54,16 @@ export function capGuardEdit(prev: string, next: string): { v: string; caret?: n
   let a = p,
     b = prev.length - sf;
   const ins = next.slice(p, next.length - sf);
-  let hit = false;
+  let isHit = false;
   for (const r of rs) {
     if (a === b ? a > r.s && a < r.e : a < r.e && b > r.s && (a > r.s || b < r.e)) {
       if (a === b) return { v: prev, caret: r.e };
-      hit = true;
+      isHit = true;
       a = Math.min(a, r.s);
       b = Math.max(b, r.e);
     }
   }
-  if (!hit) return { v: next };
+  if (!isHit) return { v: next };
   return { v: prev.slice(0, a) + ins + prev.slice(b), caret: a + ins.length };
 }
 

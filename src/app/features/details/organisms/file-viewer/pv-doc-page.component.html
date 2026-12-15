@@ -1,8 +1,8 @@
-@let pg = page();
+@let pg = $page();
 <div
   class="pvd-page"
-  [class.word]="word()"
-  [attr.dir]="dir()"
+  [class.word]="$word()"
+  [attr.dir]="$dir()"
 >
   @for (b of pg.blocks; track $index) {
     @switch (b.t) {

@@ -13,6 +13,6 @@ import { FacetCtx } from '@core/types/facets.types';
   templateUrl: './facet-stack.component.html',
 })
 export class FacetStackComponent {
-  public readonly ctx = input.required<FacetCtx>();
-  public readonly terms = input<string[]>([]);
+  public readonly $ctx = input.required<FacetCtx>({ alias: 'ctx' });
+  public readonly $terms = input<string[]>([], { alias: 'terms' });
 }

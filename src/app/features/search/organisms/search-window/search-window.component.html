@@ -1,10 +1,10 @@
-@let ed = editing();
+@let ed = $editing();
 <div
   class="cxw2 dd"
-  [style.left.px]="box().x"
-  [style.top.px]="box().y"
-  [style.width.px]="box().w"
-  [style.max-height]="'calc(100vh - ' + (box().y + 12) + 'px)'"
+  [style.left.px]="$box().x"
+  [style.top.px]="$box().y"
+  [style.width.px]="$box().w"
+  [style.max-height]="'calc(100vh - ' + ($box().y + 12) + 'px)'"
 >
   <div class="cxw2-head">
     <div class="cxw-t">
@@ -27,7 +27,7 @@
           class="cxw-edit-x"
           title="בטל בחירה — הפסק לערוך את החיפוש השמור"
           (pointerdown)="$event.stopPropagation()"
-          (click)="name.set(''); store.dispatch({ type: 'DETACH_SEARCH' })"
+          (click)="$name.set(''); store.dispatch({ type: 'DETACH_SEARCH' })"
         >
           <svg
             st-icon
@@ -36,8 +36,8 @@
           ></svg></button
       ></span>
     }
-    @if (hits() !== null) {
-      <span class="cxw-hits">{{ hits() }} תוצאות</span>
+    @if ($hits() !== null) {
+      <span class="cxw-hits">{{ $hits() }} תוצאות</span>
     }
     <div style="flex: 1"></div>
     <button
@@ -67,15 +67,15 @@
   <div class="cxw2-flow scroll">
     <div class="cxw2-tree">
       <st-bracket-group
-        [node]="tree()"
+        [node]="$tree()"
         [depth]="0"
-        [scopeChats]="scopeChats()"
+        [scopeChats]="$scopeChats()"
         (op)="apply($event)"
       />
     </div>
   </div>
 
-  @if (savePanel(); as sp) {
+  @if ($savePanel(); as sp) {
     <div class="cxs">
       <div class="cxs-head">
         <svg
@@ -87,7 +87,7 @@
         <div style="flex: 1"></div>
         <button
           class="cxw-b"
-          (click)="savePanel.set(null)"
+          (click)="$savePanel.set(null)"
           title="סגור"
         >
           <svg
@@ -104,8 +104,8 @@
         >
           <input
             #ni
-            [ngModel]="name()"
-            (ngModelChange)="name.set($event)"
+            [ngModel]="$name()"
+            (ngModelChange)="$name.set($event)"
             name="nm"
             placeholder="שם לחיפוש הנוכחי…"
             autofocus
@@ -127,17 +127,17 @@
           <button
             [class]="(ed ? 'btn-ghost' : 'btn-run') + ' sm'"
             type="submit"
-            [disabled]="!name().trim()"
+            [disabled]="!$name().trim()"
           >
             {{ ed ? 'שמור כחדש' : 'שמור' }}
           </button>
         </form>
       } @else {
         <div class="cxs-list scroll">
-          @if (!store.st().savedSearches.length) {
+          @if (!store.$st().savedSearches.length) {
             <div class="cxs-empty">אין עדיין חיפושים שמורים</div>
           }
-          @for (s of savedInf.shown(); track s.id) {
+          @for (s of savedInf.$shown(); track s.id) {
             <div
               class="cxs-row"
               [class.on]="ed && ed.id === s.id"
@@ -211,8 +211,8 @@
     </button>
     <button
       class="btn-ghost"
-      [class.on]="savePanel() === 'save'"
-      (click)="savePanel.set(savePanel() === 'save' ? null : 'save')"
+      [class.on]="$savePanel() === 'save'"
+      (click)="$savePanel.set($savePanel() === 'save' ? null : 'save')"
       [title]="ed ? 'עדכן את החיפוש השמור' : 'שמור את החיפוש הנוכחי'"
     >
       <svg

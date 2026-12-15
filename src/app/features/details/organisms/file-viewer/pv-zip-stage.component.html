@@ -14,12 +14,12 @@
       ></svg>
     </div>
     <div>
-      <div class="pvz-name">{{ att().name }}</div>
-      <div class="pvz-sub">{{ n() }} קבצים · {{ att().size }} דחוס · {{ fmtKb(tot()) }} לא דחוס · ZIP (Deflate)</div>
+      <div class="pvz-name">{{ $att().name }}</div>
+      <div class="pvz-sub">{{ $n() }} קבצים · {{ $att().size }} דחוס · {{ fmtKb($tot()) }} לא דחוס · ZIP (Deflate)</div>
     </div>
     <button
       class="pvz-btn"
-      (click)="toast('מחלץ את ' + att().name)"
+      (click)="toast('מחלץ את ' + $att().name)"
     >
       <svg
         st-icon
@@ -31,7 +31,7 @@
   </div>
   <div class="pvz-list scroll">
     <div class="pvz-row hd"><span>שם</span><span>נתיב</span><span>גודל</span><span>שונה</span></div>
-    @for (x of rows(); track $index; let i = $index) {
+    @for (x of $rows(); track $index; let i = $index) {
       <div
         class="pvz-row"
         (click)="toast('מחלץ ופותח: ' + x.nm)"

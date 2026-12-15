@@ -54,8 +54,8 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public entryFull = STQ.entryFull;
   public byName = STQ.byName;
   public owner = STQ.owner;
-  private _boardEl = viewChild<ElementRef<HTMLElement>>('board');
-  public readonly c = signal<QCfg>({
+  private _$boardEl = viewChild<ElementRef<HTMLElement>>('board');
+  public readonly $c = signal<QCfg>({
     order: [],
     col: {},
     hideEmpty: false,
@@ -64,42 +64,44 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     sort: {},
     ...readLS<any>(QP_LS, {}),
   });
-  public readonly sortLoad = signal<Record<string, boolean>>({});
-  public readonly over = signal<string | null>(null);
-  public readonly dragging = signal<string | null>(null);
-  public readonly viewOpen = signal(false);
-  public readonly tick = signal(0);
+  public readonly $sortLoad = signal<Record<string, boolean>>({});
+  public readonly $over = signal<string | null>(null);
+  public readonly $dragging = signal<string | null>(null);
+  public readonly $viewOpen = signal(false);
+  public readonly $tick = signal(0);
   public tabSwap: string | null = null;
   private _drag: string | null = null;
   private _sortT: Record<string, any> = {};
   private _iv: any;
   private _wheelOff: (() => void) | null = null;
 
-  public readonly seenMap = computed(() => this.store.st().qSeen || {});
-  public readonly qs = computed(() => STQ.active(this.store.st() as any));
-  public readonly order = computed(() => {
-    const o = this.c().order,
-      qs = this.qs();
+  public readonly $seenMap = computed(() => this.store.$st().qSeen || {});
+  public readonly $qs = computed(() => STQ.active(this.store.$st() as any));
+  public readonly $order = computed(() => {
+    const o = this.$c().order,
+      qs = this.$qs();
     return [...o.filter((id) => qs.some((q) => q.id === id)), ...qs.map((q) => q.id).filter((id) => !o.includes(id))];
   });
-  public readonly cols = computed(() => {
-    const qs = this.qs(),
-      cfg = this.c();
-    return this.order()
+  public readonly $cols = computed(() => {
+    const qs = this.$qs(),
+      cfg = this.$c();
+    return this.$order()
       .map((id) => qs.find((q) => q.id === id)!)
       .filter((q) => !(cfg.hideEmpty && !this.pendOf(q.id).length));
   });
-  public readonly pnl = computed(() => {
-    const p = this.store.st().qPanel,
-      cfg = this.c();
-    return p && this.cols().some((q) => q.id === p.q && !cfg.col[q.id]) && D.chats.some((x) => x.id === p.c) ? p : null;
+  public readonly $pnl = computed(() => {
+    const p = this.store.$st().qPanel,
+      cfg = this.$c();
+    return p && this.$cols().some((q) => q.id === p.q && !cfg.col[q.id]) && D.chats.some((x) => x.id === p.c)
+      ? p
+      : null;
   });
   public qLoad = () => skelOwner('qboard', 'init', 1100);
 
   constructor() {
     effect(() => {
-      const f = this.store.st().qFocus,
-        p = this.pnl(),
+      const f = this.store.$st().qFocus,
+        p = this.$pnl(),
         t = (f && f.q) || (p && p.q);
       if (t)
         untracked(() =>
@@ -111,7 +113,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     });
   }
   public ngAfterViewInit(): void {
-    this._iv = setInterval(() => this.tick.update((n) => n + 1), 60000);
+    this._iv = setInterval(() => this.$tick.update((n) => n + 1), 60000);
     this._bindWheel();
   }
   public ngOnDestroy(): void {
@@ -121,7 +123,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
 
   public setCfg(p: Partial<QCfg> | ((c: QCfg) => Partial<QCfg>)): void {
-    this.c.update((c) => {
+    this.$c.update((c) => {
       const n = { ...c, ...(typeof p === 'function' ? p(c) : p) };
       writeLS(QP_LS, n);
       return n;
@@ -130,12 +132,12 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public setSort(qid: string, v: string): void {
     this.setCfg((c) => ({ sort: { ...c.sort, [qid]: v } }));
     clearTimeout(this._sortT[qid]);
-    this.sortLoad.update((m) => ({ ...m, [qid]: true }));
-    this._sortT[qid] = setTimeout(() => this.sortLoad.update((m) => ({ ...m, [qid]: false })), 700);
+    this.$sortLoad.update((m) => ({ ...m, [qid]: true }));
+    this._sortT[qid] = setTimeout(() => this.$sortLoad.update((m) => ({ ...m, [qid]: false })), 700);
   }
   public setCol(qid: string, v: boolean): void {
     this.setCfg((c) => ({ col: { ...c.col, [qid]: v } }));
-    if (v && this.pnl()?.q === qid) this.store.dispatch({ type: 'SET', qPanel: null });
+    if (v && this.$pnl()?.q === qid) this.store.dispatch({ type: 'SET', qPanel: null });
   }
   public setH(qid: string, v: boolean): void {
     this.tabSwap = qid;
@@ -143,17 +145,17 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
 
   public pendOf(qid: string): any[] {
-    return STQ.pend(this.store.st() as any, qid);
+    return STQ.pend(this.store.$st() as any, qid);
   }
   public histOf(q: any): QGroupRow[] {
-    const seen = this.seenMap();
+    const seen = this.$seenMap();
     return STQ.itemsOf(q)
       .filter((i: any) => seen[i.id])
       .sort((a: any, b: any) => (seen[b.id].at || '').localeCompare(seen[a.id].at || '') || b.key.localeCompare(a.key))
       .map((i: any) => ({ q: q.id, c: i.chatId, items: [i] }));
   }
   public groups(qid: string): QGroupRow[] {
-    const cfg = this.c(),
+    const cfg = this.$c(),
       items = this.pendOf(qid)
         .slice()
         .sort((a, b) => b.key.localeCompare(a.key));
@@ -191,7 +193,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     return { c, i, m, n: g.items.length, k: g.q + g.c + i.id };
   }
   public isSel(g: QGroupRow): boolean {
-    const p = this.pnl();
+    const p = this.$pnl();
     return !!p && p.q === g.q && p.c === g.c;
   }
   public open(g: QGroupRow): void {
@@ -202,7 +204,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
 
   private _center(qid: string): void {
-    const bd = this._boardEl()?.nativeElement,
+    const bd = this._$boardEl()?.nativeElement,
       col = bd && bd.querySelector('[data-qcol="' + qid + '"]');
     if (!bd || !col) return;
     const a = col.getBoundingClientRect(),
@@ -211,7 +213,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
   /** wheel gesture lock: the axis chosen when a wheel gesture starts holds until the wheel idles */
   private _bindWheel(): void {
-    const bd = this._boardEl()?.nativeElement;
+    const bd = this._$boardEl()?.nativeElement;
     if (!bd) return;
     let acc = 0,
       lock = 0,
@@ -225,18 +227,18 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       (dy < 0 ? cb.scrollTop > 0 : cb.scrollTop + cb.clientHeight < cb.scrollHeight - 1);
     const h = (e: WheelEvent) => {
       const now = Date.now(),
-        horiz = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
+        isHoriz = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
       const cb = (e.target as Element).closest?.('.qp-cb') || null;
       if (now - last > IDLE) {
-        mode = horiz ? 'nh' : canV(cb, e.deltaY) ? 'v' : 'h';
+        mode = isHoriz ? 'nh' : canV(cb, e.deltaY) ? 'v' : 'h';
         lockCb = cb;
       }
       last = now;
       if (mode === 'v') {
-        if (horiz || cb !== lockCb || !canV(cb, e.deltaY)) e.preventDefault();
+        if (isHoriz || cb !== lockCb || !canV(cb, e.deltaY)) e.preventDefault();
         return;
       }
-      if (horiz) return;
+      if (isHoriz) return;
       e.preventDefault();
       if (mode === 'nh' || bd.scrollWidth <= bd.clientWidth) return;
       const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? bd.clientWidth : 1);
@@ -273,7 +275,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
   public dragStart(e: DragEvent, id: string): void {
     this._drag = id;
-    this.dragging.set(id);
+    this.$dragging.set(id);
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = 'move';
       e.dataTransfer.setData('text/plain', id);
@@ -281,18 +283,18 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
   public dragEnd(): void {
     this._drag = null;
-    this.over.set(null);
-    this.dragging.set(null);
+    this.$over.set(null);
+    this.$dragging.set(null);
   }
   public bdOver(e: DragEvent): void {
     if (!this._drag) return;
     e.preventDefault();
-    const bd = this._boardEl()!.nativeElement,
+    const bd = this._$boardEl()!.nativeElement,
       cs = [...bd.querySelectorAll<HTMLElement>('[data-qcol]')];
     if (!cs.length) return;
     const x = e.clientX,
-      rtl = getComputedStyle(bd).direction === 'rtl',
-      order = this.order();
+      isRtl = getComputedStyle(bd).direction === 'rtl',
+      order = this.$order();
     let c = cs[0],
       best = 1e9;
     cs.forEach((el) => {
@@ -305,21 +307,21 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     });
     const r = c.getBoundingClientRect(),
       mid = r.left + r.width / 2,
-      bef = rtl ? x > mid : x < mid,
+      isBef = isRtl ? x > mid : x < mid,
       id = c.dataset['qcol']!;
-    const at = order.indexOf(id) + (bef ? 0 : 1),
+    const at = order.indexOf(id) + (isBef ? 0 : 1),
       fi = order.indexOf(this._drag);
-    const k = fi === at || fi + 1 === at ? null : id + (bef ? ':s' : ':e');
-    if (k !== this.over()) this.over.set(k);
+    const k = fi === at || fi + 1 === at ? null : id + (isBef ? ':s' : ':e');
+    if (k !== this.$over()) this.$over.set(k);
   }
   public bdDrop(e: DragEvent): void {
     e.preventDefault();
     const from = this._drag,
-      ov = this.over();
+      ov = this.$over();
     this.dragEnd();
     if (!from || !ov) return;
     const [id, side] = ov.split(':');
-    const o = this.order().filter((x) => x !== from);
+    const o = this.$order().filter((x) => x !== from);
     o.splice(o.indexOf(id) + (side === 'e' ? 1 : 0), 0, from);
     this.setCfg({ order: o });
   }

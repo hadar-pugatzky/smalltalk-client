@@ -1,4 +1,4 @@
-@let c = ctx();
+@let c = $ctx();
 <aside class="frs">
   <div class="frs-h">
     <svg
@@ -20,7 +20,7 @@
         [h]="11"
       ></span>
     } @else {
-      <b>{{ c.nShown }}</b> מתוך {{ results().length }} הודעות
+      <b>{{ c.nShown }}</b> מתוך {{ $results().length }} הודעות
     }
     @if (c.nActive > 0) {
       <button
@@ -42,7 +42,7 @@
     } @else {
       <st-facet-stack
         [ctx]="c"
-        [terms]="terms()"
+        [terms]="$terms()"
       />
     }
   </div>

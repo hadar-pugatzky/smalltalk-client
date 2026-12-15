@@ -1,21 +1,21 @@
 <span
-  [class]="'pname' + (cls() ? ' ' + cls() : '')"
+  [class]="'pname' + ($cls() ? ' ' + $cls() : '')"
   (mouseenter)="enter($event)"
   (mouseleave)="leave()"
   (contextmenu)="menu($event)"
 >
   <bdi>{{ label() }}</bdi><st-nick-tag
-    [id]="id()"
-    [size]="tagSize()"
+    [id]="$id()"
+    [size]="$tagSize()"
   />
 </span>
-@if (tip(); as r) {
+@if ($tip(); as r) {
   <div
     stPortal
     class="nk-tip"
     #tipEl
-    [style.left.px]="pos().left"
-    [style.top.px]="pos().top"
+    [style.left.px]="$pos().left"
+    [style.top.px]="$pos().top"
   >
     @if (show()) {
       <span class="h"

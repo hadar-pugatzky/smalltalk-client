@@ -1,10 +1,10 @@
-@if (state() !== 'requestable') {
+@if ($state() !== 'requestable') {
   <span class="rq-tip">לא ניתן לבקש את קובץ זה</span>
 } @else {
   <div class="rq-center r">
     <button
       class="rq-ic"
-      [attr.data-tip]="tip()"
+      [attr.data-tip]="$tip()"
       (click)="$event.stopPropagation(); request.emit()"
     >
       <svg

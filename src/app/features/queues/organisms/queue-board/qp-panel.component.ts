@@ -33,46 +33,46 @@ export class QpPanelComponent {
   public readonly store = inject(AppStore);
   public readonly D = D;
   public readonly TZ = TZ;
-  public readonly qid = input.required<string>();
-  public readonly chatId = input.required<string>();
-  private _body = viewChild<ElementRef<HTMLElement>>('body');
-  public readonly tr = signal<string | null>(null);
-  public readonly trOpen = signal(false);
-  public readonly ext = signal<Record<string, { b: number; a: number; g: Record<number, 1> }>>({});
+  public readonly $qid = input.required<string>({ alias: 'qid' });
+  public readonly $chatId = input.required<string>({ alias: 'chatId' });
+  private _$body = viewChild<ElementRef<HTMLElement>>('body');
+  public readonly $tr = signal<string | null>(null);
+  public readonly $trOpen = signal(false);
+  public readonly $ext = signal<Record<string, { b: number; a: number; g: Record<number, 1> }>>({});
   public msgText = qpMsgText;
   public byName = STQ.byName;
   public entry = STQ.entry;
   public entryFull = STQ.entryFull;
-  public readonly chat = computed<any>(() => D.chats.find((x) => x.id === this.chatId()) || null);
-  public readonly queue = computed<any>(() => this.store.st().queues.find((x: any) => x.id === this.qid()) || null);
-  public readonly key = computed(() => this.qid() + '|' + this.chatId());
-  public readonly M = computed(() => {
-    const c = this.chat();
+  public readonly $chat = computed<any>(() => D.chats.find((x) => x.id === this.$chatId()) || null);
+  public readonly $queue = computed<any>(() => this.store.$st().queues.find((x: any) => x.id === this.$qid()) || null);
+  public readonly $key = computed(() => this.$qid() + '|' + this.$chatId());
+  public readonly $M = computed(() => {
+    const c = this.$chat();
     return c ? c.days.flatMap((d: any) => (d.msgs || []).map((m: any) => ({ m, day: d.date }))) : [];
   });
-  public readonly seen = computed(() => this.store.st().qSeen || {});
-  public readonly items = computed(() => {
-    const q = this.queue();
-    return q ? STQ.itemsOf(q).filter((i: any) => i.chatId === this.chatId()) : [];
+  public readonly $seen = computed(() => this.store.$st().qSeen || {});
+  public readonly $items = computed(() => {
+    const q = this.$queue();
+    return q ? STQ.itemsOf(q).filter((i: any) => i.chatId === this.$chatId()) : [];
   });
-  public readonly byMsg = computed(() => Object.fromEntries(this.items().map((i: any) => [i.msgId, i])));
-  public readonly pend = computed(() => this.items().filter((i: any) => !this.seen()[i.id]));
-  public readonly pendIds = computed(() => this.pend().map((i: any) => i.id));
-  public readonly foreign = computed(() => this.M().some((x: any) => x.m.tr));
-  public readonly others = computed(() => {
+  public readonly $byMsg = computed(() => Object.fromEntries(this.$items().map((i: any) => [i.msgId, i])));
+  public readonly $pend = computed(() => this.$items().filter((i: any) => !this.$seen()[i.id]));
+  public readonly $pendIds = computed(() => this.$pend().map((i: any) => i.id));
+  public readonly $foreign = computed(() => this.$M().some((x: any) => x.m.tr));
+  public readonly $others = computed(() => {
     const o: Record<string, any[]> = {};
-    STQ.active(this.store.st() as any).forEach((q) => {
-      if (q.id !== this.qid())
+    STQ.active(this.store.$st() as any).forEach((q) => {
+      if (q.id !== this.$qid())
         STQ.itemsOf(q).forEach((i: any) => {
-          if (i.chatId === this.chatId()) (o[i.msgId] = o[i.msgId] || []).push(q);
+          if (i.chatId === this.$chatId()) (o[i.msgId] = o[i.msgId] || []).push(q);
         });
     });
     return o;
   });
-  public readonly rows = computed(() => {
-    const M = this.M(),
-      bm = this.byMsg(),
-      cx = this.ext()[this.key()] || { b: 0, a: 0, g: {} };
+  public readonly $rows = computed(() => {
+    const M = this.$M(),
+      bm = this.$byMsg(),
+      cx = this.$ext()[this.$key()] || { b: 0, a: 0, g: {} };
     const hits = M.map((x: any, i: number) => (bm[x.m.id] ? i : -1)).filter((i: number) => i >= 0);
     const out: number[][] = [];
     if (hits.length) {
@@ -108,10 +108,10 @@ export class QpPanelComponent {
   });
   constructor() {
     effect(() => {
-      this.key();
+      this.$key();
       untracked(() =>
         requestAnimationFrame(() => {
-          const b = this._body()?.nativeElement,
+          const b = this._$body()?.nativeElement,
             h =
               b && ((b.querySelector('.qp-pm.hit:not(.done)') || b.querySelector('.qp-pm.hit')) as HTMLElement | null);
           if (b && h) b.scrollTop = h.offsetTop - b.offsetTop - 90;
@@ -120,19 +120,19 @@ export class QpPanelComponent {
     });
   }
   private _cx() {
-    return this.ext()[this.key()] || { b: 0, a: 0, g: {} };
+    return this.$ext()[this.$key()] || { b: 0, a: 0, g: {} };
   }
   public upd(k: 'a' | 'b'): void {
     const v = this._cx();
-    this.ext.update((e) => ({ ...e, [this.key()]: { ...v, [k]: v[k] + 1 } }));
+    this.$ext.update((e) => ({ ...e, [this.$key()]: { ...v, [k]: v[k] + 1 } }));
   }
   public openGap(s0: number): void {
     const v = this._cx();
-    this.ext.update((e) => ({ ...e, [this.key()]: { ...v, g: { ...v.g, [s0]: 1 } } }));
+    this.$ext.update((e) => ({ ...e, [this.$key()]: { ...v, g: { ...v.g, [s0]: 1 } } }));
   }
   public openInChat(): void {
-    const P = this.pend(),
-      it = this.items();
-    this.store.dispatch({ type: 'OPEN_Q_MSG', chatId: this.chatId(), msgId: (P[0] || it[0] || {}).msgId });
+    const P = this.$pend(),
+      it = this.$items();
+    this.store.dispatch({ type: 'OPEN_Q_MSG', chatId: this.$chatId(), msgId: (P[0] || it[0] || {}).msgId });
   }
 }

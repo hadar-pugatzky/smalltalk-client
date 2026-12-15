@@ -1,4 +1,4 @@
-@if (s().cxRan) {
+@if ($s().cxRan) {
   <st-cx-result-list />
 } @else {
   <ng-template
@@ -11,10 +11,10 @@
     <div class="sec-anchor"></div>
     <div
       class="section-label sec-tg"
-      [class.shut]="secShut()[k]"
+      [class.shut]="$secShut()[k]"
       role="button"
       tabindex="0"
-      [attr.aria-expanded]="!secShut()[k]"
+      [attr.aria-expanded]="!$secShut()[k]"
       (click)="togSec(k, $any($event.currentTarget).previousElementSibling)"
       (keydown.enter)="$event.preventDefault(); togSec(k, $any($event.currentTarget).previousElementSibling)"
     >
@@ -34,7 +34,7 @@
   </ng-template>
 
   <div class="pane-list">
-    @if (subj()) {
+    @if ($subj()) {
       <div class="su-head">
         <div class="su-top">
           <svg
@@ -44,7 +44,7 @@
           ></svg>
           צ׳אטים
           <div class="su-acts">
-            <span class="su-cnt">{{ chats().length }}</span>
+            <span class="su-cnt">{{ $chats().length }}</span>
           </div>
         </div>
         <div class="su-srch">
@@ -55,10 +55,10 @@
           ></svg>
           <input
             placeholder="חיפוש צ׳אט…"
-            [value]="s().listSearch"
+            [value]="$s().listSearch"
             (input)="setSearch($any($event.target).value)"
           />
-          @if (s().listSearch) {
+          @if ($s().listSearch) {
             <button
               class="fr-sx"
               (click)="setSearch('')"
@@ -80,14 +80,14 @@
           ><span class="fr-cl">הצג</span>
           <div class="fr-seg">
             <button
-              [class.on]="filter() === 'all'"
-              (click)="filter.set('all')"
+              [class.on]="$filter() === 'all'"
+              (click)="$filter.set('all')"
             >
               הכל
             </button>
             <button
-              [class.on]="filter() === 'groups'"
-              (click)="filter.set('groups')"
+              [class.on]="$filter() === 'groups'"
+              (click)="$filter.set('groups')"
             >
               קבוצות
             </button>
@@ -95,15 +95,15 @@
         </div>
       </div>
     }
-    @if (subj() && ssDays() > 0 && !sv() && chatMatches().length > 0) {
+    @if ($subj() && $ssDays() > 0 && !$sv() && $chatMatches().length > 0) {
       <st-ss-bar
-        [days]="ssDays()"
-        [nOpen]="ssOpenN()"
-        [total]="chatMatches().length"
+        [days]="$ssDays()"
+        [nOpen]="$ssOpenN()"
+        [total]="$chatMatches().length"
         (toggleAll)="ssAll($event)"
       />
     }
-    @if (subj() && nickHidden()) {
+    @if ($subj() && nickHidden()) {
       <div class="nk-banner">
         <i
           class="nk-tag o"
@@ -116,24 +116,24 @@
       class="list-scroll scroll sv-host"
       #scroll
     >
-      @for (k of [senderView() || 'res']; track k) {
-        <div [class]="'sv-slide' + (svDir() ? ' sv-' + svDir() : '')">
-          @if (!subj()) {
+      @for (k of [$senderView() || 'res']; track k) {
+        <div [class]="'sv-slide' + ($svDir() ? ' sv-' + $svDir() : '')">
+          @if (!$subj()) {
             <div class="su-noapp">
               <svg
                 st-icon
-                [name]="noApp() ? 'app' : 'user'"
+                [name]="$noApp() ? 'app' : 'user'"
                 [size]="30"
               ></svg>
-              <b>{{ noApp() ? 'לא נבחרה אפליקציה' : 'לא נבחר משתמש' }}</b>
+              <b>{{ $noApp() ? 'לא נבחרה אפליקציה' : 'לא נבחר משתמש' }}</b>
               <span>{{
-                noApp()
+                $noApp()
                   ? 'בחר אפליקציה בסרגל העליון כדי לראות צ׳אטים'
                   : 'בחר משתמש בעמודה שלצד כדי לראות את הצ׳אטים שלו'
               }}</span>
             </div>
-          } @else if (loading()) {
-            @if (!q()) {
+          } @else if ($loading()) {
+            @if (!$q()) {
               <st-skel-chat-rows
                 [n]="8"
                 badge
@@ -163,7 +163,7 @@
               }
             }
           } @else {
-            @if (sv(); as p) {
+            @if ($sv(); as p) {
               <div class="usr-view-head">
                 <button
                   class="usr-back"
@@ -185,22 +185,22 @@
                 ></div>
                 <div class="usr-view-b">
                   <b>{{ p.name }}</b><span>
-                    @if (svLoading()) {
+                    @if ($svLoading()) {
                       טוען הודעות…
                     } @else {
-                      {{ senderMsgs().length }} {{ senderMsgs().length === 1 ? 'הודעה' : 'הודעות' }} שנשלחו
+                      {{ $senderMsgs().length }} {{ $senderMsgs().length === 1 ? 'הודעה' : 'הודעות' }} שנשלחו
                     }
                     · {{ p.phone }}</span
                   >
                 </div>
               </div>
-              @if (svLoading()) {
+              @if ($svLoading()) {
                 <st-skel-chat-rows [n]="7" />
               } @else {
-                @for (m of svInf.shown(); track m.msg.id + i; let i = $index) {
+                @for (m of svInf.$shown(); track m.msg.id + i; let i = $index) {
                   <div
                     class="msg-match"
-                    [class.active]="s().markedMsg === m.msg.id"
+                    [class.active]="$s().markedMsg === m.msg.id"
                     (click)="store.dispatch({ type: 'OPEN_MESSAGE', chatId: m.chat.id, msgId: m.msg.id, query: '' })"
                   >
                     <div
@@ -219,27 +219,27 @@
                   </div>
                 }
                 <st-inf-sentinel [inf]="svInf"><st-skel-chat-rows [n]="2" /></st-inf-sentinel>
-                @if (!senderMsgs().length) {
+                @if (!$senderMsgs().length) {
                   <div class="empty-list">אין הודעות מהמשתמש הזה בטווח שנבחר</div>
                 }
               }
             } @else {
-              @if (q() && chatMatches().length > 0) {
+              @if ($q() && $chatMatches().length > 0) {
                 <ng-container
                   *ngTemplateOutlet="
                     secHead;
                     context: {
                       k: 'chats',
                       label: 'צ׳אטים',
-                      n: chatMatches().length,
+                      n: $chatMatches().length,
                       tip: 'צ׳אטים ששם הצ׳אט או ההודעה האחרונה בהם תואמים לחיפוש',
                     }
                   "
                 />
               }
-              @if (!(q() && secShut()['chats'])) {
-                @for (c of chatInf.shown(); track c.id; let i = $index) {
-                  @if (!q() && nPinned() > 0 && i === 0) {
+              @if (!($q() && $secShut()['chats'])) {
+                @for (c of chatInf.$shown(); track c.id; let i = $index) {
+                  @if (!$q() && $nPinned() > 0 && i === 0) {
                     <div class="section-label pinlbl">
                       <svg
                         st-icon
@@ -249,24 +249,24 @@
                       מוצמדים
                     </div>
                   }
-                  @if (!q() && nPinned() > 0 && i === nPinned()) {
+                  @if (!$q() && $nPinned() > 0 && i === $nPinned()) {
                     <div class="section-label">כל הצ׳אטים</div>
                   }
                   <st-chat-row
                     [chat]="c"
-                    [active]="s().activeChat === c.id"
-                    [query]="q()"
-                    [pinned]="pins().includes(c.id)"
+                    [active]="$s().activeChat === c.id"
+                    [query]="$q()"
+                    [pinned]="$pins().includes(c.id)"
                     (togglePin)="store.dispatch({ type: 'TOGGLE_PIN_CHAT', chatId: c.id })"
                     (pick)="store.dispatch({ type: 'OPEN_CHAT', chatId: c.id, toggle: true })"
-                    [ssOn]="ssOn()"
-                    [ssOpen]="ssOpen().has(c.id)"
+                    [ssOn]="$ssOn()"
+                    [ssOpen]="$ssOpen().has(c.id)"
                     (ssToggle)="ssToggle(c.id)"
                   />
-                  @if (ssOn() && ssOpen().has(c.id)) {
+                  @if ($ssOn() && $ssOpen().has(c.id)) {
                     <st-ss-panel
                       [chat]="c"
-                      [days]="ssDays()"
+                      [days]="$ssDays()"
                     />
                   }
                 }
@@ -276,24 +276,24 @@
                     badge
                 /></st-inf-sentinel>
               }
-              @if (!chatMatches().length && !q()) {
+              @if (!$chatMatches().length && !$q()) {
                 <div class="empty-list">אין צ׳אטים למשתמש הזה בטווח התאריכים שנבחר</div>
               }
 
-              @if (q() && showUsers() && userMatches().length > 0) {
+              @if ($q() && $showUsers() && $userMatches().length > 0) {
                 <ng-container
                   *ngTemplateOutlet="
                     secHead;
                     context: {
                       k: 'users',
                       label: 'משתמשים',
-                      n: userMatches().length,
+                      n: $userMatches().length,
                       tip: 'משתתפים בצ׳אטים של הנבדק ששמם או מספר הטלפון שלהם תואמים לחיפוש · לחיצה מציגה את ההודעות שלהם',
                     }
                   "
                 />
-                @if (!secShut()['users']) {
-                  @for (u of userInf.shown(); track u.id) {
+                @if (!$secShut()['users']) {
+                  @for (u of userInf.$shown(); track u.id) {
                     <div
                       class="chat-row usr-match"
                       (click)="setSenderView(u.id)"
@@ -310,7 +310,7 @@
                           <span class="title"
                             ><st-hl
                               [text]="u.p.name"
-                              [query]="q()"
+                              [query]="$q()"
                           /></span>
                         </div>
                         <div class="line2">
@@ -335,20 +335,20 @@
                   <st-inf-sentinel [inf]="userInf"><st-skel-chat-rows [n]="2" /></st-inf-sentinel>
                 }
               }
-              @if (q() && showMsgs() && msgMatches().length > 0) {
+              @if ($q() && $showMsgs() && $msgMatches().length > 0) {
                 <ng-container
                   *ngTemplateOutlet="
                     secHead;
                     context: {
                       k: 'msgs',
                       label: 'הודעות',
-                      n: msgMatches().length,
+                      n: $msgMatches().length,
                       tip: 'הודעות מכל הצ׳אטים של הנבדק שמכילות את מילת החיפוש',
                     }
                   "
                 />
-                @if (!secShut()['msgs']) {
-                  @for (m of msgInf.shown(); track m.msg.id + i; let i = $index) {
+                @if (!$secShut()['msgs']) {
+                  @for (m of msgInf.$shown(); track m.msg.id + i; let i = $index) {
                     <div
                       class="msg-match"
                       (click)="
@@ -356,7 +356,7 @@
                           type: 'OPEN_MESSAGE',
                           chatId: m.chat.id,
                           msgId: m.msg.id,
-                          query: s().listSearch,
+                          query: $s().listSearch,
                         })
                       "
                     >
@@ -389,7 +389,7 @@
                         >
                           <st-hl
                             [text]="m.text"
-                            [query]="s().listSearch"
+                            [query]="$s().listSearch"
                           />
                         </div>
                       </div>
@@ -398,8 +398,8 @@
                   <st-inf-sentinel [inf]="msgInf"><st-skel-chat-rows [n]="2" /></st-inf-sentinel>
                 }
               }
-              @if (q() && !chatMatches().length && !userMatches().length && !msgMatches().length) {
-                <div class="empty-list">לא נמצאו תוצאות עבור “{{ s().listSearch }}”</div>
+              @if ($q() && !$chatMatches().length && !$userMatches().length && !$msgMatches().length) {
+                <div class="empty-list">לא נמצאו תוצאות עבור “{{ $s().listSearch }}”</div>
               }
             }
           }

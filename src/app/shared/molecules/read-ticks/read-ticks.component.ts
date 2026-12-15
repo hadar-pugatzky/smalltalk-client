@@ -27,35 +27,35 @@ import { SEEN_MS } from '@shared/consts/read-ticks.consts';
   templateUrl: './read-ticks.component.html',
 })
 export class ReadTicksComponent implements AfterViewInit, OnDestroy {
-  public readonly chatId = input.required<string>();
-  public readonly msgId = input.required<string>();
-  public readonly time = input<string>('');
-  public readonly rect = signal<DOMRect | null>(null);
-  private _anchor = viewChild.required<ElementRef<HTMLElement>>('anchor');
+  public readonly $chatId = input.required<string>({ alias: 'chatId' });
+  public readonly $msgId = input.required<string>({ alias: 'msgId' });
+  public readonly $time = input<string>('', { alias: 'time' });
+  public readonly $rect = signal<DOMRect | null>(null);
+  private _$anchor = viewChild.required<ElementRef<HTMLElement>>('anchor');
   private _io: IntersectionObserver | null = null;
   private _t: any = null;
-  public readonly ld = computed(() => lazyLoading('m:' + this.chatId() + ':' + this.msgId()));
-  public readonly list = computed(() => {
+  public readonly $ld = computed(() => lazyLoading('m:' + this.$chatId() + ':' + this.$msgId()));
+  public readonly $list = computed(() => {
     Reads.version();
-    return Reads.forMsg(this.chatId(), this.msgId());
+    return Reads.forMsg(this.$chatId(), this.$msgId());
   });
-  public readonly st = computed(() => {
-    const l = this.list();
+  public readonly $st = computed(() => {
+    const l = this.$list();
     return !l.length ? 'none' : l.some((r) => r.id === 'me') ? 'me' : 'others';
   });
-  public readonly label = computed(() => {
-    const s = this.st(),
-      n = this.list().length;
+  public readonly $label = computed(() => {
+    const s = this.$st(),
+      n = this.$list().length;
     return s === 'none'
       ? 'אף אחד לא קרא את ההודעה עדיין'
       : s === 'me'
         ? `נקרא על ידך ועוד ${n - 1} · לחץ לפירוט`
         : `נקרא על ידי ${n} · לחץ לפירוט`;
   });
-  public readonly rows = computed<ReadRow[]>(() =>
-    this.list().map((r) => {
+  public readonly $rows = computed<ReadRow[]>(() =>
+    this.$list().map((r) => {
       const a = Reads.byId[r.id],
-        t = Reads.readTime(this.time(), r.off);
+        t = Reads.readTime(this.$time(), r.off);
       return { ...a, time: t.time, next: t.next };
     }),
   );
@@ -67,18 +67,19 @@ export class ReadTicksComponent implements AfterViewInit, OnDestroy {
     this._t = null;
   }
   public ngAfterViewInit(): void {
-    const a = this._anchor().nativeElement;
+    const a = this._$anchor().nativeElement;
     const el = a.closest('.bubble') || (a.parentElement && a.parentElement.parentElement);
     if (!el || typeof IntersectionObserver === 'undefined') return;
     this._io = new IntersectionObserver(
       (es) => {
         const e = es[es.length - 1];
-        const vis = e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height >= innerHeight * 0.4);
-        if (vis && !document.hidden) {
+        const isVis =
+          e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height >= innerHeight * 0.4);
+        if (isVis && !document.hidden) {
           if (!this._t)
             this._t = setTimeout(() => {
               this._t = null;
-              Reads.markSeen(this.chatId(), this.msgId());
+              Reads.markSeen(this.$chatId(), this.$msgId());
               this._io?.disconnect();
             }, SEEN_MS);
         } else this._stop();

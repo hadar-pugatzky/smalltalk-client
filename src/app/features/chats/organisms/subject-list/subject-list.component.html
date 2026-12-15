@@ -1,5 +1,5 @@
 <div class="pane-list su">
-  @if (!noApp()) {
+  @if (!$noApp()) {
     <div class="su-head">
       <div class="su-top">
         <svg
@@ -9,7 +9,7 @@
         ></svg>
         בחירת משתמש
         <div class="su-acts">
-          @if (sel()) {
+          @if ($sel()) {
             <button
               class="cxr-b"
               title="נקה בחירה"
@@ -32,11 +32,11 @@
           [size]="14"
         ></svg>
         <input
-          [value]="q()"
+          [value]="$q()"
           (input)="setQ($any($event.target).value)"
           placeholder="חיפוש שם או מספר…"
         />
-        @if (q()) {
+        @if ($q()) {
           <button
             class="fr-sx"
             (click)="setQ('')"
@@ -59,8 +59,8 @@
         <div class="fr-seg">
           @for (x of sorts; track x.id) {
             <button
-              [class.on]="sort() === x.id"
-              (click)="sort.set(x.id)"
+              [class.on]="$sort() === x.id"
+              (click)="$sort.set(x.id)"
             >
               {{ x.label }}
             </button>
@@ -70,10 +70,10 @@
     </div>
   }
   <div class="list-scroll scroll">
-    @if (loading() && !noApp()) {
+    @if ($loading() && !$noApp()) {
       <st-skel-subject-rows [n]="7" />
     }
-    @if (noApp()) {
+    @if ($noApp()) {
       <div class="su-noapp">
         <svg
           st-icon
@@ -83,14 +83,14 @@
         ><b>לא נבחרה אפליקציה</b><span>בחר אפליקציה בסרגל העליון כדי לראות יעדים</span>
       </div>
     }
-    @if (!loading() && !noApp() && !rows().length) {
-      <div class="empty-list">{{ q() ? 'אין יעד שתואם ל״' + q() + '״' : 'אין יעדים נאספים באפליקציה הזו' }}</div>
+    @if (!$loading() && !$noApp() && !$rows().length) {
+      <div class="empty-list">{{ $q() ? 'אין יעד שתואם ל״' + $q() + '״' : 'אין יעדים נאספים באפליקציה הזו' }}</div>
     }
-    @if (!loading()) {
-      @for (x of inf.shown(); track x.id; let i = $index) {
-        @let on = s().subjectId === x.id;
-        @let pin = pins().includes(x.id);
-        @let np = nPin();
+    @if (!$loading()) {
+      @for (x of inf.$shown(); track x.id; let i = $index) {
+        @let on = $s().subjectId === x.id;
+        @let pin = $pins().includes(x.id);
+        @let np = $nPin();
         @if (np > 0 && i === 0) {
           <div class="section-label pinlbl">
             <svg
@@ -101,7 +101,7 @@
             מוצמדים
           </div>
         }
-        @if (np > 0 && i === np && !multi()) {
+        @if (np > 0 && i === np && !$multi()) {
           <div class="section-label">כל המשתמשים</div>
         }
         @if (grpHead(i); as g) {
@@ -159,7 +159,7 @@
                 מקור:
                 <st-hl
                   [text]="x.origBase"
-                  [query]="q().trim()"
+                  [query]="$q().trim()"
                 />
                 · {{ x.phone }}
               } @else {
@@ -170,7 +170,7 @@
           </span>
           <span class="su-r">
             <span class="su-cn">{{ nChatsIn(x) }}<small>צ׳אטים</small></span>
-            @if (multi()) {
+            @if ($multi()) {
               <span class="su-apps">
                 @for (a of x.appIds; track a) {
                   <i
@@ -196,7 +196,7 @@
           ></span>
         </button>
       }
-      @if (!noApp()) {
+      @if (!$noApp()) {
         <st-inf-sentinel [inf]="inf"><st-skel-subject-rows [n]="2" /></st-inf-sentinel>
       }
     }

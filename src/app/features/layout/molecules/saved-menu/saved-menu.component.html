@@ -6,16 +6,16 @@
 >
   <div class="sv-tabs">
     <button
-      [class.on]="tab() === 'mine'"
+      [class.on]="$tab() === 'mine'"
       (click)="setTab('mine')"
     >
-      שלי <span>{{ fMine().length }}</span>
+      שלי <span>{{ $fMine().length }}</span>
     </button>
     <button
-      [class.on]="tab() === 'team'"
+      [class.on]="$tab() === 'team'"
       (click)="setTab('team')"
     >
-      כלל החיפושים <span>{{ fTeam().length }}</span>
+      כלל החיפושים <span>{{ $fTeam().length }}</span>
     </button>
   </div>
   <div class="sv-q">
@@ -26,11 +26,11 @@
     ></svg>
     <input
       autofocus
-      [ngModel]="q()"
+      [ngModel]="$q()"
       (ngModelChange)="setQ($event)"
       placeholder="חיפוש לפי שם…"
     />
-    @if (q()) {
+    @if ($q()) {
       <button
         class="fr-sx"
         (click)="setQ('')"
@@ -43,12 +43,12 @@
       </button>
     }
   </div>
-  @if (!all().length) {
+  @if (!$all().length) {
     <div class="cxs-empty">
       {{
-        qq()
-          ? 'לא נמצא חיפוש בשם “' + q().trim() + '”'
-          : tab() === 'mine'
+        $qq()
+          ? 'לא נמצא חיפוש בשם “' + $q().trim() + '”'
+          : $tab() === 'mine'
             ? 'אין עדיין חיפושים שמורים'
             : 'אין חיפושים משותפים'
       }}
@@ -57,16 +57,16 @@
     <div
       #list
       class="sv-vlist"
-      [style.height.px]="VH()"
+      [style.height.px]="$VH()"
       (scroll)="onScroll($event)"
     >
       <div
-        [style.height.px]="total() * RH"
+        [style.height.px]="$total() * RH"
         style="position: relative"
       >
-        @for (i of win(); track i) {
-          @if (i < shown()) {
-            @let s = all()[i];
+        @for (i of $win(); track i) {
+          @if (i < $shown()) {
+            @let s = $all()[i];
             <div
               class="cxs-row sv-vrow"
               [style.top.px]="i * RH"
@@ -93,7 +93,7 @@
                   {{ s.name }}
                 }
               </span>
-              @if (tab() === 'mine') {
+              @if ($tab() === 'mine') {
                 <button
                   class="cxw-b"
                   title="ערוך בחיפוש המורכב"

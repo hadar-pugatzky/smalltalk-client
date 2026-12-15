@@ -1,4 +1,4 @@
-@let s = store.st();
+@let s = store.$st();
 @let tz = s.tz;
 <div class="pg">
   <div class="pg-body scroll">
@@ -30,7 +30,7 @@
             </div>
           </div>
           <div class="pfa-sub">
-            <b>{{ clock() }}</b><span>הודעה שנשמרה ב־14:05 (UTC+3) תוצג כך · {{ tzLabel(tz) }}</span>
+            <b>{{ $clock() }}</b><span>הודעה שנשמרה ב־14:05 (UTC+3) תוצג כך · {{ tzLabel(tz) }}</span>
           </div>
           <div class="pfa-row">
             <div class="pfa-l"><b>היסט UTC ידני</b><span>במקום אזור מוכר</span></div>

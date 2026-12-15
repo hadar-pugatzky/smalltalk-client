@@ -10,7 +10,7 @@ import { capMarkParts } from '@core/domain/capsule-text.util';
   templateUrl: './cap-mark.component.html',
 })
 export class CapMarkComponent {
-  public readonly q = input('');
-  public readonly name = input('');
-  public readonly parts = computed(() => capMarkParts(this.q(), this.name()));
+  public readonly $q = input('', { alias: 'q' });
+  public readonly $name = input('', { alias: 'name' });
+  public readonly $parts = computed(() => capMarkParts(this.$q(), this.$name()));
 }

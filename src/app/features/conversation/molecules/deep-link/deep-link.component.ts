@@ -15,12 +15,14 @@ import { Chat } from '@core/types/corpus.types';
 })
 export class DeepLinkComponent {
   private _store = inject(AppStore);
-  public readonly chat = input.required<Chat>();
-  public readonly s = computed(() => this._store.st());
-  public readonly msg = computed(() => this.s().deepLinkMsg || this.chat().days[0].msgs[0].id);
-  public readonly segs = computed(() => `smalltalk://${this.chat().app.id}/${this.chat().id}/${this.msg()}`.split('/'));
-  public readonly parts = computed(() => {
-    const s = this.s(),
+  public readonly $chat = input.required<Chat>({ alias: 'chat' });
+  public readonly $s = computed(() => this._store.$st());
+  public readonly $msg = computed(() => this.$s().deepLinkMsg || this.$chat().days[0].msgs[0].id);
+  public readonly $segs = computed(() =>
+    `smalltalk://${this.$chat().app.id}/${this.$chat().id}/${this.$msg()}`.split('/'),
+  );
+  public readonly $parts = computed(() => {
+    const s = this.$s(),
       parts: any[] = [];
     if (s.cxRan) {
       const m = /[#&]q=([^&]+)/.exec(location.hash || '');
@@ -33,15 +35,17 @@ export class DeepLinkComponent {
     return parts;
   });
   public copy(): void {
-    const s = this.s(),
-      parts = this.parts();
+    const s = this.$s(),
+      parts = this.$parts();
     const qs = parts.map((p) => p[0] + '=' + (p[2] ? p[1] : encodeURIComponent(p[1]))).join('&');
     const share =
       location.origin +
       location.pathname +
       location.search +
       '#' +
-      ['app=' + encodeURIComponent(s.appId), 'c=' + this.chat().id, 'm=' + this.msg()].concat(qs ? [qs] : []).join('&');
+      ['app=' + encodeURIComponent(s.appId), 'c=' + this.$chat().id, 'm=' + this.$msg()]
+        .concat(qs ? [qs] : [])
+        .join('&');
     stCopy(share);
     this._store.dispatch({
       type: 'TOAST',

@@ -38,34 +38,34 @@ function cxwAnchor() {
 })
 export class SearchWindowComponent {
   public readonly store = inject(AppStore);
-  private _src: Query = this.store.st().cx || defaultQuery(this.store.st().appId);
-  public readonly tree = signal<QGroup>(this._src.tree);
-  public readonly box = signal(cxwAnchor());
-  public readonly savePanel = signal<'save' | 'list' | null>(null);
-  public readonly name = signal(this._src.name || '');
-  public readonly appId = computed(() => this.store.st().appId);
-  public readonly editing = computed<any>(() => {
-    const s = this.store.st();
+  private _src: Query = this.store.$st().cx || defaultQuery(this.store.$st().appId);
+  public readonly $tree = signal<QGroup>(this._src.tree);
+  public readonly $box = signal(cxwAnchor());
+  public readonly $savePanel = signal<'save' | 'list' | null>(null);
+  public readonly $name = signal(this._src.name || '');
+  public readonly $appId = computed(() => this.store.$st().appId);
+  public readonly $editing = computed<any>(() => {
+    const s = this.store.$st();
     return s.savedSearches.find((x: any) => x.id === s.cxEditId) || null;
   });
-  public readonly scopeChats = computed(() => D.chats.filter((c) => appHas(this.appId(), c.appId)));
-  public readonly hits = computed(() => {
-    const r = this.store.st().cxRan;
+  public readonly $scopeChats = computed(() => D.chats.filter((c) => appHas(this.$appId(), c.appId)));
+  public readonly $hits = computed(() => {
+    const r = this.store.$st().cxRan;
     return r ? r.results.length : null;
   });
-  public readonly nConds = computed(() => countConds(this.tree()));
+  public readonly $nConds = computed(() => countConds(this.$tree()));
   public readonly savedInf = new Infinite<any>(
-    () => this.store.st().savedSearches,
-    () => this.savePanel(),
+    () => this.store.$st().savedSearches,
+    () => this.$savePanel(),
     10,
     8,
   );
 
   private _query(): Query {
-    return { appId: this.appId(), contacts: [], rooms: [], tree: this.tree(), name: this._src.name || '' };
+    return { appId: this.$appId(), contacts: [], rooms: [], tree: this.$tree(), name: this._src.name || '' };
   }
   public apply(o: TreeOp): void {
-    this.tree.update(
+    this.$tree.update(
       (t) =>
         (o.k === 'upd'
           ? treeUpdate(t, o.id, o.patch)
@@ -82,38 +82,38 @@ export class SearchWindowComponent {
     this.close();
   }
   public saveNew(): void {
-    const n = this.name().trim();
+    const n = this.$name().trim();
     if (!n) return;
     this.store.dispatch({
       type: 'SAVE_SEARCH',
-      search: { name: n, appId: this.appId(), tree: this.tree(), note: '', hits: this.hits() || 0 },
+      search: { name: n, appId: this.$appId(), tree: this.$tree(), note: '', hits: this.$hits() || 0 },
     });
-    this.savePanel.set(null);
+    this.$savePanel.set(null);
   }
   public update(): void {
-    const ed = this.editing();
+    const ed = this.$editing();
     if (!ed) return;
     this.store.dispatch({
       type: 'UPDATE_SEARCH',
       id: ed.id,
-      patch: { name: this.name().trim() || ed.name, appId: this.appId(), tree: this.tree(), lastRun: 'עכשיו' },
+      patch: { name: this.$name().trim() || ed.name, appId: this.$appId(), tree: this.$tree(), lastRun: 'עכשיו' },
     });
-    this.savePanel.set(null);
+    this.$savePanel.set(null);
   }
   public load(s: any): void {
-    this.savePanel.set(null);
+    this.$savePanel.set(null);
     this.store.dispatch({ type: 'LOAD_SEARCH', search: s });
     this.close();
   }
   public editS(s: any): void {
-    const ed = this.editing();
-    this.savePanel.set(null);
+    const ed = this.$editing();
+    this.$savePanel.set(null);
     this.store.dispatch({ type: ed && ed.id === s.id ? 'DETACH_SEARCH' : 'EDIT_SEARCH', search: s });
   }
   public reset(): void {
-    this.name.set('');
-    this.savePanel.set(null);
-    this.tree.set(defaultQuery(this.appId()).tree);
+    this.$name.set('');
+    this.$savePanel.set(null);
+    this.$tree.set(defaultQuery(this.$appId()).tree);
     this.store.dispatch({ type: 'NEW_CX' });
   }
   public copyLink(): void {
@@ -125,6 +125,6 @@ export class SearchWindowComponent {
     if (e.key === 'Escape') this.close();
   }
   @HostListener('window:resize') public onResize(): void {
-    this.box.set(cxwAnchor());
+    this.$box.set(cxwAnchor());
   }
 }

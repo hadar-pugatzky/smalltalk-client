@@ -42,14 +42,14 @@ import { FILE_IC, GS_SRC } from '@features/layout/consts/top-bar.consts';
   templateUrl: './global-search-panel.component.html',
 })
 export class GlobalSearchPanelComponent implements OnDestroy {
-  public readonly query = input('');
-  public readonly parsed = input.required<NlParse>();
-  public readonly results = input<GsResult[]>([]);
-  public readonly kbdIndex = input(-1);
-  public readonly noApp = input(false);
+  public readonly $query = input('', { alias: 'query' });
+  public readonly $parsed = input.required<NlParse>({ alias: 'parsed' });
+  public readonly $results = input<GsResult[]>([], { alias: 'results' });
+  public readonly $kbdIndex = input(-1, { alias: 'kbdIndex' });
+  public readonly $noApp = input(false, { alias: 'noApp' });
   public readonly pick = output<GsResult>();
   public readonly hover = output<number>();
-  private _res = viewChild<ElementRef<HTMLElement>>('res');
+  private _$res = viewChild<ElementRef<HTMLElement>>('res');
 
   public readonly L = NL_LABEL;
   public readonly F = NL_FIELDS;
@@ -58,28 +58,28 @@ export class GlobalSearchPanelComponent implements OnDestroy {
   public readonly FI = FILE_IC;
   public readonly SRC = GS_SRC;
   public readonly TZ = TZ;
-  public readonly loading = searchSkel(() => this.query());
+  public readonly loading = searchSkel(() => this.$query());
   public readonly inf = new Infinite<GsResult>(
-    () => this.results(),
-    () => this.query(),
+    () => this.$results(),
+    () => this.$query(),
     20,
   );
   private _fterms = (fk: string) =>
-    this.parsed()
+    this.$parsed()
       .fields.filter((t: any) => t.fk === fk && !t.neg)
       .map((t: any) => t.w);
-  public readonly chatTerms = computed(() => this._fterms('chat'));
-  public readonly senderTerms = computed(() => this._fterms('sender'));
-  public readonly fnameTerms = computed(() => this._fterms('fname'));
-  public readonly fileField = computed(() =>
-    this.parsed().fields.some((t: any) => !t.neg && (t.fk === 'kind' || t.fk === 'fname')),
+  public readonly $chatTerms = computed(() => this._fterms('chat'));
+  public readonly $senderTerms = computed(() => this._fterms('sender'));
+  public readonly $fnameTerms = computed(() => this._fterms('fname'));
+  public readonly $fileField = computed(() =>
+    this.$parsed().fields.some((t: any) => !t.neg && (t.fk === 'kind' || t.fk === 'fname')),
   );
   public hay = (m: any) => stHay(m);
 
   constructor() {
     effect(() => {
-      const k = this.kbdIndex(),
-        box = this._res()?.nativeElement;
+      const k = this.$kbdIndex(),
+        box = this._$res()?.nativeElement;
       if (!box || k < 0) return;
       const el = box.children[k] as HTMLElement;
       if (!el) return;

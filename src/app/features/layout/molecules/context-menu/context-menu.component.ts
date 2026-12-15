@@ -22,23 +22,23 @@ import { MenuItem } from '@core/types/ui.types';
   styleUrl: './context-menu.component.scss',
 })
 export class ContextMenuComponent implements AfterViewInit {
-  public readonly x = input(0);
-  public readonly y = input(0);
-  public readonly items = input<MenuItem[]>([]);
-  public readonly head = input<string | undefined>();
+  public readonly $x = input(0, { alias: 'x' });
+  public readonly $y = input(0, { alias: 'y' });
+  public readonly $items = input<MenuItem[]>([], { alias: 'items' });
+  public readonly $head = input<string | undefined>(undefined, { alias: 'head' });
   public readonly closed = output<void>();
-  private _el = viewChild.required<ElementRef<HTMLElement>>('el');
-  public readonly pos = signal({ left: 0, top: 0, visible: false });
+  private _$el = viewChild.required<ElementRef<HTMLElement>>('el');
+  public readonly $pos = signal({ left: 0, top: 0, visible: false });
   private _opened = 0;
 
   public ngAfterViewInit(): void {
     this._opened = performance.now();
-    const r = this._el().nativeElement.getBoundingClientRect();
-    let left = this.x(),
-      top = this.y();
+    const r = this._$el().nativeElement.getBoundingClientRect();
+    let left = this.$x(),
+      top = this.$y();
     if (left + r.width > innerWidth - 8) left = innerWidth - r.width - 8;
     if (top + r.height > innerHeight - 8) top = innerHeight - r.height - 8;
-    setTimeout(() => this.pos.set({ left, top, visible: true }));
+    setTimeout(() => this.$pos.set({ left, top, visible: true }));
   }
   public pick(it: MenuItem): void {
     if (it.disabled) return;

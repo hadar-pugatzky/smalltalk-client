@@ -12,7 +12,7 @@ const snapKey = (f: any, m: any, s: string) => JSON.stringify([f, m, s || 'hits'
  * scrolling asks for the next page. (The prototype's `useCxStaged` hook.)
  */
 export class CxStaged {
-  public readonly s = signal<CxStagedState>({ phase: 's1', items: [], rows: {}, next: null, more: false });
+  public readonly $s = signal<CxStagedState>({ phase: 's1', items: [], rows: {}, next: null, more: false });
   private _ctl: AbortController | null = null;
   private _live: { ran: RanQuery; filters: any; modes: any; sort: string } | null = null;
   private _key = '';
@@ -20,14 +20,14 @@ export class CxStaged {
   constructor(private _api: CxApi) {}
 
   private _save(v: CxStagedState) {
-    this.s.set(v);
+    this.$s.set(v);
     if (!this._live?.ran) return;
     let m = snaps.get(this._live.ran);
     if (!m) snaps.set(this._live.ran, (m = new Map()));
     m.set(this._key, v);
   }
   private _patch(f: (p: CxStagedState) => CxStagedState) {
-    this._save(f(this.s()));
+    this._save(f(this.$s()));
   }
 
   /** (re)bind to a query + filters; restores a finished snapshot when one exists */
@@ -45,7 +45,7 @@ export class CxStaged {
     if (v && v.phase === 'ready' && !v.more && Object.values(v.rows).length >= v.items.length) {
       this._ctl?.abort();
       this._ctl = new AbortController();
-      this.s.set(v);
+      this.$s.set(v);
     } else this.start();
   }
   public destroy(): void {
@@ -95,7 +95,7 @@ export class CxStaged {
     this._page(0, c.signal);
   };
   public loadMore = (): void => {
-    const s = this.s();
+    const s = this.$s();
     if (s.phase !== 'ready' || s.more || s.next == null) return;
     this._patch((p) => ({ ...p, more: true }));
     this._page(s.next, this._ctl!.signal);
@@ -124,7 +124,11 @@ export class CxStaged {
 
 /** chat-side stage 3: the matches inside one chat (the prototype's `useCxMatches`) */
 export class CxMatches {
-  public readonly s = signal<{ rows: MatchRec[]; loading: boolean; key: number }>({ rows: [], loading: false, key: 0 });
+  public readonly $s = signal<{ rows: MatchRec[]; loading: boolean; key: number }>({
+    rows: [],
+    loading: false,
+    key: 0,
+  });
   private _ctl: AbortController | null = null;
   private _last: any[] = [];
   constructor(private _api: CxApi) {}
@@ -134,16 +138,16 @@ export class CxMatches {
     this._last = sig;
     this._ctl?.abort();
     if (!ran) {
-      this.s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
+      this.$s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
       return;
     }
     const c = (this._ctl = new AbortController());
-    this.s.update((p) => ({ rows: [], loading: true, key: p.key }));
+    this.$s.update((p) => ({ rows: [], loading: true, key: p.key }));
     this._api
       .stage3({ ran, filters, modes, chatId, signal: c.signal })
-      .then((rows) => this.s.update((p) => ({ rows, loading: false, key: p.key + 1 })))
+      .then((rows) => this.$s.update((p) => ({ rows, loading: false, key: p.key + 1 })))
       .catch((e) => {
-        if (!isAbort(e)) this.s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
+        if (!isAbort(e)) this.$s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
       });
   }
   public destroy(): void {

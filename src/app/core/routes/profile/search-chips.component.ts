@@ -10,6 +10,6 @@ import { exprTokens } from '@core/domain/query.engine';
   templateUrl: './search-chips.component.html',
 })
 export class SearchChipsComponent {
-  public readonly s = input.required<any>();
-  public readonly toks = computed(() => exprTokens(this.s().tree));
+  public readonly $s = input.required<any>({ alias: 's' });
+  public readonly $toks = computed(() => exprTokens(this.$s().tree));
 }

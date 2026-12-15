@@ -1,12 +1,12 @@
 <div
   class="ss-panel"
-  [class.live]="!!live()"
+  [class.live]="!!$live()"
   (click)="$event.stopPropagation()"
 >
-  @if (!ready()) {
+  @if (!$ready()) {
     <ul
       class="ss-ul ss-load"
-      [attr.aria-label]="'מסכם את ' + span()"
+      [attr.aria-label]="'מסכם את ' + $span()"
     >
       @for (w of sk; track $index) {
         <li class="ss-skli">
@@ -20,13 +20,13 @@
         </li>
       }
     </ul>
-  } @else if (!sum().sents.length) {
-    <div class="ss-empty">אין פעילות ב{{ days() > 2 ? '־' : '' }}{{ span() }}</div>
+  } @else if (!$sum().sents.length) {
+    <div class="ss-empty">אין פעילות ב{{ $days() > 2 ? '־' : '' }}{{ $span() }}</div>
   } @else {
     <ul class="ss-ul">
-      @for (x of sum().sents; track $index; let i = $index) {
+      @for (x of $sum().sents; track $index; let i = $index) {
         <li
-          [class.cur]="curS() === i"
+          [class.cur]="$curS() === i"
           (click)="go(i)"
         >
           <a
@@ -40,6 +40,6 @@
         </li>
       }
     </ul>
-    <div class="ss-foot">{{ sum().msgs }} מקורות · {{ span() }}</div>
+    <div class="ss-foot">{{ $sum().msgs }} מקורות · {{ $span() }}</div>
   }
 </div>

@@ -1,4 +1,4 @@
-@if (noApp()) {
+@if ($noApp()) {
   <div class="gs-panel">
     <div
       class="su-noapp"
@@ -18,11 +18,11 @@
       @if (loading()) {
         <span class="gs-ld"><span class="sk-spin"></span> מחפש בכל ההודעות…</span>
       } @else {
-        <span>{{ results().length }} תוצאות בכל ההודעות</span>
+        <span>{{ $results().length }} תוצאות בכל ההודעות</span>
       }
       <span class="gs-hint"><span class="kbd">Enter</span><span class="gs-hint-l">לכל התוצאות ברשימה</span></span>
     </div>
-    @if (parsed().has) {
+    @if ($parsed().has) {
       <div class="gs-nlbar">
         <svg
           st-icon
@@ -30,7 +30,7 @@
           [size]="13"
         ></svg
         ><span>זוהה חיפוש מורכב:</span>
-        @for (t of parsed().terms; track $index; let i = $index) {
+        @for (t of $parsed().terms; track $index; let i = $index) {
           @if (i > 0) {
             @if (t.miss) {
               <b
@@ -80,7 +80,7 @@
             >
           }
         }
-        @if (parsed().miss) {
+        @if ($parsed().miss) {
           <span class="gs-misshint">הקלד <b>או</b> / <b>וגם</b> / <b>בלי</b> ליד השולח</span>
         }
       </div>
@@ -93,16 +93,16 @@
       @if (loading()) {
         <st-skel-gs-rows [n]="6" />
       }
-      @if (!loading() && !results().length) {
-        <div class="gs-empty">לא נמצאו הודעות התואמות “{{ query() }}”</div>
+      @if (!loading() && !$results().length) {
+        <div class="gs-empty">לא נמצאו הודעות התואמות “{{ $query() }}”</div>
       }
       @if (!loading()) {
-        @for (r of inf.shown(); track r.msg.id; let i = $index) {
+        @for (r of inf.$shown(); track r.msg.id; let i = $index) {
           <div
             class="gs-res"
-            [class.gs-on]="i === kbdIndex()"
+            [class.gs-on]="i === $kbdIndex()"
             (click)="pick.emit(r)"
-            (mousemove)="i !== kbdIndex() && hover.emit(i)"
+            (mousemove)="i !== $kbdIndex() && hover.emit(i)"
           >
             <div
               st-avatar
@@ -116,7 +116,7 @@
                 <span class="gr-chat"
                   ><st-mhl
                     [text]="r.chat.title"
-                    [terms]="chatTerms()"
+                    [terms]="$chatTerms()"
                 /></span>
                 <span class="gr-app">{{ r.chat.app?.name }}</span>
                 <span class="gr-time">{{ r.day.date }} · {{ TZ(r.msg.t) }}</span>
@@ -125,7 +125,7 @@
                 <span class="gr-sender"
                   ><st-mhl
                     [text]="r.sender?.name?.split(' ')[0]"
-                    [terms]="senderTerms()"
+                    [terms]="$senderTerms()"
                   />:
                 </span>
                 @if (SRC[r.src]; as s) {
@@ -140,7 +140,7 @@
                     >{{ s.l }}</span
                   >
                 }
-                @if (r.msg.attach && fileField()) {
+                @if (r.msg.attach && $fileField()) {
                   <span
                     class="gs-file"
                     [title]="K[r.msg.attach.kind] || r.msg.attach.kind"
@@ -154,22 +154,22 @@
                       dir="auto"
                       ><st-mhl
                         [text]="r.msg.attach.name || K[r.msg.attach.kind] || r.msg.attach.kind"
-                        [terms]="fnameTerms()" /></span
+                        [terms]="$fnameTerms()" /></span
                   ></span>
                 }
-                @if (parsed().caps.length) {
+                @if ($parsed().caps.length) {
                   <st-cap-tags
-                    [ids]="parsed().caps"
+                    [ids]="$parsed().caps"
                     [hay]="hay(r.msg)"
                   />
                 }
-                @if (!(r.msg.attach && r.text === r.msg.attach.name && fileField())) {
+                @if (!(r.msg.attach && r.text === r.msg.attach.name && $fileField())) {
                   <span
                     class="gr-snip"
                     dir="auto"
                     ><st-mhl
                       [text]="r.text"
-                      [terms]="parsed().pos"
+                      [terms]="$parsed().pos"
                   /></span>
                 }
               </div>

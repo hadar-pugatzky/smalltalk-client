@@ -7,18 +7,18 @@
     class="pvi-name"
     dir="auto"
   >
-    {{ item().name }}
+    {{ $item().name }}
   </div>
-  @for (r of model().rows; track r[0]) {
+  @for (r of $model().rows; track r[0]) {
     <div class="pvi-row">
       <span>{{ r[0] }}</span><b dir="auto">{{ r[1] }}</b>
     </div>
   }
-  @if (model().aLang; as al) {
+  @if ($model().aLang; as al) {
     <button
       class="pvi-trbtn"
-      [class.on]="tr() === 'on'"
-      [disabled]="tr() === 'loading'"
+      [class.on]="$tr() === 'on'"
+      [disabled]="$tr() === 'loading'"
       (click)="toggleTr.emit()"
     >
       <svg
@@ -27,9 +27,9 @@
         [size]="16"
       ></svg
       >{{
-        tr() === 'on'
+        $tr() === 'on'
           ? 'הסתר תרגום'
-          : tr() === 'loading'
+          : $tr() === 'loading'
             ? 'מתרגם…'
             : al === 'he'
               ? 'תרגום תמלול לאנגלית'
@@ -38,6 +38,6 @@
     </button>
   }
   <div class="pvi-row col">
-    <span>SHA-256</span><code>{{ model().hex }}</code>
+    <span>SHA-256</span><code>{{ $model().hex }}</code>
   </div>
 </div>

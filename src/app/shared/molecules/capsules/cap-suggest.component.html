@@ -1,5 +1,5 @@
 <div
-  [class]="'capsug capsug-preview ' + cls()"
+  [class]="'capsug capsug-preview ' + $cls()"
   (mousedown)="$event.preventDefault()"
 >
   <div class="capsug-h">
@@ -10,18 +10,18 @@
         [size]="14"
       ></svg></span
     >כמוסות
-    @if (q()) {
-      · “{{ qShown() }}”
+    @if ($q()) {
+      · “{{ $qShown() }}”
     }
-    @if (view().loading) {
+    @if ($view().loading) {
       <span class="sk-spin capsug-spin"></span>
     }
     <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
   </div>
   <st-at-vlist
-    [inf]="view()"
+    [inf]="$view()"
     [rowH]="42"
-    [active]="active()"
+    [active]="$active()"
     empty="אין כמוסה בשם הזה"
     [row]="rowT"
   />
@@ -32,8 +32,8 @@
   >
     <div
       class="capsug-it"
-      [class.on]="i === active()"
-      (mousemove)="i !== active() && activeChange.emit(i)"
+      [class.on]="i === $active()"
+      (mousemove)="i !== $active() && activeChange.emit(i)"
       (click)="pick.emit(c)"
     >
       <span class="capsug-ic"
@@ -46,7 +46,7 @@
       <span class="capsug-body"
         ><span class="capsug-nm"
           ><st-cap-mark
-            [q]="q()"
+            [q]="$q()"
             [name]="c.name" /></span
       ></span>
       <span class="capsug-n">{{ c.words.length }} מילים</span>

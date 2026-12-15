@@ -1,6 +1,6 @@
-@let c = cat();
+@let c = $cat();
 <div class="fr-cat">
-  @if (!bare()) {
+  @if (!$bare()) {
     <div class="fr-cat-h">
       <svg
         st-icon
@@ -8,28 +8,28 @@
         [size]="13"
       ></svg
       ><span class="fr-cl">{{ c.label }}</span
-      ><span class="fr-cnt">{{ entries().length }}</span>
-      @if (picked().length > 1) {
+      ><span class="fr-cnt">{{ $entries().length }}</span>
+      @if ($picked().length > 1) {
         <st-mode-seg
           [cat]="c.id"
-          [modes]="ctx().modes"
+          [modes]="$ctx().modes"
         />
       }
     </div>
   }
-  @if (bare() && picked().length > 1) {
+  @if ($bare() && $picked().length > 1) {
     <div class="fr-cat-h">
-      <span class="fr-cl">{{ picked().length }} נבחרו</span
+      <span class="fr-cl">{{ $picked().length }} נבחרו</span
       ><st-mode-seg
         [cat]="c.id"
-        [modes]="ctx().modes"
+        [modes]="$ctx().modes"
       />
     </div>
   }
 
   @if (c.ui === 'people') {
     <div class="fr-pw">
-      @if (entries().length > 2) {
+      @if ($entries().length > 2) {
         <div class="fr-srch">
           <svg
             st-icon
@@ -37,14 +37,14 @@
             [size]="14"
           ></svg>
           <input
-            [ngModel]="look()"
-            (ngModelChange)="look.set($event)"
+            [ngModel]="$look()"
+            (ngModelChange)="$look.set($event)"
             [placeholder]="c.id === 'sender' ? 'חיפוש שם שולח…' : 'חיפוש צ׳אט או קבוצה…'"
           />
-          @if (look()) {
+          @if ($look()) {
             <button
               class="fr-sx"
-              (click)="look.set('')"
+              (click)="$look.set('')"
             >
               <svg
                 st-icon
@@ -56,11 +56,11 @@
         </div>
       }
       <div class="fr-people scroll">
-        @if (!peopleRows().length) {
-          <div class="fr-pempty">אין התאמה ל״{{ look() }}״</div>
+        @if (!$peopleRows().length) {
+          <div class="fr-pempty">אין התאמה ל״{{ $look() }}״</div>
         }
-        @for (e of peopleRows(); track e.id) {
-          @let on = picked().includes(e.id);
+        @for (e of $peopleRows(); track e.id) {
+          @let on = $picked().includes(e.id);
           <button
             class="fr-p"
             [class.on]="on"
@@ -99,8 +99,8 @@
   }
   @if (c.ui === 'terms') {
     <div class="fr-terms">
-      @for (e of entries(); track e.id) {
-        @let on = picked().includes(e.id);
+      @for (e of $entries(); track e.id) {
+        @let on = $picked().includes(e.id);
         <button
           [class]="'fr-term term-' + (termIx(e.id) % 6)"
           [class.on]="on"
@@ -114,8 +114,8 @@
   }
   @if (c.ui === 'tiles') {
     <div class="fr-tiles">
-      @for (e of entries(); track e.id) {
-        @let on = picked().includes(e.id);
+      @for (e of $entries(); track e.id) {
+        @let on = $picked().includes(e.id);
         <button
           class="fr-tile"
           [class.on]="on"

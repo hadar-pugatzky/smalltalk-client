@@ -11,7 +11,7 @@ import { DAY, GROUP, LS, LSS, ME } from '../consts/nickname.consts';
  * view that renders `person.name` picks it up on the next change detection.
  */
 let map: Record<string, NickRecord> = {};
-let show = true;
+let isShow = true;
 const subs = new Set<() => void>();
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -31,7 +31,7 @@ const applyOne = (id: string) => {
   const r = map[id];
   people(id).forEach((p: any) => {
     capture(p);
-    if (show && r) {
+    if (isShow && r) {
       p.nick = r.nickname;
       p.baseName = r.nickname;
       p.name = p._hadBase ? '⁨' + r.nickname + '⁩ (⁦' + id + '⁩)' : r.nickname;
@@ -63,7 +63,7 @@ export const Nick = {
   me: ME,
   inGroup: true,
   get show() {
-    return show;
+    return isShow;
   },
   init() {
     const now = Date.now();
@@ -79,12 +79,12 @@ export const Nick = {
       });
       writeLS(LS, map);
     } else map = stored;
-    show = readLS<boolean>(LSS, true as boolean) !== false;
+    isShow = readLS<boolean>(LSS, true as boolean) !== false;
     applyAll();
   },
   setShow(v: boolean) {
-    show = !!v;
-    writeLS(LSS, show);
+    isShow = !!v;
+    writeLS(LSS, isShow);
     applyAll();
     emit();
   },

@@ -46,9 +46,9 @@ export function countMatches(text: string, query: string): number {
   styleUrl: './highlight.component.scss',
 })
 export class HighlightComponent {
-  public readonly text = input<string>('');
-  public readonly query = input<string>('');
-  public readonly current = input<number>(-1);
-  public readonly base = input<number>(0);
-  public readonly parts = computed(() => hlParts(this.text(), this.query(), this.base()));
+  public readonly $text = input<string>('', { alias: 'text' });
+  public readonly $query = input<string>('', { alias: 'query' });
+  public readonly $current = input<number>(-1, { alias: 'current' });
+  public readonly $base = input<number>(0, { alias: 'base' });
+  public readonly $parts = computed(() => hlParts(this.$text(), this.$query(), this.$base()));
 }

@@ -16,10 +16,10 @@
       ></svg
     ></span>
     <div class="capw-t">
-      <b>{{ cap().name }}</b><span>{{ cap().words.length }} מילים · מספיקה התאמה לאחת מהן</span>
+      <b>{{ $cap().name }}</b><span>{{ $cap().words.length }} מילים · מספיקה התאמה לאחת מהן</span>
     </div>
   </div>
-  @if (cap().words.length > 12) {
+  @if ($cap().words.length > 12) {
     <div class="capw-f">
       <svg
         st-icon
@@ -28,20 +28,20 @@
       ></svg
       ><input
         #f
-        [ngModel]="flt()"
-        (ngModelChange)="flt.set($event)"
+        [ngModel]="$flt()"
+        (ngModelChange)="$flt.set($event)"
         placeholder="סינון מילים בכמוסה…"
       />
     </div>
   }
   <div class="capw-list scroll">
-    @for (w of list(); track w; let i = $index) {
+    @for (w of $list(); track w; let i = $index) {
       @if (i > 0) {
         <i class="capw-or">או</i>
       }
       <bdi class="capw-w">{{ w }}</bdi>
     }
-    @if (!list().length) {
+    @if (!$list().length) {
       <span class="capw-empty">אין מילה כזו בכמוסה</span>
     }
   </div>

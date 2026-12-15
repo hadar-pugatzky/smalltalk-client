@@ -7,21 +7,21 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'av',
-    '[class.sq]': 'square()',
-    '[style.width.px]': 'size()',
-    '[style.height.px]': 'size()',
-    '[style.background]': 'color()',
-    '[style.font-size.px]': 'fs()',
+    '[class.sq]': '$square()',
+    '[style.width.px]': '$size()',
+    '[style.height.px]': '$size()',
+    '[style.background]': '$color()',
+    '[style.font-size.px]': '$fs()',
   },
   templateUrl: './avatar.component.html',
   styleUrl: './avatar.component.scss',
 })
 export class AvatarComponent {
-  public readonly name = input<string>('');
-  public readonly letter = input<string>('');
-  public readonly color = input<string>('');
-  public readonly size = input<number>(49);
-  public readonly square = input(false, { transform: (v: any) => v === '' || !!v });
-  public readonly fontSize = input<number>(0);
-  public readonly fs = computed(() => this.fontSize() || Math.round(this.size() * 0.42));
+  public readonly $name = input<string>('', { alias: 'name' });
+  public readonly $letter = input<string>('', { alias: 'letter' });
+  public readonly $color = input<string>('', { alias: 'color' });
+  public readonly $size = input<number>(49, { alias: 'size' });
+  public readonly $square = input(false, { alias: 'square', transform: (v: any) => v === '' || !!v });
+  public readonly $fontSize = input<number>(0, { alias: 'fontSize' });
+  public readonly $fs = computed(() => this.$fontSize() || Math.round(this.$size() * 0.42));
 }

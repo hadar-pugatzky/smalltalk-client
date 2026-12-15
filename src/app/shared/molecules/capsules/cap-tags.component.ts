@@ -10,14 +10,14 @@ import { Caps } from '@core/domain/capsules.util';
   templateUrl: './cap-tags.component.html',
 })
 export class CapTagsComponent {
-  public readonly ids = input<string[]>([]);
-  public readonly hay = input('');
-  public readonly hits = computed(() =>
-    (this.ids() || [])
-      .filter((id) => Caps.hit(id, this.hay()))
+  public readonly $ids = input<string[]>([], { alias: 'ids' });
+  public readonly $hay = input('', { alias: 'hay' });
+  public readonly $hits = computed(() =>
+    (this.$ids() || [])
+      .filter((id) => Caps.hit(id, this.$hay()))
       .map((id) => {
         const c = Caps.get(id)!,
-          ws = Caps.hitWords(id, this.hay());
+          ws = Caps.hitWords(id, this.$hay());
         return { id, name: c.name, title: 'נתפס בכמוסה “' + c.name + '” · ' + ws.slice(0, 5).join(', ') };
       }),
   );

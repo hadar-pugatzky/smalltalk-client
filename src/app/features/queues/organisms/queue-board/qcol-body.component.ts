@@ -17,16 +17,16 @@ import { skW } from '@core/ui-state/skeleton-clock.util';
   templateUrl: './qcol-body.component.html',
 })
 export class QColBodyComponent {
-  public readonly G = input<QGroupRow[]>([]);
-  public readonly card = input.required<TemplateRef<any>>();
-  public readonly dense = input(false);
-  public readonly loading = input(false);
-  public readonly fade = input(false);
-  public readonly empty = input('');
-  public readonly resetKey = input('');
+  public readonly $G = input<QGroupRow[]>([], { alias: 'G' });
+  public readonly $card = input.required<TemplateRef<any>>({ alias: 'card' });
+  public readonly $dense = input(false, { alias: 'dense' });
+  public readonly $loading = input(false, { alias: 'loading' });
+  public readonly $fade = input(false, { alias: 'fade' });
+  public readonly $empty = input('', { alias: 'empty' });
+  public readonly $resetKey = input('', { alias: 'resetKey' });
   public readonly inf = new Infinite<QGroupRow>(
-    () => this.G(),
-    () => this.resetKey(),
+    () => this.$G(),
+    () => this.$resetKey(),
     20,
     20,
   );
@@ -35,6 +35,6 @@ export class QColBodyComponent {
   public kOf = (g: QGroupRow) => g.q + g.c + g.items[0].id;
   public onScroll(e: Event): void {
     const el = e.target as HTMLElement;
-    if (!this.loading() && el.scrollTop + el.clientHeight >= el.scrollHeight - 240) this.inf.request();
+    if (!this.$loading() && el.scrollTop + el.clientHeight >= el.scrollHeight - 240) this.inf.request();
   }
 }

@@ -5,8 +5,8 @@
   <div class="pv-tools">
     <button
       class="pvt"
-      [disabled]="cur() === 0"
-      (click)="cur.set(cur() - 1)"
+      [disabled]="$cur() === 0"
+      (click)="$cur.set($cur() - 1)"
     >
       <svg
         st-icon
@@ -14,11 +14,11 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-num">שקף {{ cur() + 1 }} / {{ total() }}</span>
+    <span class="pvt-num">שקף {{ $cur() + 1 }} / {{ $total() }}</span>
     <button
       class="pvt"
-      [disabled]="cur() >= total() - 1"
-      (click)="cur.set(cur() + 1)"
+      [disabled]="$cur() >= $total() - 1"
+      (click)="$cur.set($cur() + 1)"
     >
       <svg
         st-icon
@@ -37,11 +37,11 @@
       class="pv-thumbs scroll"
       (click)="$event.stopPropagation()"
     >
-      @for (i of slides(); track i) {
+      @for (i of $slides(); track i) {
         <div
           class="pv-thumb"
-          [class.on]="i === cur()"
-          (click)="cur.set(i)"
+          [class.on]="i === $cur()"
+          (click)="$cur.set(i)"
         >
           <div
             class="pv-thumb-in"
@@ -59,9 +59,9 @@
               "
             >
               <st-pv-slide
-                [att]="att()"
+                [att]="$att()"
                 [idx]="i"
-                [lang]="lang()"
+                [lang]="$lang()"
               />
             </div>
           </div>
@@ -75,17 +75,17 @@
     >
       <div
         class="pv-slide-fit"
-        [style.width.px]="800 * sc()"
-        [style.height.px]="450 * sc()"
+        [style.width.px]="800 * $sc()"
+        [style.height.px]="450 * $sc()"
       >
         <div
           style="transform-origin: top left; position: absolute; top: 0; left: 0"
-          [style.transform]="'scale(' + sc() + ')'"
+          [style.transform]="'scale(' + $sc() + ')'"
         >
           <st-pv-slide
-            [att]="att()"
-            [idx]="cur()"
-            [lang]="lang()"
+            [att]="$att()"
+            [idx]="$cur()"
+            [lang]="$lang()"
           />
         </div>
       </div>

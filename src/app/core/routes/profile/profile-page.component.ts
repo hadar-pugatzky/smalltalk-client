@@ -30,8 +30,8 @@ export class ProfilePageComponent {
   public abs = Math.abs;
   public max = Math.max;
   public min = Math.min;
-  public readonly clock = computed(() => {
-    this.store.st().tz;
+  public readonly $clock = computed(() => {
+    this.store.$st().tz;
     return TZ('14:05');
   });
   public setZone(id: string): void {
@@ -42,7 +42,7 @@ export class ProfilePageComponent {
     this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'utc', zone: null, offset } });
   }
   public toggleUtc(v: boolean): void {
-    const tz = this.store.st().tz;
+    const tz = this.store.$st().tz;
     if (v) this.setUtc(tz.offset);
     else {
       const z = D.zones.find((x) => x.utc === tz.offset) || D.zones[0];

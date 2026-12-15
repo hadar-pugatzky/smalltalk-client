@@ -10,13 +10,13 @@ import { pvLang, pvDir, pvT, pvRand, pvHash, pvPick, pvFmt } from '@core/domain/
   templateUrl: './pv-text-stage.component.html',
 })
 export class PvTextStageComponent {
-  public readonly att = input.required<any>();
-  public readonly lang = computed(() => pvLang(this.att().name));
-  public readonly dir = computed(() => pvDir(this.lang()));
-  public readonly log = computed(() => /\.log$/i.test(this.att().name));
-  public readonly lines = computed<string[]>(() => {
-    const name = this.att().name,
-      T = pvT(this.lang()),
+  public readonly $att = input.required<any>({ alias: 'att' });
+  public readonly $lang = computed(() => pvLang(this.$att().name));
+  public readonly $dir = computed(() => pvDir(this.$lang()));
+  public readonly $log = computed(() => /\.log$/i.test(this.$att().name));
+  public readonly $lines = computed<string[]>(() => {
+    const name = this.$att().name,
+      T = pvT(this.$lang()),
       r = pvRand(pvHash(name));
     if (/\.log$/i.test(name)) {
       const ev = [

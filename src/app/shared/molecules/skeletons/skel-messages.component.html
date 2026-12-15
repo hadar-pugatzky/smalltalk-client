@@ -7,8 +7,8 @@
       [r]="8"
     ></span>
   </div>
-  @for (i of rows(); track i) {
-    @if (i === half()) {
+  @for (i of $rows(); track i) {
+    @if (i === $half()) {
       <div class="sk-day">
         <span
           st-skel

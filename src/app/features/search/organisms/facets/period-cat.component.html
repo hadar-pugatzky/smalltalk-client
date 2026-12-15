@@ -1,6 +1,6 @@
-@let c = ctx();
+@let c = $ctx();
 <div class="fr-cat">
-  @if (!bare()) {
+  @if (!$bare()) {
     <div class="fr-cat-h">
       <svg
         st-icon
@@ -9,7 +9,7 @@
       ></svg
       ><span class="fr-cl">תקופה</span>
       <span class="fr-cnt">{{ c.pc.min ? fmtD(c.pc.min) + ' – ' + fmtD(c.pc.max) : 'אין נתונים' }}</span>
-      @if (on()) {
+      @if ($on()) {
         <button
           class="fr-mini"
           (click)="set({ from: '', to: '' })"

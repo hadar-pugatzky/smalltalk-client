@@ -11,8 +11,8 @@ import { AppStore } from '@core/state/app.store';
 })
 export class ModeSegComponent {
   public readonly store = inject(AppStore);
-  public readonly cat = input.required<string>();
-  public readonly modes = input.required<any>();
+  public readonly $cat = input.required<string>({ alias: 'cat' });
+  public readonly $modes = input.required<any>({ alias: 'modes' });
   public readonly MODES = [
     ['or', 'או'],
     ['and', 'וגם'],

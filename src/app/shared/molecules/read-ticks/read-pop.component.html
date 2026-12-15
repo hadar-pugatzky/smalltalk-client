@@ -2,8 +2,8 @@
   stPortal
   #el
   class="readpop"
-  [style.left.px]="pos().left"
-  [style.top.px]="pos().top"
+  [style.left.px]="$pos().left"
+  [style.top.px]="$pos().top"
   (click)="$event.stopPropagation()"
   (contextmenu)="$event.preventDefault()"
 >
@@ -13,23 +13,23 @@
         st-tick
         dbl
       ></svg>
-      @if (loading()) {
+      @if ($loading()) {
         <span
           st-skel
           [w]="92"
           [h]="12"
         ></span>
       } @else {
-        {{ title() }}
+        {{ $title() }}
       }
     </span>
-    @if (sub()) {
-      <span class="rp-s">{{ loading() ? 'טוען את רשימת הקוראים…' : sub() }}</span>
+    @if ($sub()) {
+      <span class="rp-s">{{ $loading() ? 'טוען את רשימת הקוראים…' : $sub() }}</span>
     }
   </div>
   <div class="rp-list">
-    @if (loading()) {
-      @for (i of skRows(); track i) {
+    @if ($loading()) {
+      @for (i of $skRows(); track i) {
         <div class="rp-row rp-sk">
           <span
             st-skel
@@ -60,7 +60,7 @@
         </div>
       }
     } @else {
-      @for (r of rows(); track r.id) {
+      @for (r of $rows(); track r.id) {
         <div
           class="rp-row"
           [class.me]="r.me"
@@ -92,7 +92,7 @@
       }
     }
   </div>
-  @if (!loading()) {
+  @if (!$loading()) {
     <ng-content />
   }
 </div>

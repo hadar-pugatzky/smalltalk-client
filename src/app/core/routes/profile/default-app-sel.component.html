@@ -1,13 +1,13 @@
-@let cur = D.appById[value()];
+@let cur = D.appById[$value()];
 <button
   #btn
   type="button"
   class="pfa-sel pfa-appbtn"
-  [class.on]="open()"
-  (click)="open.set(!open())"
+  [class.on]="$open()"
+  (click)="$open.set(!$open())"
 >
   <st-app-stack
-    [id]="value()"
+    [id]="$value()"
     [size]="22"
   /><span class="nm">{{ cur?.name }}</span>
   <span class="ct">{{
@@ -20,11 +20,11 @@
     style="color: var(--c-text-2)"
   ></svg>
 </button>
-@if (open()) {
+@if ($open()) {
   <st-app-picker
     [anchor]="btn"
-    [current]="value()"
+    [current]="$value()"
     (pick)="pick.emit($event)"
-    (closed)="open.set(false)"
+    (closed)="$open.set(false)"
   />
 }

@@ -15,7 +15,7 @@ import { D } from '@core/data/corpus.db';
 })
 export class DefaultAppSelComponent {
   public readonly D = D;
-  public readonly value = input.required<string>();
+  public readonly $value = input.required<string>({ alias: 'value' });
   public readonly pick = output<string>();
-  public readonly open = signal(false);
+  public readonly $open = signal(false);
 }

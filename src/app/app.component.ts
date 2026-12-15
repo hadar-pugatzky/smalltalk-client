@@ -71,60 +71,62 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly store = inject(AppStore);
   public readonly ctx = inject(ContextMenuService);
   private _bridge = inject(LegacyBridge);
-  private _mainEl = viewChild<ElementRef<HTMLElement>>('main');
-  public readonly nkEdit = signal<{ id: string; rect: DOMRect; t: number } | null>(null);
-  public readonly mainW = signal(0);
+  private _$mainEl = viewChild<ElementRef<HTMLElement>>('main');
+  public readonly $nkEdit = signal<{ id: string; rect: DOMRect; t: number } | null>(null);
+  public readonly $mainW = signal(0);
   private _ro: ResizeObserver | null = null;
   private _lastW: Record<string, number> = {};
-  private _nkV = signal(0);
+  private _$nkV = signal(0);
   private _unsubNick: (() => void) | null = null;
 
-  public readonly onProfile = computed(() => {
-    const p = this.store.st().page;
+  public readonly $onProfile = computed(() => {
+    const p = this.store.$st().page;
     return p === 'profile' || p === 'alerts';
   });
   /** pane widths; on narrow screens users+chats share at most 52% of the main area */
-  public readonly lay = computed(() => {
-    const pw = this.store.pw(),
-      cxOn = this.store.cxOn(),
-      uo = this.store.usrOpen(),
-      co = this.store.chatOpen(),
-      ro = this.store.resOpen(),
-      fo = this.store.filOpen(),
-      mainW = this.mainW();
-    const resW = ro ? pw.res : 42,
-      filW = fo ? pw.fil : 42;
-    const cap = !cxOn && mainW && window.innerWidth <= 1240 ? Math.round(mainW * 0.52) : Infinity;
-    const avail = cap - (uo ? 14 : 42) - (co ? 14 : 42),
-      want = (uo ? pw.usr : 0) + (co ? pw.chat : 0);
+  public readonly $lay = computed(() => {
+    const pw = this.store.$pw(),
+      isCxOn = this.store.$cxOn(),
+      isUo = this.store.$usrOpen(),
+      isCo = this.store.$chatOpen(),
+      isRo = this.store.$resOpen(),
+      isFo = this.store.$filOpen(),
+      mainW = this.$mainW();
+    const resW = isRo ? pw.res : 42,
+      filW = isFo ? pw.fil : 42;
+    const cap = !isCxOn && mainW && window.innerWidth <= 1240 ? Math.round(mainW * 0.52) : Infinity;
+    const avail = cap - (isUo ? 14 : 42) - (isCo ? 14 : 42),
+      want = (isUo ? pw.usr : 0) + (isCo ? pw.chat : 0);
     const fit = want > 0 && avail < want ? Math.max(0, avail) / want : 1;
-    const usrW = uo ? Math.round(pw.usr * fit) : 42,
-      chatW = co ? Math.round(pw.chat * fit) : 42;
+    const usrW = isUo ? Math.round(pw.usr * fit) : 42,
+      chatW = isCo ? Math.round(pw.chat * fit) : 42;
     const L = this._lastW;
-    if (uo) L['usr'] = usrW;
-    if (co) L['chat'] = chatW;
-    if (ro) L['res'] = resW;
-    if (fo) L['fil'] = filW;
-    const zoneW = cxOn ? resW + filW + (ro ? 14 : 0) + (fo ? 14 : 0) : usrW + (uo ? 14 : 0) + chatW + (co ? 14 : 0);
+    if (isUo) L['usr'] = usrW;
+    if (isCo) L['chat'] = chatW;
+    if (isRo) L['res'] = resW;
+    if (isFo) L['fil'] = filW;
+    const zoneW = isCxOn
+      ? resW + filW + (isRo ? 14 : 0) + (isFo ? 14 : 0)
+      : usrW + (isUo ? 14 : 0) + chatW + (isCo ? 14 : 0);
     return { resW, filW, usrW, chatW, zoneW };
   });
   public paneMin(open: boolean, k: string, w: number): number {
-    return open ? w : this._lastW[k] || (this.store.pw() as any)[k];
+    return open ? w : this._lastW[k] || (this.store.$pw() as any)[k];
   }
 
   public ngOnInit(): void {
-    this._bridge.setPanes({ usr: (v) => this.store.usrOpen.set(v), chat: (v) => this.store.chatOpen.set(v) });
+    this._bridge.setPanes({ usr: (v) => this.store.$usrOpen.set(v), chat: (v) => this.store.$chatOpen.set(v) });
     (window as any).STCollapsePanes = () => this.store.collapsePanes();
-    this._unsubNick = Nick.subscribe(() => this._nkV.update((v) => v + 1)) as any;
+    this._unsubNick = Nick.subscribe(() => this._$nkV.update((v) => v + 1)) as any;
     this._runHashQuery();
   }
   public ngAfterViewInit(): void {
     this._ro = new ResizeObserver(() => {
-      const el = this._mainEl()?.nativeElement;
-      if (el) this.mainW.set(Math.round(el.getBoundingClientRect().width));
+      const el = this._$mainEl()?.nativeElement;
+      if (el) this.$mainW.set(Math.round(el.getBoundingClientRect().width));
     });
     const watch = () => {
-      const el = this._mainEl()?.nativeElement;
+      const el = this._$mainEl()?.nativeElement;
       this._ro?.disconnect();
       if (el) this._ro?.observe(el);
     };
@@ -143,7 +145,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!q) return;
     const ran = runQuery(q),
       ui = q._ui || {};
-    this.store.st.update((s) => ({
+    this.store.$st.update((s) => ({
       ...s,
       page: 'chats',
       cx: q,
@@ -160,7 +162,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   /* ----- global keys ----- */
   @HostListener('window:keydown', ['$event'])
   public onKey(e: KeyboardEvent): void {
-    const s = this.store.st();
+    const s = this.store.$st();
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyI' && Nick.inGroup) {
       e.preventDefault();
       Nick.setShow(!Nick.show);
@@ -169,19 +171,19 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === 'KeyU' || e.code === 'KeyC')) {
       e.preventDefault();
-      (e.code === 'KeyU' ? this.store.usrOpen : this.store.chatOpen).update((v) => !v);
+      (e.code === 'KeyU' ? this.store.$usrOpen : this.store.$chatOpen).update((v) => !v);
       return;
     }
     if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
       if (e.code === 'KeyR') {
         e.preventDefault();
-        this.store.resOpen.update((v) => !v);
+        this.store.$resOpen.update((v) => !v);
       } else if (e.code === 'KeyF') {
         e.preventDefault();
-        const v = this.store.filOpen();
-        if (!v) this.store.resOpen.set(false);
+        const isV = this.store.$filOpen();
+        if (!isV) this.store.$resOpen.set(false);
         else this.store.revertDraft();
-        this.store.filOpen.set(!v);
+        this.store.$filOpen.set(!isV);
       }
       return;
     }
@@ -222,7 +224,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       {
         icon: 'tag',
         label: r ? 'ערוך כינוי…' : 'תן כינוי…',
-        onClick: () => this.nkEdit.set({ id, rect, t: Date.now() }),
+        onClick: () => this.$nkEdit.set({ id, rect, t: Date.now() }),
       },
     ];
     if (r)
@@ -249,15 +251,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   @HostListener('window:st-nickedit', ['$event'])
   public onNickEdit(e: CustomEvent): void {
-    this.nkEdit.set({ ...e.detail, t: e.detail.t || Date.now() });
+    this.$nkEdit.set({ ...e.detail, t: e.detail.t || Date.now() });
   }
 
   /* ----- context menus ----- */
   public openMsgMenu(e: MouseEvent, m: any): void {
     e.preventDefault();
     e.stopPropagation();
-    const s = this.store.st(),
-      chat = this.store.activeChat()!,
+    const s = this.store.$st(),
+      chat = this.store.$activeChat()!,
       att = m.attach;
     const items: MenuItem[] = [
       {
@@ -303,7 +305,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public openFileMenu(e: MouseEvent, g: any): void {
     e.preventDefault();
     e.stopPropagation();
-    const chat = this.store.activeChat()!;
+    const chat = this.store.$activeChat()!;
     const items: MenuItem[] = [
       {
         icon: 'goto',

@@ -1,16 +1,16 @@
 <div
   #el
   class="ctx-menu"
-  [style.left.px]="pos().left"
-  [style.top.px]="pos().top"
-  [style.visibility]="pos().visible ? 'visible' : 'hidden'"
+  [style.left.px]="$pos().left"
+  [style.top.px]="$pos().top"
+  [style.visibility]="$pos().visible ? 'visible' : 'hidden'"
   (click)="$event.stopPropagation()"
   (contextmenu)="$event.preventDefault()"
 >
-  @if (head()) {
-    <div class="ctx-head">{{ head() }}</div>
+  @if ($head()) {
+    <div class="ctx-head">{{ $head() }}</div>
   }
-  @for (it of items(); track $index) {
+  @for (it of $items(); track $index) {
     @if (it.sep) {
       <div class="ctx-sep"></div>
     } @else {

@@ -11,9 +11,9 @@ import { skW, range } from '@core/ui-state/skeleton-clock.util';
   templateUrl: './skel-facets.component.html',
 })
 export class SkelFacetsComponent {
-  public readonly groups = input(4);
-  public readonly opts = input(4);
+  public readonly $groups = input(4, { alias: 'groups' });
+  public readonly $opts = input(4, { alias: 'opts' });
   public readonly skW = skW;
-  public readonly grp = computed(() => range(this.groups()));
-  public optsOf = (g: number) => range(this.opts() - (g % 2));
+  public readonly $grp = computed(() => range(this.$groups()));
+  public optsOf = (g: number) => range(this.$opts() - (g % 2));
 }

@@ -1,9 +1,9 @@
 <div class="fr-mode">
   @for (m of MODES; track m[0]) {
     <button
-      [class.on]="modes()[cat()] === m[0]"
+      [class.on]="$modes()[$cat()] === m[0]"
       [title]="m[0] === 'or' ? 'אחת מהאפשרויות' : 'צ׳אטים שבהם כל האפשרויות מופיעות'"
-      (click)="store.dispatch({ type: 'SET_CXMODE', cat: cat(), mode: m[0] })"
+      (click)="store.dispatch({ type: 'SET_CXMODE', cat: $cat(), mode: m[0] })"
     >
       {{ m[1] }}
     </button>

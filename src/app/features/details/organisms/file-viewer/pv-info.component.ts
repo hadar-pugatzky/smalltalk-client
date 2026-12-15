@@ -15,15 +15,15 @@ import { PV_LANG_HE } from '@core/consts/file-content.consts';
   templateUrl: './pv-info.component.html',
 })
 export class PvInfoComponent {
-  public readonly item = input.required<any>();
-  public readonly chat = input<any>(null);
-  public readonly day = input('');
-  public readonly tr = input('off');
+  public readonly $item = input.required<any>({ alias: 'item' });
+  public readonly $chat = input<any>(null, { alias: 'chat' });
+  public readonly $day = input('', { alias: 'day' });
+  public readonly $tr = input('off', { alias: 'tr' });
   public readonly toggleTr = output<void>();
-  public readonly model = computed(() => {
-    const item = this.item(),
-      chat = this.chat(),
-      day = this.day();
+  public readonly $model = computed(() => {
+    const item = this.$item(),
+      chat = this.$chat(),
+      day = this.$day();
     const h = pvHash(item.name + item.size);
     const hex = Array.from({ length: 8 }, (_, i) => (pvHash(item.name + i) >>> 0).toString(16).padStart(8, '0')).join(
       '',

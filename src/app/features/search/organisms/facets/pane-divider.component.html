@@ -1,16 +1,16 @@
 <button
-  [class]="'pdv pdv-' + side() + (open() ? '' : ' shut')"
-  [tabIndex]="on() ? 0 : -1"
+  [class]="'pdv pdv-' + $side() + ($open() ? '' : ' shut')"
+  [tabIndex]="$on() ? 0 : -1"
   (pointerdown)="down($event)"
   (pointermove)="move($event)"
   (pointerup)="up()"
   (pointercancel)="up()"
   (click)="$event.detail === 0 && toggle()"
-  [style.flex]="'0 0 ' + (on() ? 14 : 0) + 'px'"
-  [style.width.px]="on() ? 14 : 0"
-  [style.opacity]="on() ? 1 : 0"
-  [style.pointer-events]="on() ? 'auto' : 'none'"
-  [title]="(open() ? titles[side()] || 'צמצם' : 'הרחב') + ' · לחיצה או גרירה'"
+  [style.flex]="'0 0 ' + ($on() ? 14 : 0) + 'px'"
+  [style.width.px]="$on() ? 14 : 0"
+  [style.opacity]="$on() ? 1 : 0"
+  [style.pointer-events]="$on() ? 'auto' : 'none'"
+  [title]="($open() ? titles[$side()] || 'צמצם' : 'הרחב') + ' · לחיצה או גרירה'"
 >
   <span class="pdv-grip"></span
   ><span class="pdv-ch"

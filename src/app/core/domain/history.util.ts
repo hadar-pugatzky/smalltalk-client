@@ -36,17 +36,17 @@ export function buildHistory(chat: any, total: number): { m: any; day: string }[
     // i = 0 is the newest history message
     const dayIdx = Math.floor(i / perDay) + 1;
     const inDay = i % perDay;
-    const outgoing = i % 3 === 1;
+    const isOutgoing = i % 3 === 1;
     const hour = 21 - inDay;
     const min = (i * 7) % 60;
     const m: any = {
       id: `${chat.id}-h-${i}`,
-      sender: outgoing ? me : others[i % Math.max(1, others.length)] || me,
-      dir: outgoing ? 'out' : 'in',
+      sender: isOutgoing ? me : others[i % Math.max(1, others.length)] || me,
+      dir: isOutgoing ? 'out' : 'in',
       t: `${String(Math.max(8, hour)).padStart(2, '0')}:${String(min).padStart(2, '0')}`,
-      text: outgoing ? HIST_LINES_OUT[i % HIST_LINES_OUT.length] : HIST_LINES_IN[i % HIST_LINES_IN.length],
+      text: isOutgoing ? HIST_LINES_OUT[i % HIST_LINES_OUT.length] : HIST_LINES_IN[i % HIST_LINES_IN.length],
     };
-    if (!outgoing && foreignEvery && i % foreignEvery === 0) {
+    if (!isOutgoing && foreignEvery && i % foreignEvery === 0) {
       const f = HIST_FOREIGN[lang][i % HIST_FOREIGN[lang].length];
       m.lang = lang;
       m.text = f.text;

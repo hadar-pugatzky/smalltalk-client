@@ -17,25 +17,25 @@ import { ReadRow } from '@shared/types/read-ticks.types';
   templateUrl: './chat-read-ticks.component.html',
 })
 export class ChatReadTicksComponent {
-  public readonly chat = input.required<Chat>();
-  public readonly rect = signal<DOMRect | null>(null);
-  public readonly ld = computed(() => lazyLoading('c:' + this.chat().id));
-  public readonly ids = computed(() => {
+  public readonly $chat = input.required<Chat>({ alias: 'chat' });
+  public readonly $rect = signal<DOMRect | null>(null);
+  public readonly $ld = computed(() => lazyLoading('c:' + this.$chat().id));
+  public readonly $ids = computed(() => {
     Reads.version();
-    return Reads.chatReaders(this.chat());
+    return Reads.chatReaders(this.$chat());
   });
-  public readonly n = computed(() => Reads.chatMsgIds(this.chat()).length);
-  public readonly st = computed(() => {
-    const ids = this.ids();
+  public readonly $n = computed(() => Reads.chatMsgIds(this.$chat()).length);
+  public readonly $st = computed(() => {
+    const ids = this.$ids();
     return !ids.length ? 'none' : ids.includes('me') ? 'me' : 'others';
   });
-  public readonly label = computed(() => {
-    const s = this.st();
+  public readonly $label = computed(() => {
+    const s = this.$st();
     return s === 'none'
       ? 'אף אחד לא קרא את כל ההודעות בטווח התאריכים'
       : s === 'me'
         ? 'קראת את כל ההודעות בטווח · לחץ לפירוט'
-        : `${this.ids().length} קראו את כל ההודעות בטווח · לחץ לפירוט`;
+        : `${this.$ids().length} קראו את כל ההודעות בטווח · לחץ לפירוט`;
   });
-  public readonly rows = computed<ReadRow[]>(() => this.ids().map((id) => Reads.byId[id] as any));
+  public readonly $rows = computed<ReadRow[]>(() => this.$ids().map((id) => Reads.byId[id] as any));
 }

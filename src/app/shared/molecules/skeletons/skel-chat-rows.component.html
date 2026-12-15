@@ -1,4 +1,4 @@
-@for (i of rows(); track i) {
+@for (i of $rows(); track i) {
   <div class="chat-row sk-row">
     <span
       st-skel
@@ -32,7 +32,7 @@
           [w]="skW(i, ['72%', '86%', '60%', '78%'])"
           [h]="11"
         ></span>
-        @if (badge() && i % 3 === 0) {
+        @if ($badge() && i % 3 === 0) {
           <span
             st-skel
             [w]="20"

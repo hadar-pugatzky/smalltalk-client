@@ -9,7 +9,7 @@
     @for (p of presets; track p.id) {
       <button
         class="preset"
-        [class.on]="preset() === p.id"
+        [class.on]="$preset() === p.id"
         [style.grid-column]="p.id === 'custom' ? '1 / -1' : null"
         (click)="pick(p.id)"
       >
@@ -21,24 +21,24 @@
     <st-date-field
       label="מתאריך"
       side="r"
-      [value]="from()"
-      [from]="from()"
-      [to]="to()"
-      [max]="to()"
-      [open]="cal() === 'from'"
-      (toggle)="cal.set(cal() === 'from' ? null : 'from')"
-      (pick)="from.set($event); preset.set('custom'); cal.set('to')"
+      [value]="$from()"
+      [from]="$from()"
+      [to]="$to()"
+      [max]="$to()"
+      [open]="$cal() === 'from'"
+      (toggle)="$cal.set($cal() === 'from' ? null : 'from')"
+      (pick)="$from.set($event); $preset.set('custom'); $cal.set('to')"
     />
     <st-date-field
       label="עד תאריך"
       side="l"
-      [value]="to()"
-      [from]="from()"
-      [to]="to()"
-      [min]="from()"
-      [open]="cal() === 'to'"
-      (toggle)="cal.set(cal() === 'to' ? null : 'to')"
-      (pick)="to.set($event); preset.set('custom'); cal.set(null)"
+      [value]="$to()"
+      [from]="$from()"
+      [to]="$to()"
+      [min]="$from()"
+      [open]="$cal() === 'to'"
+      (toggle)="$cal.set($cal() === 'to' ? null : 'to')"
+      (pick)="$to.set($event); $preset.set('custom'); $cal.set(null)"
     />
   </div>
   <div class="dd-note">
@@ -52,7 +52,7 @@
   </div>
   <button
     class="dd-apply"
-    (click)="apply.emit({ from: from(), to: to(), preset: preset() }); closed.emit()"
+    (click)="apply.emit({ from: $from(), to: $to(), preset: $preset() }); closed.emit()"
   >
     החל טווח
   </button>

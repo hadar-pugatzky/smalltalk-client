@@ -27,46 +27,46 @@ import { lazyLoading, range } from '@core/ui-state/skeleton-clock.util';
   styleUrl: './read-pop.component.scss',
 })
 export class ReadPopComponent implements AfterViewInit {
-  public readonly rect = input.required<DOMRect>();
-  public readonly title = input('');
-  public readonly sub = input('');
-  public readonly rows = input<ReadRow[]>([]);
-  public readonly loadKey = input('');
+  public readonly $rect = input.required<DOMRect>({ alias: 'rect' });
+  public readonly $title = input('', { alias: 'title' });
+  public readonly $sub = input('', { alias: 'sub' });
+  public readonly $rows = input<ReadRow[]>([], { alias: 'rows' });
+  public readonly $loadKey = input('', { alias: 'loadKey' });
   public readonly closed = output<void>();
-  private _el = viewChild.required<ElementRef<HTMLElement>>('el');
-  public readonly pos = signal({ left: -9999, top: -9999 });
-  public readonly loading = computed(() =>
-    lazyLoading('pop:' + (this.loadKey() || this.title()), !!this.loadKey(), 450, 500),
+  private _$el = viewChild.required<ElementRef<HTMLElement>>('el');
+  public readonly $pos = signal({ left: -9999, top: -9999 });
+  public readonly $loading = computed(() =>
+    lazyLoading('pop:' + (this.$loadKey() || this.$title()), !!this.$loadKey(), 450, 500),
   );
-  public readonly skRows = computed(() => range(Math.min(4, Math.max(2, this.rows().length))));
+  public readonly $skRows = computed(() => range(Math.min(4, Math.max(2, this.$rows().length))));
   private _place = () => {
-    const el = this._el().nativeElement,
-      rect = this.rect(),
+    const el = this._$el().nativeElement,
+      rect = this.$rect(),
       r = el.getBoundingClientRect();
     let left = rect.right - r.width,
       top = rect.bottom + 8;
     if (left < 8) left = 8;
     if (left + r.width > innerWidth - 8) left = innerWidth - r.width - 8;
     if (top + r.height > innerHeight - 8) top = Math.max(8, rect.top - r.height - 8);
-    this.pos.set({ left, top });
+    this.$pos.set({ left, top });
   };
   private _down = (e: Event) => {
-    if (!this._el().nativeElement.contains(e.target as Node)) this.closed.emit();
+    if (!this._$el().nativeElement.contains(e.target as Node)) this.closed.emit();
   };
   constructor() {
     // re-place when the content swaps from skeleton to the list
-    let was: boolean | null = null;
+    let isWas: boolean | null = null;
     queueMicrotask(() => {
       window.addEventListener('mousedown', this._down, true);
       window.addEventListener('scroll', this._down, true);
     });
     const iv = setInterval(() => {
-      const l = this.loading();
-      if (l !== was) {
-        was = l;
+      const isL = this.$loading();
+      if (isL !== isWas) {
+        isWas = isL;
         requestAnimationFrame(this._place);
       }
-      if (!l) clearInterval(iv);
+      if (!isL) clearInterval(iv);
     }, 60);
   }
   public ngAfterViewInit(): void {

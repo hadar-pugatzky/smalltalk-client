@@ -1,8 +1,8 @@
-@for (p of parts(); track $index) {
+@for (p of $parts(); track $index) {
   @if (p.m) {
     <mark
       class="hl"
-      [class.cur]="current() === p.idx"
+      [class.cur]="$current() === p.idx"
       [attr.data-hlidx]="p.idx"
       >{{ p.t }}</mark
     >

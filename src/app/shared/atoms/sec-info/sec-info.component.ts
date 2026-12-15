@@ -11,5 +11,5 @@ import { IconComponent } from '../icon/icon.component';
   templateUrl: './sec-info.component.html',
 })
 export class SecInfoComponent {
-  public readonly tip = input('');
+  public readonly $tip = input('', { alias: 'tip' });
 }

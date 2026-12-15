@@ -1,4 +1,4 @@
-@let m = msg();
+@let m = $msg();
 @if (m.call) {
   <div class="call-att">
     <span
@@ -11,7 +11,7 @@
       ></svg
     ></span>
     <div>
-      <div class="ct">{{ callLbl() }}</div>
+      <div class="ct">{{ $callLbl() }}</div>
       <div class="cs">{{ m.call.missed ? 'לא נענתה' : m.call.dur }}</div>
     </div>
   </div>
@@ -28,18 +28,18 @@
     @for (o of m.poll.opts; track $index) {
       <div
         class="po"
-        [class.top]="o.n === pollMax()"
+        [class.top]="o.n === $pollMax()"
       >
         <div class="pl">
           <span dir="auto">{{ T(o.t) }}</span><b>{{ o.n }}</b>
         </div>
-        <div class="pb"><i [style.width]="(o.n / pollTot()) * 100 + '%'"></i></div>
+        <div class="pb"><i [style.width]="(o.n / $pollTot()) * 100 + '%'"></i></div>
       </div>
     }
-    <div class="pf">{{ pollTot() }} הצבעות · סקר</div>
+    <div class="pf">{{ $pollTot() }} הצבעות · סקר</div>
   </div>
 } @else if (m.loc) {
-  <div [class]="'loc-att' + (locState() !== 'present' ? ' off rq-' + locState() : '')">
+  <div [class]="'loc-att' + ($locState() !== 'present' ? ' off rq-' + $locState() : '')">
     <div class="lmap">
       <span class="lpin"
         ><svg
@@ -51,9 +51,9 @@
       @if (m.loc.live) {
         <span class="llive">מיקום חי · 15 דק׳</span>
       }
-      @if (locState() !== 'present') {
+      @if ($locState() !== 'present') {
         <st-req-center
-          [state]="locState()"
+          [state]="$locState()"
           what="מיקום"
           (request)="request.emit({ kind: 'location', name: m.loc.name })"
         />
@@ -80,8 +80,8 @@
       <div
         st-avatar
         [name]="m.contact.name"
-        [letter]="ctLetter()"
-        [color]="ctColor()"
+        [letter]="$ctLetter()"
+        [color]="$ctColor()"
         [size]="42"
       ></div>
       <div>

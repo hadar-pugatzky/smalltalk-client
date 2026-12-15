@@ -1,9 +1,9 @@
 <div
   #box
-  [class]="'wchips tone-' + tone()"
+  [class]="'wchips tone-' + $tone()"
   (click)="focusInput()"
 >
-  @for (w of value(); track w) {
+  @for (w of $value(); track w) {
     @if (isCap(w)) {
       <st-cap-chip
         [id]="capId(w)"
@@ -24,21 +24,21 @@
   }
   <input
     #inp
-    [ngModel]="draft()"
-    (ngModelChange)="draft.set($event); act.set(0); off.set(false); focus.set(true)"
-    [placeholder]="value().length ? '' : placeholder()"
-    (focus)="focus.set(true)"
+    [ngModel]="$draft()"
+    (ngModelChange)="$draft.set($event); $act.set(0); $off.set(false); $focus.set(true)"
+    [placeholder]="$value().length ? '' : $placeholder()"
+    (focus)="$focus.set(true)"
     (keydown)="onKey($event)"
     (blur)="onBlur()"
   />
-  @if (capOn() && rect(); as r) {
+  @if ($capOn() && rect(); as r) {
     <div stPortal>
       <st-cap-suggest
-        [q]="capQ() || ''"
-        [items]="items()"
-        [loading]="sug.st().loading"
-        [active]="actIx()"
-        (activeChange)="act.set($event)"
+        [q]="$capQ() || ''"
+        [items]="$items()"
+        [loading]="sug.$st().loading"
+        [active]="$actIx()"
+        (activeChange)="$act.set($event)"
         (pick)="pickCap($event)"
         className="capsug-float"
         [style.position]="'fixed'"

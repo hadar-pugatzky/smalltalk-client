@@ -19,15 +19,15 @@ import { CLOSED_CHAT, FR_VARIANT } from '../consts/app.consts';
 export class AppStore {
   private _toast = inject(ToastService);
 
-  public readonly st = signal<AppState>(null as any);
+  public readonly $st = signal<AppState>(null as any);
 
   /* ----- layout state (not part of shareable app state) ----- */
-  public readonly usrOpen = signal(true);
-  public readonly chatOpen = signal(true);
-  public readonly resOpen = signal(true);
-  public readonly filOpen = signal(false);
-  public readonly navMini = signal<boolean>(readLS('st.navMini', false));
-  public readonly pw = signal<PaneWidths>({
+  public readonly $usrOpen = signal(true);
+  public readonly $chatOpen = signal(true);
+  public readonly $resOpen = signal(true);
+  public readonly $filOpen = signal(false);
+  public readonly $navMini = signal<boolean>(readLS('st.navMini', false));
+  public readonly $pw = signal<PaneWidths>({
     usr: 290,
     chat: 340,
     res: 300,
@@ -35,32 +35,32 @@ export class AppStore {
     nav: 234,
     ...readLS('st.paneW', {}),
   });
-  public readonly notifs = signal<Notification[]>([]);
-  public readonly reload = signal(0);
+  public readonly $notifs = signal<Notification[]>([]);
+  public readonly $reload = signal(0);
   /** filters actually applied to the results (the sidebar edits a draft until "apply") */
-  public readonly cxApplied = signal<{ f: any; m: any } | null>(null);
+  public readonly $cxApplied = signal<{ f: any; m: any } | null>(null);
 
   /* ----- derived ----- */
-  public readonly cxOn = computed(() => !!(this.st()?.cxRan && FR_VARIANT === 'sidebar'));
+  public readonly $cxOn = computed(() => !!(this.$st()?.cxRan && FR_VARIANT === 'sidebar'));
   /** state as seen by results/conversation: with the applied (not draft) filters */
-  public readonly stA = computed<AppState>(() => {
-    const s = this.st(),
-      a = this.cxApplied();
+  public readonly $stA = computed<AppState>(() => {
+    const s = this.$st(),
+      a = this.$cxApplied();
     return a ? { ...s, cxFilters: a.f, cxModes: a.m } : s;
   });
   /** visible chats: app + selected target (a target must be picked) */
-  public readonly visibleChats = computed<Chat[]>(() => {
-    const s = this.st();
+  public readonly $visibleChats = computed<Chat[]>(() => {
+    const s = this.$st();
     if (!s || !s.subjectId) return [];
     return D.chats.filter((c) => appHas(s.appId, c.appId) && c.owner === s.subjectId && chatInRange(c, s.range));
   });
-  public readonly searchChats = computed<Chat[]>(() => {
-    const s = this.st();
+  public readonly $searchChats = computed<Chat[]>(() => {
+    const s = this.$st();
     if (!s || s.appId === 'none') return [];
     return D.chats.filter((c) => appHas(s.appId, c.appId) && chatInRange(c, s.range));
   });
-  public readonly activeChat = computed<Chat | null>(() => {
-    const s = this.st();
+  public readonly $activeChat = computed<Chat | null>(() => {
+    const s = this.$st();
     return (s && s.activeChat && D.chatById[s.activeChat]) || null;
   });
 
@@ -88,8 +88,8 @@ export class AppStore {
     const hpChat = hp['c'] && D.chatById[hp['c']] ? hp['c'] : null;
     const hpSubj = hp['u'] && D.subjectById[hp['u']] ? hp['u'] : null;
     tzState.offset = savedTz.offset;
-    this.notifs.set(D.notifications);
-    this.st.set({
+    this.$notifs.set(D.notifications);
+    this.$st.set({
       page: 'chats',
       appId: hp['app'] && (hp['app'] === 'all' || D.appById[hp['app']]) ? hp['app'] : savedDefaultApp,
       defaultApp: savedDefaultApp,
@@ -134,14 +134,14 @@ export class AppStore {
       pinChats: Array.isArray(savedPinChats) ? savedPinChats : [],
       pinUsers: Array.isArray(savedPinUsers) ? savedPinUsers : [],
     });
-    this.cxApplied.set({ f: this.st().cxFilters, m: this.st().cxModes });
+    this.$cxApplied.set({ f: this.$st().cxFilters, m: this.$st().cxModes });
 
     /* shareable link: a query in the URL runs immediately on load */
     const q = readQueryHash();
     if (q) {
       const ran = runQuery(q),
         ui = q._ui || {};
-      this.st.update((s) => ({
+      this.$st.update((s) => ({
         ...s,
         page: 'chats',
         cx: q,
@@ -152,9 +152,9 @@ export class AppStore {
         cxModes: { ...emptyModes(), ...(ui.modes || {}) },
         cxSort: ui.sort || 'hits',
       }));
-      this.cxApplied.set({ f: this.st().cxFilters, m: this.st().cxModes });
-      this.resOpen.set(true);
-      this.filOpen.set(false);
+      this.$cxApplied.set({ f: this.$st().cxFilters, m: this.$st().cxModes });
+      this.$resOpen.set(true);
+      this.$filOpen.set(false);
       this.push('החיפוש מהקישור הורץ · ' + ran.results.length + ' הודעות תואמות', 'link');
     }
   }
@@ -162,24 +162,24 @@ export class AppStore {
   constructor() {
     /* applied filters follow the draft while the filter pane is closed, and reset on every new run */
     effect(() => {
-      const s = this.st();
+      const s = this.$st();
       if (!s) return;
-      const fil = this.filOpen();
+      const isFil = this.$filOpen();
       s.cxFilters;
       s.cxModes;
-      if (!fil) untracked(() => this.cxApplied.set({ f: s.cxFilters, m: s.cxModes }));
+      if (!isFil) untracked(() => this.$cxApplied.set({ f: s.cxFilters, m: s.cxModes }));
     });
     let lastRan: any = undefined;
     effect(() => {
-      const s = this.st();
+      const s = this.$st();
       if (!s) return;
       if (s.cxRan !== lastRan) {
         lastRan = s.cxRan;
         untracked(() => {
-          this.cxApplied.set({ f: s.cxFilters, m: s.cxModes });
+          this.$cxApplied.set({ f: s.cxFilters, m: s.cxModes });
           if (s.cxRan) {
-            this.resOpen.set(true);
-            this.filOpen.set(false);
+            this.$resOpen.set(true);
+            this.$filOpen.set(false);
           }
         });
       }
@@ -187,16 +187,16 @@ export class AppStore {
     /* picking a user re-opens the chats column */
     let lastSubj: any = undefined;
     effect(() => {
-      const s = this.st();
+      const s = this.$st();
       if (!s) return;
       if (s.subjectId !== lastSubj) {
         lastSubj = s.subjectId;
-        if (s.subjectId) untracked(() => this.chatOpen.set(true));
+        if (s.subjectId) untracked(() => this.$chatOpen.set(true));
       }
     });
     /* every search lives in the URL: complex/global (q=) + app, user, users-tab, chats-list, in-chat */
     effect(() => {
-      const s = this.st();
+      const s = this.$st();
       if (!s) return;
       try {
         const m = /[#&]q=([^&]+)/.exec(location.hash || '');
@@ -221,7 +221,7 @@ export class AppStore {
     /* if the active chat is not in the visible app, drop it */
     let lastApp: any = undefined;
     effect(() => {
-      const s = this.st();
+      const s = this.$st();
       if (!s || s.appId === lastApp) return;
       lastApp = s.appId;
       untracked(() => {
@@ -229,13 +229,13 @@ export class AppStore {
           if (s.subjectId || s.activeChat) this.set({ subjectId: null, activeChat: null });
           return;
         }
-        const c = this.activeChat();
+        const c = this.$activeChat();
         if (c && !appHas(s.appId, c.appId)) this.set({ activeChat: null });
       });
     });
     /* keep the client-side timezone shift in sync */
     effect(() => {
-      const s = this.st();
+      const s = this.$st();
       if (s) tzState.offset = s.tz.offset;
     });
   }
@@ -245,10 +245,10 @@ export class AppStore {
     this._toast.push(text, icon, action);
   }
   public set(patch: Partial<AppState>): void {
-    this.st.update((s) => ({ ...s, ...patch }));
+    this.$st.update((s) => ({ ...s, ...patch }));
   }
   public setPw(k: keyof PaneWidths, w: number): void {
-    this.pw.update((p) => {
+    this.$pw.update((p) => {
       const n = { ...p, [k]: w };
       writeLS('st.paneW', n);
       return n;
@@ -256,27 +256,27 @@ export class AppStore {
   }
   public setNavMini(v: boolean): void {
     writeLS('st.navMini', v);
-    this.navMini.set(v);
+    this.$navMini.set(v);
   }
   public setPanes(res: boolean, fil: boolean): void {
-    this.resOpen.set(res);
-    this.filOpen.set(fil);
+    this.$resOpen.set(res);
+    this.$filOpen.set(fil);
   }
   /** revert the filter-pane draft to the applied filters */
   public revertDraft(): void {
-    const a = this.cxApplied();
+    const a = this.$cxApplied();
     if (a) this.set({ cxFilters: a.f, cxModes: a.m });
   }
   public applyDraft(): void {
-    const s = this.st();
-    this.cxApplied.set({ f: s.cxFilters, m: s.cxModes });
-    this.filOpen.set(false);
-    this.resOpen.set(true);
-    this.reload.update((k) => k + 1);
+    const s = this.$st();
+    this.$cxApplied.set({ f: s.cxFilters, m: s.cxModes });
+    this.$filOpen.set(false);
+    this.$resOpen.set(true);
+    this.$reload.update((k) => k + 1);
   }
   public collapsePanes(): void {
-    this.usrOpen.set(false);
-    this.chatOpen.set(false);
+    this.$usrOpen.set(false);
+    this.$chatOpen.set(false);
     this.setNavMini(true);
   }
   private _reopenCxWindow(): void {
@@ -292,7 +292,7 @@ export class AppStore {
 
   /* ---------- unified dispatch ---------- */
   public dispatch = (a: Action): void => {
-    const st = this.st();
+    const st = this.$st();
     switch (a.type) {
       case 'SET': {
         const { type, ...patch } = a;
@@ -303,7 +303,7 @@ export class AppStore {
         if (a['appId'] === st.appId) break;
         writeLS('st.subject', null);
         writeQueryHash(null);
-        this.st.update((s) => ({
+        this.$st.update((s) => ({
           ...s,
           cxRan: null,
           cx: defaultQuery(a['appId']),
@@ -318,11 +318,11 @@ export class AppStore {
         this.set({ ...CLOSED_CHAT, appId: a['appId'], subjectId: null, listSearch: '' });
         break;
       case 'SET_RANGE':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           const inR = (c: Chat) => chatInRange(c, a['range']) && appHas(s.appId, c.appId);
-          const subjOk = s.subjectId && D.chats.some((c) => c.owner === s.subjectId && inR(c));
-          if (!subjOk && s.subjectId) writeLS('st.subject', null);
-          return { ...s, ...CLOSED_CHAT, range: a['range'], ...(subjOk ? {} : { subjectId: null }) };
+          const isSubjOk = s.subjectId && D.chats.some((c) => c.owner === s.subjectId && inR(c));
+          if (!isSubjOk && s.subjectId) writeLS('st.subject', null);
+          return { ...s, ...CLOSED_CHAT, range: a['range'], ...(isSubjOk ? {} : { subjectId: null }) };
         });
         this.push('התאריכים עודכנו · נטענים רק משתמשים וצ׳אטים עם הודעות בטווח', 'calendar');
         break;
@@ -331,7 +331,7 @@ export class AppStore {
           this.set({ ...CLOSED_CHAT, ssNav: null });
           break;
         }
-        if (st.usrAutoCollapse && !this.cxOn()) this.chatOpen.set(false);
+        if (st.usrAutoCollapse && !this.$cxOn()) this.$chatOpen.set(false);
         this.set({
           activeChat: a['chatId'],
           chatSearch: '',
@@ -369,7 +369,7 @@ export class AppStore {
         });
         break;
       case 'OPEN_NOTIF':
-        this.notifs.update((ns) => ns.map((n) => (n.id === a['notif'].id ? { ...n, unread: false } : n)));
+        this.$notifs.update((ns) => ns.map((n) => (n.id === a['notif'].id ? { ...n, unread: false } : n)));
         this.set({
           activeChat: a['notif'].chatId,
           subjectId: ownerOf(a['notif'].chatId),
@@ -381,7 +381,7 @@ export class AppStore {
         this.push('נפתח מתוך התראה · ההודעה מסומנת', 'bell');
         break;
       case 'READ_ALL_NOTIFS':
-        this.notifs.update((ns) => ns.map((n) => ({ ...n, unread: false })));
+        this.$notifs.update((ns) => ns.map((n) => ({ ...n, unread: false })));
         break;
       case 'SET_TZ':
         tzState.offset = a['tz'].offset;
@@ -391,7 +391,7 @@ export class AppStore {
         break;
       case 'SS_GO': {
         const it = a['nav'].items[Math.max(0, a['i'])];
-        this.st.update((s) => ({
+        this.$st.update((s) => ({
           ...s,
           page: 'chats',
           activeChat: a['nav'].chatId,
@@ -405,7 +405,7 @@ export class AppStore {
         break;
       }
       case 'SS_STEP':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           const n = s.ssNav;
           if (!n) return s;
           const i = (n.i + a['d'] + n.items.length) % n.items.length;
@@ -443,7 +443,7 @@ export class AppStore {
           rooms: [],
           ...a['search'],
         };
-        this.st.update((x) => ({
+        this.$st.update((x) => ({
           ...x,
           savedSearches: [s, ...x.savedSearches],
           cxEditId: a['keepEdit'] === false ? x.cxEditId : s.id,
@@ -452,7 +452,7 @@ export class AppStore {
         break;
       }
       case 'UPDATE_SEARCH':
-        this.st.update((x) => ({
+        this.$st.update((x) => ({
           ...x,
           savedSearches: x.savedSearches.map((s) => (s.id === a['id'] ? { ...s, ...a['patch'] } : s)),
         }));
@@ -467,7 +467,7 @@ export class AppStore {
           name: a['search'].name,
         };
         this._reopenCxWindow();
-        this.st.update((s) => ({
+        this.$st.update((s) => ({
           ...s,
           page: 'chats',
           cx: q,
@@ -479,29 +479,29 @@ export class AppStore {
         break;
       }
       case 'RENAME_SEARCH':
-        this.st.update((x) => ({
+        this.$st.update((x) => ({
           ...x,
           savedSearches: x.savedSearches.map((s) => (s.id === a['id'] ? { ...s, name: a['name'] } : s)),
         }));
         break;
       case 'PIN_SEARCH':
-        this.st.update((x) => ({
+        this.$st.update((x) => ({
           ...x,
           savedSearches: x.savedSearches.map((s) => (s.id === a['id'] ? { ...s, pinned: !s.pinned } : s)),
         }));
         break;
       case 'DUP_SEARCH': {
-        const ext = !!a['search'];
+        const isExt = !!a['search'];
         const src = a['search'] || st.savedSearches.find((s) => s.id === a['id']);
         if (!src) break;
         const { owner, shared, subs, ...base } = src;
-        this.st.update((x) => ({
+        this.$st.update((x) => ({
           ...x,
           savedSearches: [
             {
               ...base,
               id: 's' + Date.now(),
-              name: ext ? src.name : src.name + ' — עותק',
+              name: isExt ? src.name : src.name + ' — עותק',
               pinned: false,
               created: 'היום',
               lastRun: '—',
@@ -509,11 +509,11 @@ export class AppStore {
             ...x.savedSearches,
           ],
         }));
-        this.push(ext ? '“' + src.name + '” שוכפל לחיפושים שלי' : 'החיפוש שוכפל', 'copy');
+        this.push(isExt ? '“' + src.name + '” שוכפל לחיפושים שלי' : 'החיפוש שוכפל', 'copy');
         break;
       }
       case 'DELETE_SEARCH':
-        this.st.update((x) => ({
+        this.$st.update((x) => ({
           ...x,
           savedSearches: x.savedSearches.filter((s) => s.id !== a['id']),
           alerts: x.alerts.filter((al) => al.searchId !== a['id']),
@@ -522,12 +522,12 @@ export class AppStore {
         break;
       case 'TOGGLE_PIN_CHAT': {
         const c = D.chatById[a['chatId']],
-          on = st.pinChats.includes(a['chatId']);
-        const next = on ? st.pinChats.filter((id) => id !== a['chatId']) : [a['chatId'], ...st.pinChats];
+          isOn = st.pinChats.includes(a['chatId']);
+        const next = isOn ? st.pinChats.filter((id) => id !== a['chatId']) : [a['chatId'], ...st.pinChats];
         writeLS('st.pinChats', next);
         this.set({ pinChats: next });
         this.push(
-          on
+          isOn
             ? 'ההצמדה בוטלה · “' + (c ? c.title : '') + '” חוזר למקומו לפי זמן'
             : '“' + (c ? c.title : '') + '” הוצמד · יופיע ראשון ברשימה',
           'pin',
@@ -536,12 +536,12 @@ export class AppStore {
       }
       case 'TOGGLE_PIN_USER': {
         const u = D.subjectById[a['id']],
-          on = st.pinUsers.includes(a['id']);
-        const next = on ? st.pinUsers.filter((id) => id !== a['id']) : [a['id'], ...st.pinUsers];
+          isOn = st.pinUsers.includes(a['id']);
+        const next = isOn ? st.pinUsers.filter((id) => id !== a['id']) : [a['id'], ...st.pinUsers];
         writeLS('st.pinUsers', next);
         this.set({ pinUsers: next });
         this.push(
-          on ? 'ההצמדה בוטלה · ' + (u ? u.name : '') : (u ? u.name : '') + ' הוצמד · יופיע ראשון ברשימת המשתמשים',
+          isOn ? 'ההצמדה בוטלה · ' + (u ? u.name : '') : (u ? u.name : '') + ' הוצמד · יופיע ראשון ברשימת המשתמשים',
           'pin',
         );
         break;
@@ -556,7 +556,7 @@ export class AppStore {
           break;
         }
         writeLS('st.subject', a['id']);
-        if (st.usrAutoCollapse) this.usrOpen.set(false);
+        if (st.usrAutoCollapse) this.$usrOpen.set(false);
         this.set({ ...CLOSED_CHAT, subjectId: a['id'], listSearch: '' });
         const n = s.chatIds.filter((id) => {
           const c = D.chatById[id];
@@ -582,7 +582,7 @@ export class AppStore {
         break;
       case 'OPEN_CX':
         this._reopenCxWindow();
-        this.st.update((s) => ({
+        this.$st.update((s) => ({
           ...s,
           page: 'chats',
           cxOpen: true,
@@ -597,7 +597,7 @@ export class AppStore {
         const q = a['cx'] || st.cx || defaultQuery(st.appId);
         const ran = runQuery(q);
         writeQueryHash(q, { filters: null, modes: null, sort: 'hits' });
-        const switched = q.appId && q.appId !== st.appId;
+        const isSwitched = q.appId && q.appId !== st.appId;
         this.set({
           cx: q,
           cxRan: ran,
@@ -605,18 +605,18 @@ export class AppStore {
           cxFilters: emptyFilters(),
           cxModes: emptyModes(),
           cxSort: 'hits',
-          ...(switched ? { appId: q.appId } : {}),
+          ...(isSwitched ? { appId: q.appId } : {}),
         });
         this.push(
           ran.results.length +
             ' הודעות תואמות · התוצאות מוצגות ברשימת הצ׳אטים' +
-            (switched ? ' · עברנו ל' + (D.appById[q.appId] ? D.appById[q.appId].name : q.appId) : ''),
+            (isSwitched ? ' · עברנו ל' + (D.appById[q.appId] ? D.appById[q.appId].name : q.appId) : ''),
           'filter',
         );
         break;
       }
       case 'TOGGLE_CXF':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           const cur: string[] = (s.cxFilters || emptyFilters())[a['cat']] || [];
           const next = cur.includes(a['value']) ? cur.filter((v) => v !== a['value']) : [...cur, a['value']];
           const filters = { ...(s.cxFilters || emptyFilters()), [a['cat']]: next };
@@ -625,27 +625,27 @@ export class AppStore {
         });
         break;
       case 'SET_CXPERIOD':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           const filters = { ...emptyFilters(), ...(s.cxFilters || {}), period: a['period'] };
           if (s.cx) writeQueryHash(s.cx, { filters, modes: s.cxModes, sort: s.cxSort });
           return { ...s, cxFilters: filters };
         });
         break;
       case 'SET_CXMODE':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           const modes = { ...(s.cxModes || emptyModes()), [a['cat']]: a['mode'] };
           if (s.cx) writeQueryHash(s.cx, { filters: s.cxFilters, modes, sort: s.cxSort });
           return { ...s, cxModes: modes };
         });
         break;
       case 'SET_CXSORT':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           if (s.cx) writeQueryHash(s.cx, { filters: s.cxFilters, modes: s.cxModes, sort: a['sort'] });
           return { ...s, cxSort: a['sort'] };
         });
         break;
       case 'CLEAR_CXF':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           if (s.cx) writeQueryHash(s.cx, { filters: null, modes: null, sort: s.cxSort });
           return { ...s, cxFilters: emptyFilters(), cxModes: emptyModes() };
         });
@@ -699,7 +699,7 @@ export class AppStore {
         break;
       case 'NEW_CX':
         writeQueryHash(null);
-        this.st.update((s) => ({
+        this.$st.update((s) => ({
           ...s,
           page: 'chats',
           cxOpen: true,
@@ -739,7 +739,7 @@ export class AppStore {
         };
         const ran = runQuery(q);
         writeQueryHash(q, { filters: null, modes: null, sort: 'hits' });
-        this.st.update((s) => ({
+        this.$st.update((s) => ({
           ...s,
           page: 'chats',
           cx: q,
@@ -755,32 +755,32 @@ export class AppStore {
         break;
       }
       case 'ADD_ALERT':
-        this.st.update((x) => ({ ...x, alerts: [{ ...a['alert'], id: 'a' + Date.now() }, ...x.alerts] }));
+        this.$st.update((x) => ({ ...x, alerts: [{ ...a['alert'], id: 'a' + Date.now() }, ...x.alerts] }));
         this.push('ההתראה נוצרה', 'bell');
         break;
       case 'UPDATE_ALERT':
-        this.st.update((x) => ({ ...x, alerts: x.alerts.map((al) => (al.id === a['alert'].id ? a['alert'] : al)) }));
+        this.$st.update((x) => ({ ...x, alerts: x.alerts.map((al) => (al.id === a['alert'].id ? a['alert'] : al)) }));
         this.push('ההתראה עודכנה', 'bell');
         break;
       case 'TOGGLE_ALERT':
-        this.st.update((x) => ({
+        this.$st.update((x) => ({
           ...x,
           alerts: x.alerts.map((al) => (al.id === a['id'] ? { ...al, active: !al.active } : al)),
         }));
         break;
       case 'DELETE_ALERT':
-        this.st.update((x) => ({ ...x, alerts: x.alerts.filter((al) => al.id !== a['id']) }));
+        this.$st.update((x) => ({ ...x, alerts: x.alerts.filter((al) => al.id !== a['id']) }));
         this.push('ההתראה נמחקה');
         break;
       case 'NAV_CHAT': {
-        const list = this.visibleChats();
+        const list = this.$visibleChats();
         const idx = list.findIndex((c) => c.id === st.activeChat);
         const next = list[(idx + a['dir'] + list.length) % list.length];
         if (next) this.dispatch({ type: 'OPEN_CHAT', chatId: next.id });
         break;
       }
       case 'TOGGLE_DETAILS':
-        if (!st.detailsOpen && window.innerWidth <= 1240) this.usrOpen.set(false);
+        if (!st.detailsOpen && window.innerWidth <= 1240) this.$usrOpen.set(false);
         this.set({ detailsOpen: !st.detailsOpen, detailsWide: false });
         break;
       case 'CLOSE_DETAILS':
@@ -826,7 +826,7 @@ export class AppStore {
         break;
       case 'Q_SEEN': {
         const at = STQ.now();
-        this.st.update((s) => {
+        this.$st.update((s) => {
           const o = { ...s.qSeen };
           a['ids'].forEach((id: string) => {
             o[id] = { by: 'me', at };
@@ -842,7 +842,7 @@ export class AppStore {
         break;
       }
       case 'Q_UNSEEN':
-        this.st.update((s) => {
+        this.$st.update((s) => {
           const o = { ...s.qSeen };
           delete o[a['id']];
           return { ...s, qSeen: o };
@@ -867,13 +867,13 @@ export class AppStore {
       case 'TOGGLE_QUEUE': {
         const ex = st.queues.find((q) => q.searchId === a['search'].id);
         if (ex) {
-          this.st.update((s) => ({
+          this.$st.update((s) => ({
             ...s,
             queues: s.queues.map((q) => (q.id === ex.id ? { ...q, active: !q.active } : q)),
           }));
           this.push(ex.active ? 'התור הושבת · הודעות חדשות לא ייכנסו אליו' : 'התור הופעל מחדש', 'queue');
         } else {
-          this.st.update((s) => ({
+          this.$st.update((s) => ({
             ...s,
             queues: [
               ...s.queues,

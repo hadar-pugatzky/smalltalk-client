@@ -392,10 +392,10 @@ const TOUR_SPEC = {
 };
 
 (window as any).TOUR_SPEC = TOUR_SPEC;
-let started = false;
+let isStarted = false;
 export function startTour(): void {
-  if (started) return;
-  started = true;
+  if (isStarted) return;
+  isStarted = true;
   const LS = { done: 'st.tour.done', seen: 'st.tour.seen' };
   const rd = (k, f) => {
     try {
@@ -647,12 +647,12 @@ export function startTour(): void {
     R.el = s.sel ? await waitEl(s.sel) : null;
     if (tok !== R.tok) return;
     markSeen(s.id);
-    const doing = !!(s.do && R.el && !s.do.until());
-    R.mode = doing ? 'do' : 'see';
-    root.classList.toggle('do', doing);
+    const isDoing = !!(s.do && R.el && !s.do.until());
+    R.mode = isDoing ? 'do' : 'see';
+    root.classList.toggle('do', isDoing);
     root.classList.toggle('free', !R.el);
-    const last = R.i === R.steps.length - 1,
-      first = R.i === 0;
+    const isLast = R.i === R.steps.length - 1,
+      isFirst = R.i === 0;
     pop.innerHTML =
       '<div class="tg-top"><span class="tg-topic">' +
       esc(s.topic ? s.topic.title : '') +
@@ -666,14 +666,14 @@ export function startTour(): void {
       '</p>' +
       (s.tip ? '<div class="tg-tip"><b>טיפ</b><span>' + esc(s.tip) + '</span></div>' : '') +
       kbdHtml(s.kbd) +
-      (doing ? '<div class="tg-do"><span class="tg-pulse"></span>' + esc(s.do.hint) + '</div>' : '') +
+      (isDoing ? '<div class="tg-do"><span class="tg-pulse"></span>' + esc(s.do.hint) + '</div>' : '') +
       '<div class="tg-foot">' +
-      (first ? '<span></span>' : '<button class="tg-b tg-prev">הקודם</button>') +
+      (isFirst ? '<span></span>' : '<button class="tg-b tg-prev">הקודם</button>') +
       '<span class="tg-sp"></span>' +
       (s.action ? '<button class="tg-b tg-act">' + esc(s.action.label) + '</button>' : '') +
-      (doing
+      (isDoing
         ? '<button class="tg-b tg-skip">דלג</button>'
-        : '<button class="tg-b pri tg-next">' + (last ? 'סיום' : 'הבא') + '</button>') +
+        : '<button class="tg-b pri tg-next">' + (isLast ? 'סיום' : 'הבא') + '</button>') +
       '</div>';
     pop.querySelector('.tg-x').onclick = end;
     const q = (c) => pop.querySelector(c);
@@ -687,7 +687,7 @@ export function startTour(): void {
       };
     clearTimeout(bt);
     pop.classList.remove('busy');
-    if (doing)
+    if (isDoing)
       R.poll = setInterval(() => {
         if (s.do.until()) {
           clearInterval(R.poll);

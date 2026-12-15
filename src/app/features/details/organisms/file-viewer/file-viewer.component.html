@@ -1,5 +1,5 @@
-@if (chat() && cur(); as cur) {
-  @let c = chat();
+@if ($chat() && $cur(); as cur) {
+  @let c = $chat();
   @let sender = D.P[cur.sender];
   @let missing = cur.state && cur.state !== 'present';
   <div
@@ -23,15 +23,16 @@
           <bdi>{{ cur.name }}</bdi>
         </div>
         <div class="vsub">
-          {{ sender?.name }} · {{ day() ? day() + ' · ' : '' }}{{ TZ(cur.time) }} · {{ cur.size }} · {{ ix() + 1 }} מתוך
-          {{ items().length }}
+          {{ sender?.name }} · {{ $day() ? $day() + ' · ' : '' }}{{ TZ(cur.time) }} · {{ cur.size }} ·
+          {{ $ix() + 1 }} מתוך
+          {{ $items().length }}
         </div>
       </div>
       <button
         class="vbtn"
-        [class.on]="info()"
+        [class.on]="$info()"
         title="פרטי קובץ"
-        (click)="info.set(!info())"
+        (click)="$info.set(!$info())"
       >
         <svg
           st-icon
@@ -111,14 +112,14 @@
                 <st-pv-audio-stage
                   [item]="k"
                   [chat]="c"
-                  [tr]="tr()"
+                  [tr]="$tr()"
                 />
               }
               @case ('music') {
                 <st-pv-audio-stage
                   [item]="k"
                   [chat]="c"
-                  [tr]="tr()"
+                  [tr]="$tr()"
                 />
               }
               @case ('video') {
@@ -130,10 +131,10 @@
             }
           }
         }
-        @if (items().length > 1 && ix() > 0) {
+        @if ($items().length > 1 && $ix() > 0) {
           <button
             class="viewer-nav prev"
-            (click)="$event.stopPropagation(); setIdx(ix() - 1)"
+            (click)="$event.stopPropagation(); setIdx($ix() - 1)"
           >
             <svg
               st-icon
@@ -142,10 +143,10 @@
             ></svg>
           </button>
         }
-        @if (items().length > 1 && ix() < items().length - 1) {
+        @if ($items().length > 1 && $ix() < $items().length - 1) {
           <button
             class="viewer-nav next"
-            (click)="$event.stopPropagation(); setIdx(ix() + 1)"
+            (click)="$event.stopPropagation(); setIdx($ix() + 1)"
           >
             <svg
               st-icon
@@ -155,12 +156,12 @@
           </button>
         }
       </div>
-      @if (info()) {
+      @if ($info()) {
         <st-pv-info
           [item]="cur"
           [chat]="c"
-          [day]="day()"
-          [tr]="tr()"
+          [day]="$day()"
+          [tr]="$tr()"
           (toggleTr)="onTr()"
         />
       }
@@ -169,10 +170,10 @@
       class="viewer-strip scroll"
       (click)="$event.stopPropagation()"
     >
-      @for (g of items(); track g.id; let i = $index) {
+      @for (g of $items(); track g.id; let i = $index) {
         <div
           [class]="
-            'vthumb pvk' + (i === ix() ? ' on' : '') + (g.state && g.state !== 'present' ? ' st-' + g.state : '')
+            'vthumb pvk' + (i === $ix() ? ' on' : '') + (g.state && g.state !== 'present' ? ' st-' + g.state : '')
           "
           (click)="setIdx(i)"
           [title]="

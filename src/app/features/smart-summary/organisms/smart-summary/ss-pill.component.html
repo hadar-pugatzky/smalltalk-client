@@ -2,7 +2,7 @@
   <div class="ssp-nav">
     <button
       title="הודעה קודמת"
-      [disabled]="nav().items.length < 2"
+      [disabled]="$nav().items.length < 2"
       (click)="store.dispatch({ type: 'SS_STEP', d: -1 })"
     >
       <svg
@@ -11,10 +11,10 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="ssp-n">{{ nav().i + 1 }} / {{ nav().items.length }}</span>
+    <span class="ssp-n">{{ $nav().i + 1 }} / {{ $nav().items.length }}</span>
     <button
       title="הודעה הבאה"
-      [disabled]="nav().items.length < 2"
+      [disabled]="$nav().items.length < 2"
       (click)="store.dispatch({ type: 'SS_STEP', d: 1 })"
     >
       <svg
@@ -31,9 +31,9 @@
         name="spark"
         [size]="12"
       ></svg>
-      משפט {{ it().s + 1 }} מתוך {{ nav().sents.length }}<span>· מקור {{ k() + 1 }}/{{ inS().length }}</span>
+      משפט {{ $it().s + 1 }} מתוך {{ $nav().sents.length }}<span>· מקור {{ $k() + 1 }}/{{ $inS().length }}</span>
     </div>
-    <div class="ssp-s">{{ nav().sents[it().s] }}</div>
+    <div class="ssp-s">{{ $nav().sents[$it().s] }}</div>
   </div>
   <button
     class="ssp-x"

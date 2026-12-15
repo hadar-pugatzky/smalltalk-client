@@ -4,10 +4,10 @@
 import { KBD_SPEC } from '@core/consts/keyboard.consts';
 
 (window as any).KBD_SPEC = KBD_SPEC;
-let started = false;
+let isStarted = false;
 export function startKeyboard(): void {
-  if (started) return;
-  started = true;
+  if (isStarted) return;
+  isStarted = true;
   const SPEC = window.KBD_SPEC || [];
   const $ = (s, r) => (r || document).querySelector(s),
     $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -567,9 +567,9 @@ export function startKeyboard(): void {
             : 0;
     if (d) {
       stop(e);
-      const was = S.kb;
+      const isWas = S.kb;
       kbOn();
-      setCur(id, i < 0 ? 0 : was ? i + d : i, l);
+      setCur(id, i < 0 ? 0 : isWas ? i + d : i, l);
       return;
     }
     if (k === 'Home' || k === 'End') {
@@ -1059,9 +1059,9 @@ export function startKeyboard(): void {
         return;
       }
       const d = e.deltaY,
-        top = sc.scrollTop <= 0,
-        bot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
-      if ((d < 0 && top) || (d > 0 && bot)) e.preventDefault();
+        isTop = sc.scrollTop <= 0,
+        isBot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+      if ((d < 0 && isTop) || (d > 0 && isBot)) e.preventDefault();
     };
     [K.pal, K.help].forEach((el) => {
       el.addEventListener('wheel', lock, { passive: false });

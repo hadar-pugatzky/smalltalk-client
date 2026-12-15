@@ -116,12 +116,12 @@ function evalCond(c: QCond, rec: MatchRec): boolean {
       return true;
     }
     case 'sender': {
-      const hit = c.values.includes(rec.msg.sender);
-      return c.op === 'isNot' ? !hit : hit;
+      const isHit = c.values.includes(rec.msg.sender);
+      return c.op === 'isNot' ? !isHit : isHit;
     }
     case 'chat': {
-      const hit = c.values.includes(rec.chat.id);
-      return c.op === 'isNot' ? !hit : hit;
+      const isHit = c.values.includes(rec.chat.id);
+      return c.op === 'isNot' ? !isHit : isHit;
     }
     case 'attachment': {
       const a = rec.msg.attach;
@@ -132,8 +132,8 @@ function evalCond(c: QCond, rec: MatchRec): boolean {
     }
     case 'language': {
       const l = rec.msg.lang || 'he';
-      const hit = c.values.includes(l);
-      return c.op === 'isNot' ? !hit : hit;
+      const isHit = c.values.includes(l);
+      return c.op === 'isNot' ? !isHit : isHit;
     }
     case 'date':
       return true; // mock corpus has no absolute dates
@@ -369,19 +369,19 @@ export function parseNL(text: string): NlParse {
     if (isW(k)) return;
     const prev = real[i - 1],
       next = real[i + 1];
-    const noNext = !isW(next) || (k.kind === 'not' && next.kind === 'cap');
-    const prevBad = !isW(prev);
-    if (k.kind === 'not' ? noNext : prevBad || noNext) k.kind = 'word';
+    const isNoNext = !isW(next) || (k.kind === 'not' && next.kind === 'cap');
+    const isPrevBad = !isW(prev);
+    if (k.kind === 'not' ? isNoNext : isPrevBad || isNoNext) k.kind = 'word';
   });
   /* terms keep the connector that preceded them: “א או ב וגם ג” → א OR (ב AND ג) */
   const terms: NlTerm[] = [];
   let conn: string | null = null,
-    negFlag = false,
+    isNegFlag = false,
     cur: string[] = [];
   const push = (t: any) => {
-    terms.push({ ...t, conn: terms.length ? conn || 'and' : null, neg: negFlag, miss: false });
+    terms.push({ ...t, conn: terms.length ? conn || 'and' : null, neg: isNegFlag, miss: false });
     conn = null;
-    negFlag = false;
+    isNegFlag = false;
   };
   const flush = () => {
     const w = cur.join(' ').trim();
@@ -409,14 +409,14 @@ export function parseNL(text: string): NlParse {
     if (k.kind === 'cap') {
       flush();
       const c = Caps.byName(k.t.slice(1))!;
-      const nf = negFlag;
-      negFlag = false;
+      const isNf = isNegFlag;
+      isNegFlag = false;
       push({ w: c.name, cap: c.id });
-      if (nf) terms[terms.length - 1].neg = false;
+      if (isNf) terms[terms.length - 1].neg = false;
       return;
     }
     flush();
-    if (k.kind === 'not') negFlag = true;
+    if (k.kind === 'not') isNegFlag = true;
     else conn = k.kind;
   });
   flush();
@@ -451,7 +451,7 @@ export function parseNL(text: string): NlParse {
   }
   const caps = terms.filter((t) => t.cap).map((t) => t.cap!);
   const from = [...new Set(terms.filter((t) => t.from).map((t) => t.from!))];
-  const miss = terms.some((t) => t.miss);
+  const isMiss = terms.some((t) => t.miss);
   const ops = tokens
     .filter((k) => k.kind !== 'sp' && k.kind !== 'word' && k.kind !== 'cap' && k.kind !== 'from' && k.kind !== 'field')
     .map((k) => k.kind);
@@ -464,7 +464,7 @@ export function parseNL(text: string): NlParse {
     neg,
     caps,
     from,
-    miss,
+    miss: isMiss,
     op,
     ops,
     fields,
@@ -477,12 +477,12 @@ export function nlMatchMsg(m: Message, p: NlParse, chat?: Chat): boolean {
   const hit = (t: NlTerm) => {
     if (t.from) return (m.sender === t.from) !== !!t.neg;
     if (t.fk) {
-      const inIt = stFieldHay(m, t.fk, chat).toLowerCase().includes(t.w.toLowerCase());
-      return t.neg ? !inIt : inIt;
+      const isInIt = stFieldHay(m, t.fk, chat).toLowerCase().includes(t.w.toLowerCase());
+      return t.neg ? !isInIt : isInIt;
     }
     if (t.cap) return Caps.hit(t.cap, h);
-    const inIt = h.includes(t.w.toLowerCase());
-    return t.neg ? !inIt : inIt;
+    const isInIt = h.includes(t.w.toLowerCase());
+    return t.neg ? !isInIt : isInIt;
   };
   if (!p.groups || !p.groups.length) return true;
   return p.groups.some((g) => g.every(hit));
@@ -492,8 +492,8 @@ export function nlMatch(hay: string, p: NlParse): boolean {
   const hit = (t: NlTerm) => {
     if (t.from || t.fk) return true;
     if (t.cap) return Caps.hit(t.cap, h);
-    const inIt = h.includes(t.w.toLowerCase());
-    return t.neg ? !inIt : inIt;
+    const isInIt = h.includes(t.w.toLowerCase());
+    return t.neg ? !isInIt : isInIt;
   };
   if (!p.groups || !p.groups.length) return true;
   return p.groups.some((g) => g.every(hit));
