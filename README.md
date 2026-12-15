@@ -1,6 +1,6 @@
 # Smalltalk (Angular port)
 
-An Angular 19 + ng-zorro-antd port of the Smalltalk prototype ([BiggieGrin/small](https://github.com/BiggieGrin/small)): an RTL, Hebrew-first workspace for chat search, files and saved-search queues. There is no server. All data comes from a seeded in-memory mock backend.
+An Angular 19 + ng-zorro-antd port of the Smalltalk prototype ([BiggieGrin/small](https://github.com/BiggieGrin/small)): an RTL, Hebrew-first workspace for chat search, files and saved-search queues. The real server runs in a closed network; here all data comes from a seeded mock backend (`src/mock-server/`) that runs in-process.
 
 ## Run
 
@@ -8,30 +8,43 @@ An Angular 19 + ng-zorro-antd port of the Smalltalk prototype ([BiggieGrin/small
 npm install
 npm start          # ng serve on http://localhost:4200
 npm run build      # production build into dist/smalltalk
+npm run lint       # ESLint with the convention rules
+npm run format     # Prettier over src/
 ```
 
 Requires Node 20.11 or later; Angular 19 is the newest major that runs on Node 20.12. To move to a newer Angular, upgrade Node to 22 first, then run `ng update @angular/core@20 @angular/cli@20 ng-zorro-antd@20` one major at a time.
 
-## Structure (atomic design)
+## Structure (atomic design, per feature)
 
 ```
 src/app/
-  core/
-    api/         mock search API (complex search runs with a simulated delay)
-    data/        seeded mock database: apps, subjects, chats, messages, files
-    domain/      queues, capsules, saved searches
-    state/       AppStore — signal state + dispatch({type,...}) reducer
-    services/    context menu, legacy bridge, tour; engines/ = keyboard + tour DOM engines
-  ui/
-    atoms/       icon, avatar, skeleton, highlight, portal, outside-click …
-    molecules/   chat row, capsules, date picker, context menu, toasts, infinite list …
-    organisms/   nav drawer, top bar, chat list, conversation, details, file viewer,
-                 search window + query builder, facets, queue board
-    templates/   details slot
-    pages/       profile, queues
-  app.component.ts   the shell (layout, panes, overlays, global shortcuts)
-src/styles/      Smalltalk look, layered over ng-zorro (_zorro-bridge.scss maps the tokens)
+  core/            singletons and app-wide logic
+    api/             search API client state
+    data/            corpus database (apps, subjects, chats, messages, files)
+    domain/          query engine, queues, capsules, saved searches, shared utils
+    state/           AppStore — signal state + dispatch({type,...}) reducer
+    ui-state/        skeleton clock
+    services/        context menu, legacy bridge, tour; engines/ = keyboard + tour DOM engines
+    routes/          page views: profile, queues
+    types/  consts/  core types (<topic>.types.ts) and constants
+  features/        each feature owns its atoms/ molecules/ organisms/ types/ consts/
+    chats/           chat and subject lists
+    conversation/    message stream, deep links
+    details/         details pane, file viewer
+    layout/          nav drawer, top bar, panes
+    queues/          saved-search queue board
+    search/          search window, query builder, facets
+    smart-summary/   chat summary
+  shared/          only items used by 2+ features
+    atoms/           icon, avatar, skeleton, highlight, portal, outside-click …
+    molecules/       capsules, app picker, person name, infinite / virtual list …
+    types/  consts/
+  app.component.ts the shell (layout, panes, overlays, global shortcuts)
+src/mock-server/   in-process mock backend (HTTP interceptor, seeded corpus, search API)
+src/styles/        Smalltalk look, layered over ng-zorro (_zorro-bridge.scss maps the tokens)
 ```
+
+Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`. Coding conventions are in `CLAUDE.md`.
 
 ## Notes
 
