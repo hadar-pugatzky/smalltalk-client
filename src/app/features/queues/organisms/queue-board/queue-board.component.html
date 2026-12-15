@@ -144,25 +144,29 @@
         @if ($viewOpen()) {
           <div class="qp-vm">
             <div class="qp-sm-h">תצוגה</div>
-            <span
-              class="qp-tg qp-grp"
+            <button
+              type="button"
+              class="qp-tg qp-grp btn-reset-inline"
               (click)="setCfg({ grouped: !cfg.grouped })"
-              ><span
+            >
+              <span
                 class="qp-sw"
                 [class.on]="cfg.grouped"
               ></span
-              >קבץ לפי צ׳אט</span
-            >
+              >קבץ לפי צ׳אט
+            </button>
             @if ($qs().length > 1) {
-              <span
-                class="qp-tg"
+              <button
+                type="button"
+                class="qp-tg btn-reset-inline"
                 (click)="setCfg({ hideEmpty: !cfg.hideEmpty })"
-                ><span
+              >
+                <span
                   class="qp-sw"
                   [class.on]="cfg.hideEmpty"
                 ></span
-                >הסתר תורים ריקים</span
-              >
+                >הסתר תורים ריקים
+              </button>
             }
             <div class="qp-seg">
               <button
@@ -250,6 +254,13 @@
   @if (cardModel(g); as v) {
     @if ($c().dense) {
       <div
+        role="button"
+        tabindex="0"
+        (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+        (keydown.space)="
+          $event.target === $event.currentTarget && $event.preventDefault();
+          $event.target === $event.currentTarget && $any($event.currentTarget).click()
+        "
         [attr.data-k]="v.k"
         class="qp-dc"
         [class.on]="isSel(g)"
@@ -305,6 +316,13 @@
           <i class="qp-ly b"></i>
         }
         <div
+          role="button"
+          tabindex="0"
+          (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+          (keydown.space)="
+            $event.target === $event.currentTarget && $event.preventDefault();
+            $event.target === $event.currentTarget && $any($event.currentTarget).click()
+          "
           class="qp-card"
           [class.on]="isSel(g)"
           (click)="open(g)"
@@ -383,6 +401,13 @@
     @let sn = $any($seenMap()[v.i.id] || {});
     @if ($c().dense) {
       <div
+        role="button"
+        tabindex="0"
+        (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+        (keydown.space)="
+          $event.target === $event.currentTarget && $event.preventDefault();
+          $event.target === $event.currentTarget && $any($event.currentTarget).click()
+        "
         [attr.data-k]="'h' + v.k"
         class="qp-dc qp-hc"
         [class.on]="isSel(g)"
@@ -427,6 +452,13 @@
       </div>
     } @else {
       <div
+        role="button"
+        tabindex="0"
+        (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+        (keydown.space)="
+          $event.target === $event.currentTarget && $event.preventDefault();
+          $event.target === $event.currentTarget && $any($event.currentTarget).click()
+        "
         [attr.data-k]="'h' + v.k"
         class="qp-card qp-hc"
         [class.on]="isSel(g)"

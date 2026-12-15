@@ -19,12 +19,13 @@ import { ST_REQ_ICON } from '@shared/consts/attachment.consts';
 import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kinds.util';
 import { pvExt } from '@core/domain/file-content.util';
 import { loadedAtt } from '@core/domain/history.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- the viewer shell ---------- */
 @Component({
   selector: 'st-file-viewer',
   standalone: true,
-  imports: [IconComponent, AvatarComponent, PvInfoComponent, ...VIEWER_STAGES],
+  imports: [StopClickDirective, IconComponent, AvatarComponent, PvInfoComponent, ...VIEWER_STAGES],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './file-viewer.component.scss',
   templateUrl: './file-viewer.component.html',

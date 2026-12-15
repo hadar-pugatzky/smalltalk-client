@@ -2,10 +2,12 @@ import { Component, ChangeDetectionStrategy, OnDestroy, inject, input, signal, c
 import { AppStore } from '@core/state/app.store';
 import { Chat } from '@core/types/corpus.types';
 import { ssBuild, ssSpan, ssNavOf } from '@core/domain/smart-summary.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /** Organism part · one chat's digest (sentences link to their source messages) */
 @Component({
   selector: 'st-ss-panel',
+  imports: [StopClickDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './ss-panel.component.scss',

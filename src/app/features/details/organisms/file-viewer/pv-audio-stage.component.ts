@@ -22,12 +22,13 @@ import {
   pvMakeVt,
   pvDragSeek,
 } from '@core/domain/file-content.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- audio (voice note / music) with transcript ---------- */
 @Component({
   selector: 'st-pv-audio-stage',
   standalone: true,
-  imports: [IconComponent, AvatarComponent],
+  imports: [StopClickDirective, IconComponent, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './pv-audio-stage.component.scss',
   templateUrl: './pv-audio-stage.component.html',

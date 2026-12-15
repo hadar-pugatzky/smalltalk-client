@@ -16,8 +16,9 @@
     />
   </div>
   @if (!$q()) {
-    <div
-      class="dd-app-item"
+    <button
+      type="button"
+      class="dd-app-item btn-reset btn-fill"
       [class.on]="$allOn()"
       (click)="$sel.set($allOn() ? [] : realIds)"
     >
@@ -46,12 +47,19 @@
       ></div>
       <span class="nm">כל האפליקציות</span>
       <span class="ct">{{ $sel().length && !$allOn() ? $sel().length + ' מתוך ' + real.length : real.length }}</span>
-    </div>
+    </button>
     <div class="ap-sep"></div>
   }
   <div class="ap-list scroll">
     @for (a of inf.$shown(); track a.id) {
       <div
+        role="button"
+        tabindex="0"
+        (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+        (keydown.space)="
+          $event.target === $event.currentTarget && $event.preventDefault();
+          $event.target === $event.currentTarget && $any($event.currentTarget).click()
+        "
         class="dd-app-item"
         [class.on]="$sel().includes(a.id)"
         (click)="toggle(a.id)"

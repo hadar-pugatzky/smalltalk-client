@@ -1,10 +1,12 @@
 import { Component, ChangeDetectionStrategy, input, computed, signal } from '@angular/core';
 import { pvLang, pvT, pvDir, pvRand, pvHash, pvPick } from '@core/domain/file-content.util';
 import { fileKindColor } from '@core/domain/file-kinds.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- spreadsheet (XLSX / CSV) ---------- */
 @Component({
   selector: 'st-pv-sheet-stage',
+  imports: [StopClickDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './pv-sheet-stage.component.scss',

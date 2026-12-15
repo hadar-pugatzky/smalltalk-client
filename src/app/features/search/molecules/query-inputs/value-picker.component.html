@@ -3,6 +3,13 @@
   (stOutside)="$open.set(false)"
 >
   <div
+    role="button"
+    tabindex="0"
+    (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+    (keydown.space)="
+      $event.target === $event.currentTarget && $event.preventDefault();
+      $event.target === $event.currentTarget && $any($event.currentTarget).click()
+    "
     class="vpick-field"
     (click)="$open.set(!$open())"
   >
@@ -44,8 +51,9 @@
         [attr.autofocus]="true"
       />
       @for (o of $list(); track o.id) {
-        <div
-          class="vpick-item"
+        <button
+          type="button"
+          class="vpick-item btn-reset btn-fill"
           [class.on]="$value().includes(o.id)"
           (click)="toggle(o.id)"
         >
@@ -68,7 +76,7 @@
           @if (o.sub) {
             <span class="vsub">{{ o.sub }}</span>
           }
-        </div>
+        </button>
       }
       @if (!$list().length) {
         <div class="vpick-empty">אין תוצאות</div>

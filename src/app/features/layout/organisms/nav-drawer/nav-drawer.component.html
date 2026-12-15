@@ -5,9 +5,9 @@
   [style.width.px]="$mini() || !$w() ? null : $w()"
 >
   <div class="nd-brand">
-    <div
-      class="brand"
-      role="button"
+    <button
+      type="button"
+      class="brand btn-reset"
       title="איפוס הבחירה — כל האפליקציות, ללא משתמש וצ׳אט"
       (click)="store.dispatch({ type: 'RESET_ALL' })"
     >
@@ -19,7 +19,7 @@
         ></svg>
       </div>
       <div class="brand-name nd-l">Smalltalk</div>
-    </div>
+    </button>
   </div>
   <div class="nd-items">
     @for (it of $items(); track it.page) {

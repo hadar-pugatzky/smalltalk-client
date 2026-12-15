@@ -96,7 +96,16 @@
 
     <div class="det-block">
       @if (!$wide()) {
-        <h4>מדיה, קבצים וקישורים <a (click)="store.dispatch({ type: 'SET', detailsWide: true })">הצג הכל ›</a></h4>
+        <h4>
+          מדיה, קבצים וקישורים
+          <button
+            type="button"
+            class="btn-reset-inline det-more"
+            (click)="store.dispatch({ type: 'SET', detailsWide: true })"
+          >
+            הצג הכל ›
+          </button>
+        </h4>
       }
       <div class="gal-tabs">
         <button
@@ -152,6 +161,13 @@
         <div class="gal-files">
           @for (g of $files(); track g.id) {
             <div
+              role="button"
+              tabindex="0"
+              (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+              (keydown.space)="
+                $event.target === $event.currentTarget && $event.preventDefault();
+                $event.target === $event.currentTarget && $any($event.currentTarget).click()
+              "
               [class]="'gal-file st-' + g.state"
               (contextmenu)="g.kind !== 'location' && fileContext.emit({ e: $event, g: g })"
               (click)="openFile(g)"

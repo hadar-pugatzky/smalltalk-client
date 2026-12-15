@@ -1,8 +1,15 @@
 <div
+  stStopClick
   class="pv-video"
-  (click)="$event.stopPropagation()"
 >
   <div
+    role="button"
+    tabindex="0"
+    (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+    (keydown.space)="
+      $event.target === $event.currentTarget && $event.preventDefault();
+      $event.target === $event.currentTarget && $any($event.currentTarget).click()
+    "
     class="pvv-screen"
     [style.aspect-ratio]="$ar()"
     (click)="pb.toggle()"
@@ -26,8 +33,8 @@
       </div>
     }
     <div
+      stStopClick
       class="pvv-bar"
-      (click)="$event.stopPropagation()"
     >
       <button (click)="pb.toggle()">
         <svg

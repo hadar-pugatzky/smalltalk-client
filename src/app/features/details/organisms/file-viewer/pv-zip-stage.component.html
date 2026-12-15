@@ -1,6 +1,6 @@
 <div
+  stStopClick
   class="pv-zip"
-  (click)="$event.stopPropagation()"
 >
   <div class="pvz-head">
     <div
@@ -32,8 +32,9 @@
   <div class="pvz-list scroll">
     <div class="pvz-row hd"><span>שם</span><span>נתיב</span><span>גודל</span><span>שונה</span></div>
     @for (x of $rows(); track $index; let i = $index) {
-      <div
-        class="pvz-row"
+      <button
+        type="button"
+        class="pvz-row btn-reset"
         (click)="toast('מחלץ ופותח: ' + x.nm)"
       >
         <span class="nm"
@@ -47,7 +48,7 @@
         >
         <span class="mono">{{ x.folder || '/' }}</span><span class="mono">{{ fmtKb(x.kb) }}</span
         ><span class="mono">{{ pad2(1 + (i % 12)) }}.09.2024</span>
-      </div>
+      </button>
     }
   </div>
 </div>

@@ -27,6 +27,13 @@
     }
     @if (msg.reply) {
       <div
+        role="button"
+        tabindex="0"
+        (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+        (keydown.space)="
+          $event.target === $event.currentTarget && $event.preventDefault();
+          $event.target === $event.currentTarget && $any($event.currentTarget).click()
+        "
         class="quote"
         [style.--qc]="P[msg.reply.sender]?.color"
         (click)="jump.emit(msg.reply.msgId)"

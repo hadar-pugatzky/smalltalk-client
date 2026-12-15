@@ -1,6 +1,6 @@
 <div
+  stStopClick
   class="pv-slides"
-  (click)="$event.stopPropagation()"
 >
   <div class="pv-tools">
     <button
@@ -34,11 +34,18 @@
   </div>
   <div class="pv-doc-body">
     <div
+      stStopClick
       class="pv-thumbs scroll"
-      (click)="$event.stopPropagation()"
     >
       @for (i of $slides(); track i) {
         <div
+          role="button"
+          tabindex="0"
+          (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+          (keydown.space)="
+            $event.target === $event.currentTarget && $event.preventDefault();
+            $event.target === $event.currentTarget && $any($event.currentTarget).click()
+          "
           class="pv-thumb"
           [class.on]="i === $cur()"
           (click)="$cur.set(i)"

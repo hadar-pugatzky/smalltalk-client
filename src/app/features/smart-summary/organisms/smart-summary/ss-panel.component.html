@@ -1,7 +1,7 @@
 <div
+  stStopClick
   class="ss-panel"
   [class.live]="!!$live()"
-  (click)="$event.stopPropagation()"
 >
   @if (!$ready()) {
     <ul
@@ -25,6 +25,8 @@
   } @else {
     <ul class="ss-ul">
       @for (x of $sum().sents; track $index; let i = $index) {
+        <!-- pointer-only hit area: keyboard users activate the inner .ss-s control (role=button, Enter) -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <li
           [class.cur]="$curS() === i"
           (click)="go(i)"

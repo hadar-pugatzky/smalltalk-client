@@ -1,10 +1,10 @@
 <div
+  stStopClick
   #el
   class="ctx-menu"
   [style.left.px]="$pos().left"
   [style.top.px]="$pos().top"
   [style.visibility]="$pos().visible ? 'visible' : 'hidden'"
-  (click)="$event.stopPropagation()"
   (contextmenu)="$event.preventDefault()"
 >
   @if ($head()) {

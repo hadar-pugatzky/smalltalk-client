@@ -11,12 +11,13 @@ import {
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { Playback } from './playback.state';
 import { pvFmt, pvHash, pvDurSec, pvDragSeek } from '@core/domain/file-content.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- video ---------- */
 @Component({
   selector: 'st-pv-video-stage',
   standalone: true,
-  imports: [IconComponent],
+  imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './pv-video-stage.component.scss',
   templateUrl: './pv-video-stage.component.html',

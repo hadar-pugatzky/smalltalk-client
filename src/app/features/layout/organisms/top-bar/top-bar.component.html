@@ -3,9 +3,9 @@
   [class.tb-q]="$s().page === 'queues'"
 >
   @if ($showBrand()) {
-    <div
-      class="brand"
-      role="button"
+    <button
+      type="button"
+      class="brand btn-reset"
       title="חזרה לעמוד הראשי"
       (click)="store.dispatch({ type: 'SET', page: 'chats' })"
     >
@@ -17,11 +17,18 @@
         ></svg>
       </div>
       <div class="brand-name">Smalltalk</div>
-    </div>
+    </button>
   }
   <span class="tb-vsep"></span>
 
   <div
+    role="button"
+    tabindex="0"
+    (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+    (keydown.space)="
+      $event.target === $event.currentTarget && $event.preventDefault();
+      $event.target === $event.currentTarget && $any($event.currentTarget).click()
+    "
     class="app-pick"
     #appRef
     (click)="toggleDd('app')"
@@ -43,8 +50,9 @@
     ></svg>
   </div>
 
-  <div
-    class="date-range"
+  <button
+    type="button"
+    class="date-range btn-reset"
     #dateRef
     (click)="toggleDd('date')"
   >
@@ -56,7 +64,7 @@
       ></svg
     ></span>
     <span class="rng">{{ $rangeLbl() }}</span>
-  </div>
+  </button>
 
   <span class="tb-vsep"></span>
 
@@ -184,6 +192,13 @@
           let-i="i"
         >
           <div
+            role="button"
+            tabindex="0"
+            (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+            (keydown.space)="
+              $event.target === $event.currentTarget && $event.preventDefault();
+              $event.target === $event.currentTarget && $any($event.currentTarget).click()
+            "
             class="capsug-it"
             [class.on]="i === $atIdx()"
             (mousemove)="i !== $atIdx() && $capAct.set(i)"
@@ -227,8 +242,9 @@
           <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
         </div>
         @for (f of $fItems(); track f; let i = $index) {
-          <div
-            class="capsug-it"
+          <button
+            type="button"
+            class="capsug-it btn-reset"
             [class.on]="i === $fIdx()"
             (mousemove)="i !== $fIdx() && $capAct.set(i)"
             (click)="pickField(f)"
@@ -249,7 +265,7 @@
               dir="rtl"
               >:{{ F[f].tok }}:</span
             >
-          </div>
+          </button>
         }
       </div>
     }
@@ -268,6 +284,13 @@
         <div class="fsug-list scroll">
           @for (o of $vItems(); track o.v + i; let i = $index) {
             <div
+              role="button"
+              tabindex="0"
+              (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+              (keydown.space)="
+                $event.target === $event.currentTarget && $event.preventDefault();
+                $event.target === $event.currentTarget && $any($event.currentTarget).click()
+              "
               class="capsug-it"
               [class.on]="i === $vIdx()"
               (mousemove)="i !== $vIdx() && $capAct.set(i)"

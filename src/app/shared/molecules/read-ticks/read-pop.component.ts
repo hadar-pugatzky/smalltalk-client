@@ -16,12 +16,13 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 import { ReadRow } from '@shared/types/read-ticks.types';
 import { lazyLoading, range } from '@core/ui-state/skeleton-clock.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /** Molecule · "read by" popover */
 @Component({
   selector: 'st-read-pop',
   standalone: true,
-  imports: [TickGlyphComponent, SkelComponent, AvatarComponent, PortalDirective],
+  imports: [StopClickDirective, TickGlyphComponent, SkelComponent, AvatarComponent, PortalDirective],
   changeDetection: ChangeDetectionStrategy.Default,
   templateUrl: './read-pop.component.html',
   styleUrl: './read-pop.component.scss',

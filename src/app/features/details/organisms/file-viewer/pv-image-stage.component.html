@@ -1,6 +1,6 @@
 <div
+  stStopClick
   class="pv-image"
-  (click)="$event.stopPropagation()"
   (wheel)="onWheel($event)"
   (mousedown)="drag = [$event.clientX - $pan()[0], $event.clientY - $pan()[1]]"
   (mousemove)="move($event)"

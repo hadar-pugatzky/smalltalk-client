@@ -3,12 +3,13 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AppStore } from '@core/state/app.store';
 import { fileKindColor, fileKindIcon } from '@core/domain/file-kinds.util';
 import { pvRand, pvHash, pvTitle, pvPick } from '@core/domain/file-content.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- zip archive ---------- */
 @Component({
   selector: 'st-pv-zip-stage',
   standalone: true,
-  imports: [IconComponent],
+  imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './pv-zip-stage.component.scss',
   templateUrl: './pv-zip-stage.component.html',

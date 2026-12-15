@@ -1,7 +1,7 @@
 @let it = $item();
 <div
+  stStopClick
   class="pv-audio"
-  (click)="$event.stopPropagation()"
 >
   <div class="pva-card">
     <div class="pva-top">
@@ -90,8 +90,9 @@
   @if ($segs().length) {
     <div class="pva-trans scroll">
       @for (s of $segs(); track $index; let i = $index) {
-        <div
-          class="pva-seg"
+        <button
+          type="button"
+          class="pva-seg btn-reset btn-fill"
           [class.on]="pb.$t() >= i * $segLen() && pb.$t() < (i + 1) * $segLen() && pb.$t() > 0"
           (click)="pb.$t.set(i * $segLen())"
         >
@@ -105,7 +106,7 @@
               <div class="tr">{{ s[1] }}</div>
             }
           </div>
-        </div>
+        </button>
       }
     </div>
   }

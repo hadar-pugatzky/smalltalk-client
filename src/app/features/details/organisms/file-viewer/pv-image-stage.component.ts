@@ -1,12 +1,13 @@
 import { Component, ChangeDetectionStrategy, input, signal, computed } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { pvHash } from '@core/domain/file-content.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- image ---------- */
 @Component({
   selector: 'st-pv-image-stage',
   standalone: true,
-  imports: [IconComponent],
+  imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './pv-image-stage.component.scss',
   templateUrl: './pv-image-stage.component.html',

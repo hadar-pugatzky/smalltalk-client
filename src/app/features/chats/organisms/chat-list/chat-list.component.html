@@ -10,6 +10,10 @@
   >
     <div class="sec-anchor"></div>
     <div
+      (keydown.space)="
+        $event.target === $event.currentTarget && $event.preventDefault();
+        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+      "
       class="section-label sec-tg"
       [class.shut]="$secShut()[k]"
       role="button"
@@ -26,7 +30,7 @@
         ></svg></span
       >{{ label }}<span class="sec-n">{{ n }}</span>
       <span
-        (click)="$event.stopPropagation()"
+        stStopClick
         style="display: contents"
         ><st-sec-info [tip]="tip"
       /></span>
@@ -198,8 +202,9 @@
                 <st-skel-chat-rows [n]="7" />
               } @else {
                 @for (m of svInf.$shown(); track m.msg.id + i; let i = $index) {
-                  <div
-                    class="msg-match"
+                  <button
+                    type="button"
+                    class="msg-match btn-reset btn-fill"
                     [class.active]="$s().markedMsg === m.msg.id"
                     (click)="store.dispatch({ type: 'OPEN_MESSAGE', chatId: m.chat.id, msgId: m.msg.id, query: '' })"
                   >
@@ -216,7 +221,7 @@
                       </div>
                       <div class="mm-text">{{ m.text }}</div>
                     </div>
-                  </div>
+                  </button>
                 }
                 <st-inf-sentinel [inf]="svInf"><st-skel-chat-rows [n]="2" /></st-inf-sentinel>
                 @if (!$senderMsgs().length) {
@@ -295,6 +300,13 @@
                 @if (!$secShut()['users']) {
                   @for (u of userInf.$shown(); track u.id) {
                     <div
+                      role="button"
+                      tabindex="0"
+                      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+                      (keydown.space)="
+                        $event.target === $event.currentTarget && $event.preventDefault();
+                        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+                      "
                       class="chat-row usr-match"
                       (click)="setSenderView(u.id)"
                     >
@@ -350,6 +362,13 @@
                 @if (!$secShut()['msgs']) {
                   @for (m of msgInf.$shown(); track m.msg.id + i; let i = $index) {
                     <div
+                      role="button"
+                      tabindex="0"
+                      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+                      (keydown.space)="
+                        $event.target === $event.currentTarget && $event.preventDefault();
+                        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+                      "
                       class="msg-match"
                       (click)="
                         store.dispatch({

@@ -15,6 +15,13 @@
       [size]="40"
     ></div>
     <div
+      role="button"
+      tabindex="0"
+      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+      (keydown.space)="
+        $event.target === $event.currentTarget && $event.preventDefault();
+        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+      "
       class="ttl-wrap"
       (click)="store.dispatch({ type: 'TOGGLE_DETAILS' })"
     >
@@ -74,8 +81,9 @@
               בחר מתרגם
             </div>
             @for (t of D.translators; track t.id) {
-              <div
-                class="dd-app-item"
+              <button
+                type="button"
+                class="dd-app-item btn-reset btn-fill"
                 [class.on]="$s().transOn && $s().transId === t.id"
                 (click)="pickTrans(t.id)"
               >
@@ -90,11 +98,12 @@
                   style="font-size: 13.5px"
                   >{{ t.name }}</span
                 >
-              </div>
+              </button>
             }
             <div style="height: 1px; background: var(--c-border); margin: 6px 4px"></div>
-            <div
-              class="dd-app-item"
+            <button
+              type="button"
+              class="dd-app-item btn-reset btn-fill"
               [class.on]="!$s().transOn"
               (click)="pickTrans(null)"
             >
@@ -109,7 +118,7 @@
                 style="font-size: 13.5px"
                 >טקסט מקור</span
               >
-            </div>
+            </button>
           </div>
         }
       </div>
@@ -204,8 +213,9 @@
       <st-skel-messages [n]="7" />
     } @else {
       @if ($histLeft() > 0) {
-        <div
-          class="hist-bar"
+        <button
+          type="button"
+          class="hist-bar btn-reset"
           (click)="loadOlder()"
         >
           @if ($histBusy()) {
@@ -219,11 +229,12 @@
             ><span>גלול למעלה לטעינת {{ $histLeft() < HIST_BATCH ? $histLeft() : HIST_BATCH }} הודעות</span>
           }
           <span class="pill">{{ $histLeft() }} נותרו בטווח</span>
-        </div>
+        </button>
       }
       @if ($histLeft() === 0 && $remaining().up > 0) {
-        <div
-          class="load-bar"
+        <button
+          type="button"
+          class="load-bar btn-reset"
           (click)="extendBack()"
         >
           <svg
@@ -232,7 +243,7 @@
             [size]="18"
           ></svg
           ><span>תחילת הטווח הנוכחי · הרחב חודש אחורה</span><span class="pill">{{ $remaining().up }} מעבר לטווח</span>
-        </div>
+        </button>
       }
       @for (d of $model().blocks; track $index) {
         <div class="day-sep">
@@ -260,8 +271,9 @@
         }
       }
       @if ($remaining().down > 0) {
-        <div
-          class="load-bar"
+        <button
+          type="button"
+          class="load-bar btn-reset"
           (click)="extendFwd()"
         >
           <svg
@@ -270,7 +282,7 @@
             [size]="18"
           ></svg
           ><span>טען הודעות חדשות יותר</span><span class="pill">{{ $remaining().down }} מעבר לטווח</span>
-        </div>
+        </button>
       }
     }
   </div>

@@ -1,9 +1,11 @@
 import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
 import { pvLang, pvDir, pvT, pvRand, pvHash, pvPick, pvFmt } from '@core/domain/file-content.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- text / log ---------- */
 @Component({
   selector: 'st-pv-text-stage',
+  imports: [StopClickDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './pv-text-stage.component.scss',

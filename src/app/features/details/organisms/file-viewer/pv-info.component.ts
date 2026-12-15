@@ -4,12 +4,13 @@ import { pvHash, pvRand, pvExt, pvPick, pvAudioLang, pvPages } from '@core/domai
 import { fileKindLabel } from '@core/domain/file-kinds.util';
 import { D, TZ } from '@core/data/corpus.db';
 import { PV_LANG_HE } from '@core/consts/file-content.consts';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- metadata panel ---------- */
 @Component({
   selector: 'st-pv-info',
   standalone: true,
-  imports: [IconComponent],
+  imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './pv-info.component.scss',
   templateUrl: './pv-info.component.html',

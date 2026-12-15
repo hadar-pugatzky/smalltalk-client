@@ -100,13 +100,13 @@
   justify-content: space-between;
   align-items: center;
 }
-.det-block h4 a {
+.det-block h4 .det-more {
   color: var(--c-text-2);
   font-weight: 600;
   font-size: 12.5px;
   cursor: pointer;
 }
-.det-block h4 a:hover {
+.det-block h4 .det-more:hover {
   color: var(--c-accent);
 }
 

@@ -1,10 +1,10 @@
 <div
+  stStopClick
   stPortal
   #el
   class="readpop"
   [style.left.px]="$pos().left"
   [style.top.px]="$pos().top"
-  (click)="$event.stopPropagation()"
   (contextmenu)="$event.preventDefault()"
 >
   <div class="rp-head">

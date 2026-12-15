@@ -2,12 +2,13 @@ import { Component, ChangeDetectionStrategy, input, output, computed } from '@an
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { ST_REQ_ICON } from '@shared/consts/attachment.consts';
 import { isMediaKind, fileKindColor, fileKindIcon, fileKindLabel } from '@core/domain/file-kinds.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- file not on the device ---------- */
 @Component({
   selector: 'st-pv-missing-stage',
   standalone: true,
-  imports: [IconComponent],
+  imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './pv-missing-stage.component.scss',
   templateUrl: './pv-missing-stage.component.html',

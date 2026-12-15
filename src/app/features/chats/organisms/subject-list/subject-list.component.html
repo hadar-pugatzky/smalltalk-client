@@ -182,18 +182,19 @@
               </span>
             }
           </span>
-          <span
-            class="pin-btn su-pin"
+          <button
+            type="button"
+            class="pin-btn su-pin btn-reset-inline"
             [class.on]="pin"
             [title]="pin ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
-            role="button"
             (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: x.id })"
-            ><svg
+          >
+            <svg
               st-icon
               name="pin"
               [size]="13"
-            ></svg
-          ></span>
+            ></svg>
+          </button>
         </button>
       }
       @if (!$noApp()) {

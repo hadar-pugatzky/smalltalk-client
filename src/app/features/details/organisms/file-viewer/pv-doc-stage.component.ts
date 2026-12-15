@@ -13,11 +13,12 @@ import { PvDocPageComponent } from './pv-doc-page.component';
 import { pvLang, pvPages } from '@core/domain/file-content.util';
 import { range } from './viewer-stages.util';
 import { fileKindColor } from '@core/domain/file-kinds.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 @Component({
   selector: 'st-pv-doc-stage',
   standalone: true,
-  imports: [IconComponent, PvDocPageComponent],
+  imports: [StopClickDirective, IconComponent, PvDocPageComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './pv-doc-stage.component.scss',
   templateUrl: './pv-doc-stage.component.html',

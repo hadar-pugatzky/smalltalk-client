@@ -1,7 +1,7 @@
 <div class="pv-doc">
   <div
+    stStopClick
     class="pv-tools"
-    (click)="$event.stopPropagation()"
   >
     <button
       class="pvt"
@@ -80,11 +80,18 @@
   <div class="pv-doc-body">
     @if ($thumbs()) {
       <div
+        stStopClick
         class="pv-thumbs scroll"
-        (click)="$event.stopPropagation()"
       >
         @for (i of $pages(); track i) {
           <div
+            role="button"
+            tabindex="0"
+            (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+            (keydown.space)="
+              $event.target === $event.currentTarget && $event.preventDefault();
+              $event.target === $event.currentTarget && $any($event.currentTarget).click()
+            "
             class="pv-thumb"
             [class.on]="i === $cur()"
             (click)="go(i)"
@@ -120,11 +127,11 @@
     >
       @for (i of $pages(); track i) {
         <div
+          stStopClick
           #pg
           class="pv-page-wrap"
           [style.width.px]="W * $zoom()"
           [style.height.px]="H * $zoom()"
-          (click)="$event.stopPropagation()"
         >
           <div
             style="transform-origin: top left; position: absolute; top: 0; left: 0"

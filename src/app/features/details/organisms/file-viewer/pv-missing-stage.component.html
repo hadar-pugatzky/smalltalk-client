@@ -1,7 +1,7 @@
 @let it = $item();
 <div
+  stStopClick
   [class]="'pv-missing ' + ($rq() ? 'r' : 'u')"
-  (click)="$event.stopPropagation()"
 >
   <div
     class="pvm-ic"

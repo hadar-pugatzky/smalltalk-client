@@ -11,12 +11,13 @@ import {
 } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { MenuItem } from '@core/types/ui.types';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /** Molecule · right-click menu, clamped to the viewport. */
 @Component({
   selector: 'st-context-menu',
   standalone: true,
-  imports: [IconComponent],
+  imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   templateUrl: './context-menu.component.html',
   styleUrl: './context-menu.component.scss',

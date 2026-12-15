@@ -1,6 +1,13 @@
 @let a = $att();
 @if ($media()) {
   <div
+    role="button"
+    tabindex="0"
+    (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+    (keydown.space)="
+      $event.target === $event.currentTarget && $event.preventDefault();
+      $event.target === $event.currentTarget && $any($event.currentTarget).click()
+    "
     [class]="'att ' + a.kind + (a.state === 'unavailable' ? ' locked' : '') + ($present() ? '' : ' rq-' + a.state)"
     (click)="$present() && open.emit()"
     (contextmenu)="ctx.emit($event)"
@@ -62,7 +69,9 @@
     (contextmenu)="ctx.emit($event)"
   >
     @if (a.kind === 'pdf' || a.kind === 'doc' || a.kind === 'ppt') {
-      <div
+      <button
+        type="button"
+        class="btn-reset btn-fill"
         [class]="'doc-peek k-' + a.kind"
         (click)="$present() && open.emit()"
       >
@@ -79,9 +88,16 @@
             תצוגה מקדימה</span
           >
         }
-      </div>
+      </button>
     }
     <div
+      role="button"
+      tabindex="0"
+      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+      (keydown.space)="
+        $event.target === $event.currentTarget && $event.preventDefault();
+        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+      "
       class="file-att"
       (click)="$present() && open.emit()"
       [style.cursor]="$present() ? 'pointer' : 'default'"

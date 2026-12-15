@@ -145,3 +145,21 @@ input {
 .scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Clickable elements rendered as <button> but styled like the div/span they replaced.
+   Loaded first, so each element's own class rules still win. */
+.btn-reset {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  cursor: pointer;
+}
+/* a block-level <button> shrinks to its content; this restores a div's full width (block parents only) */
+.btn-fill {
+  width: -webkit-fill-available;
+}
+.btn-reset-inline {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}

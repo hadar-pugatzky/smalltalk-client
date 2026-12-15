@@ -14,11 +14,12 @@ import { PvSlideComponent } from './pv-slide.component';
 import { fileKindColor } from '@core/domain/file-kinds.util';
 import { pvLang } from '@core/domain/file-content.util';
 import { range } from './viewer-stages.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 @Component({
   selector: 'st-pv-slides-stage',
   standalone: true,
-  imports: [IconComponent, PvSlideComponent],
+  imports: [StopClickDirective, IconComponent, PvSlideComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './pv-slides-stage.component.scss',
   templateUrl: './pv-slides-stage.component.html',

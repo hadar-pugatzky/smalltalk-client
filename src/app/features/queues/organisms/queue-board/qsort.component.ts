@@ -5,6 +5,7 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 /** Molecule · per-column sort menu */
 @Component({
   selector: 'st-qsort',
+  host: { '(keydown.escape)': '$o.set(false)' },
   standalone: true,
   imports: [IconComponent, OutsideDirective],
   changeDetection: ChangeDetectionStrategy.Default,

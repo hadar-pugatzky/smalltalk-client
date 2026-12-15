@@ -30,12 +30,14 @@ import { CxResultListComponent } from './cx-result-list.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { Chat } from '@core/types/corpus.types';
 import { SK_MS } from '@core/consts/skeleton-clock.consts';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /** Organism · the chats column: chats of the picked user, list search (chats → users → messages), sender drill-down, smart summary. */
 @Component({
   selector: 'st-chat-list',
   standalone: true,
   imports: [
+    StopClickDirective,
     IconComponent,
     AvatarComponent,
     HighlightComponent,
