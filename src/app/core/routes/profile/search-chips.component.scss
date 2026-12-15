@@ -1,3 +1,17 @@
 :host {
   display: contents;
 }
+
+// from styles/pages/profile
+.sv-expr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 12px;
+  line-height: 1.7;
+}

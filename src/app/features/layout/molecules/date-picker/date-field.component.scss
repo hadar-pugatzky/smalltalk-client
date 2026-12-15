@@ -1,3 +1,142 @@
 :host {
   display: contents;
 }
+
+// from styles/molecules/dropdowns
+.dfld {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dfld-l {
+  font-size: 12px;
+  color: var(--c-text-2);
+  font-weight: 600;
+}
+.dfld-btn {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--c-border-2);
+  background: var(--c-surface);
+  border-radius: 8px;
+  color: var(--c-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+.dfld-btn:hover {
+  border-color: var(--c-text-3);
+}
+.dfld-btn.on {
+  border-color: var(--c-accent);
+  box-shadow: none;
+}
+.cal {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 5;
+  width: 272px;
+  padding: 12px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-2);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  animation: calin 0.12s ease-out;
+}
+.cal-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal-nav {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--c-text-2);
+}
+.cal-nav:hover:not(:disabled) {
+  background: var(--c-surface-2);
+  color: var(--c-text);
+}
+.cal-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.cal-ttl {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.cal-tb {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-text);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.cal-tb:hover {
+  background: var(--c-surface-2);
+  color: var(--c-accent);
+}
+.cal-mg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px 0;
+}
+.cal-mi {
+  height: 44px;
+  font-size: 13px;
+  color: var(--c-text);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cal-mi:hover:not(:disabled) {
+  background: var(--c-surface-2);
+}
+.cal-mi:disabled {
+  color: var(--c-text-3);
+  opacity: 0.45;
+  cursor: default;
+}
+.cal-mi.tdy {
+  color: var(--c-accent);
+  font-weight: 700;
+}
+.cal-mi.sel,
+.cal-mi.sel:hover {
+  background: var(--c-accent);
+  color: #fff;
+  font-weight: 700;
+}
+.cal-g {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+.cal-wd {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-text-3);
+  padding: 4px 0 6px;
+}
+.cal-f {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-border);
+}

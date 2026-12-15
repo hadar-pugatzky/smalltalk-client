@@ -1,3 +1,46 @@
 :host {
   display: contents;
 }
+
+// from styles/molecules/multi-app
+.sec-info {
+  position: static;
+  display: inline-grid;
+  place-items: center;
+  color: var(--c-text-3);
+  cursor: help;
+  border-radius: 50%;
+  outline: none;
+}
+.sec-info:hover,
+.sec-info:focus-visible {
+  color: var(--c-accent);
+}
+.sec-tip {
+  position: absolute;
+  top: calc(100% + 2px);
+  inset-inline: 12px;
+  z-index: 30;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--c-text, #111b21);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: normal;
+  text-wrap: pretty;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-2px);
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+.sec-info:hover .sec-tip,
+.sec-info:focus-visible .sec-tip {
+  opacity: 1;
+  transform: none;
+}

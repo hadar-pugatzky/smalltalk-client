@@ -41,7 +41,8 @@ src/app/
     types/  consts/
   app.component.ts the shell (layout, panes, overlays, global shortcuts)
 src/mock-server/   in-process mock backend (HTTP interceptor, seeded corpus, search API)
-src/styles/        Smalltalk look, layered over ng-zorro (_zorro-bridge.scss maps the tokens)
+src/styles/        global only: fonts, tokens (CSS variables), ng-zorro bridge; component styles sit with each component,
+                   app-wide rules in app.component.scss
 ```
 
 Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`. Coding conventions are in `CLAUDE.md`.

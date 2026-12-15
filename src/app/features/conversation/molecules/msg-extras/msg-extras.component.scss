@@ -1,3 +1,226 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/details-pane
+.fstate.present {
+  color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent-2) 14%, transparent);
+}
+
+// from styles/pages/profile
+.al.off {
+  opacity: 0.62;
+}
+.pf {
+  max-width: 980px;
+  margin: 0 auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+// from styles/organisms/message-types
+.call-att {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 2px 2px;
+  min-width: 210px;
+}
+.call-att .cico {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
+  color: var(--c-accent);
+}
+.call-att .cico.missed {
+  background: color-mix(in srgb, var(--c-danger) 14%, transparent);
+  color: var(--c-danger);
+}
+.call-att .ct {
+  font-weight: 600;
+  font-size: 14px;
+}
+.call-att .cs {
+  font-size: 12px;
+  color: var(--c-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.poll-att {
+  width: 280px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+.poll-att .pq {
+  font-weight: 700;
+  font-size: 14.5px;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.poll-att .pl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  margin-bottom: 3px;
+}
+.poll-att .pb {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--c-text) 9%, transparent);
+  overflow: hidden;
+}
+.poll-att .pf {
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  text-align: center;
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 8%, transparent);
+  padding-top: 6px;
+}
+.loc-att {
+  width: 270px;
+  max-width: 100%;
+  margin: -2px -3px 4px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-text) 4%, transparent);
+}
+.loc-att .lmap {
+  height: 130px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(90deg, transparent 48%, rgba(255, 255, 255, 0.7) 48% 52%, transparent 52%),
+    linear-gradient(0deg, transparent 60%, rgba(255, 255, 255, 0.6) 60% 63%, transparent 63%),
+    repeating-linear-gradient(45deg, #dfe8d8, #dfe8d8 12px, #e7eee1 12px, #e7eee1 24px);
+}
+.loc-att .lpin {
+  color: #e0453a;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.loc-att .llive {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.loc-att .lmeta {
+  padding: 7px 10px;
+}
+.loc-att.off .lpin {
+  filter: grayscale(1);
+}
+.loc-att .ln {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.loc-att .la {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+.ct-att {
+  min-width: 230px;
+  margin-bottom: 2px;
+}
+.ct-att .ctr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px 8px;
+}
+.ct-att .cn {
+  font-weight: 600;
+  font-size: 14px;
+}
+.ct-att .cp {
+  font-size: 12.5px;
+  color: var(--c-text-2);
+  direction: ltr;
+  text-align: start;
+}
+.ct-att .cta {
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent);
+  text-align: center;
+  padding-top: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-accent);
+}
+.link-att {
+  display: flex;
+  gap: 10px;
+  width: 300px;
+  max-width: 100%;
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.link-att .lthumb {
+  width: 72px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--c-text-3);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--c-surface-2),
+    var(--c-surface-2) 8px,
+    var(--c-surface-3) 8px,
+    var(--c-surface-3) 16px
+  );
+}
+.link-att .lm {
+  padding: 8px 8px 8px 0;
+  min-width: 0;
+}
+.link-att .ls {
+  font-size: 11px;
+  color: var(--c-text-3);
+  text-transform: lowercase;
+}
+.link-att .lt {
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+.link-att .ld {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+.link-att .lu {
+  font-size: 11.5px;
+  color: var(--c-link);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  text-align: start;
+}
+.loc-att.rq-unavailable .lmap {
+  filter: grayscale(1) brightness(0.72);
+}
+.loc-att.rq-unavailable .lmeta {
+  filter: brightness(0.9);
+}
+.loc-att.rq-requestable .lpin,
+.loc-att.rq-unavailable .lpin {
+  display: none;
+}

@@ -1,3 +1,99 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/cx-builder
+.crow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+}
+.crow.tone-must {
+  border-inline-start-color: var(--c-accent-2);
+}
+.crow.tone-not {
+  border-inline-start-color: var(--c-danger);
+}
+.crow.tone-opt {
+  border-inline-start-color: #5b8def;
+}
+.crow-ic {
+  color: var(--c-text-3);
+  flex: 0 0 auto;
+  display: grid;
+}
+.crow-field,
+.crow-op,
+.crow-plain {
+  height: 30px;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 7px;
+  padding: 0 6px;
+  color: var(--c-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+  min-width: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.crow-field:hover,
+.crow-op:hover,
+.crow-plain:hover {
+  border-color: var(--c-border-2);
+}
+.crow-field:focus,
+.crow-op:focus {
+  border-color: var(--c-accent);
+}
+.crow-op.tone-must {
+  color: var(--c-accent);
+}
+.crow-op.tone-not {
+  color: var(--c-danger);
+}
+.crow-op.tone-opt {
+  color: #3a6fd0;
+}
+.crow-val {
+  flex: 1 1 140px;
+  min-width: 110px;
+}
+.crow-x {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--c-text-3);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+.crow:hover .crow-x,
+.crow:focus-within .crow-x {
+  opacity: 1;
+}
+.crow-x:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-danger) 14%, transparent);
+  color: var(--c-danger);
+}
+.crow-x:disabled {
+  opacity: 0;
+}
+.crow-note {
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+.crow-dates {
+  display: flex;
+  gap: 6px;
+}

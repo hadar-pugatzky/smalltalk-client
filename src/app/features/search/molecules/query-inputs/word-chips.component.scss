@@ -1,3 +1,32 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/complex-search
+.wchips:focus-within {
+  border-color: var(--c-accent-2);
+}
+.wchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px 2px 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--c-surface-3);
+  color: var(--c-text);
+}
+.wchips.tone-must .wchip {
+  background: color-mix(in srgb, var(--c-accent-2) 18%, transparent);
+  color: var(--c-accent);
+}
+.wchips.tone-not .wchip {
+  background: color-mix(in srgb, var(--c-danger) 15%, transparent);
+  color: var(--c-danger);
+  text-decoration: line-through;
+}
+.wchips.tone-opt .wchip {
+  background: color-mix(in srgb, #5b8def 18%, transparent);
+  color: #3a6fd0;
+}

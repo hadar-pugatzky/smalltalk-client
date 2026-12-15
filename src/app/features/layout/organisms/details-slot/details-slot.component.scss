@@ -1,3 +1,30 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/details-pane
+.det-slot {
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  transition:
+    flex-basis 0.52s cubic-bezier(0.42, 0.02, 0.24, 1),
+    width 0.52s cubic-bezier(0.42, 0.02, 0.24, 1),
+    opacity 0.3s ease;
+}
+.det-slot.on {
+  flex-basis: 380px;
+  width: 380px;
+  opacity: 1;
+}
+.det-slot.on.wide {
+  flex-basis: 560px;
+  width: 560px;
+}
+.det-slot {
+  will-change: flex-basis;
+}

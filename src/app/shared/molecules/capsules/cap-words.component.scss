@@ -1,0 +1,75 @@
+// from styles/molecules/capsules
+.capw {
+  position: fixed;
+  z-index: 400;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  max-height: 330px;
+  overflow: hidden;
+  animation: pop 0.12s ease;
+}
+.capw-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px 9px;
+}
+.capw-ic {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--c-cap-soft);
+  color: var(--c-cap);
+  font: 800 16px/1 var(--font-ui);
+}
+.capw-t {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.capw-f {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 12px 8px;
+  padding: 0 9px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  color: var(--c-text-3);
+}
+.capw-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 5px;
+  padding: 8px 13px 13px;
+  border-top: 1px solid var(--c-border);
+  overflow: auto;
+}
+.capw-w {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-text);
+  background: var(--c-surface-2);
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+.capw-or {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-cap);
+  opacity: 0.75;
+}
+.capw-empty {
+  font-size: 12.5px;
+  color: var(--c-text-3);
+}

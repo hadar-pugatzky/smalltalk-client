@@ -60,6 +60,7 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
 ## SCSS Rules
 - **Mirror HTML hierarchy**: SCSS nesting matches the HTML structure
 - **No global styles**: component styles only. Exceptions: CSS variables (`styles/base/_tokens.scss`), fonts, the ng-zorro bridge, scrollbar appearance
+- **App-wide rules**: rules no single component owns (keyboard/tour engine classes, page-level states, selectors that cross component boundaries, keyframes, and rules whose cascade order spans components) live in `app.component.scss`, which uses `ViewEncapsulation.None`. Before scoping one of them into a component, check it still wins the cascade: scoped selectors gain specificity and load after the app sheet
 - **No `!important`**: use `ViewEncapsulation.None` at component level for ng-zorro overrides
 
 ## Naming Conventions
@@ -83,3 +84,5 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
 
 ## Deferred
 - Hebrew UI strings → `*.label-map.ts` files, and removing magic numbers: planned for a later round.
+- `app.component.scss` holds ~400 rules whose classes no template uses (likely prototype leftovers, or class names built at runtime): verify in the running app and delete the dead ones.
+- Component SCSS is still flat (moved rule by rule); nesting to mirror the HTML is a later pass.

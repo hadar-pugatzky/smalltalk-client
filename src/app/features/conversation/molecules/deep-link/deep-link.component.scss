@@ -1,3 +1,54 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/conversation
+.deeplink {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 9;
+  background: var(--c-surface-2);
+  border-top: 1px solid var(--c-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+}
+.deeplink .dl-ico {
+  color: var(--c-text-2);
+}
+.deeplink .dl-url {
+  flex: 1 1 auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deeplink .dl-copy {
+  color: var(--c-text-2);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.deeplink .dl-copy:hover {
+  background: var(--c-surface-3);
+  color: var(--c-text);
+}
+
+// from styles/molecules/pin
+.dl-url {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-q {
+  color: var(--c-text-2, #667781);
+}

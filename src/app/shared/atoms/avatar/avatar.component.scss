@@ -1,0 +1,14 @@
+// from styles/organisms/chat-list
+:host {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  flex: 0 0 auto;
+  position: relative;
+  overflow: visible;
+}
+:host(.sq) {
+  border-radius: 30%;
+}

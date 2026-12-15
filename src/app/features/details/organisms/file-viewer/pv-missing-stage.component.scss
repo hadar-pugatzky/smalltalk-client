@@ -1,3 +1,68 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/message-types
+.pv-missing {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  color: #e9edef;
+  max-width: 360px;
+  padding: 24px;
+}
+.pvm-ic {
+  width: 88px;
+  height: 88px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  margin-bottom: 6px;
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 5px, transparent 5px 10px) !important;
+}
+.pv-missing.u .pvm-ic {
+  filter: grayscale(1) brightness(0.7);
+}
+.pvm-name {
+  font-size: 17px;
+  font-weight: 700;
+  word-break: break-word;
+}
+.pvm-sub {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.pvm-msg {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.pvm-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 21px;
+  background: var(--c-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  border: 0;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.pvm-tag {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 6px;
+}

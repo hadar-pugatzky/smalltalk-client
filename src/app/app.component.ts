@@ -6,6 +6,7 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
+  ViewEncapsulation,
   computed,
   inject,
   signal,
@@ -64,6 +65,9 @@ import { MenuItem } from '@core/types/ui.types';
     QueuesPageComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
+  // Holds the app-wide rules no single component owns: keyboard/tour engine classes, page-level
+  // states, cross-component selectors, keyframes and rules whose order matters across components.
+  encapsulation: ViewEncapsulation.None,
   styleUrl: './app.component.scss',
   templateUrl: './app.component.html',
 })

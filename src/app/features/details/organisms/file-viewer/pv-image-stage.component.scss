@@ -1,3 +1,101 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/message-types
+.gif-badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font: 700 11px/1 var(--font-mono);
+  padding: 4px 6px;
+  border-radius: 5px;
+  letter-spacing: 0.04em;
+}
+.gif-badge.big {
+  top: 14px;
+  inset-inline-start: 14px;
+  font-size: 13px;
+}
+.pvt {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: #e9edef;
+  font: 600 12px var(--font-mono);
+  padding: 0 6px;
+}
+.pvt:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+.pvt:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pvt.txt {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  padding: 0 10px;
+}
+.pvt-num {
+  font: 500 12.5px var(--font-mono);
+  min-width: 56px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+.pv-image {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+  padding: 4px 70px 64px;
+  user-select: none;
+  container-type: size;
+}
+.pvi-img {
+  max-width: 100cqw;
+  max-height: 100cqh;
+  height: 100cqh;
+  border-radius: 6px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.45);
+  font: 12px var(--font-mono);
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.05) 14px,
+    rgba(255, 255, 255, 0.1) 14px,
+    rgba(255, 255, 255, 0.1) 28px
+  );
+  transition: transform 0.12s ease;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.pvi-tools {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 10px;
+  padding: 5px 8px;
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 900px) {
+  .pv-image {
+    padding-inline: 54px;
+  }
+}

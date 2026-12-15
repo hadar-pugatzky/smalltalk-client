@@ -1,0 +1,23 @@
+// from styles/atoms/skeleton
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--c-surface-2);
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: sk-sh 1.3s ease-in-out infinite;
+}
+:host(.circle) {
+  border-radius: 50%;
+}
+:host(.dark) {
+  background: var(--c-border);
+}

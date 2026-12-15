@@ -1,0 +1,92 @@
+// from styles/molecules/nicknames
+.nk-ed {
+  position: fixed;
+  z-index: 9999;
+  background: var(--c-surface);
+  color: var(--c-text);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(11, 20, 26, 0.22);
+  width: 300px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-ui);
+}
+.nk-ed-t {
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+.nk-inp {
+  border: 2px solid var(--c-accent-2);
+  border-radius: 8px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nk-inp.err {
+  border-color: #ea0038;
+}
+.nk-inp .c {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--c-text-3);
+}
+.nk-inp.err .c {
+  color: #ea0038;
+}
+.nk-help {
+  font-size: 12px;
+  color: var(--c-text-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+}
+.nk-help.err {
+  color: #ea0038;
+}
+.nk-avs {
+  display: flex;
+  padding-inline-start: 6px;
+}
+.nk-warn {
+  font-size: 12px;
+  line-height: 1.45;
+  background: #fff6d6;
+  color: #5c4a00;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.nk-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nk-b {
+  border: 0;
+  cursor: pointer;
+  background: var(--c-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 18px;
+}
+.nk-b:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.nk-b.g {
+  background: none;
+  color: var(--c-accent);
+  padding: 7px 8px;
+}
+.nk-b.x {
+  background: none;
+  color: #ea0038;
+  font-weight: 600;
+  padding: 7px 2px;
+}

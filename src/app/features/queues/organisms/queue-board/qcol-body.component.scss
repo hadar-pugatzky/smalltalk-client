@@ -1,3 +1,84 @@
 :host {
   display: contents;
 }
+
+// from styles/pages/queues
+.qp-cb {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: none;
+}
+.qp-cb::-webkit-scrollbar {
+  display: none;
+}
+.qp-empty {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--c-text-3);
+  font-size: 13px;
+  padding: 28px 14px;
+}
+.qp-card {
+  position: relative;
+  z-index: 1;
+  background: var(--c-surface);
+  border-radius: 10px;
+  padding: 10px 11px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  min-width: 0;
+}
+.qp-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.13);
+}
+.qp-dc {
+  background: var(--c-surface);
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.qp-dc:hover {
+  background: var(--c-menu-hover);
+}
+.qp-vl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.sk-qc,
+.sk-qd {
+  cursor: default;
+  pointer-events: none;
+}
+.sk-qc {
+  gap: 10px;
+}
+.sk-qd {
+  gap: 6px;
+}
+.qp-cb-in {
+  animation: qpCbIn 0.18s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qp-cb-in {
+    animation: none;
+  }
+}

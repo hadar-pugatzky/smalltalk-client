@@ -1,3 +1,90 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/message-types
+.pv-zip {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 70px 16px;
+  background: var(--c-surface);
+  color: var(--c-text);
+  border-radius: 10px;
+  overflow: hidden;
+  max-width: 900px;
+  align-self: center;
+  width: calc(100% - 140px);
+}
+.pvz-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--c-border);
+}
+.pvz-head .ficon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.pvz-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+.pvz-sub {
+  font-size: 12.5px;
+  color: var(--c-text-2);
+}
+.pvz-btn {
+  margin-inline-start: auto;
+  background: var(--c-accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pvz-list {
+  flex: 1;
+  overflow: auto;
+}
+.pvz-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 90px 100px;
+  gap: 10px;
+  padding: 8px 18px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--c-border);
+  cursor: pointer;
+  align-items: center;
+}
+.pvz-row:hover {
+  background: var(--c-surface-2);
+}
+.pvz-row.hd {
+  position: sticky;
+  top: 0;
+  background: var(--c-surface-2);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--c-text-2);
+  cursor: default;
+}
+.pvz-row .nm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.pvz-row .mono {
+  font: 12px var(--font-mono);
+  color: var(--c-text-2);
+}

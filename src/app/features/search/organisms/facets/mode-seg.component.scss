@@ -1,3 +1,17 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/complex-search
+.fr-mode {
+  display: flex;
+  background: var(--c-surface-3);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.fr-mode button.on {
+  background: var(--c-accent);
+  color: #fff;
+}

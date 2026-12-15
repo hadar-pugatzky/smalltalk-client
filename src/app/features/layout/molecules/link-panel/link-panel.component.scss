@@ -1,0 +1,42 @@
+// from styles/molecules/pin
+.dd-link {
+  width: 380px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lk-h {
+  font-weight: 600;
+  font-size: 14px;
+}
+.lk-url {
+  display: flex;
+  gap: 6px;
+}
+.lk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lk-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+}
+.lk-k {
+  color: var(--c-text-2, #667781);
+  flex: none;
+}
+.lk-v {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lk-empty {
+  font-size: 12.5px;
+  color: var(--c-text-2, #667781);
+}

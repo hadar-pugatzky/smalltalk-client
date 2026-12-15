@@ -1,3 +1,13 @@
 :host {
   display: contents;
 }
+
+// from styles/pages/queues
+.qpg {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--c-surface);
+}

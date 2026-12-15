@@ -1,3 +1,25 @@
 :host {
   display: contents;
 }
+
+// from styles/atoms/skeleton
+.sk-fgrp {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sk-fhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sk-fopt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sk-fopt .g {
+  flex: 1 1 auto;
+}

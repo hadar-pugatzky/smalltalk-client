@@ -1,3 +1,113 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/complex-search
+.qgroup.root {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+// from styles/organisms/cx-builder
+.bgrp {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.bgrp-rail {
+  flex: 0 0 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 4px;
+}
+.bgrp-line {
+  flex: 1 1 auto;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--c-border-2);
+  min-height: 8px;
+}
+.bgrp.op-AND > .bgrp-rail .bgrp-line {
+  background: color-mix(in oklch, var(--c-accent) 45%, transparent);
+}
+.bgrp.op-OR > .bgrp-rail .bgrp-line {
+  background: color-mix(in srgb, #5b8def 55%, transparent);
+}
+.bgrp-op {
+  margin-block: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bgrp.op-AND > .bgrp-rail .bgrp-op {
+  background: color-mix(in oklch, var(--c-accent) 16%, transparent);
+  color: var(--c-accent);
+}
+.bgrp.op-OR > .bgrp-rail .bgrp-op {
+  background: color-mix(in srgb, #5b8def 20%, transparent);
+  color: #3a6fd0;
+}
+.bgrp-op:hover {
+  filter: brightness(0.94);
+}
+.bgrp-kids {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bgrp:not(.root) > .bgrp-kids {
+  padding: 9px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: none;
+}
+.bgrp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bgrp-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--c-text-3);
+  letter-spacing: 0.04em;
+}
+.bgrp-hint {
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bgrp-rm {
+  margin-inline-start: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--c-text-3);
+}
+.bgrp-rm:hover {
+  background: color-mix(in srgb, var(--c-danger) 14%, transparent);
+  color: var(--c-danger);
+}
+.bgrp-empty {
+  font-size: 12.5px;
+  color: var(--c-text-3);
+  padding: 9px;
+  text-align: center;
+  border: 1px dashed var(--c-border-2);
+  border-radius: 9px;
+}
+.bgrp-add {
+  display: flex;
+  gap: 6px;
+}

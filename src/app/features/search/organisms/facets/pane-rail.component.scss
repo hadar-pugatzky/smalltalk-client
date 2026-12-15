@@ -1,3 +1,14 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/complex-search
+.fr-n {
+  background: var(--c-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 1px 7px;
+  flex: 0 0 auto;
+}

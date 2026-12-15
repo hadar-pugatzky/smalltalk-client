@@ -1,3 +1,171 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/chat-list
+.chat-row.active {
+  background: var(--c-surface-3);
+}
+.chat-row .meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-top: 1px solid var(--c-border);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.chat-row:first-child .meta,
+.chat-row.active .meta {
+  border-color: transparent;
+}
+.chat-row .line1 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.chat-row .title {
+  font-weight: 600;
+  font-size: 16px;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-row .time {
+  font-size: 12px;
+  color: var(--c-text-2);
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.chat-row .time.unread {
+  color: var(--c-unread);
+  font-weight: 700;
+}
+.chat-row .line2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat-row .preview {
+  flex: 1 1 auto;
+  font-size: 14px;
+  color: var(--c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-row .badge {
+  flex: 0 0 auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--c-unread);
+  color: #07120c;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.chat-row .src {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+// from styles/molecules/pin
+.pin-btn {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-text-3);
+  opacity: 0;
+  transition:
+    opacity 0.14s ease,
+    color 0.14s ease;
+  cursor: pointer;
+}
+.chat-row:hover .pin-btn {
+  opacity: 1;
+}
+.pin-btn:hover {
+  color: var(--c-accent);
+  background: var(--c-surface-3);
+}
+.pin-btn.on {
+  opacity: 1;
+  color: var(--c-accent);
+}
+.chat-row.pinned {
+  background: color-mix(in oklch, var(--c-accent) 4%, var(--c-surface));
+}
+
+// from styles/molecules/read-receipts
+.av-rt {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  line-height: 0;
+}
+
+// from styles/organisms/smart-summary
+.ss-tg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-text-3);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    color 0.12s,
+    background 0.12s;
+}
+.ss-tg:hover {
+  background: var(--c-surface-3);
+  color: var(--c-accent);
+}
+.ss-tg.on {
+  color: var(--c-accent);
+  transform: rotate(-90deg);
+}
+.chat-row.ss-open .meta {
+  border-color: transparent;
+}
+.chat-row.ss-open::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: calc(var(--ss-x) - 1px);
+  width: 2px;
+  height: 11px;
+  background: color-mix(in oklch, var(--c-accent) 30%, var(--c-border));
+  pointer-events: none;
+}
+.chat-row.ss-open.active::after {
+  background: color-mix(in oklch, var(--c-accent) 55%, var(--c-border));
+}
+@container (max-width:300px) {
+  .chat-row.ss-open::after {
+    display: none;
+  }
+}

@@ -1,3 +1,38 @@
 :host {
   display: contents;
 }
+
+// from styles/organisms/conversation
+.msg-row {
+  display: flex;
+  max-width: 75%;
+}
+.msg-row.sys {
+  align-self: center;
+  max-width: 80%;
+}
+
+// from styles/atoms/skeleton
+.sk-conv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--msg-gap);
+  padding: 6px 0;
+}
+.sk-day {
+  align-self: center;
+  margin: 6px 0;
+}
+.sk-bub {
+  border-radius: var(--bubble-radius);
+  padding: var(--bubble-pad);
+  box-shadow: var(--bubble-shadow);
+  border: var(--bubble-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 120px;
+}
+.sk-bub .sk {
+  background: color-mix(in srgb, var(--c-text-3) 20%, transparent);
+}

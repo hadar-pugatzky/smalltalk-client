@@ -1,3 +1,46 @@
 :host {
   display: contents;
 }
+
+// from styles/pages/profile
+.pfa-sel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  width: 250px;
+  padding: 0 10px;
+  border: 1px solid var(--c-border-2);
+  border-radius: 8px;
+  background: var(--c-surface);
+  flex: 0 0 auto;
+}
+.pfa-sel:focus-within {
+  border-color: var(--c-accent);
+}
+.pfa-appbtn {
+  font: inherit;
+  font-size: 13px;
+  color: var(--c-text);
+  cursor: pointer;
+  text-align: start;
+}
+.pfa-appbtn:hover {
+  border-color: var(--c-text-3);
+}
+.pfa-appbtn.on {
+  border-color: var(--c-accent);
+}
+.pfa-appbtn .nm {
+  font-weight: 500;
+}
+.pfa-appbtn .ct {
+  flex: 1;
+  color: var(--c-text-3);
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .pfa-sel {
+    width: 100%;
+  }
+}

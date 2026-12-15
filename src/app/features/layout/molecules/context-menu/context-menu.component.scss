@@ -1,0 +1,66 @@
+// from styles/molecules/dropdowns
+.ctx-menu {
+  position: fixed;
+  z-index: 200;
+  background: var(--c-menu);
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+  padding: 6px;
+  min-width: 210px;
+  border: 1px solid var(--c-border);
+  animation: pop 0.1s ease;
+}
+.ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  color: var(--c-text);
+  width: 100%;
+  text-align: start;
+}
+.ctx-item:hover {
+  background: var(--c-menu-hover);
+}
+.ctx-item.danger {
+  color: var(--c-danger);
+}
+.ctx-item .ci {
+  color: var(--c-text-2);
+  width: 18px;
+  display: grid;
+  place-items: center;
+}
+.ctx-item.danger .ci {
+  color: var(--c-danger);
+}
+.ctx-item .sc {
+  margin-inline-start: auto;
+  font-size: 11px;
+  color: var(--c-text-3);
+  font-family: var(--font-mono);
+}
+.ctx-item.disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ctx-sep {
+  height: 1px;
+  background: var(--c-border);
+  margin: 5px 6px;
+}
+
+// from styles/molecules/nicknames
+.ctx-head {
+  padding: 4px 16px 8px;
+  font-size: 12px;
+  color: var(--c-text-2);
+  border-bottom: 1px solid var(--c-border);
+  margin-bottom: 5px;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

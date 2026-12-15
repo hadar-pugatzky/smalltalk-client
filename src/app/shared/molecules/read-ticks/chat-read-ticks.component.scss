@@ -1,3 +1,13 @@
 :host {
   display: contents;
 }
+
+// from styles/molecules/read-receipts
+.rt-none {
+  cursor: default;
+  pointer-events: none;
+}
+.rt-sk {
+  pointer-events: none;
+  align-self: center;
+}
