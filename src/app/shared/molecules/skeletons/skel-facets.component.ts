@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
 import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
-import { skW, range } from '@core/ui-state/skeleton-clock.util';
+import { range } from '@core/domain/array.util';
+import { skW } from '@core/ui-state/skeleton-clock.util';
 
 @Component({
   selector: 'st-skel-facets',

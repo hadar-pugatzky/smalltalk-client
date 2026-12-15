@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import { Component, ChangeDetectionStrategy, input, computed, signal } from '@angular/core';
 import { pvLang, pvT, pvDir, pvRand, pvHash, pvPick } from '@core/domain/file-content.util';
 import { fileKindColor } from '@core/domain/file-kinds.util';
@@ -27,12 +28,15 @@ export class PvSheetStageComponent {
       T = pvT(this.$lang()),
       isCsv = this.$csv(),
       r = pvRand(pvHash(att.name + this.$tab()));
-    let cols = T.cols;
-    if (isCsv && /bench/i.test(att.name)) cols = ['engine', 'dataset', 'p50_ms', 'p99_ms', 'qps', 'recall@10'];
-    else if (isCsv) cols = ['id', 'age', 'sex', 'lactate', 'wbc', 'outcome'];
+    const cols =
+      isCsv && /bench/i.test(att.name)
+        ? ['engine', 'dataset', 'p50_ms', 'p99_ms', 'qps', 'recall@10']
+        : isCsv
+          ? ['id', 'age', 'sex', 'lactate', 'wbc', 'outcome']
+          : T.cols;
     const rows: any[][] = [cols];
-    for (let i = 0; i < 28; i++) {
-      if (isCsv && /bench/i.test(att.name))
+    range(28).forEach((i) => {
+      if (isCsv && /bench/i.test(att.name)) {
         rows.push([
           pvPick(r, ['qdrant', 'milvus', 'pgvector']),
           pvPick(r, ['sift-1m', 'glove-100', 'deep-10m']),
@@ -41,7 +45,7 @@ export class PvSheetStageComponent {
           Math.round(800 + r() * 4000),
           (0.9 + r() * 0.09).toFixed(3),
         ]);
-      else if (isCsv)
+      } else if (isCsv) {
         rows.push([
           `P${String(1001 + i)}`,
           18 + Math.floor(r() * 70),
@@ -50,7 +54,7 @@ export class PvSheetStageComponent {
           (4 + r() * 16).toFixed(1),
           pvPick(r, ['discharged', 'ICU', 'ward']),
         ]);
-      else {
+      } else {
         const d = 1 + Math.floor(r() * 28);
         rows.push([
           `${String(d).padStart(2, '0')}.09.2024`,
@@ -61,7 +65,7 @@ export class PvSheetStageComponent {
           pvPick(r, T.status),
         ]);
       }
-    }
+    });
     return rows;
   });
   public readonly $val = computed(() => {

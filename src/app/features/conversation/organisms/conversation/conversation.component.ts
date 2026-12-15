@@ -43,7 +43,9 @@ export function scrollToEl(
   el: HTMLElement | null | undefined,
   { center = true, flash = false } = {},
 ): void {
-  if (!scroller || !el) return;
+  if (!scroller || !el) {
+    return;
+  }
   const sRect = scroller.getBoundingClientRect(),
     eRect = el.getBoundingClientRect();
   const target = scroller.scrollTop + (eRect.top - sRect.top) - (center ? sRect.height / 2 - eRect.height / 2 : 80);
@@ -104,9 +106,15 @@ export class ConversationComponent implements OnDestroy {
 
   public readonly $search = computed(() => (this.$s().chatSearchOpen ? this.$s().chatSearch.trim() : ''));
   private _stCnt = (m: any, q: string) => {
-    if (!q) return 0;
-    if (!m.fc) stAttachContent(m);
-    if (!m.vt) stAttachTranscript(m, this.$chat());
+    if (!q) {
+      return 0;
+    }
+    if (!m.fc) {
+      stAttachContent(m);
+    }
+    if (!m.vt) {
+      stAttachTranscript(m, this.$chat());
+    }
     return (
       countMatches(m.text, q) +
       countMatches(m.vtText, q) +
@@ -122,28 +130,32 @@ export class ConversationComponent implements OnDestroy {
       loaded = this.$histLoaded();
     const blocks: Block[] = [],
       matches: { msgId: string; unloaded?: boolean }[] = [];
-    let base = 0;
+    const acc = { base: 0 };
     const push = (m: any) => {
       const cnt = this._stCnt(m, search);
-      const item = { m, base };
-      base += cnt;
-      for (let k = 0; k < cnt; k++) matches.push({ msgId: m.id });
+      const item = { m, base: acc.base };
+      acc.base += cnt;
+      matches.push(...Array.from({ length: cnt }, () => ({ msgId: m.id })));
       return item;
     };
-    for (let i = older; i > 0; i--) {
+    /* older days count down: older, older-1 … 1 */
+    Array.from({ length: older }, (_, k) => older - k).forEach((i) => {
       const od = makeOlderDay(chat, i);
       blocks.push({ date: od.date, msgs: od.msgs.map(push) });
-    }
+    });
     // unloaded history in range: count its matches (totals cover the whole range) but don't render it
     pool.slice(0, pool.length - loaded).forEach(({ m }) => {
       const cnt = this._stCnt(m, search);
-      base += cnt;
-      for (let k = 0; k < cnt; k++) matches.push({ msgId: m.id, unloaded: true });
+      acc.base += cnt;
+      matches.push(...Array.from({ length: cnt }, () => ({ msgId: m.id, unloaded: true })));
     });
     pool.slice(pool.length - loaded).forEach(({ m, day }) => {
       const last = blocks[blocks.length - 1];
-      if (last && last.date === day) last.msgs.push(push(m));
-      else blocks.push({ date: day, msgs: [push(m)] });
+      if (last && last.date === day) {
+        last.msgs.push(push(m));
+      } else {
+        blocks.push({ date: day, msgs: [push(m)] });
+      }
     });
     chat.days.forEach((d) => blocks.push({ date: d.date, msgs: d.msgs.map(push) }));
     return { blocks, matches };
@@ -224,7 +236,9 @@ export class ConversationComponent implements OnDestroy {
         this._resetTrans();
         requestAnimationFrame(() => {
           const s = this.$scroller()?.nativeElement;
-          if (s && !this.$s().pendingScroll) s.scrollTop = s.scrollHeight;
+          if (s && !this.$s().pendingScroll) {
+            s.scrollTop = s.scrollHeight;
+          }
         });
       });
     });
@@ -237,8 +251,9 @@ export class ConversationComponent implements OnDestroy {
       const att: any[] = [];
       this.$model().blocks.forEach((b) =>
         b.msgs.forEach(({ m }) => {
-          if (m.attach)
+          if (m.attach) {
             att.push({ id: m.id + '-f', msgId: m.id, ...m.attach, sender: m.sender, time: m.t, day: b.date });
+          }
         }),
       );
       loadedAtt.set({ chatId: this.$chat().id, items: att });
@@ -253,39 +268,52 @@ export class ConversationComponent implements OnDestroy {
       const cur = this.$curMatch(),
         search = this.$search(),
         total = this.$totalMatches();
-      if (!search || !total) return;
+      if (!search || !total) {
+        return;
+      }
       const key = this.$chat().id + '\u0000' + search,
         isFresh = this._navKey !== key;
       this._navKey = key;
-      if (isFresh) return; // query just changed — wait for the curMatch reset
+      if (isFresh) {
+        return;
+      } // query just changed — wait for the curMatch reset
       untracked(() =>
         requestAnimationFrame(() => {
           const sc = this.$scroller()?.nativeElement,
             el = sc?.querySelector(`[data-hlidx="${cur}"]`);
-          if (el) scrollToEl(sc, el.closest('.msg-row') as HTMLElement, { center: true });
-          else if (this.$model().matches[cur])
+          if (el) {
+            scrollToEl(sc, el.closest('.msg-row') as HTMLElement, { center: true });
+          } else if (this.$model().matches[cur]) {
             this.store.dispatch({ type: 'SET', pendingScroll: this.$model().matches[cur].msgId });
+          }
         }),
       );
     });
     // scroll to a message on demand (deep link / result click)
-    let pendT: any[] = [];
+    const pend: { t: any[] } = { t: [] };
     effect(() => {
       const id = this.$s().pendingScroll,
         isLoading = this.$loading();
       this.$chat().id;
-      pendT.forEach(clearTimeout);
-      pendT = [];
-      if (!id || isLoading) return;
-      untracked(() => pendT.push(setTimeout(() => this._landOn(id, pendT), 60)));
+      pend.t.forEach(clearTimeout);
+      pend.t = [];
+      if (!id || isLoading) {
+        return;
+      }
+      const timers = pend.t;
+      untracked(() => timers.push(setTimeout(() => this._landOn(id, timers), 60)));
     });
     // once the skeleton clears, land at the bottom of the real messages
     effect(() => {
-      if (this.$loading()) return;
+      if (this.$loading()) {
+        return;
+      }
       untracked(() =>
         requestAnimationFrame(() => {
           const s = this.$scroller()?.nativeElement;
-          if (s && !this.$s().pendingScroll) s.scrollTop = s.scrollHeight;
+          if (s && !this.$s().pendingScroll) {
+            s.scrollTop = s.scrollHeight;
+          }
         }),
       );
     });
@@ -294,7 +322,9 @@ export class ConversationComponent implements OnDestroy {
       const isOn = this.$s().transOn;
       this.$chat().id;
       clearInterval(this._trIv);
-      if (!isOn) return;
+      if (!isOn) {
+        return;
+      }
       untracked(() => {
         this._scanVisible();
         this._trIv = setInterval(() => this._scanVisible(), 300);
@@ -318,21 +348,29 @@ export class ConversationComponent implements OnDestroy {
       const nav = this.$ssNav(),
         isLoading = this.$loading(),
         pend = this.$s().pendingScroll;
-      if (!nav || isLoading || pend) return;
+      if (!nav || isLoading || pend) {
+        return;
+      }
       untracked(() =>
         requestAnimationFrame(() => {
           const id = nav.items[nav.i].id,
             el = this.msgEls[id];
-          if (this._ssDone === nav.tick) return;
+          if (this._ssDone === nav.tick) {
+            return;
+          }
           this._ssDone = nav.tick;
           if (el) {
             const s = this.$scroller()!.nativeElement,
               sr = s.getBoundingClientRect(),
               er = el.getBoundingClientRect();
-            if (Math.abs(er.top + er.height / 2 - (sr.top + sr.height / 2)) < 40) return;
+            if (Math.abs(er.top + er.height / 2 - (sr.top + sr.height / 2)) < 40) {
+              return;
+            }
             this._landUntil = 0;
             scrollToEl(s, el, { center: true, flash: true });
-          } else this.store.dispatch({ type: 'SET', pendingScroll: id });
+          } else {
+            this.store.dispatch({ type: 'SET', pendingScroll: id });
+          }
         }),
       );
     });
@@ -345,7 +383,9 @@ export class ConversationComponent implements OnDestroy {
       const center = () => {
         const s = this.$scroller()?.nativeElement,
           e = this.msgEls[id] || el;
-        if (!s || !e || !e.isConnected) return;
+        if (!s || !e || !e.isConnected) {
+          return;
+        }
         const sr = s.getBoundingClientRect(),
           er = e.getBoundingClientRect();
         s.scrollTop = Math.max(0, s.scrollTop + (er.top - sr.top) - (sr.height / 2 - er.height / 2));
@@ -353,7 +393,9 @@ export class ConversationComponent implements OnDestroy {
       center();
       [80, 250, 600, 1000].forEach((ms) =>
         setTimeout(() => {
-          if (this._landUntil === lid && Date.now() < lid + 50) center();
+          if (this._landUntil === lid && Date.now() < lid + 50) {
+            center();
+          }
         }, ms),
       );
       setTimeout(() => {
@@ -387,7 +429,9 @@ export class ConversationComponent implements OnDestroy {
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             const el2 = this.msgEls[id];
-            if (el2) land(el2);
+            if (el2) {
+              land(el2);
+            }
             this._isBusy = false;
             this.$jumping.set(false);
             this.store.dispatch({ type: 'SET', pendingScroll: null });
@@ -399,7 +443,9 @@ export class ConversationComponent implements OnDestroy {
 
   public loadOlder(batch?: number): void {
     const pool = this.$histPool();
-    if (this._isBusy || Date.now() < this._landUntil || this.$histLoaded() >= pool.length) return;
+    if (this._isBusy || Date.now() < this._landUntil || this.$histLoaded() >= pool.length) {
+      return;
+    }
     this._isBusy = true;
     this.$histBusy.set(true);
     setTimeout(() => {
@@ -409,7 +455,9 @@ export class ConversationComponent implements OnDestroy {
       this.$histLoaded.set(Math.min(pool.length, this.$histLoaded() + (batch || HIST_BATCH)));
       requestAnimationFrame(() => {
         const s2 = this.$scroller()?.nativeElement;
-        if (s2) s2.scrollTop = prevT + (s2.scrollHeight - prevH); // keep the reading position
+        if (s2) {
+          s2.scrollTop = prevT + (s2.scrollHeight - prevH);
+        } // keep the reading position
         this._isBusy = false;
         this.$histBusy.set(false);
       });
@@ -426,14 +474,18 @@ export class ConversationComponent implements OnDestroy {
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             const s = this.$scroller()?.nativeElement;
-            if (s) s.scrollTop = 0;
+            if (s) {
+              s.scrollTop = 0;
+            }
             this._isBusy = false;
             this.$jumping.set(false);
           }),
         );
       }, 180);
     } else if (s0) {
-      if (s0.scrollTop > s0.clientHeight * 3) s0.scrollTop = s0.clientHeight;
+      if (s0.scrollTop > s0.clientHeight * 3) {
+        s0.scrollTop = s0.clientHeight;
+      }
       s0.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
@@ -445,7 +497,9 @@ export class ConversationComponent implements OnDestroy {
     this.store.dispatch({ type: 'TOAST', text: 'הטווח הורחב בחודש אחורה · נטענו הודעות קודמות' });
     requestAnimationFrame(() => {
       const s2 = this.$scroller()?.nativeElement;
-      if (s2 && anchor) s2.scrollTop = anchor.t + (s2.scrollHeight - anchor.h);
+      if (s2 && anchor) {
+        s2.scrollTop = anchor.t + (s2.scrollHeight - anchor.h);
+      }
     });
   }
   public extendFwd(): void {
@@ -462,10 +516,14 @@ export class ConversationComponent implements OnDestroy {
     const map = this._$msgById();
     const want = ids.filter((id) => {
       const m = map[id];
-      if (!m || !(m.text || m.vt || m.loc || m.poll || (m.attach && nameTr(m.attach.name)))) return false;
+      if (!m || !(m.text || m.vt || m.loc || m.poll || (m.attach && nameTr(m.attach.name)))) {
+        return false;
+      }
       return !this._trDone.has(id) && !this._trPend.has(id);
     });
-    if (!want.length) return;
+    if (!want.length) {
+      return;
+    }
     want.forEach((id) => this._trPend.add(id));
     this.$trTick.update((x) => x + 1);
     const done = this._trDone,
@@ -483,13 +541,19 @@ export class ConversationComponent implements OnDestroy {
   }
   private _scanVisible(): void {
     const s = this.$scroller()?.nativeElement;
-    if (!s) return;
+    if (!s) {
+      return;
+    }
     const r = s.getBoundingClientRect(),
       ids: string[] = [];
     Object.entries(this.msgEls).forEach(([id, el]) => {
-      if (!el || !el.isConnected) return;
+      if (!el || !el.isConnected) {
+        return;
+      }
       const b = el.getBoundingClientRect();
-      if (r.height < 40 || (b.bottom > r.top - 80 && b.top < r.bottom + 80)) ids.push(id);
+      if (r.height < 40 || (b.bottom > r.top - 80 && b.top < r.bottom + 80)) {
+        ids.push(id);
+      }
     });
     this._requestTrans(ids);
   }
@@ -504,28 +568,38 @@ export class ConversationComponent implements OnDestroy {
   }
   @HostListener('window:mousedown', ['$event']) public down(e: MouseEvent): void {
     const t = this._$transRef()?.nativeElement;
-    if (t && !t.contains(e.target as Node)) this.$transOpen.set(false);
+    if (t && !t.contains(e.target as Node)) {
+      this.$transOpen.set(false);
+    }
   }
 
   public onScroll(): void {
     const s = this.$scroller()?.nativeElement;
-    if (!s) return;
+    if (!s) {
+      return;
+    }
     const center = s.getBoundingClientRect().top + s.clientHeight / 2;
-    let best: string | null = null,
-      bestD = Infinity;
-    Object.entries(this.msgEls).forEach(([id, el]) => {
-      if (!el || !el.isConnected) return;
-      const r = el.getBoundingClientRect();
-      const d = Math.abs(r.top + r.height / 2 - center);
-      if (d < bestD) {
-        bestD = d;
-        best = id;
-      }
-    });
-    if (best && best !== this.$s().deepLinkMsg) this.store.dispatch({ type: 'SET', deepLinkMsg: best });
+    const { id: best } = Object.entries(this.msgEls).reduce<{ id: string | null; d: number }>(
+      (acc, [id, el]) => {
+        if (!el || !el.isConnected) {
+          return acc;
+        }
+        const r = el.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - center);
+        return d < acc.d ? { id, d } : acc;
+      },
+      { id: null, d: Infinity },
+    );
+    if (best && best !== this.$s().deepLinkMsg) {
+      this.store.dispatch({ type: 'SET', deepLinkMsg: best });
+    }
     this.$showFab.set(s.scrollTop > 240);
-    if (s.scrollTop < Math.max(900, s.clientHeight * 1.5) && !this.$loading()) this.loadOlder();
-    if (this.$s().transOn) this._scanVisible();
+    if (s.scrollTop < Math.max(900, s.clientHeight * 1.5) && !this.$loading()) {
+      this.loadOlder();
+    }
+    if (this.$s().transOn) {
+      this._scanVisible();
+    }
   }
   public stopLand(): void {
     this._landUntil = 0;
@@ -533,27 +607,44 @@ export class ConversationComponent implements OnDestroy {
 
   public searchKey(e: KeyboardEvent): void {
     const n = this.$totalMatches();
-    if (e.key === 'Enter') this.$curMatch.update((c) => (n ? (e.shiftKey ? (c - 1 + n) % n : (c + 1) % n) : 0));
-    if (e.key === 'Escape') this.store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' });
+    if (e.key === 'Enter') {
+      this.$curMatch.update((c) => (n ? (e.shiftKey ? (c - 1 + n) % n : (c + 1) % n) : 0));
+    }
+    if (e.key === 'Escape') {
+      this.store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' });
+    }
   }
   public stepMatch(d: number): void {
     const n = this.$totalMatches();
-    if (n) this.$curMatch.update((c) => (c + d + n) % n);
+    if (n) {
+      this.$curMatch.update((c) => (c + d + n) % n);
+    }
   }
   public cxGo(d: number): void {
     const rows = this.$cxRows();
-    if (!rows.length) return;
+    if (!rows.length) {
+      return;
+    }
     this.$cxi.update((i) => (i + d + rows.length) % rows.length);
-    if (this.$pillOff() || this.$search()) return;
+    if (this.$pillOff() || this.$search()) {
+      return;
+    }
     const r = rows[this.$cxi()];
-    if (!r) return;
+    if (!r) {
+      return;
+    }
     const el = this.msgEls[r.msg.id];
-    if (el) scrollToEl(this.$scroller()?.nativeElement, el, { center: true, flash: true });
-    else this.store.dispatch({ type: 'SET', pendingScroll: r.msg.id });
+    if (el) {
+      scrollToEl(this.$scroller()?.nativeElement, el, { center: true, flash: true });
+    } else {
+      this.store.dispatch({ type: 'SET', pendingScroll: r.msg.id });
+    }
   }
   public jumpTo(id: string): void {
     const el = this.msgEls[id];
-    if (el) scrollToEl(this.$scroller()?.nativeElement, el, { center: true, flash: true });
+    if (el) {
+      scrollToEl(this.$scroller()?.nativeElement, el, { center: true, flash: true });
+    }
   }
   public ssMark(id: string): string | null {
     const n = this.$ssNav();

@@ -134,7 +134,9 @@ export class TopBarComponent implements OnDestroy {
   );
   public readonly $atOn = computed(() => this.$gsFocus() && !!this.$atCtx() && !this.$capOff());
   public readonly $atAll = computed<any[]>(() => {
-    if (!this.$atOn()) return [];
+    if (!this.$atOn()) {
+      return [];
+    }
     const seen = new Set<string>();
     this.$gsChats().forEach((c) => c.days.forEach((d) => d.msgs.forEach((m) => seen.add(m.sender))));
     const q = this.$atCtx()!.q.replace(/_/g, ' ').trim().toLowerCase();
@@ -178,7 +180,9 @@ export class TopBarComponent implements OnDestroy {
   /* ---- results ---- */
   public readonly $parsed = computed(() => parseNL(this.$gs()));
   public readonly $results = computed<GsResult[]>(() => {
-    if (!this.$gs().trim()) return [];
+    if (!this.$gs().trim()) {
+      return [];
+    }
     const p = this.$parsed(),
       out: GsResult[] = [];
     this.$gsChats().forEach((c) =>
@@ -205,22 +209,31 @@ export class TopBarComponent implements OnDestroy {
 
   private _selH = () => {
     const el = this._$gsIn()?.nativeElement;
-    if (el && document.activeElement === el) this.snapSel(el);
+    if (el && document.activeElement === el) {
+      this.snapSel(el);
+    }
   };
   constructor() {
     effect(() => {
-      if (this.$s().cxOpen && this.$dd() === 'saved') this.$dd.set(null);
+      if (this.$s().cxOpen && this.$dd() === 'saved') {
+        this.$dd.set(null);
+      }
     });
     effect(() => {
       this.$capAct();
       queueMicrotask(() =>
         document.querySelectorAll('.capsug-it.on').forEach((el) => {
           const box = el.closest('.scroll');
-          if (!box) return;
+          if (!box) {
+            return;
+          }
           const b = box.getBoundingClientRect(),
             r = el.getBoundingClientRect();
-          if (r.top < b.top) box.scrollTop -= b.top - r.top;
-          else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom;
+          if (r.top < b.top) {
+            box.scrollTop -= b.top - r.top;
+          } else if (r.bottom > b.bottom) {
+            box.scrollTop += r.bottom - b.bottom;
+          }
         }),
       );
     });
@@ -243,7 +256,9 @@ export class TopBarComponent implements OnDestroy {
   public syncMirror = () => {
     const m = this._$gsMir()?.nativeElement,
       i = this._$gsIn()?.nativeElement;
-    if (m && i) m.scrollLeft = i.scrollLeft;
+    if (m && i) {
+      m.scrollLeft = i.scrollLeft;
+    }
   };
   private _setGs(v: string): void {
     this.store.dispatch({ type: 'SET', gsearch: v });
@@ -255,7 +270,9 @@ export class TopBarComponent implements OnDestroy {
     requestAnimationFrame(() => {
       const el = this._$gsIn()?.nativeElement;
       if (el) {
-        if (focus) el.focus();
+        if (focus) {
+          el.focus();
+        }
         el.setSelectionRange(pos, pos);
         this.syncMirror();
       }
@@ -265,7 +282,9 @@ export class TopBarComponent implements OnDestroy {
     const a0 = el.selectionStart || 0,
       b0 = el.selectionEnd || 0;
     const [a, b] = capSnapSel(el.value, a0, b0, this._prevCaret);
-    if (a !== a0 || b !== b0) el.setSelectionRange(a, b);
+    if (a !== a0 || b !== b0) {
+      el.setSelectionRange(a, b);
+    }
     this._prevCaret = b;
     this.$caret.set(b);
   }
@@ -310,7 +329,9 @@ export class TopBarComponent implements OnDestroy {
     this.$capOff.set(false);
     if (g.caret != null) {
       const c = g.caret;
-      if (g.v === prev) el.value = g.v;
+      if (g.v === prev) {
+        el.value = g.v;
+      }
       this._prevCaret = c;
       this.$caret.set(c);
       requestAnimationFrame(() => {
@@ -323,21 +344,27 @@ export class TopBarComponent implements OnDestroy {
     }
   }
   public onKeyUp(e: KeyboardEvent): void {
-    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(e.key)) this.trackCaret(e);
+    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(e.key)) {
+      this.trackCaret(e);
+    }
   }
   private _capDel(e: KeyboardEvent): boolean {
     const el = e.target as HTMLInputElement,
       a = el.selectionStart,
       b = el.selectionEnd;
-    if (a !== b) return false;
+    if (a !== b) {
+      return false;
+    }
     const r = capRanges(el.value).find((r) => (e.key === 'Backspace' ? a === r.e : a === r.s));
-    if (!r) return false;
+    if (!r) {
+      return false;
+    }
     e.preventDefault();
     const v = el.value;
-    let s = r.s,
-      t = r.e;
-    if (v[t] === ' ') t++;
-    else if (s > 0 && v[s - 1] === ' ') s--;
+    /* also remove one space next to the token: the one after it, else the one before it */
+    const isSpaceAfter = v[r.e] === ' ';
+    const t = isSpaceAfter ? r.e + 1 : r.e;
+    const s = !isSpaceAfter && r.s > 0 && v[r.s - 1] === ' ' ? r.s - 1 : r.s;
     this._setGs(v.slice(0, s) + v.slice(t));
     this._prevCaret = s;
     this.$caret.set(s);
@@ -365,7 +392,9 @@ export class TopBarComponent implements OnDestroy {
       e.stopPropagation();
       this.$capOff.set(true);
     };
-    if ((k === 'Backspace' || k === 'Delete') && this._capDel(e)) return;
+    if ((k === 'Backspace' || k === 'Delete') && this._capDel(e)) {
+      return;
+    }
     if (k.length === 1 && k !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const el = e.target as HTMLInputElement,
         a = el.selectionStart!;
@@ -398,15 +427,17 @@ export class TopBarComponent implements OnDestroy {
     } else if (this.$fOn() && fI.length && isPick) {
       e.preventDefault();
       this.pickField(fI[this.$fIdx()]);
-    } else if (this.$fOn() && isEsc) off();
-    else if (this.$vOn() && isUd) {
+    } else if (this.$fOn() && isEsc) {
+      off();
+    } else if (this.$vOn() && isUd) {
       e.preventDefault();
       this._cyc(vI.length, isDn);
     } else if (this.$vOn() && isPick) {
       e.preventDefault();
       this.pickVal(vI[this.$vIdx()]);
-    } else if (this.$vOn() && isEsc) off();
-    else if (this.$atOn() && aI.length && isUd) {
+    } else if (this.$vOn() && isEsc) {
+      off();
+    } else if (this.$atOn() && aI.length && isUd) {
       e.preventDefault();
       if (isDn && this.$atIdx() === aI.length - 1 && this.atInf.$more()) {
         this.atInf.loadMore();
@@ -416,15 +447,17 @@ export class TopBarComponent implements OnDestroy {
     } else if (this.$atOn() && aI.length && isPick) {
       e.preventDefault();
       this.pickAt(aI[this.$atIdx()]);
-    } else if (this.$atOn() && isEsc) off();
-    else if (this.$capOn() && cI.length && isUd) {
+    } else if (this.$atOn() && isEsc) {
+      off();
+    } else if (this.$capOn() && cI.length && isUd) {
       e.preventDefault();
       this._clamp(cI.length, isDn);
     } else if (this.$capOn() && cI.length && isPick) {
       e.preventDefault();
       this.pickCap(cI[this.$capIdx()]);
-    } else if (this.$capOn() && isEsc) off();
-    else if (isUd && this.$results().length && this.$s().appId !== 'none') {
+    } else if (this.$capOn() && isEsc) {
+      off();
+    } else if (isUd && this.$results().length && this.$s().appId !== 'none') {
       e.preventDefault();
       this.$gsFocus.set(true);
       const n = this.$results().length;
@@ -465,7 +498,9 @@ export class TopBarComponent implements OnDestroy {
     this.$gsFocus.set(false);
   }
   public savedClick(): void {
-    if (this.$dd() !== 'saved' && this.$s().cxOpen) this.store.dispatch({ type: 'CLOSE_CX' });
+    if (this.$dd() !== 'saved' && this.$s().cxOpen) {
+      this.store.dispatch({ type: 'CLOSE_CX' });
+    }
     this.toggleDd('saved');
   }
   public cxClick(): void {

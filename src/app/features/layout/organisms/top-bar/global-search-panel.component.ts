@@ -80,12 +80,18 @@ export class GlobalSearchPanelComponent implements OnDestroy {
     effect(() => {
       const k = this.$kbdIndex(),
         box = this._$res()?.nativeElement;
-      if (!box || k < 0) return;
+      if (!box || k < 0) {
+        return;
+      }
       const el = box.children[k] as HTMLElement;
-      if (!el) return;
-      if (el.offsetTop < box.scrollTop) box.scrollTop = el.offsetTop;
-      else if (el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight)
+      if (!el) {
+        return;
+      }
+      if (el.offsetTop < box.scrollTop) {
+        box.scrollTop = el.offsetTop;
+      } else if (el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight) {
         box.scrollTop = el.offsetTop + el.offsetHeight - box.clientHeight;
+      }
     });
   }
   public ngOnDestroy(): void {

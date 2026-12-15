@@ -27,15 +27,27 @@ export class LinkPanelComponent {
     this.left = Math.max(8, Math.min(this.r.left, innerWidth - Math.min(380, innerWidth - 16) - 8));
     const s = this._store.$st(),
       rows: string[][] = [];
-    if (s.cxRan)
+    if (s.cxRan) {
       rows.push(['filter', 'חיפוש מורכב / כללי', s.gsearch || (s.cx && (s.cx as any).name) || 'שאילתה פעילה']);
-    if (s.appId && s.appId !== 'none')
+    }
+    if (s.appId && s.appId !== 'none') {
       rows.push(['globe', 'אפליקציה', s.appId === 'all' ? 'כל האפליקציות' : (D.appById[s.appId] || ({} as any)).name]);
-    if (s.usrSearch) rows.push(['search', 'חיפוש משתמשים', s.usrSearch]);
-    if (s.subjectId) rows.push(['user', 'משתמש', (D.subjectById[s.subjectId] || ({} as any)).name]);
-    if (s.listSearch) rows.push(['search', 'חיפוש צ׳אטים', s.listSearch]);
-    if (s.activeChat) rows.push(['msgmatch', 'צ׳אט', (D.chatById[s.activeChat] || ({} as any)).title]);
-    if (s.chatSearchOpen && s.chatSearch) rows.push(['search', 'חיפוש בצ׳אט', s.chatSearch]);
+    }
+    if (s.usrSearch) {
+      rows.push(['search', 'חיפוש משתמשים', s.usrSearch]);
+    }
+    if (s.subjectId) {
+      rows.push(['user', 'משתמש', (D.subjectById[s.subjectId] || ({} as any)).name]);
+    }
+    if (s.listSearch) {
+      rows.push(['search', 'חיפוש צ׳אטים', s.listSearch]);
+    }
+    if (s.activeChat) {
+      rows.push(['msgmatch', 'צ׳אט', (D.chatById[s.activeChat] || ({} as any)).title]);
+    }
+    if (s.chatSearchOpen && s.chatSearch) {
+      rows.push(['search', 'חיפוש בצ׳אט', s.chatSearch]);
+    }
     this.rows = rows;
   }
   public copy(): void {

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { range } from '@core/domain/array.util';
 /* ============================================================
    Mock server fixture — extended corpus (10 collected targets x 10 chats)
    Ported verbatim from the Smalltalk prototype. Globals are written to the
@@ -22,11 +23,21 @@ export function installExtendedCorpus(g: any): void {
     };
     function phone(id, cc) {
       const n = String(H(id + 'ph')).padStart(9, '0');
-      if (cc === 'il') return `+972 5${n[0] % 9}-${n.slice(1, 4)}-${n.slice(4, 8)}`;
-      if (cc === 'ru') return `+7 9${n.slice(0, 2)}-555-${n.slice(2, 6)}`;
-      if (cc === 'uk') return `+44 7700-${n.slice(0, 6)}`;
-      if (cc === 'us') return `+1 212-555-${n.slice(0, 4)}`;
-      if (cc === 'fr') return `+33 6 ${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, 6)} ${n.slice(6, 8)}`;
+      if (cc === 'il') {
+        return `+972 5${n[0] % 9}-${n.slice(1, 4)}-${n.slice(4, 8)}`;
+      }
+      if (cc === 'ru') {
+        return `+7 9${n.slice(0, 2)}-555-${n.slice(2, 6)}`;
+      }
+      if (cc === 'uk') {
+        return `+44 7700-${n.slice(0, 6)}`;
+      }
+      if (cc === 'us') {
+        return `+1 212-555-${n.slice(0, 4)}`;
+      }
+      if (cc === 'fr') {
+        return `+33 6 ${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, 6)} ${n.slice(6, 8)}`;
+      }
       return CC[cc] + n.slice(0, 3) + '-' + n.slice(3, 7);
     }
     const PEOPLE = [
@@ -129,13 +140,13 @@ export function installExtendedCorpus(g: any): void {
     const G = (n, sz) => at('gif', n, sz, '', { dur: '0:03' });
     const AU = (n, sz, dur, s) => at('audio', n, sz, s, { dur });
     const MU = (n, sz, dur, artist) => at('music', n, sz, '', { dur, artist });
-    let pttN = 1;
+    const ptt = { n: 1 };
     const VN = (dur, s) => {
       const [m, sec] = dur.split(':').map(Number);
       const kb = Math.round((m * 60 + sec) * 3.9);
       return at(
         'audio',
-        `PTT-20240${9}${String(pttN).padStart(2, '0')}-WA${String(pttN++).padStart(4, '0')}.opus`,
+        `PTT-20240${9}${String(ptt.n).padStart(2, '0')}-WA${String(ptt.n++).padStart(4, '0')}.opus`,
         kb > 1000 ? (kb / 1000).toFixed(1) + ' MB' : kb + ' KB',
         s,
         { dur, voice: true },
@@ -1858,9 +1869,15 @@ export function installExtendedCorpus(g: any): void {
     const TODAY = Date.parse('2024-09-12T00:00:00Z');
     function dayLabel(iso) {
       const diff = Math.round((TODAY - Date.parse(iso + 'T00:00:00Z')) / 86400000);
-      if (diff === 0) return 'היום';
-      if (diff === 1) return 'אתמול';
-      if (diff < 7) return WDN[new Date(iso + 'T00:00:00Z').getUTCDay()];
+      if (diff === 0) {
+        return 'היום';
+      }
+      if (diff === 1) {
+        return 'אתמול';
+      }
+      if (diff < 7) {
+        return WDN[new Date(iso + 'T00:00:00Z').getUTCDay()];
+      }
       const [y, m, d] = iso.split('-');
       return `${d}.${m}.${y}`;
     }
@@ -1876,7 +1893,9 @@ export function installExtendedCorpus(g: any): void {
 
     g.STExtra = function ({ P, chats, msg, ac }) {
       PEOPLE.forEach(([id, name, cc]) => {
-        if (!P[id]) P[id] = { id, name, phone: phone(id, cc) };
+        if (!P[id]) {
+          P[id] = { id, name, phone: phone(id, cc) };
+        }
       });
       PEOPLE.forEach(([id]) => {
         const p = P[id];
@@ -1895,11 +1914,10 @@ export function installExtendedCorpus(g: any): void {
           // last day offset (0 = today) and gaps between days
           const lastBack = [0, 0, 1, 2, 4, 1, 0, 3, 6, 9][Math.abs(seed) % 10];
           const isos = [];
-          let back = lastBack;
-          for (let d = 0; d < nDays; d++) {
+          range(nDays).reduce((back, d) => {
             isos.unshift(new Date(TODAY - back * 86400000).toISOString().slice(0, 10));
-            back += 1 + ((seed >>> (d * 3)) % 6);
-          }
+            return back + 1 + ((seed >>> (d * 3)) % 6);
+          }, lastBack);
           const per = Math.ceil(lines.length / nDays);
           const days = isos.map((iso) => ({ date: dayLabel(iso), iso, msgs: [] }));
           const all = [];
@@ -1917,23 +1935,31 @@ export function installExtendedCorpus(g: any): void {
               }
             }
             ['attach', 'call', 'poll', 'loc', 'contact', 'link', 'sticker'].forEach((k) => {
-              if (o[k]) m[k] = o[k];
+              if (o[k]) {
+                m[k] = o[k];
+              }
             });
-            if (m.attach && !m.attach.state)
+            if (m.attach && !m.attach.state) {
               m.attach = Object.assign({}, m.attach, { state: autoState(id + ':' + li + m.attach.name) });
-            if (m.loc && !m.loc.state)
+            }
+            if (m.loc && !m.loc.state) {
               m.loc = Object.assign({}, m.loc, { state: autoState(id + ':' + li + 'loc' + m.loc.name) });
+            }
             if (o.deleted) {
               m.deleted = true;
               m.text = '';
               delete m.tr;
               delete m.lang;
             }
-            if (o.edited) m.edited = true;
-            if (o.fwd) m.fwd = true;
+            if (o.edited) {
+              m.edited = true;
+            }
+            if (o.fwd) {
+              m.fwd = true;
+            }
             if (o.re) {
               const p = [...all].reverse().find((x) => x.sender !== m.sender) || all[all.length - 1];
-              if (p)
+              if (p) {
                 m.reply = {
                   msgId: p.id,
                   sender: p.sender,
@@ -1941,6 +1967,7 @@ export function installExtendedCorpus(g: any): void {
                   kind: p.attach ? p.attach.kind : null,
                   name: p.attach ? p.attach.name : null,
                 };
+              }
             }
             m._day = dayI;
             all.push(m);
@@ -1948,14 +1975,16 @@ export function installExtendedCorpus(g: any): void {
           // times per day
           days.forEach((d, di) => {
             const ms = all.filter((m) => m._day === di);
-            let mins = (8 + ((seed >> (di * 2)) % 12)) * 60 + (seed % 50);
-            ms.forEach((m, k) => {
-              if (k) mins += 1 + (H(m.id) % 38);
-              mins = Math.min(mins, 23 * 60 + 58);
-              m.t = String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
-              delete m._day;
-              d.msgs.push(m);
-            });
+            ms.reduce(
+              (prev, m, k) => {
+                const mins = Math.min(k ? prev + 1 + (H(m.id) % 38) : prev, 23 * 60 + 58);
+                m.t = String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+                delete m._day;
+                d.msgs.push(m);
+                return mins;
+              },
+              (8 + ((seed >> (di * 2)) % 12)) * 60 + (seed % 50),
+            );
           });
           const lastDay = days[days.length - 1];
           const lastT = lastDay.msgs[lastDay.msgs.length - 1].t;

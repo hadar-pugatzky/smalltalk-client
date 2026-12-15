@@ -21,7 +21,9 @@ import { TreeOp } from '@features/search/types/query-builder.types';
 function cxwAnchor() {
   const g = document.querySelector('.gs-inline');
   const el = g && g.parentElement;
-  if (!el) return { x: 24, y: 70, w: 640 };
+  if (!el) {
+    return { x: 24, y: 70, w: 640 };
+  }
   const r = el.getBoundingClientRect();
   const w = Math.max(r.width, Math.min(560, window.innerWidth - 16));
   return { x: Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)), y: r.bottom + 6, w };
@@ -83,7 +85,9 @@ export class SearchWindowComponent {
   }
   public saveNew(): void {
     const n = this.$name().trim();
-    if (!n) return;
+    if (!n) {
+      return;
+    }
     this.store.dispatch({
       type: 'SAVE_SEARCH',
       search: { name: n, appId: this.$appId(), tree: this.$tree(), note: '', hits: this.$hits() || 0 },
@@ -92,7 +96,9 @@ export class SearchWindowComponent {
   }
   public update(): void {
     const ed = this.$editing();
-    if (!ed) return;
+    if (!ed) {
+      return;
+    }
     this.store.dispatch({
       type: 'UPDATE_SEARCH',
       id: ed.id,
@@ -122,7 +128,9 @@ export class SearchWindowComponent {
     this.store.dispatch({ type: 'TOAST', text: 'הקישור לחיפוש הועתק', icon: 'link' });
   }
   @HostListener('window:keydown', ['$event']) public onKey(e: KeyboardEvent): void {
-    if (e.key === 'Escape') this.close();
+    if (e.key === 'Escape') {
+      this.close();
+    }
   }
   @HostListener('window:resize') public onResize(): void {
     this.$box.set(cxwAnchor());

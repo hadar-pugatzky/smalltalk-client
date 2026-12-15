@@ -58,7 +58,9 @@ export class SubjectListComponent implements OnDestroy {
     }).length;
   public readonly $pool = computed(() => {
     const s = this.$s();
-    if (this.$noApp()) return [];
+    if (this.$noApp()) {
+      return [];
+    }
     s.range;
     return D.subjects.filter((x: any) => x.appIds.some((a: string) => appHas(s.appId, a)) && this.nChatsIn(x) > 0);
   });
@@ -70,16 +72,23 @@ export class SubjectListComponent implements OnDestroy {
       sort = this.$sort(),
       pins = this.$pins(),
       ord = this._ord;
-    let list: any[] = term
-      ? this.$pool().filter((x: any) =>
-          (x.name + ' ' + (x.origName || '') + ' ' + x.phone).toLowerCase().includes(term),
-        )
-      : this.$pool().slice();
-    if (isMulti && appF.length) list = list.filter((x) => appF.includes(x.appIds[0]));
-    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'he'));
-    else if (sort === 'recent') list.sort((a, b) => (b.lastIso || '').localeCompare(a.lastIso || ''));
-    else list.sort((a, b) => this.nChatsIn(b) - this.nChatsIn(a));
-    if (isMulti) list.sort((a, b) => ord.indexOf(a.appIds[0]) - ord.indexOf(b.appIds[0]));
+    const list: any[] = (
+      term
+        ? this.$pool().filter((x: any) =>
+            (x.name + ' ' + (x.origName || '') + ' ' + x.phone).toLowerCase().includes(term),
+          )
+        : this.$pool().slice()
+    ).filter((x: any) => !(isMulti && appF.length) || appF.includes(x.appIds[0]));
+    if (sort === 'name') {
+      list.sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    } else if (sort === 'recent') {
+      list.sort((a, b) => (b.lastIso || '').localeCompare(a.lastIso || ''));
+    } else {
+      list.sort((a, b) => this.nChatsIn(b) - this.nChatsIn(a));
+    }
+    if (isMulti) {
+      list.sort((a, b) => ord.indexOf(a.appIds[0]) - ord.indexOf(b.appIds[0]));
+    }
     const rank = (x: any) => {
       const i = pins.indexOf(x.id);
       return i < 0 ? 1e6 : i;
@@ -127,7 +136,9 @@ export class SubjectListComponent implements OnDestroy {
   public grpHead(i: number): any {
     const rows = this.$rows(),
       np = this.$nPin();
-    if (!this.$multi() || i < np) return null;
+    if (!this.$multi() || i < np) {
+      return null;
+    }
     const ga = rows[i]?.appIds[0];
     return i === np || rows[i - 1].appIds[0] !== ga ? D.appById[ga] : null;
   }

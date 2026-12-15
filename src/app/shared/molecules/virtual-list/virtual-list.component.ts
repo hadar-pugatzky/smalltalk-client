@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -29,7 +30,9 @@ export class AtInfinite<T> {
       const t = ++this._tk;
       this._$st.set({ key: k, n: 0, loading: true });
       setTimeout(() => {
-        if (this._tk === t) this._$st.set({ key: k, n: Math.min(this._page, this._all().length), loading: false });
+        if (this._tk === t) {
+          this._$st.set({ key: k, n: Math.min(this._page, this._all().length), loading: false });
+        }
       }, 320);
     });
   }
@@ -39,11 +42,15 @@ export class AtInfinite<T> {
   public readonly $more = computed(() => this._$st().n < this._all().length);
   public loadMore(): void {
     const s = this._$st();
-    if (s.loading || s.n >= this._all().length) return;
+    if (s.loading || s.n >= this._all().length) {
+      return;
+    }
     const t = this._tk;
     this._$st.set({ ...s, loading: true });
     setTimeout(() => {
-      if (this._tk === t) this._$st.set({ ...s, n: Math.min(s.n + this._page, this._all().length), loading: false });
+      if (this._tk === t) {
+        this._$st.set({ ...s, n: Math.min(s.n + this._page, this._all().length), loading: false });
+      }
     }, 450);
   }
 }
@@ -80,21 +87,26 @@ export class AtVListComponent {
       s = Math.max(0, Math.floor(this.$st() / rh) - 4),
       e = Math.min(this.$rows(), Math.ceil((this.$st() + this.$h()) / rh) + 4);
     const out: number[] = [];
-    for (let i = s; i < e; i++) out.push(i);
+    range(s, e).forEach((i) => {
+      out.push(i);
+    });
     return out;
   });
 
   constructor() {
     effect(() => {
       const f = this.$inf();
-      if (!f.loading && f.more && this.$st() + this.$h() >= this.$n() * this.$rowH() - this.$rowH() * 2)
+      if (!f.loading && f.more && this.$st() + this.$h() >= this.$n() * this.$rowH() - this.$rowH() * 2) {
         queueMicrotask(() => f.loadMore());
+      }
     });
     effect(() => {
       const f = this.$inf();
       if (!f.loading && !this.$n()) {
         const el = this._$sc()?.nativeElement;
-        if (el) el.scrollTop = 0;
+        if (el) {
+          el.scrollTop = 0;
+        }
         queueMicrotask(() => this.$st.set(0));
       }
     });
@@ -102,10 +114,15 @@ export class AtVListComponent {
       const a = this.$active(),
         el = this._$sc()?.nativeElement,
         rh = this.$rowH();
-      if (!el || a == null || a < 0) return;
+      if (!el || a == null || a < 0) {
+        return;
+      }
       const y = a * rh;
-      if (y < el.scrollTop) el.scrollTop = y;
-      else if (y + rh > el.scrollTop + el.clientHeight) el.scrollTop = y + rh - el.clientHeight;
+      if (y < el.scrollTop) {
+        el.scrollTop = y;
+      } else if (y + rh > el.scrollTop + el.clientHeight) {
+        el.scrollTop = y + rh - el.clientHeight;
+      }
     });
   }
   public onScroll(e: Event): void {

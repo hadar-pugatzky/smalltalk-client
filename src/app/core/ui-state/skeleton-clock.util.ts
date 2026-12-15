@@ -8,7 +8,9 @@ import { DONE, MARKS, PEND, SIGS, SK_MS } from '../consts/skeleton-clock.consts'
  */
 const tick = signal(0);
 const bumpAt = (ms: number) => {
-  if (ms > 0) setTimeout(() => tick.update((v) => v + 1), ms + 30);
+  if (ms > 0) {
+    setTimeout(() => tick.update((v) => v + 1), ms + 30);
+  }
 };
 
 function timer(key: string, ms: number): boolean {
@@ -30,11 +32,12 @@ export function skelOwner(key: string, sig: any, ms = 700): boolean {
 export const skelFollow = (key: string, ms = 700) => timer(key, ms);
 export function lazyLoading(key: string, on = true, min = 350, spread = 900): boolean {
   tick();
-  if (DONE[key]) return false;
+  if (DONE[key]) {
+    return false;
+  }
   if (on && !PEND[key]) {
     PEND[key] = 1;
-    let h = 0;
-    for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0;
+    const h = [...key].reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) | 0, 0);
     setTimeout(
       () => {
         DONE[key] = 1;
@@ -50,28 +53,29 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
  *  Call in an injection context. */
 export function searchSkel(term: () => string, ms = SK_MS.q): Signal<boolean> {
   const on = signal(false);
-  let isFirst = true,
-    h: any = 0,
-    last: string | null = null;
+  const sk: { isFirst: boolean; h: any; last: string | null } = { isFirst: true, h: 0, last: null };
   effect(() => {
     const t = (term() || '').trim();
-    if (t === last) return;
-    last = t;
-    clearTimeout(h);
-    if (isFirst) {
-      isFirst = false;
-      if (!t) return;
+    if (t === sk.last) {
+      return;
+    }
+    sk.last = t;
+    clearTimeout(sk.h);
+    if (sk.isFirst) {
+      sk.isFirst = false;
+      if (!t) {
+        return;
+      }
     }
     if (!t) {
       on.set(false);
       return;
     }
     on.set(true);
-    h = setTimeout(() => on.set(false), ms);
+    sk.h = setTimeout(() => on.set(false), ms);
   });
-  inject(DestroyRef).onDestroy(() => clearTimeout(h));
+  inject(DestroyRef).onDestroy(() => clearTimeout(sk.h));
   return on;
 }
 
 export const skW = <T>(i: number, list: T[]): T => list[i % list.length];
-export const range = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i);

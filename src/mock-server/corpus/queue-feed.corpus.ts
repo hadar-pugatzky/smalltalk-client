@@ -8,7 +8,9 @@ export function installQueueFeed(g: any): void {
   /* Extra messages that feed the queues (תורים) — appended into existing chat days after data.js */
   (() => {
     const D = g.STData;
-    if (!D) return;
+    if (!D) {
+      return;
+    }
     const R = [
       ['c_build', -1, 'yossi', '06:50', 'המשלוח של הבלוקים יוצא מהמפעל בשמונה'],
       ['c_build', -1, 'avi', '07:05', 'קיבלתי מספר מעקב מהמוביל, מעביר לכם'],
@@ -158,7 +160,9 @@ export function installQueueFeed(g: any): void {
     const touched = new Set();
     R.forEach(([cid, di, s, t, text, lang, tr], k) => {
       const c = D.chats.find((x) => x.id === cid);
-      if (!c) return;
+      if (!c) {
+        return;
+      }
       const d = c.days[c.days.length + di] || c.days[c.days.length - 1];
       const m = { id: 'm' + (901 + k), reactions: [], sender: s, dir: s === c.owner ? 'out' : 'in', t, text };
       if (lang) {
@@ -220,7 +224,7 @@ export function installQueueFeed(g: any): void {
       'מי מחזיק את המזומן מאתמול?',
       'הכסף הועבר לחשבון של אבא',
     ];
-    let id = 1001;
+    const seq = { id: 1001 };
     const CORE = [
       'c_family',
       'c_ali',
@@ -257,7 +261,7 @@ export function installQueueFeed(g: any): void {
           who = c.participants.filter((p) => p !== c.owner),
           snd = (k) => who[(ci + k) % who.length] || c.participants[0];
         const add = (k, t, txt, tr, l) => {
-          const m = { id: 'm' + id++, reactions: [], sender: snd(k), dir: 'in', t, text: txt };
+          const m = { id: 'm' + seq.id++, reactions: [], sender: snd(k), dir: 'in', t, text: txt };
           if (l && l !== 'he') {
             m.lang = l;
             m.tr = tr;

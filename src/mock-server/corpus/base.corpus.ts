@@ -78,8 +78,8 @@ export function installBaseCorpus(g: any): void {
       p.color = ac(p.id);
     });
 
-    let mid = 1;
-    const M = () => 'm' + mid++;
+    const mid = { n: 1 };
+    const M = () => 'm' + mid.n++;
 
     // helper to make a message
     function msg(o) {
@@ -1415,7 +1415,9 @@ export function installBaseCorpus(g: any): void {
       },
     };
     chats.forEach((c) => {
-      if (EARLIER[c.id]) c.days.unshift(EARLIER[c.id]);
+      if (EARLIER[c.id]) {
+        c.days.unshift(EARLIER[c.id]);
+      }
     });
 
     chats.forEach((c) => {
@@ -1454,8 +1456,12 @@ export function installBaseCorpus(g: any): void {
     const relDay = (iso, short) => {
       const diff = Math.round((T1 - Date.parse(iso + 'T00:00:00Z')) / 86400000);
       const [y, m, d] = iso.split('-');
-      if (diff === 0) return 'היום';
-      if (diff === 1) return 'אתמול';
+      if (diff === 0) {
+        return 'היום';
+      }
+      if (diff === 1) {
+        return 'אתמול';
+      }
       if (diff > 1 && diff < 7) {
         const w = WDN[new Date(iso + 'T00:00:00Z').getUTCDay()];
         return short ? w : 'יום ' + w;
@@ -1468,7 +1474,9 @@ export function installBaseCorpus(g: any): void {
         d.date = relDay(d.iso);
       });
       const last = c.days[c.days.length - 1];
-      if (last && c.time && !/^\d{1,2}:\d{2}$/.test(c.time)) c.time = relDay(last.iso, true);
+      if (last && c.time && !/^\d{1,2}:\d{2}$/.test(c.time)) {
+        c.time = relDay(last.iso, true);
+      }
     });
     g.ST_TODAY = TODAY_ISO;
     const isoBack = (n) => new Date(T1 - (n - 1) * 86400000).toISOString().slice(0, 10);
@@ -1479,17 +1487,32 @@ export function installBaseCorpus(g: any): void {
 
     // short human description of any message type (list previews, reply quotes)
     function describe(m) {
-      if (m.deleted) return '🚫 הודעה זו נמחקה';
-      if (m.sticker) return m.sticker + ' מדבקה';
-      if (m.call)
+      if (m.deleted) {
+        return '🚫 הודעה זו נמחקה';
+      }
+      if (m.sticker) {
+        return m.sticker + ' מדבקה';
+      }
+      if (m.call) {
         return m.call.missed
           ? '📵 שיחה ' + (m.call.video ? 'וידאו ' : '') + 'שלא נענתה'
           : (m.call.video ? '📹 שיחת וידאו' : '📞 שיחה קולית') + (m.call.dur ? ' · ' + m.call.dur : '');
-      if (m.poll) return '📊 סקר: ' + m.poll.q;
-      if (m.loc) return (m.loc.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + m.loc.name;
-      if (m.contact) return '👤 איש קשר: ' + m.contact.name;
-      if (m.text) return m.text;
-      if (m.link) return '🔗 ' + m.link.title;
+      }
+      if (m.poll) {
+        return '📊 סקר: ' + m.poll.q;
+      }
+      if (m.loc) {
+        return (m.loc.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + m.loc.name;
+      }
+      if (m.contact) {
+        return '👤 איש קשר: ' + m.contact.name;
+      }
+      if (m.text) {
+        return m.text;
+      }
+      if (m.link) {
+        return '🔗 ' + m.link.title;
+      }
       if (m.attach) {
         const a = m.attach;
         const lbl = {
@@ -1505,8 +1528,12 @@ export function installBaseCorpus(g: any): void {
           zip: '🗜️ ',
           music: '🎵 ',
         }[a.kind];
-        if (a.kind === 'audio') return a.voice ? '🎙️ הודעה קולית (' + a.dur + ')' : '🎙️ ' + a.name;
-        if (['pdf', 'doc', 'xls', 'csv', 'ppt', 'txt', 'zip', 'music'].includes(a.kind)) return lbl + a.name;
+        if (a.kind === 'audio') {
+          return a.voice ? '🎙️ הודעה קולית (' + a.dur + ')' : '🎙️ ' + a.name;
+        }
+        if (['pdf', 'doc', 'xls', 'csv', 'ppt', 'txt', 'zip', 'music'].includes(a.kind)) {
+          return lbl + a.name;
+        }
         return lbl || 'קובץ';
       }
       return m.tr || '';
@@ -1517,7 +1544,7 @@ export function installBaseCorpus(g: any): void {
     chats.forEach((c) => {
       const last = c.days[c.days.length - 1].msgs.slice(-1)[0];
       const sender = P[last.sender];
-      let prev = describe(last);
+      const prev = describe(last);
       c.preview = (c.type === 'group' ? sender.name.split(' ')[0] + ': ' : last.dir === 'out' ? 'את/ה: ' : '') + prev;
       c.lastSender = sender;
     });
@@ -1528,7 +1555,9 @@ export function installBaseCorpus(g: any): void {
       const items = [];
       c.days.forEach((d) =>
         d.msgs.forEach((m) => {
-          if (m.attach) items.push({ id: m.id + '-f', msgId: m.id, ...m.attach, sender: m.sender, time: m.t });
+          if (m.attach) {
+            items.push({ id: m.id + '-f', msgId: m.id, ...m.attach, sender: m.sender, time: m.t });
+          }
         }),
       );
       return items;
@@ -1699,7 +1728,9 @@ export function installBaseCorpus(g: any): void {
       benny: 'vc',
     };
     chats.forEach((c) => {
-      if (HOME[c.owner]) c.appId = HOME[c.owner];
+      if (HOME[c.owner]) {
+        c.appId = HOME[c.owner];
+      }
       c.app = appById[c.appId];
     });
     const SUBJ_META = {
@@ -1891,7 +1922,9 @@ export function installBaseCorpus(g: any): void {
     // map notification target to first message of last day
     notifications.forEach((n) => {
       const c = chats.find((x) => x.id === n.chatId);
-      if (c) n.appId = c.appId;
+      if (c) {
+        n.appId = c.appId;
+      }
       if (c && n.targetMsg) {
         const m = c.days.flatMap((d) => d.msgs).find((x) => x.id === n.targetMsg);
         if (m) {
@@ -1909,7 +1942,9 @@ export function installBaseCorpus(g: any): void {
           all.find((m) => m.sender === n.sender);
         const last = c.days[c.days.length - 1];
         n.targetMsg = hit?.id || last.msgs[0].id;
-        if (hit && hit.tr && hit.text && n.text === hit.tr) n.text = hit.text;
+        if (hit && hit.tr && hit.text && n.text === hit.tr) {
+          n.text = hit.text;
+        }
       }
     });
 
@@ -1932,24 +1967,29 @@ export function installBaseCorpus(g: any): void {
     // offset of the stored corpus timestamps
     g.STtz = { base: 3, offset: 3 };
     g.TZ = function (t) {
-      if (typeof t !== 'string') return t;
-      const m = /^(\d{1,2}):(\d{2})$/.exec(t.trim());
-      if (!m) return t;
-      const delta = g.STtz.offset - g.STtz.base;
-      if (!delta) return t;
-      let h = (+m[1] + Math.floor(delta) + 24) % 24;
-      let mi = +m[2] + Math.round((delta % 1) * 60);
-      if (mi >= 60) {
-        mi -= 60;
-        h = (h + 1) % 24;
-      } else if (mi < 0) {
-        mi += 60;
-        h = (h + 23) % 24;
+      if (typeof t !== 'string') {
+        return t;
       }
+      const m = /^(\d{1,2}):(\d{2})$/.exec(t.trim());
+      if (!m) {
+        return t;
+      }
+      const delta = g.STtz.offset - g.STtz.base;
+      if (!delta) {
+        return t;
+      }
+      const h0 = (+m[1] + Math.floor(delta) + 24) % 24;
+      const mi0 = +m[2] + Math.round((delta % 1) * 60);
+      /* minutes past the hour roll the hour forward or back */
+      const carry = mi0 >= 60 ? 1 : mi0 < 0 ? -1 : 0;
+      const mi = mi0 - carry * 60;
+      const h = carry === 1 ? (h0 + 1) % 24 : carry === -1 ? (h0 + 23) % 24 : h0;
       return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
     };
     g.tzLabel = function (tz) {
-      if (tz.mode === 'utc') return 'UTC' + (tz.offset >= 0 ? '+' : '−') + Math.abs(tz.offset);
+      if (tz.mode === 'utc') {
+        return 'UTC' + (tz.offset >= 0 ? '+' : '−') + Math.abs(tz.offset);
+      }
       const z = zones.find((x) => x.id === tz.zone) || zones[0];
       return z.label;
     };
@@ -1970,9 +2010,13 @@ export function installBaseCorpus(g: any): void {
     };
     const appProxy = new Proxy(appById, {
       get(t, k) {
-        if (typeof k !== 'string' || k in t || !k.includes(',')) return t[k];
+        if (typeof k !== 'string' || k in t || !k.includes(',')) {
+          return t[k];
+        }
         const ids = k.split(',');
-        if (!ids.every((x) => t[x] && x !== 'all' && x !== 'none')) return undefined;
+        if (!ids.every((x) => t[x] && x !== 'all' && x !== 'none')) {
+          return undefined;
+        }
         return {
           id: k,
           multi: true,
@@ -1986,7 +2030,9 @@ export function installBaseCorpus(g: any): void {
     });
 
     const withId = (p) => {
-      if (p.baseName || !p.id || !P[p.id]) return;
+      if (p.baseName || !p.id || !P[p.id]) {
+        return;
+      }
       p.baseName = p.name;
       p.name = '\u2068' + p.name + '\u2069 (\u2066' + p.id + '\u2069)';
     };

@@ -2,7 +2,9 @@ import { Nick } from './nickname.util';
 
 /** right-click on a person's name → the shell's name menu (nickname actions) */
 export function stNameMenu(e: MouseEvent, id: string, extra?: any): boolean {
-  if (!Nick.inGroup) return false;
+  if (!Nick.inGroup) {
+    return false;
+  }
   e.preventDefault();
   e.stopPropagation();
   const el = e.currentTarget as HTMLElement;

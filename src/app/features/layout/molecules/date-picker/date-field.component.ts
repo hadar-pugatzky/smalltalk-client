@@ -98,16 +98,24 @@ export class DateFieldComponent {
   }
   public navPrev(): void {
     const m = this.$mode();
-    if (m === 'd') this.step(-1);
-    else this.$view.update((v) => ({ ...v, y: v.y - (m === 'm' ? 1 : 12) }));
+    if (m === 'd') {
+      this.step(-1);
+    } else {
+      this.$view.update((v) => ({ ...v, y: v.y - (m === 'm' ? 1 : 12) }));
+    }
   }
   public navNext(): void {
     const m = this.$mode();
-    if (m === 'd') this.step(1);
-    else this.$view.update((v) => ({ ...v, y: Math.min(this.ty, v.y + (m === 'm' ? 1 : 12)) }));
+    if (m === 'd') {
+      this.step(1);
+    } else {
+      this.$view.update((v) => ({ ...v, y: Math.min(this.ty, v.y + (m === 'm' ? 1 : 12)) }));
+    }
   }
   public pickToday(): void {
     const t = this.today;
-    if ((!this.$min() || t >= this.$min()!) && (!this.$max() || t <= this.$max()!)) this.pick.emit(t);
+    if ((!this.$min() || t >= this.$min()!) && (!this.$max() || t <= this.$max()!)) {
+      this.pick.emit(t);
+    }
   }
 }

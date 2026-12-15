@@ -275,11 +275,13 @@ export const TEAM_SEARCHES: SavedSearch[] = [
   const own = [...new Set(TEAM_SEARCHES.map((s) => s.owner))];
   const R = ['היום 08:20', 'אתמול 21:10', 'לפני 3 ימים', 'לפני שבוע', 'לפני חודש'];
   const A = ['wm', 'tg', 'sg', 'wm,tg'];
-  let k = 0;
+  const k = { n: 0 };
   S.forEach((suf, j) =>
     T.forEach((t, i) => {
-      if ((i + j) % 3 === 2) return;
-      const n = k++;
+      if ((i + j) % 3 === 2) {
+        return;
+      }
+      const n = k.n++;
       TEAM_SEARCHES.push({
         id: 'tx' + n,
         name: t + ' ' + suf,

@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import { signal } from '@angular/core';
 import { TZ } from '../data/corpus.db';
 import { Chat } from '../types/corpus.types';
@@ -15,12 +16,7 @@ ANALYSTS.forEach((a, i) => {
 const byId: Record<string, Analyst> = Object.fromEntries(ANALYSTS.map((a) => [a.id, a]));
 
 function h32(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
+  return range(s.length).reduce((h, i) => Math.imul(h ^ s.charCodeAt(i), 16777619), 2166136261) >>> 0;
 }
 
 /* an analyst "follows" ~a third of the chats; followers read almost everything */
@@ -43,7 +39,9 @@ function forMsg(chatId: string, msgId: string): { id: string; off: number }[] {
   const out: { id: string; off: number }[] = [];
   ANALYSTS.forEach((a) => {
     const isOn = a.me && msgId in overrides ? overrides[msgId] : didRead(chatId, msgId, a.id);
-    if (isOn) out.push({ id: a.id, off: offsetFor(msgId, a.id) });
+    if (isOn) {
+      out.push({ id: a.id, off: offsetFor(msgId, a.id) });
+    }
   });
   return out.sort((x, y) => x.off - y.off);
 }
@@ -59,7 +57,9 @@ function chatMsgIds(chat: Chat): string[] {
 /* analysts who read EVERY message of the chat inside the selected date range */
 function chatReaders(chat: Chat): string[] {
   const ids = chatMsgIds(chat);
-  if (!ids.length) return [];
+  if (!ids.length) {
+    return [];
+  }
   return ANALYSTS.filter((a) =>
     ids.every((id) => (a.me && id in overrides ? overrides[id] : didRead(chat.id, id, a.id))),
   ).map((a) => a.id);
@@ -76,7 +76,9 @@ function toggleMine(chatId: string, msgId: string): boolean {
 }
 /* auto-read on view: only if I haven't read it and haven't manually set its state */
 function markSeen(chatId: string, msgId: string): void {
-  if (msgId in overrides || didRead(chatId, msgId, 'me')) return;
+  if (msgId in overrides || didRead(chatId, msgId, 'me')) {
+    return;
+  }
   overrides[msgId] = true;
   emit();
 }
@@ -89,7 +91,9 @@ function markChat(chat: Chat, on: boolean): void {
 /* read clock time = message time + offset */
 function readTime(msgTime: string, off: number): { time: string; next: boolean } {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(msgTime || '').trim());
-  if (!m) return { time: msgTime, next: false };
+  if (!m) {
+    return { time: msgTime, next: false };
+  }
   const total = +m[1] * 60 + +m[2] + off;
   const isNext = total >= 1440;
   const t = total % 1440;

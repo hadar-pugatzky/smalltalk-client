@@ -14,9 +14,13 @@ export class QpMarkComponent {
   public readonly $parts = computed(() => {
     const t = this.$text() || '',
       w = this.$w() || '';
-    if (!t || !w) return null;
+    if (!t || !w) {
+      return null;
+    }
     const i = t.toLowerCase().indexOf(w.toLowerCase());
-    if (i < 0) return null;
+    if (i < 0) {
+      return null;
+    }
     return [t.slice(0, i), t.slice(i, i + w.length), t.slice(i + w.length)];
   });
 }

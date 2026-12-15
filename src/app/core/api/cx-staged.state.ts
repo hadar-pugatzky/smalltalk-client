@@ -21,9 +21,11 @@ export class CxStaged {
 
   private _save(v: CxStagedState) {
     this.$s.set(v);
-    if (!this._live?.ran) return;
-    let m = snaps.get(this._live.ran);
-    if (!m) snaps.set(this._live.ran, (m = new Map()));
+    if (!this._live?.ran) {
+      return;
+    }
+    const m = snaps.get(this._live.ran) || new Map();
+    snaps.set(this._live.ran, m);
     m.set(this._key, v);
   }
   private _patch(f: (p: CxStagedState) => CxStagedState) {
@@ -39,14 +41,18 @@ export class CxStaged {
     }
     this._live = { ran, filters, modes, sort };
     this._key = key;
-    if (!ran) return;
+    if (!ran) {
+      return;
+    }
     const m = snaps.get(ran),
       v = m && m.get(key);
     if (v && v.phase === 'ready' && !v.more && Object.values(v.rows).length >= v.items.length) {
       this._ctl?.abort();
       this._ctl = new AbortController();
       this.$s.set(v);
-    } else this.start();
+    } else {
+      this.start();
+    }
   }
   public destroy(): void {
     this._ctl?.abort();
@@ -57,7 +63,7 @@ export class CxStaged {
       const rows = await this._api.stage2({ ...this._live!, chatIds: ids, signal });
       this._patch((p) => ({ ...p, rows: { ...p.rows, ...rows } }));
     } catch (e) {
-      if (!isAbort(e))
+      if (!isAbort(e)) {
         this._patch((p) => {
           const r = { ...p.rows };
           ids.forEach((id) => {
@@ -65,6 +71,7 @@ export class CxStaged {
           });
           return { ...p, rows: r };
         });
+      }
     }
   }
   private async _page(cursor: number, signal: AbortSignal) {
@@ -78,13 +85,16 @@ export class CxStaged {
         items: cursor ? p.items.concat(r.items) : r.items,
         ...(cursor ? {} : { total: r.total, chats: r.chats, before: r.before }),
       }));
-      if (r.items.length)
+      if (r.items.length) {
         this._fill(
           r.items.map((x) => x.chatId),
           signal,
         );
+      }
     } catch (e) {
-      if (isAbort(e)) return;
+      if (isAbort(e)) {
+        return;
+      }
       this._patch((p) => ({ ...p, phase: cursor ? p.phase : 'error', more: false }));
     }
   }
@@ -96,7 +106,9 @@ export class CxStaged {
   };
   public loadMore = (): void => {
     const s = this.$s();
-    if (s.phase !== 'ready' || s.more || s.next == null) return;
+    if (s.phase !== 'ready' || s.more || s.next == null) {
+      return;
+    }
     this._patch((p) => ({ ...p, more: true }));
     this._page(s.next, this._ctl!.signal);
   };
@@ -104,10 +116,14 @@ export class CxStaged {
     this._ctl?.abort();
     this._ctl = new AbortController();
     this._patch((p) => {
-      if (p.phase === 's1') return { ...p, phase: 'cancelled' };
+      if (p.phase === 's1') {
+        return { ...p, phase: 'cancelled' };
+      }
       const rows = { ...p.rows };
       p.items.forEach((x) => {
-        if (!rows[x.chatId]) rows[x.chatId] = { err: true };
+        if (!rows[x.chatId]) {
+          rows[x.chatId] = { err: true };
+        }
       });
       return { ...p, rows, more: false, next: null, stopped: true };
     });
@@ -134,7 +150,9 @@ export class CxMatches {
   constructor(private _api: CxApi) {}
   public bind(ran: RanQuery | null, filters: any, modes: any, chatId: string): void {
     const sig = [ran, filters, modes, chatId];
-    if (sig.every((v, i) => v === this._last[i])) return;
+    if (sig.every((v, i) => v === this._last[i])) {
+      return;
+    }
     this._last = sig;
     this._ctl?.abort();
     if (!ran) {
@@ -147,7 +165,9 @@ export class CxMatches {
       .stage3({ ran, filters, modes, chatId, signal: c.signal })
       .then((rows) => this.$s.update((p) => ({ rows, loading: false, key: p.key + 1 })))
       .catch((e) => {
-        if (!isAbort(e)) this.$s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
+        if (!isAbort(e)) {
+          this.$s.update((p) => ({ rows: [], loading: false, key: p.key + 1 }));
+        }
       });
   }
   public destroy(): void {

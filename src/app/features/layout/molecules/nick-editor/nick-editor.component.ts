@@ -65,8 +65,8 @@ export class NickEditorComponent implements OnInit, AfterViewInit {
       w = el.offsetWidth,
       h = el.offsetHeight,
       rect = this.$rect();
-    let top = rect.bottom + 6;
-    if (top + h > innerHeight - 8) top = Math.max(8, rect.top - h - 6);
+    /* flip above the anchor when there is no room below */
+    const top = rect.bottom + 6 + h > innerHeight - 8 ? Math.max(8, rect.top - h - 6) : rect.bottom + 6;
     const left = Math.min(Math.max(8, rect.right - w), innerWidth - w - 8);
     setTimeout(() => {
       this.$pos.set({ left, top });
@@ -75,7 +75,9 @@ export class NickEditorComponent implements OnInit, AfterViewInit {
     });
   }
   @HostListener('window:mousedown', ['$event']) public outside(e: MouseEvent) {
-    if (!this._$box().nativeElement.contains(e.target as Node)) this.closed.emit();
+    if (!this._$box().nativeElement.contains(e.target as Node)) {
+      this.closed.emit();
+    }
   }
   @HostListener('window:keydown.escape') public esc() {
     this.closed.emit();
@@ -89,10 +91,15 @@ export class NickEditorComponent implements OnInit, AfterViewInit {
   }
   public save(): void {
     const t = this.$t();
-    if (this.$over()) return;
+    if (this.$over()) {
+      return;
+    }
     if (!t || t === this.orig) {
-      if (this.rec) this.remove();
-      else this.closed.emit();
+      if (this.rec) {
+        this.remove();
+      } else {
+        this.closed.emit();
+      }
       return;
     }
     if (this.$same()) {

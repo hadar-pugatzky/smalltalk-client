@@ -43,10 +43,17 @@ export class DatePickerComponent {
       d.setDate(d.getDate() - (n - 1));
       return fmt(d);
     };
-    if (p === '7d') this.$from.set(back(7));
-    else if (p === '30d') this.$from.set(back(30));
-    else if (p === '90d') this.$from.set(back(90));
-    else if (p === 'year') this.$from.set(back(365));
-    if (p !== 'custom') this.$to.set(fmt(today));
+    if (p === '7d') {
+      this.$from.set(back(7));
+    } else if (p === '30d') {
+      this.$from.set(back(30));
+    } else if (p === '90d') {
+      this.$from.set(back(90));
+    } else if (p === 'year') {
+      this.$from.set(back(365));
+    }
+    if (p !== 'custom') {
+      this.$to.set(fmt(today));
+    }
   }
 }

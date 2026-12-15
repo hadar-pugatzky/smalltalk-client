@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import {
   Component,
   ChangeDetectionStrategy,
@@ -62,10 +63,13 @@ export class QpPanelComponent {
   public readonly $others = computed(() => {
     const o: Record<string, any[]> = {};
     STQ.active(this.store.$st() as any).forEach((q) => {
-      if (q.id !== this.$qid())
+      if (q.id !== this.$qid()) {
         STQ.itemsOf(q).forEach((i: any) => {
-          if (i.chatId === this.$chatId()) (o[i.msgId] = o[i.msgId] || []).push(q);
+          if (i.chatId === this.$chatId()) {
+            (o[i.msgId] = o[i.msgId] || []).push(q);
+          }
         });
+      }
     });
     return o;
   });
@@ -85,25 +89,34 @@ export class QpPanelComponent {
       });
       R.forEach((r: number[]) => {
         const l = out[out.length - 1];
-        if (l && (r[0] <= l[1] + 1 || (cx.g as any)[r[0]])) l[1] = Math.max(l[1], r[1]);
-        else out.push(r.slice());
+        if (l && (r[0] <= l[1] + 1 || (cx.g as any)[r[0]])) {
+          l[1] = Math.max(l[1], r[1]);
+        } else {
+          out.push(r.slice());
+        }
       });
     }
     const rows: any[] = [];
-    if (out.length && out[0][0] > 0) rows.push({ t: 'more-b', k: 'mb', n: Math.min(5, out[0][0]) });
-    let prevDay: string | null = null;
-    out.forEach((r, ri) => {
-      if (ri) rows.push({ t: 'gap', k: 'g' + ri, n: r[0] - out[ri - 1][1] - 1, s0: r[0] });
-      for (let i = r[0]; i <= r[1]; i++) {
-        if (M[i].day !== prevDay) {
-          prevDay = M[i].day;
+    if (out.length && out[0][0] > 0) {
+      rows.push({ t: 'more-b', k: 'mb', n: Math.min(5, out[0][0]) });
+    }
+    /* a day header goes in front of the first message of each day */
+    out.reduce<string | null>((prevDay, r, ri) => {
+      if (ri) {
+        rows.push({ t: 'gap', k: 'g' + ri, n: r[0] - out[ri - 1][1] - 1, s0: r[0] });
+      }
+      return range(r[0], r[1] + 1).reduce<string | null>((day, i) => {
+        if (M[i].day !== day) {
           rows.push({ t: 'day', k: 'd' + i, day: M[i].day });
         }
         rows.push({ t: 'msg', k: M[i].m.id, m: M[i].m });
-      }
-    });
+        return M[i].day;
+      }, prevDay);
+    }, null);
     const last = out.length ? out[out.length - 1][1] : M.length - 1;
-    if (last < M.length - 1) rows.push({ t: 'more-a', k: 'ma', n: Math.min(5, M.length - 1 - last) });
+    if (last < M.length - 1) {
+      rows.push({ t: 'more-a', k: 'ma', n: Math.min(5, M.length - 1 - last) });
+    }
     return rows;
   });
   constructor() {
@@ -114,7 +127,9 @@ export class QpPanelComponent {
           const b = this._$body()?.nativeElement,
             h =
               b && ((b.querySelector('.qp-pm.hit:not(.done)') || b.querySelector('.qp-pm.hit')) as HTMLElement | null);
-          if (b && h) b.scrollTop = h.offsetTop - b.offsetTop - 90;
+          if (b && h) {
+            b.scrollTop = h.offsetTop - b.offsetTop - 90;
+          }
         }),
       );
     });

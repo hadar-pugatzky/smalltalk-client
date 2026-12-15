@@ -223,21 +223,18 @@ const W: Record<string, string> = {
 export const phraseTr = (s: string | null | undefined): string | null => (s && PH[s]) || null;
 
 export function nameTr(name: string | null | undefined): string | null {
-  if (!name || /[֐-׿]/.test(name)) return null;
+  if (!name || /[֐-׿]/.test(name)) {
+    return null;
+  }
   const m = name.match(/^(.*?)(\.[^.]+)?$/)!,
     base = m[1],
     ext = m[2] || '';
-  let hit = 0;
-  const out = base
+  const parts = base
     .split(/[_\-\s]+/)
     .filter(Boolean)
     .map((t) => {
       const w = W[t.toLowerCase()];
-      if (w) {
-        hit++;
-        return w;
-      }
-      return t;
+      return w ? { t: w, isHit: true } : { t, isHit: false };
     });
-  return hit ? out.join(' ') + ext : null;
+  return parts.some((p) => p.isHit) ? parts.map((p) => p.t).join(' ') + ext : null;
 }

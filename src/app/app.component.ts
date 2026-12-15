@@ -101,10 +101,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const usrW = isUo ? Math.round(pw.usr * fit) : 42,
       chatW = isCo ? Math.round(pw.chat * fit) : 42;
     const L = this._lastW;
-    if (isUo) L['usr'] = usrW;
-    if (isCo) L['chat'] = chatW;
-    if (isRo) L['res'] = resW;
-    if (isFo) L['fil'] = filW;
+    if (isUo) {
+      L['usr'] = usrW;
+    }
+    if (isCo) {
+      L['chat'] = chatW;
+    }
+    if (isRo) {
+      L['res'] = resW;
+    }
+    if (isFo) {
+      L['fil'] = filW;
+    }
     const zoneW = isCxOn
       ? resW + filW + (isRo ? 14 : 0) + (isFo ? 14 : 0)
       : usrW + (isUo ? 14 : 0) + chatW + (isCo ? 14 : 0);
@@ -123,12 +131,16 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public ngAfterViewInit(): void {
     this._ro = new ResizeObserver(() => {
       const el = this._$mainEl()?.nativeElement;
-      if (el) this.$mainW.set(Math.round(el.getBoundingClientRect().width));
+      if (el) {
+        this.$mainW.set(Math.round(el.getBoundingClientRect().width));
+      }
     });
     const watch = () => {
       const el = this._$mainEl()?.nativeElement;
       this._ro?.disconnect();
-      if (el) this._ro?.observe(el);
+      if (el) {
+        this._ro?.observe(el);
+      }
     };
     watch();
     setInterval(watch, 1500);
@@ -142,7 +154,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   /** a shared query link (#q=…) runs on load */
   private _runHashQuery(): void {
     const q: any = readQueryHash();
-    if (!q) return;
+    if (!q) {
+      return;
+    }
     const ran = runQuery(q),
       ui = q._ui || {};
     this.store.$st.update((s) => ({
@@ -181,17 +195,24 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       } else if (e.code === 'KeyF') {
         e.preventDefault();
         const isV = this.store.$filOpen();
-        if (!isV) this.store.$resOpen.set(false);
-        else this.store.revertDraft();
+        if (!isV) {
+          this.store.$resOpen.set(false);
+        } else {
+          this.store.revertDraft();
+        }
         this.store.$filOpen.set(!isV);
       }
       return;
     }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyF') {
-      if (document.querySelector('.viewer')) return;
+      if (document.querySelector('.viewer')) {
+        return;
+      }
       e.preventDefault();
       if ((s.page === 'chats' || !s.page) && s.activeChat) {
-        if (!s.chatSearchOpen) this.store.set({ chatSearchOpen: true });
+        if (!s.chatSearchOpen) {
+          this.store.set({ chatSearchOpen: true });
+        }
         requestAnimationFrame(() => {
           const i = document.querySelector<HTMLInputElement>('.chat-srch input');
           if (i) {
@@ -227,7 +248,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         onClick: () => this.$nkEdit.set({ id, rect, t: Date.now() }),
       },
     ];
-    if (r)
+    if (r) {
       items.push({
         icon: 'trash',
         label: 'הסר כינוי',
@@ -237,11 +258,18 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
           this.store.push('הכינוי הוסר', 'check', { label: 'בטל', onClick: () => N.restore(id, prev) });
         },
       });
-    if (extra && extra.length) items.push({ sep: true }, ...extra);
+    }
+    if (extra && extra.length) {
+      items.push({ sep: true }, ...extra);
+    }
     items.push({ sep: true });
-    if (r) items.push({ icon: 'copy', label: 'העתק כינוי', onClick: () => clip(r.nickname, 'הכינוי הועתק') });
+    if (r) {
+      items.push({ icon: 'copy', label: 'העתק כינוי', onClick: () => clip(r.nickname, 'הכינוי הועתק') });
+    }
     items.push({ icon: 'copy', label: r ? 'העתק שם מקורי' : 'העתק שם', onClick: () => clip(N.orig(id), 'השם הועתק') });
-    if (p && p.phone) items.push({ icon: 'phone', label: 'העתק מספר', onClick: () => clip(p.phone, 'המספר הועתק') });
+    if (p && p.phone) {
+      items.push({ icon: 'phone', label: 'העתק מספר', onClick: () => clip(p.phone, 'המספר הועתק') });
+    }
     this.ctx.open({
       x,
       y,
@@ -280,15 +308,17 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     ];
     if (att) {
       items.push({ sep: true });
-      if (att.state === 'present')
+      if (att.state === 'present') {
         items.push({ icon: 'download', label: 'הורד קובץ', onClick: () => this.store.push('מוריד את ' + att.name) });
-      else if (att.state === 'requestable')
+      } else if (att.state === 'requestable') {
         items.push({
           icon: 'request',
           label: 'בקש קובץ',
           onClick: () => this.store.dispatch({ type: 'REQUEST_FILE', name: att.name }),
         });
-      else items.push({ icon: 'close', label: 'הקובץ אינו זמין', disabled: true });
+      } else {
+        items.push({ icon: 'close', label: 'הקובץ אינו זמין', disabled: true });
+      }
     }
     items.push({ sep: true });
     items.push({
@@ -313,14 +343,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         onClick: () => this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: chat.id, msgId: g.msgId }),
       },
     ];
-    if (g.state === 'requestable')
+    if (g.state === 'requestable') {
       items.push({
         icon: 'request',
         label: 'בקש קובץ',
         onClick: () => this.store.dispatch({ type: 'REQUEST_FILE', name: g.name }),
       });
-    else if (g.state === 'present')
+    } else if (g.state === 'present') {
       items.push({ icon: 'download', label: 'הורד קובץ', onClick: () => this.store.push('מוריד את ' + g.name) });
+    }
     items.push({ sep: true });
     items.push({
       icon: 'copy',

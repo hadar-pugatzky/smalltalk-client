@@ -49,13 +49,16 @@ export class FileViewerComponent implements OnDestroy {
   public readonly $items = computed<any[]>(() => {
     const v = this.$v(),
       chat = this.$chat();
-    if (!v) return [];
+    if (!v) {
+      return [];
+    }
     const L = untracked(loadedAtt);
     const loaded = L && chat && L.chatId === chat.id ? L.items : chat ? chat.gallery.filter((g: any) => g.msgId) : [];
     const list = [...loaded].reverse().filter((g: any) => g.kind !== 'location');
     const a = v.att;
-    if (a && !list.some((g: any) => g.id === v.fileId))
+    if (a && !list.some((g: any) => g.id === v.fileId)) {
       list.unshift({ id: v.fileId, ...a, sender: a.sender || chat?.participants[1], time: a.time || '' });
+    }
     return list;
   });
   public readonly $idx = signal(0);
@@ -64,10 +67,14 @@ export class FileViewerComponent implements OnDestroy {
   public readonly $day = computed(() => {
     const cur = this.$cur(),
       chat = this.$chat();
-    if (!cur || !chat) return '';
-    if (cur.day) return cur.day;
-    for (const d of chat.days) if (d.msgs.some((m: any) => m.id === cur.msgId)) return d.date;
-    return '';
+    if (!cur || !chat) {
+      return '';
+    }
+    if (cur.day) {
+      return cur.day;
+    }
+    const day = chat.days.find((d: any) => d.msgs.some((m: any) => m.id === cur.msgId));
+    return day ? day.date : '';
   });
   public readonly $info = signal(window.innerWidth > 1150);
   public readonly $tr = signal<'off' | 'loading' | 'on'>('off');
@@ -77,7 +84,9 @@ export class FileViewerComponent implements OnDestroy {
     effect(() => {
       const v = this.$v(),
         items = this.$items();
-      if (!v) return;
+      if (!v) {
+        return;
+      }
       untracked(() =>
         this.$idx.set(
           Math.max(
@@ -118,17 +127,27 @@ export class FileViewerComponent implements OnDestroy {
   }
   public bgClick(e: MouseEvent): void {
     const s = window.getSelection();
-    if (this.down !== e.target || (s && !s.isCollapsed)) return;
+    if (this.down !== e.target || (s && !s.isCollapsed)) {
+      return;
+    }
     this.close();
   }
 
   @HostListener('window:keydown', ['$event'])
   public onKey(e: KeyboardEvent): void {
-    if (!this.$v()) return;
-    if (/INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName) && e.key !== 'Escape') return;
-    if (e.key === 'Escape') this.close();
-    else if (e.key === 'ArrowLeft') this.setIdx(this.$ix() + 1);
-    else if (e.key === 'ArrowRight') this.setIdx(this.$ix() - 1);
+    if (!this.$v()) {
+      return;
+    }
+    if (/INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName) && e.key !== 'Escape') {
+      return;
+    }
+    if (e.key === 'Escape') {
+      this.close();
+    } else if (e.key === 'ArrowLeft') {
+      this.setIdx(this.$ix() + 1);
+    } else if (e.key === 'ArrowRight') {
+      this.setIdx(this.$ix() - 1);
+    }
   }
   public ngOnDestroy(): void {
     clearTimeout(this._trT);

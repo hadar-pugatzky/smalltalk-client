@@ -69,18 +69,25 @@ export class PvInfoComponent {
         ['מידות', pvPick(r, ['4032 × 3024', '3024 × 4032', '1920 × 1080', '1600 × 1600'])],
         ['מצלמה', item.kind === 'gif' ? '—' : pvPick(r, cams)],
       );
-      if (h % 3 === 0) rows.push(['GPS', `${(31.9 + r() * 1.2).toFixed(5)}, ${(34.7 + r() * 0.6).toFixed(5)}`]);
+      if (h % 3 === 0) {
+        rows.push(['GPS', `${(31.9 + r() * 1.2).toFixed(5)}, ${(34.7 + r() * 0.6).toFixed(5)}`]);
+      }
     }
-    if (item.kind === 'video')
+    if (item.kind === 'video') {
       rows.push(
         ['רזולוציה', pvPick(r, ['1920 × 1080 · 30fps', '1080 × 1920 · 30fps', '3840 × 2160 · 60fps'])],
         ['קודק', 'H.264 / AAC'],
         ['משך', item.dur],
       );
-    if (item.kind === 'audio' || item.kind === 'music') rows.push(['משך', item.dur]);
+    }
+    if (item.kind === 'audio' || item.kind === 'music') {
+      rows.push(['משך', item.dur]);
+    }
     const aLang = item.kind === 'audio' ? pvAudioLang(item, chat) : null;
-    if (aLang) rows.push(['שפת תמלול', PV_LANG_HE[aLang]]);
-    if (item.kind === 'pdf' || item.kind === 'doc')
+    if (aLang) {
+      rows.push(['שפת תמלול', PV_LANG_HE[aLang]]);
+    }
+    if (item.kind === 'pdf' || item.kind === 'doc') {
       rows.push(
         ['עמודים', pvPages(item)],
         [
@@ -90,8 +97,13 @@ export class PvInfoComponent {
             : 'Microsoft Word 2021',
         ],
       );
-    if (item.kind === 'ppt') rows.push(['שקפים', item.pages || 10]);
-    if (item.kind === 'zip') rows.push(['קבצים', item.files || 10], ['הצפנה', h % 4 === 0 ? 'מוגן בסיסמה' : 'ללא']);
+    }
+    if (item.kind === 'ppt') {
+      rows.push(['שקפים', item.pages || 10]);
+    }
+    if (item.kind === 'zip') {
+      rows.push(['קבצים', item.files || 10], ['הצפנה', h % 4 === 0 ? 'מוגן בסיסמה' : 'ללא']);
+    }
     return { rows, hex, aLang };
   });
 }

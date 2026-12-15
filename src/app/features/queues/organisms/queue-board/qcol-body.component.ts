@@ -35,6 +35,8 @@ export class QColBodyComponent {
   public kOf = (g: QGroupRow) => g.q + g.c + g.items[0].id;
   public onScroll(e: Event): void {
     const el = e.target as HTMLElement;
-    if (!this.$loading() && el.scrollTop + el.clientHeight >= el.scrollHeight - 240) this.inf.request();
+    if (!this.$loading() && el.scrollTop + el.clientHeight >= el.scrollHeight - 240) {
+      this.inf.request();
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import { D } from '../data/corpus.db';
 import { Chat } from '../types/corpus.types';
 import { ATT_L, SS_AUTH } from '../consts/smart-summary.consts';
@@ -20,28 +21,31 @@ function ssTopic(t: string) {
   return w.slice(0, 9).join(' ') + (w.length > 9 ? '…' : '');
 }
 function ssAuto(chat: Chat, dayIdx: number) {
-  const d = chat.days[dayIdx],
-    out: { r: string[]; s: string }[] = [];
+  const d = chat.days[dayIdx];
   const first = (id: string) => (((D.P[id] || {}) as any).name || '').split(' ')[0];
-  for (let i = 0; i < d.msgs.length; i += 3) {
-    const chunk: any[] = d.msgs.slice(i, i + 3);
-    const lead = chunk.find((m) => ssClean(m.tr || m.text).length >= 8);
-    const att = chunk.find((m) => m.attach);
-    if (!lead && !att) continue;
-    const r = chunk.map((_, k) => dayIdx + '.' + (i + k));
-    let s: string;
-    if (lead) {
+  const attL = (att: any) => ATT_L[att.attach.kind] || 'קובץ';
+  /* messages are summarised in chunks of 3; a chunk with no text and no attachment is skipped */
+  return range(Math.ceil(d.msgs.length / 3))
+    .map((c) => c * 3)
+    .flatMap((i) => {
+      const chunk: any[] = d.msgs.slice(i, i + 3);
+      const lead = chunk.find((m) => ssClean(m.tr || m.text).length >= 8);
+      const att = chunk.find((m) => m.attach);
+      if (!lead && !att) {
+        return [];
+      }
+      const r = chunk.map((_, k) => dayIdx + '.' + (i + k));
+      if (!lead) {
+        return [{ r, s: first(att.sender) + ' שיתף/ה ' + attL(att) + '.' }];
+      }
       const t = ssClean(lead.tr || lead.text),
         A = first(lead.sender);
       const reply = chunk.find((m) => m !== lead && m.sender !== lead.sender);
-      s = /\?\s*$/.test(t)
+      const s = /\?\s*$/.test(t)
         ? A + ' ביקש/ה לברר: ' + ssTopic(t) + (reply ? '; ' + first(reply.sender) + ' השיב/ה' : '')
         : A + ' עדכן/ה — ' + ssTopic(t);
-      if (att) s += ' (צורף/ה ' + (ATT_L[att.attach.kind] || 'קובץ') + ')';
-    } else s = first(att.sender) + ' שיתף/ה ' + (ATT_L[att.attach.kind] || 'קובץ');
-    out.push({ r, s: s + '.' });
-  }
-  return out;
+      return [{ r, s: s + (att ? ' (צורף/ה ' + attL(att) + ')' : '') + '.' }];
+    });
 }
 export function ssBuild(chat: Chat, n: number): SsSummary {
   const auth = SS_AUTH[chat.id];

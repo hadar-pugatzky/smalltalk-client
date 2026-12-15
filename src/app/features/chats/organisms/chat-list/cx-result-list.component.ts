@@ -65,14 +65,20 @@ export class CxResultListComponent implements AfterViewChecked, OnDestroy {
   public ngAfterViewChecked(): void {
     const el = this._$sent()?.nativeElement || null,
       isCan = this.$v().phase === 'ready' && !this.$v().more && this.$v().next != null;
-    if (el === this._observed && !!this._io === isCan) return;
+    if (el === this._observed && !!this._io === isCan) {
+      return;
+    }
     this._io?.disconnect();
     this._io = null;
     this._observed = el;
-    if (!el || !isCan) return;
+    if (!el || !isCan) {
+      return;
+    }
     this._io = new IntersectionObserver(
       (es) => {
-        if (es[0].isIntersecting) this.S.loadMore();
+        if (es[0].isIntersecting) {
+          this.S.loadMore();
+        }
       },
       { root: el.closest('.scroll'), rootMargin: '0px 0px 160px 0px' },
     );

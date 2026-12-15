@@ -13,7 +13,7 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { PvSlideComponent } from './pv-slide.component';
 import { fileKindColor } from '@core/domain/file-kinds.util';
 import { pvLang } from '@core/domain/file-content.util';
-import { range } from './viewer-stages.util';
+import { range } from '@core/domain/array.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 @Component({
@@ -36,7 +36,9 @@ export class PvSlidesStageComponent implements AfterViewInit, OnDestroy {
   private _ro: ResizeObserver | null = null;
   public ngAfterViewInit(): void {
     const el = this._$main()?.nativeElement;
-    if (!el) return;
+    if (!el) {
+      return;
+    }
     this._ro = new ResizeObserver(() =>
       this.$sc.set(Math.max(0.2, Math.min(el.clientWidth / 800, el.clientHeight / 450))),
     );

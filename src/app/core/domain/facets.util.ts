@@ -12,22 +12,30 @@ export const corpusToday = () => D.today || '2024-09-12';
 export const dISO = (d: Date) => d.toISOString().slice(0, 10);
 export function dayDate(label: string): string {
   const t = new Date(corpusToday() + 'T00:00:00Z');
-  if (label === 'היום') return dISO(t);
+  if (label === 'היום') {
+    return dISO(t);
+  }
   if (label === 'אתמול') {
     t.setUTCDate(t.getUTCDate() - 1);
     return dISO(t);
   }
   const dm = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(label || '');
-  if (dm) return `${dm[3]}-${dm[2]}-${dm[1]}`;
+  if (dm) {
+    return `${dm[3]}-${dm[2]}-${dm[1]}`;
+  }
   const wd = WD[label];
-  if (wd === undefined) return dISO(t);
-  let back = (t.getUTCDay() - wd + 7) % 7;
-  if (back === 0) back = 7;
+  if (wd === undefined) {
+    return dISO(t);
+  }
+  /* the same weekday as today means a week back, not today */
+  const back = (t.getUTCDay() - wd + 7) % 7 || 7;
   t.setUTCDate(t.getUTCDate() - back);
   return dISO(t);
 }
 export const fmtD = (iso: string) => {
-  if (!iso) return '';
+  if (!iso) {
+    return '';
+  }
   const [y, m, d] = iso.split('-');
   return `${d}.${m}.${y.slice(2)}`;
 };
@@ -106,14 +114,22 @@ export const filtersActive = (f: CxFilters | null | undefined) =>
   LIST_FACETS.reduce((n, x) => n + ((f && f[x.id]) || []).length, 0) + (periodActive(f && f.period) ? 1 : 0);
 
 function passOne(rec: MatchRec, fid: string, picked: string[], terms: string[]) {
-  if (!picked || !picked.length) return true;
+  if (!picked || !picked.length) {
+    return true;
+  }
   return FACET_BY[fid].values(rec, terms).some((v) => picked.includes(v));
 }
 function passPeriod(rec: MatchRec, p: Period) {
-  if (!periodActive(p)) return true;
+  if (!periodActive(p)) {
+    return true;
+  }
   const d = recDate(rec);
-  if (p.from && d < p.from) return false;
-  if (p.to && d > p.to) return false;
+  if (p.from && d < p.from) {
+    return false;
+  }
+  if (p.to && d > p.to) {
+    return false;
+  }
   return true;
 }
 function chatCovers(rows: MatchRec[], fid: string, picked: string[], terms: string[]) {
@@ -129,21 +145,25 @@ export function applyFacets(
   terms: string[],
 ): MatchRec[] {
   const f: CxFilters = { ...emptyFilters(), ...(filters || {}) };
-  let out = results.filter(
+  const out = results.filter(
     (r) => passPeriod(r, f.period) && LIST_FACETS.every((x) => passOne(r, x.id, f[x.id], terms)),
   );
   const andCats = LIST_FACETS.filter((x) => (f[x.id] || []).length > 1 && (modes || {})[x.id] === 'and');
   if (andCats.length) {
     const byChat = new Map<string, MatchRec[]>();
     out.forEach((r) => {
-      if (!byChat.has(r.chat.id)) byChat.set(r.chat.id, []);
+      if (!byChat.has(r.chat.id)) {
+        byChat.set(r.chat.id, []);
+      }
       byChat.get(r.chat.id)!.push(r);
     });
     const ok = new Set<string>();
     byChat.forEach((rows, id) => {
-      if (andCats.every((c) => chatCovers(rows, c.id, f[c.id], terms))) ok.add(id);
+      if (andCats.every((c) => chatCovers(rows, c.id, f[c.id], terms))) {
+        ok.add(id);
+      }
     });
-    out = out.filter((r) => ok.has(r.chat.id));
+    return out.filter((r) => ok.has(r.chat.id));
   }
   return out;
 }
@@ -156,10 +176,15 @@ export function facetCounts(results: MatchRec[], filters: CxFilters, modes: CxMo
     const m = new Map<string, number>();
     base.forEach((r) => cat.values(r, terms).forEach((v) => m.set(v, (m.get(v) || 0) + 1)));
     const entries: FacetEntry[] = [...m.entries()].map(([id, n]) => ({ id, n }));
-    if (cat.order) entries.sort((a, b) => cat.order!.indexOf(a.id) - cat.order!.indexOf(b.id));
-    else entries.sort((a, b) => b.n - a.n);
+    if (cat.order) {
+      entries.sort((a, b) => cat.order!.indexOf(a.id) - cat.order!.indexOf(b.id));
+    } else {
+      entries.sort((a, b) => b.n - a.n);
+    }
     (f[cat.id] || []).forEach((id: string) => {
-      if (!entries.some((e) => e.id === id)) entries.push({ id, n: 0 });
+      if (!entries.some((e) => e.id === id)) {
+        entries.push({ id, n: 0 });
+      }
     });
     out[cat.id] = entries;
   });

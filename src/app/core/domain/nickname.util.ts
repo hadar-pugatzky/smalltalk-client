@@ -10,14 +10,16 @@ import { DAY, GROUP, LS, LSS, ME } from '../consts/nickname.consts';
  * Applying a nickname rewrites the person's display fields in place, so every
  * view that renders `person.name` picks it up on the next change detection.
  */
-let map: Record<string, NickRecord> = {};
-let isShow = true;
+/* nickname records and the show/hide switch, loaded by init() */
+const st: { map: Record<string, NickRecord>; isShow: boolean } = { map: {}, isShow: true };
 const subs = new Set<() => void>();
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const people = (id: string): Person[] => [D.P[id], D.subjectById[id]].filter(Boolean) as Person[];
 const capture = (p: any) => {
-  if (p._nk) return;
+  if (p._nk) {
+    return;
+  }
   p._nk = 1;
   p.origBase = p.baseName || p.name;
   p.origName = p.name;
@@ -28,18 +30,21 @@ const capture = (p: any) => {
   }
 };
 const applyOne = (id: string) => {
-  const r = map[id];
+  const r = st.map[id];
   people(id).forEach((p: any) => {
     capture(p);
-    if (isShow && r) {
+    if (st.isShow && r) {
       p.nick = r.nickname;
       p.baseName = r.nickname;
       p.name = p._hadBase ? '⁨' + r.nickname + '⁩ (⁦' + id + '⁩)' : r.nickname;
     } else {
       p.nick = null;
       p.name = p.origName;
-      if (p._hadBase) p.baseName = p.origBase;
-      else delete p.baseName;
+      if (p._hadBase) {
+        p.baseName = p.origBase;
+      } else {
+        delete p.baseName;
+      }
     }
   });
 };
@@ -52,7 +57,7 @@ const emit = () => {
   subs.forEach((f) => f());
 };
 const commit = (id: string) => {
-  writeLS(LS, map);
+  writeLS(LS, st.map);
   applyOne(id);
   emit();
 };
@@ -63,7 +68,7 @@ export const Nick = {
   me: ME,
   inGroup: true,
   get show() {
-    return isShow;
+    return st.isShow;
   },
   init() {
     const now = Date.now();
@@ -73,23 +78,27 @@ export const Nick = {
     };
     const stored = readLS<Record<string, NickRecord> | null>(LS, null);
     if (!stored) {
-      map = {};
+      st.map = {};
       Object.keys(SEED).forEach((k) => {
-        if (D.P[k]) map[k] = SEED[k];
+        if (D.P[k]) {
+          st.map[k] = SEED[k];
+        }
       });
-      writeLS(LS, map);
-    } else map = stored;
-    isShow = readLS<boolean>(LSS, true as boolean) !== false;
+      writeLS(LS, st.map);
+    } else {
+      st.map = stored;
+    }
+    st.isShow = readLS<boolean>(LSS, true as boolean) !== false;
     applyAll();
   },
   setShow(v: boolean) {
-    isShow = !!v;
-    writeLS(LSS, isShow);
+    st.isShow = !!v;
+    writeLS(LSS, st.isShow);
     applyAll();
     emit();
   },
-  rec: (id: string): NickRecord | null => map[id] || null,
-  has: (id: string) => !!map[id],
+  rec: (id: string): NickRecord | null => st.map[id] || null,
+  has: (id: string) => !!st.map[id],
   orig: (id: string): string => {
     const p: any = D.P[id] || D.subjectById[id];
     return p ? p.origBase || p.baseName || p.name : id;
@@ -101,34 +110,46 @@ export const Nick = {
   member: (aid: string) => GROUP.members.find((m) => m.id === aid) || { id: aid, name: 'חבר צוות', color: '#8696a0' },
   set(id: string, nick: string): NickRecord | null {
     nick = String(nick || '').trim();
-    if (!nick || nick === Nick.orig(id)) return Nick.remove(id);
-    map[id] = { nickname: nick, setBy: ME.id, setAt: Date.now() };
+    if (!nick || nick === Nick.orig(id)) {
+      return Nick.remove(id);
+    }
+    st.map[id] = { nickname: nick, setBy: ME.id, setAt: Date.now() };
     commit(id);
-    return map[id];
+    return st.map[id];
   },
   remove(id: string): NickRecord | null {
-    const prev = map[id] || null;
-    delete map[id];
+    const prev = st.map[id] || null;
+    delete st.map[id];
     commit(id);
     return prev;
   },
   restore(id: string, rec: NickRecord | null) {
-    if (!rec) return;
-    map[id] = rec;
+    if (!rec) {
+      return;
+    }
+    st.map[id] = rec;
     commit(id);
   },
   dup: (id: string, nick: string) =>
-    Object.keys(map).find((k) => k !== id && map[k].nickname.trim() === String(nick).trim()) || null,
+    Object.keys(st.map).find((k) => k !== id && st.map[k].nickname.trim() === String(nick).trim()) || null,
   when(ts: number): string {
     const d = Date.now() - ts,
       dt = new Date(ts),
       t0 = new Date();
     t0.setHours(0, 0, 0, 0);
-    if (d < 36e5) return 'לפני ' + Math.max(1, Math.round(d / 6e4)) + ' דק׳';
-    if (ts >= t0.getTime()) return 'היום ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+    if (d < 36e5) {
+      return 'לפני ' + Math.max(1, Math.round(d / 6e4)) + ' דק׳';
+    }
+    if (ts >= t0.getTime()) {
+      return 'היום ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+    }
     const n = Math.ceil((t0.getTime() - ts) / DAY);
-    if (n <= 1) return 'אתמול';
-    if (n <= 7) return 'לפני ' + n + ' ימים';
+    if (n <= 1) {
+      return 'אתמול';
+    }
+    if (n <= 7) {
+      return 'לפני ' + n + ' ימים';
+    }
     return pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + '.' + String(dt.getFullYear()).slice(2);
   },
   dmPeer: (chat: Chat | null): string | null =>

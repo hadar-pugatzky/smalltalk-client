@@ -6,7 +6,9 @@ import { KBD_SPEC } from '@core/consts/keyboard.consts';
 (window as any).KBD_SPEC = KBD_SPEC;
 let isStarted = false;
 export function startKeyboard(): void {
-  if (isStarted) return;
+  if (isStarted) {
+    return;
+  }
   isStarted = true;
   const SPEC = window.KBD_SPEC || [];
   const $ = (s, r) => (r || document).querySelector(s),
@@ -33,7 +35,11 @@ export function startKeyboard(): void {
     const l = $$(GEN, r).filter(vis),
       s = new Set(l);
     return l.filter((el) => {
-      for (let p = el.parentElement; p && p !== r; p = p.parentElement) if (s.has(p)) return false;
+      for (let p = el.parentElement; p && p !== r; p = p.parentElement) {
+        if (s.has(p)) {
+          return false;
+        }
+      }
       return true;
     });
   };
@@ -95,11 +101,15 @@ export function startKeyboard(): void {
       items: (r) => $$('.msg-row', r),
       def: (l, r) => {
         const sc = $('.convo-scroll', r);
-        if (!sc) return l.length - 1;
+        if (!sc) {
+          return l.length - 1;
+        }
         const b = sc.getBoundingClientRect();
         for (let i = l.length - 1; i >= 0; i--) {
           const q = l[i].getBoundingClientRect();
-          if (q.top < b.bottom - 10 && q.bottom > b.top) return i;
+          if (q.top < b.bottom - 10 && q.bottom > b.top) {
+            return i;
+          }
         }
         return l.length - 1;
       },
@@ -132,7 +142,9 @@ export function startKeyboard(): void {
     return r ? Z[id].items(r) : [];
   };
   const zoneOf = (t) => {
-    if (!t || !t.nodeType) return null;
+    if (!t || !t.nodeType) {
+      return null;
+    }
     const z = ZONES.find((z) => {
       const r = root(z.id);
       return r && r.contains(t);
@@ -150,7 +162,9 @@ export function startKeyboard(): void {
   /* queues board: jump to the visually adjacent column, keeping the vertical position */
   function qbCol(dir, l, i) {
     const cur = l[i] || l[0];
-    if (!cur) return;
+    if (!cur) {
+      return;
+    }
     const bd = $('.qp-board'),
       cols = $$('[data-qcol]', bd).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     let ci = cols.findIndex((c) => c.contains(cur)),
@@ -168,73 +182,109 @@ export function startKeyboard(): void {
         }
       });
     }
-    if (best) setCur('qb', l.indexOf(best), l);
+    if (best) {
+      setCur('qb', l.indexOf(best), l);
+    }
   }
 
   function curIdx(id, l) {
     l = l || items(id);
-    if (!l.length) return -1;
+    if (!l.length) {
+      return -1;
+    }
     const k = S.key[id];
     if (k) {
       const i = l.findIndex((el) => keyOf(el) === k);
-      if (i >= 0) return i;
-    } else if (S.idx[id] != null) return Math.min(S.idx[id], l.length - 1);
+      if (i >= 0) {
+        return i;
+      }
+    } else if (S.idx[id] != null) {
+      return Math.min(S.idx[id], l.length - 1);
+    }
     return Z[id].def ? Math.min(l.length - 1, Z[id].def(l, root(id))) : 0;
   }
   function scroller(el) {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
       const o = getComputedStyle(p).overflowY;
-      if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+      if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) {
+        return p;
+      }
     }
     return null;
   }
   function qbReveal(el) {
     const bd = $('.qp-board'),
       col = el.closest('[data-qcol]');
-    if (!bd || !col) return;
+    if (!bd || !col) {
+      return;
+    }
     const r = col.getBoundingClientRect(),
       b = bd.getBoundingClientRect();
-    if (r.left < b.left) bd.scrollLeft -= b.left - r.left + 8;
-    else if (r.right > b.right) bd.scrollLeft += r.right - b.right + 8;
+    if (r.left < b.left) {
+      bd.scrollLeft -= b.left - r.left + 8;
+    } else if (r.right > b.right) {
+      bd.scrollLeft += r.right - b.right + 8;
+    }
   }
   function ensureVisible(el, id) {
-    if (id === 'qb') qbReveal(el);
+    if (id === 'qb') {
+      qbReveal(el);
+    }
     const sc = scroller(el);
-    if (!sc) return;
+    if (!sc) {
+      return;
+    }
     const a = sc.getBoundingClientRect(),
       b = el.getBoundingClientRect();
     const pad = id === 'convo' ? (st().chatSearchOpen ? 74 : 14) : id === 'usr' || id === 'chat' ? 34 : 6;
-    if (b.top < a.top + pad || b.height > a.height - pad) sc.scrollTop -= a.top + pad - b.top;
-    else if (b.bottom > a.bottom - 8) sc.scrollTop += b.bottom - a.bottom + 8;
+    if (b.top < a.top + pad || b.height > a.height - pad) {
+      sc.scrollTop -= a.top + pad - b.top;
+    } else if (b.bottom > a.bottom - 8) {
+      sc.scrollTop += b.bottom - a.bottom + 8;
+    }
   }
   function focusEl(el) {
-    if (!el.matches('button,input,select,textarea,a[href],[tabindex]')) el.setAttribute('tabindex', '-1');
+    if (!el.matches('button,input,select,textarea,a[href],[tabindex]')) {
+      el.setAttribute('tabindex', '-1');
+    }
     el.focus();
   }
   function setCur(id, i, l, noScroll) {
     l = l || items(id);
-    if (!l.length) return;
+    if (!l.length) {
+      return;
+    }
     i = Math.max(0, Math.min(l.length - 1, i));
     S.idx[id] = i;
     S.key[id] = keyOf(l[i]);
-    if (!noScroll) ensureVisible(l[i], id);
-    if (Z[id].real) focusEl(l[i]);
+    if (!noScroll) {
+      ensureVisible(l[i], id);
+    }
+    if (Z[id].real) {
+      focusEl(l[i]);
+    }
     paint();
   }
   function setZone(id, o) {
     o = o || {};
-    if (!root(id)) return;
+    if (!root(id)) {
+      return;
+    }
     const prev = S.zone;
     S.zone = id;
     const ae = document.activeElement;
-    if (!Z[id].real && ae && ae !== document.body && !$('#kb-root').contains(ae)) ae.blur();
+    if (!Z[id].real && ae && ae !== document.body && !$('#kb-root').contains(ae)) {
+      ae.blur();
+    }
     if (Z[id].real && !o.noFocus) {
       const l = items(id),
         i = curIdx(id, l);
       l[i] && focusEl(l[i]);
     }
     paint();
-    if (o.flash !== false && prev !== id) flash();
+    if (o.flash !== false && prev !== id) {
+      flash();
+    }
   }
   function fallback() {
     const s = st();
@@ -246,17 +296,24 @@ export function startKeyboard(): void {
       'chat',
       'page',
       'top',
-    ])
-      if (id && root(id)) return id;
+    ]) {
+      if (id && root(id)) {
+        return id;
+      }
+    }
     return null;
   }
   function ensureZone() {
-    if (!S.zone || !root(S.zone)) S.zone = fallback();
+    if (!S.zone || !root(S.zone)) {
+      S.zone = fallback();
+    }
     return S.zone;
   }
   function cycle(d) {
     const a = avail();
-    if (!a.length) return;
+    if (!a.length) {
+      return;
+    }
     let i = a.findIndex((z) => z.id === S.zone);
     i = i < 0 ? 0 : (i + d + a.length) % a.length;
     setZone(a[i].id);
@@ -284,7 +341,9 @@ export function startKeyboard(): void {
       l = popItems(p),
       n = l.length;
     if ((k === 'ArrowDown' || k === 'ArrowUp') && n) {
-      if (e.target.type === 'date' || e.target.type === 'number') return;
+      if (e.target.type === 'date' || e.target.type === 'number') {
+        return;
+      }
       stop(e);
       kbOn();
       const d = k === 'ArrowDown' ? 1 : -1;
@@ -310,12 +369,18 @@ export function startKeyboard(): void {
   function curMsg() {
     const l = items('convo'),
       el = l[curIdx('convo', l)];
-    if (!el) return null;
+    if (!el) {
+      return null;
+    }
     const c = D().chats.find((x) => x.id === st().activeChat);
-    if (!c) return null;
+    if (!c) {
+      return null;
+    }
     for (const d of c.days) {
       const m = d.msgs.find((x) => x.id === el.dataset.msgid);
-      if (m) return { m, c, el };
+      if (m) {
+        return { m, c, el };
+      }
     }
     return null;
   }
@@ -354,12 +419,17 @@ export function startKeyboard(): void {
   }
   function openAtt(row) {
     const a = $('.att:not(.locked), .doc-peek, .pbtn:not([disabled])', row);
-    if (a) a.click();
-    else toast('אין להודעה הזו קובץ מצורף זמין');
+    if (a) {
+      a.click();
+    } else {
+      toast('אין להודעה הזו קובץ מצורף זמין');
+    }
   }
   function pageConvo(d) {
     const sc = $('.pane-convo .convo-scroll');
-    if (!sc) return;
+    if (!sc) {
+      return;
+    }
     sc.scrollTop += d * sc.clientHeight * 0.85;
     requestAnimationFrame(() => {
       const l = items('convo'),
@@ -372,8 +442,11 @@ export function startKeyboard(): void {
   /* ---------- actions ---------- */
   function clickSel(sel) {
     const el = $$(sel).find(vis);
-    if (el) el.click();
-    else toast('הפעולה אינה זמינה במסך הזה');
+    if (el) {
+      el.click();
+    } else {
+      toast('הפעולה אינה זמינה במסך הזה');
+    }
   }
   function focusGlobal() {
     const i = $('.topbar .gsearch input');
@@ -394,7 +467,9 @@ export function startKeyboard(): void {
       if (st().chatSearchOpen) {
         const i = $('.chat-srch input');
         i && (i.focus(), i.select());
-      } else disp({ type: 'TOGGLE_CHAT_SEARCH' });
+      } else {
+        disp({ type: 'TOGGLE_CHAT_SEARCH' });
+      }
       return;
     }
     const r = root(id),
@@ -402,7 +477,9 @@ export function startKeyboard(): void {
     if (i) {
       i.focus();
       i.select();
-    } else focusGlobal();
+    } else {
+      focusGlobal();
+    }
   }
   function navChat(d) {
     if (!st().subjectId) {
@@ -419,7 +496,9 @@ export function startKeyboard(): void {
     if (!st().appId || st().appId === 'none') {
       disp({ type: 'SET_APP', appId: 'all' });
       after(f, 120);
-    } else f();
+    } else {
+      f();
+    }
   }
   const synth = (code, key) => () =>
     window.dispatchEvent(new KeyboardEvent('keydown', { code, key, altKey: true, bubbles: true }));
@@ -438,17 +517,25 @@ export function startKeyboard(): void {
     } else if (id === 'chat') {
       const row = el.classList.contains('chat-row');
       el.click();
-      if (row) after(() => root('convo') && setZone('convo'), 140);
-    } else if (id === 'convo') fireCtx($('.bubble', el) || el);
-    else if (id === 'qb') {
+      if (row) {
+        after(() => root('convo') && setZone('convo'), 140);
+      }
+    } else if (id === 'convo') {
+      fireCtx($('.bubble', el) || el);
+    } else if (id === 'qb') {
       el.click();
-      if (!el.classList.contains('qp-rail')) after(() => root('qpn') && setZone('qpn'), 180);
-    } else el.click();
+      if (!el.classList.contains('qp-rail')) {
+        after(() => root('qpn') && setZone('qpn'), 180);
+      }
+    } else {
+      el.click();
+    }
   }
   function altMap(e) {
     const c = e.code;
-    if (e.shiftKey)
+    if (e.shiftKey) {
       return c === 'KeyC' ? msgCopy : c === 'KeyL' ? () => clickSel('.topbar [title^="קישור לחיפוש"]') : null;
+    }
     switch (c) {
       case 'KeyP':
         return () => P.toggle();
@@ -460,7 +547,9 @@ export function startKeyboard(): void {
         return zoneSearch;
       case 'KeyX':
         return () => {
-          if (!$('.topbar')) disp({ type: 'SET', page: 'chats' });
+          if (!$('.topbar')) {
+            disp({ type: 'SET', page: 'chats' });
+          }
           disp({ type: st().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' });
         };
       case 'KeyV':
@@ -512,7 +601,9 @@ export function startKeyboard(): void {
   /* ---------- key handling ---------- */
   function zoneKey(e) {
     const id = ensureZone();
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     const z = Z[id],
       k = e.key,
       l = items(id),
@@ -535,7 +626,9 @@ export function startKeyboard(): void {
       if (tg) {
         stop(e);
         kbOn();
-        if (tg.classList.contains('on') !== (k === 'ArrowLeft')) tg.click();
+        if (tg.classList.contains('on') !== (k === 'ArrowLeft')) {
+          tg.click();
+        }
         after(() => {
           S.zone = 'chat';
           paint();
@@ -582,11 +675,16 @@ export function startKeyboard(): void {
       stop(e);
       kbOn();
       const dd = k === 'PageDown' ? 1 : -1;
-      if (id === 'convo') pageConvo(dd);
-      else setCur(id, i + dd * 10, l);
+      if (id === 'convo') {
+        pageConvo(dd);
+      } else {
+        setCur(id, i + dd * 10, l);
+      }
       return;
     }
-    if (i < 0) return;
+    if (i < 0) {
+      return;
+    }
     const el = l[i],
       nativeBtn = z.real && document.activeElement === el && el.matches('button,a[href]');
     if (id === 'top' && k === 'ArrowDown' && el.matches('.app-pick,.date-range')) {
@@ -606,12 +704,18 @@ export function startKeyboard(): void {
       return;
     }
     if (k === ' ') {
-      if (nativeBtn) return;
+      if (nativeBtn) {
+        return;
+      }
       stop(e);
       kbOn();
-      if (id === 'convo') openAtt(el);
-      else if (id === 'chat' || id === 'usr') el.click();
-      else activate(id, el);
+      if (id === 'convo') {
+        openAtt(el);
+      } else if (id === 'chat' || id === 'usr') {
+        el.click();
+      } else {
+        activate(id, el);
+      }
       return;
     }
     if (k === 'ContextMenu' || (k === 'F10' && e.shiftKey)) {
@@ -621,16 +725,26 @@ export function startKeyboard(): void {
     }
   }
   function inForeign(t) {
-    if (!t || !t.closest || t === document.body || t === document.documentElement) return false;
-    if (t.closest('#kb-root')) return true;
+    if (!t || !t.closest || t === document.body || t === document.documentElement) {
+      return false;
+    }
+    if (t.closest('#kb-root')) {
+      return true;
+    }
     const p = popup();
-    if (p && p.contains(t)) return false;
+    if (p && p.contains(t)) {
+      return false;
+    }
     return !zoneOf(t);
   }
   function onKey(e) {
-    if (e.isComposing) return;
+    if (e.isComposing) {
+      return;
+    }
     if (e.key === 'Alt') {
-      if (!e.repeat) armHints();
+      if (!e.repeat) {
+        armHints();
+      }
       return;
     }
     hideHints();
@@ -642,7 +756,9 @@ export function startKeyboard(): void {
       if (e.key === 'Escape' || e.code === 'Slash' || (e.altKey && e.code === 'KeyP')) {
         stop(e);
         H.close();
-        if (e.code === 'KeyP') P.show();
+        if (e.code === 'KeyP') {
+          P.show();
+        }
       }
       return;
     }
@@ -662,7 +778,9 @@ export function startKeyboard(): void {
       P.show();
       return;
     }
-    if (e.ctrlKey || e.metaKey || $('.viewer')) return;
+    if (e.ctrlKey || e.metaKey || $('.viewer')) {
+      return;
+    }
     if (!inF && e.code === 'Slash' && e.shiftKey) {
       stop(e);
       H.show();
@@ -673,15 +791,23 @@ export function startKeyboard(): void {
       popKey(e, p);
       return;
     }
-    if (inF || inForeign(t)) return;
+    if (inF || inForeign(t)) {
+      return;
+    }
     zoneKey(e);
   }
   function onKeyLate(e) {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || P.open || H.open) return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || P.open || H.open) {
+      return;
+    }
     const t = e.target;
-    if (!isField(t) || $('.viewer') || popup()) return;
+    if (!isField(t) || $('.viewer') || popup()) {
+      return;
+    }
     const id = zoneOf(t);
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     if (e.key === 'Tab') {
       e.preventDefault();
       kbOn();
@@ -708,32 +834,43 @@ export function startKeyboard(): void {
     fraf = 0;
   const sched = () => {
     followUntil = performance.now() + 700;
-    if (!raf)
+    if (!raf) {
       raf = requestAnimationFrame(() => {
         raf = 0;
         paint();
         follow();
       });
+    }
   };
   function follow() {
-    if (fraf) return;
+    if (fraf) {
+      return;
+    }
     const tick = () => {
       fraf = 0;
-      if (S.kb && S.zone) place(root(S.zone));
-      if (performance.now() < followUntil) fraf = requestAnimationFrame(tick);
+      if (S.kb && S.zone) {
+        place(root(S.zone));
+      }
+      if (performance.now() < followUntil) {
+        fraf = requestAnimationFrame(tick);
+      }
     };
     fraf = requestAnimationFrame(tick);
   }
   let K = {};
   function paint() {
-    if (!K.root) return;
+    if (!K.root) {
+      return;
+    }
     const s = st();
     if (s.activeChat !== S.lastChat) {
       S.lastChat = s.activeChat;
       S.idx.convo = null;
       S.key.convo = null;
     }
-    if (S.zone && !root(S.zone)) S.zone = null;
+    if (S.zone && !root(S.zone)) {
+      S.zone = null;
+    }
     const p = popup();
     if (p !== S.pop) {
       const had = S.pop;
@@ -749,15 +886,25 @@ export function startKeyboard(): void {
     const zl = S.zone ? items(S.zone) : [],
       zc = S.zone && S.kb ? zl[curIdx(S.zone, zl)] : null;
     $$('[data-kb-cur]').forEach((el) => {
-      if (el !== pc && el !== zc) el.removeAttribute('data-kb-cur');
+      if (el !== pc && el !== zc) {
+        el.removeAttribute('data-kb-cur');
+      }
     });
-    if (zc && zc.getAttribute('data-kb-cur') !== '') zc.setAttribute('data-kb-cur', '');
-    if (pc) pc.setAttribute('data-kb-cur', 'pop');
+    if (zc && zc.getAttribute('data-kb-cur') !== '') {
+      zc.setAttribute('data-kb-cur', '');
+    }
+    if (pc) {
+      pc.setAttribute('data-kb-cur', 'pop');
+    }
     const zr = S.zone ? root(S.zone) : null;
     $$('[data-kb-zone]').forEach((el) => {
-      if (el !== zr) el.removeAttribute('data-kb-zone');
+      if (el !== zr) {
+        el.removeAttribute('data-kb-zone');
+      }
     });
-    if (zr && zr.getAttribute('data-kb-zone') !== S.zone) zr.setAttribute('data-kb-zone', S.zone);
+    if (zr && zr.getAttribute('data-kb-zone') !== S.zone) {
+      zr.setAttribute('data-kb-zone', S.zone);
+    }
     place(zr);
     decorate();
   }
@@ -774,7 +921,9 @@ export function startKeyboard(): void {
   }
   let flashT = 0;
   function flash() {
-    if (!S.kb || !S.zone) return;
+    if (!S.kb || !S.zone) {
+      return;
+    }
     K.lbl.textContent = Z[S.zone].label;
     K.lbl.classList.add('on');
     clearTimeout(flashT);
@@ -785,14 +934,18 @@ export function startKeyboard(): void {
   const HINTS = [];
   SPEC.forEach((g) =>
     g.items.forEach((it) => {
-      if (it.sel) HINTS.push({ sel: it.sel, t: it.t || it.sel, k: it.k[0], d: it.d });
+      if (it.sel) {
+        HINTS.push({ sel: it.sel, t: it.t || it.sel, k: it.k[0], d: it.d });
+      }
     }),
   );
   function decorate() {
     HINTS.forEach((h) =>
       $$(h.t).forEach((el) => {
         const cur = el.getAttribute('title');
-        if (cur != null && el.dataset.kbT === cur) return;
+        if (cur != null && el.dataset.kbT === cur) {
+          return;
+        }
         const base = cur == null ? h.d : cur;
         const nt = base.includes(h.k) ? base : base + ' (' + h.k + ')';
         el.setAttribute('title', nt);
@@ -813,7 +966,9 @@ export function startKeyboard(): void {
     }
   }
   function showHints() {
-    if (P.open || H.open) return;
+    if (P.open || H.open) {
+      return;
+    }
     let h = '';
     HINTS.forEach((x) =>
       $$(x.sel)
@@ -821,7 +976,9 @@ export function startKeyboard(): void {
         .slice(0, x.sel.includes(',') ? 4 : 1)
         .forEach((el) => {
           const r = el.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
+          if (r.bottom < 0 || r.top > innerHeight || !r.width) {
+            return;
+          }
           const lab = x.k.replace('Alt+Shift+', '⇧').replace('Alt+', '');
           h += `<span class="kb-hint" style="top:${Math.max(2, r.top - 9)}px;left:${Math.max(2, r.left - 7)}px">${esc(lab)}</span>`;
         }),
@@ -960,14 +1117,19 @@ export function startKeyboard(): void {
     P.open = false;
     K.pal.classList.remove('on');
     H.open || document.documentElement.classList.remove('kb-modal');
-    if (P.prev && P.prev.isConnected && P.prev !== document.body) P.prev.focus();
-    else K.pin.blur();
+    if (P.prev && P.prev.isConnected && P.prev !== document.body) {
+      P.prev.focus();
+    } else {
+      K.pin.blur();
+    }
   };
   P.toggle = () => (P.open ? P.close() : P.show());
   P.run = (i) => {
     const c = P.list[i];
     P.close();
-    if (c) setTimeout(c.run, 0);
+    if (c) {
+      setTimeout(c.run, 0);
+    }
   };
   P.key = (e) => {
     const k = e.key,
@@ -988,7 +1150,9 @@ export function startKeyboard(): void {
       P.run(P.i);
       return;
     }
-    if (k === 'Tab') stop(e);
+    if (k === 'Tab') {
+      stop(e);
+    }
   };
 
   /* ---------- help overlay ---------- */
@@ -1047,10 +1211,14 @@ export function startKeyboard(): void {
     });
     K.plist.addEventListener('click', (e) => {
       const it = e.target.closest('.kp-it');
-      if (it) P.run(+it.dataset.i);
+      if (it) {
+        P.run(+it.dataset.i);
+      }
     });
     K.pal.addEventListener('mousedown', (e) => {
-      if (e.target === K.pal) P.close();
+      if (e.target === K.pal) {
+        P.close();
+      }
     });
     const lock = (e) => {
       const sc = e.target.closest && e.target.closest('.kp-list,.kh-body');
@@ -1061,20 +1229,26 @@ export function startKeyboard(): void {
       const d = e.deltaY,
         isTop = sc.scrollTop <= 0,
         isBot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
-      if ((d < 0 && isTop) || (d > 0 && isBot)) e.preventDefault();
+      if ((d < 0 && isTop) || (d > 0 && isBot)) {
+        e.preventDefault();
+      }
     };
     [K.pal, K.help].forEach((el) => {
       el.addEventListener('wheel', lock, { passive: false });
       el.addEventListener(
         'touchmove',
         (e) => {
-          if (!(e.target.closest && e.target.closest('.kp-list,.kh-body'))) e.preventDefault();
+          if (!(e.target.closest && e.target.closest('.kp-list,.kh-body'))) {
+            e.preventDefault();
+          }
         },
         { passive: false },
       );
     });
     K.help.addEventListener('mousedown', (e) => {
-      if (e.target === K.help || e.target.closest('.kh-x')) H.close();
+      if (e.target === K.help || e.target.closest('.kh-x')) {
+        H.close();
+      }
     });
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('keydown', onKeyLate);
@@ -1088,7 +1262,9 @@ export function startKeyboard(): void {
     window.addEventListener(
       'pointerdown',
       (e) => {
-        if (e.target.closest && e.target.closest('#kb-root')) return;
+        if (e.target.closest && e.target.closest('#kb-root')) {
+          return;
+        }
         if (S.kb) {
           S.kb = false;
           document.body.classList.remove('kb-on');
@@ -1112,7 +1288,9 @@ export function startKeyboard(): void {
     document.addEventListener('transitionend', sched, true);
     window.addEventListener('scroll', sched, true);
     new MutationObserver((recs) => {
-      if (recs.some((r) => !r.target.closest || !r.target.closest('#kb-root'))) sched();
+      if (recs.some((r) => !r.target.closest || !r.target.closest('#kb-root'))) {
+        sched();
+      }
     }).observe(document.body, {
       childList: true,
       subtree: true,

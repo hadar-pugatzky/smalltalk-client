@@ -18,7 +18,9 @@ export class AppStackComponent {
   public readonly $half = computed(() => Math.round(this.$size() * 0.5));
   public readonly $single = computed(() => {
     const l = appList(this.$id());
-    if (!l || l.length <= 1) return D.appById[l ? l[0] : this.$id()] || (D.appById as any).none;
+    if (!l || l.length <= 1) {
+      return D.appById[l ? l[0] : this.$id()] || (D.appById as any).none;
+    }
     return null;
   });
   public app = (x: string) => D.appById[x];

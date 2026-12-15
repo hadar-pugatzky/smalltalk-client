@@ -15,19 +15,23 @@ export const D: Db = {
   today: '',
 };
 
-let APP_ORDER: string[] = [];
+const APP_ORDER: string[] = [];
 
 export function hydrateCorpus(dto: CorpusDto): void {
   const byId: Record<string, AppSource> = {};
   dto.apps.forEach((a) => (byId[a.id] = a));
   byId['none'] = dto.appNone;
-  APP_ORDER = dto.apps.map((a) => a.id);
+  APP_ORDER.splice(0, APP_ORDER.length, ...dto.apps.map((a) => a.id));
   D.apps = dto.apps;
   D.appById = new Proxy(byId, {
     get(t, k) {
-      if (typeof k !== 'string' || k in t || !k.includes(',')) return (t as any)[k];
+      if (typeof k !== 'string' || k in t || !k.includes(',')) {
+        return (t as any)[k];
+      }
       const ids = k.split(',');
-      if (!ids.every((x) => t[x] && x !== 'all' && x !== 'none')) return undefined;
+      if (!ids.every((x) => t[x] && x !== 'all' && x !== 'none')) {
+        return undefined;
+      }
       return {
         id: k,
         multi: true,
@@ -75,41 +79,61 @@ export const chatInRange = (c: Chat, r: DateRange | null): boolean =>
 /* ---------- timezone: a client-side visual shift of the stored HH:MM stamps ---------- */
 export const tzState = { base: 3, offset: 3 };
 export function TZ(t: any): any {
-  if (typeof t !== 'string') return t;
-  const m = /^(\d{1,2}):(\d{2})$/.exec(t.trim());
-  if (!m) return t;
-  const delta = tzState.offset - tzState.base;
-  if (!delta) return t;
-  let h = (+m[1] + Math.floor(delta) + 24) % 24;
-  let mi = +m[2] + Math.round((delta % 1) * 60);
-  if (mi >= 60) {
-    mi -= 60;
-    h = (h + 1) % 24;
-  } else if (mi < 0) {
-    mi += 60;
-    h = (h + 23) % 24;
+  if (typeof t !== 'string') {
+    return t;
   }
+  const m = /^(\d{1,2}):(\d{2})$/.exec(t.trim());
+  if (!m) {
+    return t;
+  }
+  const delta = tzState.offset - tzState.base;
+  if (!delta) {
+    return t;
+  }
+  const h0 = (+m[1] + Math.floor(delta) + 24) % 24;
+  const mi0 = +m[2] + Math.round((delta % 1) * 60);
+  /* minutes past the hour roll the hour forward or back */
+  const carry = mi0 >= 60 ? 1 : mi0 < 0 ? -1 : 0;
+  const mi = mi0 - carry * 60;
+  const h = carry === 1 ? (h0 + 1) % 24 : carry === -1 ? (h0 + 23) % 24 : h0;
   return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
 }
 export function tzLabel(tz: TzSetting): string {
-  if (tz.mode === 'utc') return 'UTC' + (tz.offset >= 0 ? '+' : '−') + Math.abs(tz.offset);
+  if (tz.mode === 'utc') {
+    return 'UTC' + (tz.offset >= 0 ? '+' : '−') + Math.abs(tz.offset);
+  }
   const z = D.zones.find((x) => x.id === tz.zone) || D.zones[0];
   return z.label;
 }
 
 /** short human description of any message type (list previews, reply quotes) */
 export function describe(m: Message): string {
-  if (m.deleted) return '🚫 הודעה זו נמחקה';
-  if (m.sticker) return m.sticker + ' מדבקה';
-  if (m.call)
+  if (m.deleted) {
+    return '🚫 הודעה זו נמחקה';
+  }
+  if (m.sticker) {
+    return m.sticker + ' מדבקה';
+  }
+  if (m.call) {
     return m.call.missed
       ? '📵 שיחה ' + (m.call.video ? 'וידאו ' : '') + 'שלא נענתה'
       : (m.call.video ? '📹 שיחת וידאו' : '📞 שיחה קולית') + (m.call.dur ? ' · ' + m.call.dur : '');
-  if (m.poll) return '📊 סקר: ' + m.poll.q;
-  if (m.loc) return (m.loc.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + m.loc.name;
-  if (m.contact) return '👤 איש קשר: ' + m.contact.name;
-  if (m.text) return m.text;
-  if (m.link) return '🔗 ' + m.link.title;
+  }
+  if (m.poll) {
+    return '📊 סקר: ' + m.poll.q;
+  }
+  if (m.loc) {
+    return (m.loc.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + m.loc.name;
+  }
+  if (m.contact) {
+    return '👤 איש קשר: ' + m.contact.name;
+  }
+  if (m.text) {
+    return m.text;
+  }
+  if (m.link) {
+    return '🔗 ' + m.link.title;
+  }
   if (m.attach) {
     const a = m.attach;
     const lbl = (
@@ -127,8 +151,12 @@ export function describe(m: Message): string {
         music: '🎵 ',
       } as any
     )[a.kind];
-    if (a.kind === 'audio') return a.voice ? '🎙️ הודעה קולית (' + a.dur + ')' : '🎙️ ' + a.name;
-    if (['pdf', 'doc', 'xls', 'csv', 'ppt', 'txt', 'zip', 'music'].includes(a.kind)) return lbl + a.name;
+    if (a.kind === 'audio') {
+      return a.voice ? '🎙️ הודעה קולית (' + a.dur + ')' : '🎙️ ' + a.name;
+    }
+    if (['pdf', 'doc', 'xls', 'csv', 'ppt', 'txt', 'zip', 'music'].includes(a.kind)) {
+      return lbl + a.name;
+    }
     return lbl || 'קובץ';
   }
   return m.tr || '';

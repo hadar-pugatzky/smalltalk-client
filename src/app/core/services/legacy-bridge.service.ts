@@ -30,7 +30,9 @@ export class LegacyBridge {
     (window as any).STPanes = p;
   }
   public start(): void {
-    if (this._isStarted) return;
+    if (this._isStarted) {
+      return;
+    }
     this._isStarted = true;
     this._zone.runOutsideAngular(() => {
       startKeyboard();

@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import { CapsuleDto } from './types/capsules.types';
 import { PFX } from './consts/capsules.consts';
 
@@ -401,7 +402,9 @@ const extra = [
 extra.forEach((n, i) => {
   const w: string[] = [];
   const k = 6 + ((i * 37) % 140);
-  for (let x = 0; x < k; x++) w.push(n.split(' ')[0] + '_' + x);
+  range(k).forEach((x) => {
+    w.push(n.split(' ')[0] + '_' + x);
+  });
   RAW.push({ id: 'kx' + i, name: n, words: w });
 });
 
@@ -414,13 +417,18 @@ const norm = (s: string) =>
 /** name-only match: prefix matches first, then contains. Empty query → every capsule. */
 export function capsulesSearch(q: string): CapsuleDto[] {
   const s = norm(q);
-  if (!s) return RAW.slice();
+  if (!s) {
+    return RAW.slice();
+  }
   const a: CapsuleDto[] = [],
     b: CapsuleDto[] = [];
   RAW.forEach((c) => {
     const n = norm(c.name);
-    if (n.startsWith(s) || n.split(' ').some((p) => p.startsWith(s))) a.push(c);
-    else if (n.includes(s)) b.push(c);
+    if (n.startsWith(s) || n.split(' ').some((p) => p.startsWith(s))) {
+      a.push(c);
+    } else if (n.includes(s)) {
+      b.push(c);
+    }
   });
   return [...a, ...b];
 }

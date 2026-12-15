@@ -50,10 +50,14 @@ export class AudioAttComponent implements AfterViewInit, OnDestroy {
   public min100 = (v: number) => Math.min(100, v);
   public ngAfterViewInit(): void {
     const el = this._$wave()?.nativeElement;
-    if (!el) return;
+    if (!el) {
+      return;
+    }
     const upd = () => {
       const w = el.clientWidth;
-      if (w) this.$nb.set(Math.max(16, Math.floor((w + 2) / 5)));
+      if (w) {
+        this.$nb.set(Math.max(16, Math.floor((w + 2) / 5)));
+      }
     };
     upd();
     this._ro = new ResizeObserver(upd);
@@ -66,10 +70,10 @@ export class AudioAttComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.$on.set(true);
-    let last = performance.now();
+    const clock = { last: performance.now() };
     const f = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
+      const dt = (now - clock.last) / 1000;
+      clock.last = now;
       const n = this.$t() + dt * this.$rate();
       if (n >= this.$total()) {
         this.$on.set(false);
@@ -85,7 +89,9 @@ export class AudioAttComponent implements AfterViewInit, OnDestroy {
     this.$rate.update((r) => (r === 1 ? 1.5 : r === 1.5 ? 2 : 1));
   }
   public seek(e: PointerEvent): void {
-    if (this.$present()) pvDragSeek(e, this._$wave()!.nativeElement, (f: number) => this.$t.set(f * this.$total()));
+    if (this.$present()) {
+      pvDragSeek(e, this._$wave()!.nativeElement, (f: number) => this.$t.set(f * this.$total()));
+    }
   }
   public ngOnDestroy(): void {
     cancelAnimationFrame(this._raf);

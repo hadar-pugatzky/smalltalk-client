@@ -8,10 +8,10 @@ export class Playback {
   private _raf = 0;
   constructor(public readonly total: number) {}
   private _run(): void {
-    let last = performance.now();
+    const clock = { last: performance.now() };
     const f = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
+      const dt = (now - clock.last) / 1000;
+      clock.last = now;
       const n = this.$t() + dt * this.$rate();
       if (n >= this.total) {
         this.$t.set(this.total);
@@ -29,7 +29,9 @@ export class Playback {
       cancelAnimationFrame(this._raf);
       return;
     }
-    if (this.$t() >= this.total) this.$t.set(0);
+    if (this.$t() >= this.total) {
+      this.$t.set(0);
+    }
     this.$on.set(true);
     this._run();
   };

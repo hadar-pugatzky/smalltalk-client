@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import { Injectable } from '@angular/core';
 import { applyFacets } from '../app/core/domain/facets.util';
 import { groupByChat, snipAround } from '../app/core/domain/query.engine';
@@ -13,7 +14,9 @@ import { MatchRec, RanQuery } from '../app/core/types/query.types';
  */
 const wait = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((res, rej) => {
-    if (signal && signal.aborted) return rej(new DOMException('aborted', 'AbortError'));
+    if (signal && signal.aborted) {
+      return rej(new DOMException('aborted', 'AbortError'));
+    }
     const t = setTimeout(res, ms);
     signal &&
       signal.addEventListener(
@@ -25,11 +28,7 @@ const wait = (ms: number, signal?: AbortSignal) =>
         { once: true },
       );
   });
-const hash = (s: string) => {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-};
+const hash = (s: string) => Math.abs(range(s.length).reduce((h, i) => (h * 31 + s.charCodeAt(i)) | 0, 0));
 
 @Injectable()
 export class MockCxApi implements CxApi {
@@ -38,17 +37,20 @@ export class MockCxApi implements CxApi {
   private _failed = new Set<string>();
 
   private _groups(ran: RanQuery, filters: any, modes: any, sort: string) {
-    let per = this._cache.get(ran);
-    if (!per) this._cache.set(ran, (per = new Map()));
+    const per = this._cache.get(ran) || new Map<string, any>();
+    this._cache.set(ran, per);
     const k = JSON.stringify([filters, modes, sort || 'hits']);
-    if (per.has(k)) return per.get(k);
-    const shown = applyFacets(ran.results, filters, modes, ran.terms || []);
-    let groups = groupByChat(shown);
-    if ((sort || 'hits') === 'recent') {
-      const order = new Map<string, number>();
-      ran.results.forEach((r, i) => order.set(r.msg.id, i));
-      groups = groups.slice().sort((a, b) => (order.get(b.last.msg.id) || 0) - (order.get(a.last.msg.id) || 0));
+    if (per.has(k)) {
+      return per.get(k);
     }
+    const shown = applyFacets(ran.results, filters, modes, ran.terms || []);
+    const order = new Map<string, number>(ran.results.map((r, i) => [r.msg.id, i]));
+    const groups =
+      (sort || 'hits') === 'recent'
+        ? groupByChat(shown)
+            .slice()
+            .sort((a, b) => (order.get(b.last.msg.id) || 0) - (order.get(a.last.msg.id) || 0))
+        : groupByChat(shown);
     const v = { shown, groups, byChat: new Map(groups.map((g) => [g.chat.id, g])) };
     per.set(k, v);
     return v;

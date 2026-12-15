@@ -11,7 +11,7 @@ import {
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { PvDocPageComponent } from './pv-doc-page.component';
 import { pvLang, pvPages } from '@core/domain/file-content.util';
-import { range } from './viewer-stages.util';
+import { range } from '@core/domain/array.util';
 import { fileKindColor } from '@core/domain/file-kinds.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
@@ -44,25 +44,31 @@ export class PvDocStageComponent {
   public go(i: number): void {
     const el = this._$pgs()[i]?.nativeElement,
       s = this._$sc()?.nativeElement;
-    if (el && s)
+    if (el && s) {
       s.scrollTo({
         top: s.scrollTop + el.getBoundingClientRect().top - s.getBoundingClientRect().top - 6,
         behavior: 'smooth',
       });
+    }
   }
   public onScroll(): void {
     const s = this._$sc()?.nativeElement;
-    if (!s) return;
+    if (!s) {
+      return;
+    }
     const mid = s.scrollTop + s.clientHeight / 3,
       st = s.getBoundingClientRect().top;
-    let best = 0;
-    this._$pgs().forEach((r, i) => {
-      if (r.nativeElement.getBoundingClientRect().top - st + s.scrollTop <= mid) best = i;
-    });
+    /* the last page whose top is above the reading line */
+    const best = this._$pgs().reduce(
+      (b, r, i) => (r.nativeElement.getBoundingClientRect().top - st + s.scrollTop <= mid ? i : b),
+      0,
+    );
     this.$cur.set(best);
   }
   public fit(): void {
     const s = this._$sc()?.nativeElement;
-    if (s) this.$zoom.set(Math.min(2, Math.max(0.5, (s.clientWidth - 60) / this.W)));
+    if (s) {
+      this.$zoom.set(Math.min(2, Math.max(0.5, (s.clientWidth - 60) / this.W)));
+    }
   }
 }

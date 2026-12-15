@@ -26,12 +26,22 @@ export class DeepLinkComponent {
       parts: any[] = [];
     if (s.cxRan) {
       const m = /[#&]q=([^&]+)/.exec(location.hash || '');
-      if (m) parts.push(['q', m[1], true]);
+      if (m) {
+        parts.push(['q', m[1], true]);
+      }
     }
-    if (s.subjectId) parts.push(['u', s.subjectId]);
-    if (s.usrSearch) parts.push(['us', s.usrSearch]);
-    if (s.listSearch) parts.push(['ls', s.listSearch]);
-    if (s.chatSearchOpen && s.chatSearch) parts.push(['cs', s.chatSearch]);
+    if (s.subjectId) {
+      parts.push(['u', s.subjectId]);
+    }
+    if (s.usrSearch) {
+      parts.push(['us', s.usrSearch]);
+    }
+    if (s.listSearch) {
+      parts.push(['ls', s.listSearch]);
+    }
+    if (s.chatSearchOpen && s.chatSearch) {
+      parts.push(['cs', s.chatSearch]);
+    }
     return parts;
   });
   public copy(): void {

@@ -1,3 +1,4 @@
+import { argMin } from '@core/domain/array.util';
 import {
   Component,
   ChangeDetectionStrategy,
@@ -103,13 +104,14 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       const f = this.store.$st().qFocus,
         p = this.$pnl(),
         t = (f && f.q) || (p && p.q);
-      if (t)
+      if (t) {
         untracked(() =>
           requestAnimationFrame(() => {
             this._center(t);
             requestAnimationFrame(() => this._center(t));
           }),
         );
+      }
     });
   }
   public ngAfterViewInit(): void {
@@ -137,7 +139,9 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
   public setCol(qid: string, v: boolean): void {
     this.setCfg((c) => ({ col: { ...c.col, [qid]: v } }));
-    if (v && this.$pnl()?.q === qid) this.store.dispatch({ type: 'SET', qPanel: null });
+    if (v && this.$pnl()?.q === qid) {
+      this.store.dispatch({ type: 'SET', qPanel: null });
+    }
   }
   public setH(qid: string, v: boolean): void {
     this.tabSwap = qid;
@@ -159,18 +163,19 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       items = this.pendOf(qid)
         .slice()
         .sort((a, b) => b.key.localeCompare(a.key));
-    let G: QGroupRow[];
-    if (cfg.grouped) {
-      const m: Record<string, QGroupRow> = {};
-      G = [];
-      items.forEach((i) => {
-        if (!m[i.chatId]) {
-          m[i.chatId] = { q: qid, c: i.chatId, items: [] };
-          G.push(m[i.chatId]);
-        }
-        m[i.chatId].items.push(i);
-      });
-    } else G = items.map((i) => ({ q: qid, c: i.chatId, items: [i] }));
+    const G: QGroupRow[] = cfg.grouped
+      ? items.reduce<{ rows: QGroupRow[]; m: Record<string, QGroupRow> }>(
+          (acc, i) => {
+            if (!acc.m[i.chatId]) {
+              acc.m[i.chatId] = { q: qid, c: i.chatId, items: [] };
+              acc.rows.push(acc.m[i.chatId]);
+            }
+            acc.m[i.chatId].items.push(i);
+            return acc;
+          },
+          { rows: [], m: {} },
+        ).rows
+      : items.map((i) => ({ q: qid, c: i.chatId, items: [i] }));
     const s = cfg.sort[qid] || 'new',
       ttl = (id: string) => (D.chats.find((c) => c.id === id) || ({} as any)).title || '';
     G.sort(
@@ -187,7 +192,9 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
   public cardModel(g: QGroupRow): any {
     const c: any = D.chats.find((x) => x.id === g.c);
-    if (!c) return null;
+    if (!c) {
+      return null;
+    }
     const i = g.items[0],
       m = c.days.flatMap((d: any) => d.msgs || []).find((x: any) => x.id === i.msgId) || {};
     return { c, i, m, n: g.items.length, k: g.q + g.c + i.id };
@@ -197,7 +204,9 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     return !!p && p.q === g.q && p.c === g.c;
   }
   public open(g: QGroupRow): void {
-    if (!this.isSel(g)) this.store.dispatch({ type: 'SET', qPanel: { q: g.q, c: g.c } });
+    if (!this.isSel(g)) {
+      this.store.dispatch({ type: 'SET', qPanel: { q: g.q, c: g.c } });
+    }
   }
   public seenAll(g: QGroupRow): void {
     this.store.dispatch({ type: 'Q_SEEN', ids: g.items.map((i) => i.id) });
@@ -206,7 +215,9 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   private _center(qid: string): void {
     const bd = this._$boardEl()?.nativeElement,
       col = bd && bd.querySelector('[data-qcol="' + qid + '"]');
-    if (!bd || !col) return;
+    if (!bd || !col) {
+      return;
+    }
     const a = col.getBoundingClientRect(),
       b = bd.getBoundingClientRect();
     bd.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
@@ -214,12 +225,17 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   /** wheel gesture lock: the axis chosen when a wheel gesture starts holds until the wheel idles */
   private _bindWheel(): void {
     const bd = this._$boardEl()?.nativeElement;
-    if (!bd) return;
-    let acc = 0,
-      lock = 0,
-      mode: string | null = null,
-      lockCb: Element | null = null,
-      last = 0;
+    if (!bd) {
+      return;
+    }
+    /* wheel gesture state, kept between events */
+    const ws: { acc: number; lock: number; mode: string | null; lockCb: Element | null; last: number } = {
+      acc: 0,
+      lock: 0,
+      mode: null,
+      lockCb: null,
+      last: 0,
+    };
     const IDLE = 220;
     const canV = (cb: Element | null, dy: number) =>
       !!cb &&
@@ -229,45 +245,54 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       const now = Date.now(),
         isHoriz = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
       const cb = (e.target as Element).closest?.('.qp-cb') || null;
-      if (now - last > IDLE) {
-        mode = isHoriz ? 'nh' : canV(cb, e.deltaY) ? 'v' : 'h';
-        lockCb = cb;
+      if (now - ws.last > IDLE) {
+        ws.mode = isHoriz ? 'nh' : canV(cb, e.deltaY) ? 'v' : 'h';
+        ws.lockCb = cb;
       }
-      last = now;
-      if (mode === 'v') {
-        if (isHoriz || cb !== lockCb || !canV(cb, e.deltaY)) e.preventDefault();
+      ws.last = now;
+      if (ws.mode === 'v') {
+        if (isHoriz || cb !== ws.lockCb || !canV(cb, e.deltaY)) {
+          e.preventDefault();
+        }
         return;
       }
-      if (isHoriz) return;
+      if (isHoriz) {
+        return;
+      }
       e.preventDefault();
-      if (mode === 'nh' || bd.scrollWidth <= bd.clientWidth) return;
+      if (ws.mode === 'nh' || bd.scrollWidth <= bd.clientWidth) {
+        return;
+      }
       const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? bd.clientWidth : 1);
       if (!bd.closest('.po')) {
         bd.scrollLeft -= d;
         return;
       }
-      if (now < lock) return;
-      acc += d;
-      if (Math.abs(acc) < 24) return;
-      const dir = Math.sign(acc);
-      acc = 0;
+      if (now < ws.lock) {
+        return;
+      }
+      ws.acc += d;
+      if (Math.abs(ws.acc) < 24) {
+        return;
+      }
+      const dir = Math.sign(ws.acc);
+      ws.acc = 0;
       const cs = [...bd.querySelectorAll('[data-qcol]')],
         b = bd.getBoundingClientRect(),
         mid = b.left + b.width / 2;
-      let i = 0,
-        best = 1e9;
-      cs.forEach((c, k) => {
-        const r = c.getBoundingClientRect(),
-          dd = Math.abs(r.left + r.width / 2 - mid);
-        if (dd < best) {
-          best = dd;
-          i = k;
-        }
-      });
+      const i = Math.max(
+        0,
+        argMin(cs, (c) => {
+          const r = c.getBoundingClientRect();
+          return Math.abs(r.left + r.width / 2 - mid);
+        }),
+      );
       const t = cs[Math.max(0, Math.min(cs.length - 1, i + dir))];
-      if (!t || t === cs[i]) return;
+      if (!t || t === cs[i]) {
+        return;
+      }
       const r = t.getBoundingClientRect();
-      lock = now + 380;
+      ws.lock = now + 380;
       bd.scrollBy({ left: r.left + r.width / 2 - mid, behavior: 'smooth' });
     };
     bd.addEventListener('wheel', h, { passive: false });
@@ -287,24 +312,28 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     this.$dragging.set(null);
   }
   public bdOver(e: DragEvent): void {
-    if (!this._drag) return;
+    if (!this._drag) {
+      return;
+    }
     e.preventDefault();
     const bd = this._$boardEl()!.nativeElement,
       cs = [...bd.querySelectorAll<HTMLElement>('[data-qcol]')];
-    if (!cs.length) return;
+    if (!cs.length) {
+      return;
+    }
     const x = e.clientX,
       isRtl = getComputedStyle(bd).direction === 'rtl',
       order = this.$order();
-    let c = cs[0],
-      best = 1e9;
-    cs.forEach((el) => {
-      const r = el.getBoundingClientRect(),
-        d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
-      if (d < best) {
-        best = d;
-        c = el;
-      }
-    });
+    const c =
+      cs[
+        Math.max(
+          0,
+          argMin(cs, (el) => {
+            const r = el.getBoundingClientRect();
+            return x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+          }),
+        )
+      ];
     const r = c.getBoundingClientRect(),
       mid = r.left + r.width / 2,
       isBef = isRtl ? x > mid : x < mid,
@@ -312,14 +341,18 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     const at = order.indexOf(id) + (isBef ? 0 : 1),
       fi = order.indexOf(this._drag);
     const k = fi === at || fi + 1 === at ? null : id + (isBef ? ':s' : ':e');
-    if (k !== this.$over()) this.$over.set(k);
+    if (k !== this.$over()) {
+      this.$over.set(k);
+    }
   }
   public bdDrop(e: DragEvent): void {
     e.preventDefault();
     const from = this._drag,
       ov = this.$over();
     this.dragEnd();
-    if (!from || !ov) return;
+    if (!from || !ov) {
+      return;
+    }
     const [id, side] = ov.split(':');
     const o = this.$order().filter((x) => x !== from);
     o.splice(o.indexOf(id) + (side === 'e' ? 1 : 0), 0, from);

@@ -60,7 +60,9 @@ export class ReadTicksComponent implements AfterViewInit, OnDestroy {
     }),
   );
   private _vz = () => {
-    if (document.hidden) this._stop();
+    if (document.hidden) {
+      this._stop();
+    }
   };
   private _stop() {
     clearTimeout(this._t);
@@ -69,20 +71,25 @@ export class ReadTicksComponent implements AfterViewInit, OnDestroy {
   public ngAfterViewInit(): void {
     const a = this._$anchor().nativeElement;
     const el = a.closest('.bubble') || (a.parentElement && a.parentElement.parentElement);
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
     this._io = new IntersectionObserver(
       (es) => {
         const e = es[es.length - 1];
         const isVis =
           e.isIntersecting && (e.intersectionRatio >= 0.5 || e.intersectionRect.height >= innerHeight * 0.4);
         if (isVis && !document.hidden) {
-          if (!this._t)
+          if (!this._t) {
             this._t = setTimeout(() => {
               this._t = null;
               Reads.markSeen(this.$chatId(), this.$msgId());
               this._io?.disconnect();
             }, SEEN_MS);
-        } else this._stop();
+          }
+        } else {
+          this._stop();
+        }
       },
       { threshold: [0, 0.25, 0.5, 0.75, 1] },
     );

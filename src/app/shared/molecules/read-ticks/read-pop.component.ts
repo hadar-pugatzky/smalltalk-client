@@ -15,7 +15,8 @@ import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 import { ReadRow } from '@shared/types/read-ticks.types';
-import { lazyLoading, range } from '@core/ui-state/skeleton-clock.util';
+import { range } from '@core/domain/array.util';
+import { lazyLoading } from '@core/ui-state/skeleton-clock.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /** Molecule · "read by" popover */
@@ -44,30 +45,34 @@ export class ReadPopComponent implements AfterViewInit {
     const el = this._$el().nativeElement,
       rect = this.$rect(),
       r = el.getBoundingClientRect();
-    let left = rect.right - r.width,
-      top = rect.bottom + 8;
-    if (left < 8) left = 8;
-    if (left + r.width > innerWidth - 8) left = innerWidth - r.width - 8;
-    if (top + r.height > innerHeight - 8) top = Math.max(8, rect.top - r.height - 8);
+    /* keep 8px off the left/right edges; flip above the anchor when there is no room below */
+    const left0 = Math.max(8, rect.right - r.width);
+    const left = left0 + r.width > innerWidth - 8 ? innerWidth - r.width - 8 : left0;
+    const below = rect.bottom + 8;
+    const top = below + r.height > innerHeight - 8 ? Math.max(8, rect.top - r.height - 8) : below;
     this.$pos.set({ left, top });
   };
   private _down = (e: Event) => {
-    if (!this._$el().nativeElement.contains(e.target as Node)) this.closed.emit();
+    if (!this._$el().nativeElement.contains(e.target as Node)) {
+      this.closed.emit();
+    }
   };
   constructor() {
     // re-place when the content swaps from skeleton to the list
-    let isWas: boolean | null = null;
+    const seen: { isWas: boolean | null } = { isWas: null };
     queueMicrotask(() => {
       window.addEventListener('mousedown', this._down, true);
       window.addEventListener('scroll', this._down, true);
     });
     const iv = setInterval(() => {
       const isL = this.$loading();
-      if (isL !== isWas) {
-        isWas = isL;
+      if (isL !== seen.isWas) {
+        seen.isWas = isL;
         requestAnimationFrame(this._place);
       }
-      if (!isL) clearInterval(iv);
+      if (!isL) {
+        clearInterval(iv);
+      }
     }, 60);
   }
   public ngAfterViewInit(): void {

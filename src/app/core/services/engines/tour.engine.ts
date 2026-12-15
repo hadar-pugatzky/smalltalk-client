@@ -156,7 +156,9 @@ const TOUR_SPEC = {
           sel: '.chat-row .ss-tg',
           title: 'סיכום לצ׳אט',
           prep: async () => {
-            if (!STState.smartSum) STDispatch({ type: 'SET_SMART_SUM', days: 2 });
+            if (!STState.smartSum) {
+              STDispatch({ type: 'SET_SMART_SUM', days: 2 });
+            }
             await STTour.h.user();
           },
           body: 'החץ שליד צ׳אט פותח סיכום בנקודות של הפעילות האחרונה. לחיצה על משפט קופצת להודעות שעליהן הוא מבוסס.',
@@ -279,7 +281,9 @@ const TOUR_SPEC = {
           prep: async () => {
             const s = STState,
               q = STQ.active(s).find((x) => STQ.pend(s, x.id).length);
-            if (q) STDispatch({ type: 'SET', page: 'queues', qPanel: { q: q.id, c: STQ.pend(s, q.id)[0].chatId } });
+            if (q) {
+              STDispatch({ type: 'SET', page: 'queues', qPanel: { q: q.id, c: STQ.pend(s, q.id)[0].chatId } });
+            }
             await new Promise((r) => setTimeout(r, 250));
           },
           body: 'לחיצה על כרטיס פותחת את השיחה בשני שליש מהמסך: 5 הודעות לפני ואחרי כל פריט, והפריטים מודגשים. התור נשאר בשליש.',
@@ -394,7 +398,9 @@ const TOUR_SPEC = {
 (window as any).TOUR_SPEC = TOUR_SPEC;
 let isStarted = false;
 export function startTour(): void {
-  if (isStarted) return;
+  if (isStarted) {
+    return;
+  }
   isStarted = true;
   const LS = { done: 'st.tour.done', seen: 'st.tour.seen' };
   const rd = (k, f) => {
@@ -435,8 +441,12 @@ export function startTour(): void {
   const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const el = (tag, cls, html) => {
     const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (html != null) e.innerHTML = html;
+    if (cls) {
+      e.className = cls;
+    }
+    if (html != null) {
+      e.innerHTML = html;
+    }
     return e;
   };
 
@@ -463,11 +473,16 @@ export function startTour(): void {
       }
       const t = Date.now();
       let e;
-      while (!(e = document.querySelector(sel)) && Date.now() - t < 1000) await wait(40);
-      if (!e) return;
+      while (!(e = document.querySelector(sel)) && Date.now() - t < 1000) {
+        await wait(40);
+      }
+      if (!e) {
+        return;
+      }
       let p = e.parentElement;
-      while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)))
+      while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) {
         p = p.parentElement;
+      }
       if (p) {
         const pr = p.getBoundingClientRect(),
           r = e.getBoundingClientRect();
@@ -570,15 +585,24 @@ export function startTour(): void {
     return !!hit && (hit === e || e.contains(hit));
   };
   const find = (sel) => {
-    if (!sel) return null;
-    for (const s of [].concat(sel))
-      for (const e of document.querySelectorAll(s)) if (visible(e.getBoundingClientRect()) && reach(e)) return e;
+    if (!sel) {
+      return null;
+    }
+    for (const s of [].concat(sel)) {
+      for (const e of document.querySelectorAll(s)) {
+        if (visible(e.getBoundingClientRect()) && reach(e)) {
+          return e;
+        }
+      }
+    }
     return null;
   };
   const waitEl = async (sel, ms = 1200) => {
     const t = Date.now();
     let e;
-    while (!(e = find(sel)) && Date.now() - t < ms) await wait(40);
+    while (!(e = find(sel)) && Date.now() - t < ms) {
+      await wait(40);
+    }
     return e;
   };
   const kbdHtml = (k) =>
@@ -608,7 +632,9 @@ export function startTour(): void {
     closeHub();
     nudge.hidden = true;
     R.steps = steps.filter(Boolean);
-    if (!R.steps.length) return;
+    if (!R.steps.length) {
+      return;
+    }
     R.on = true;
     R.i = 0;
     root.hidden = false;
@@ -616,8 +642,12 @@ export function startTour(): void {
     show();
   }
   function end() {
-    if (!R.on) return;
-    if (R.steps.some((s) => s.topic && s.topic.core)) wr(LS.done, true);
+    if (!R.on) {
+      return;
+    }
+    if (R.steps.some((s) => s.topic && s.topic.core)) {
+      wr(LS.done, true);
+    }
     R.on = false;
     R.tok++;
     clearInterval(R.poll);
@@ -629,8 +659,12 @@ export function startTour(): void {
   }
   function go(d) {
     const n = R.i + d;
-    if (n < 0) return;
-    if (n >= R.steps.length) return end();
+    if (n < 0) {
+      return;
+    }
+    if (n >= R.steps.length) {
+      return end();
+    }
     R.i = n;
     show();
   }
@@ -641,11 +675,17 @@ export function startTour(): void {
     cancelAnimationFrame(R.raf);
     const bt = setTimeout(() => pop.classList.add('busy'), 180);
     try {
-      if (s.prep) await s.prep();
+      if (s.prep) {
+        await s.prep();
+      }
     } catch (e) {}
-    if (tok !== R.tok) return;
+    if (tok !== R.tok) {
+      return;
+    }
     R.el = s.sel ? await waitEl(s.sel) : null;
-    if (tok !== R.tok) return;
+    if (tok !== R.tok) {
+      return;
+    }
     markSeen(s.id);
     const isDoing = !!(s.do && R.el && !s.do.until());
     R.mode = isDoing ? 'do' : 'see';
@@ -677,33 +717,45 @@ export function startTour(): void {
       '</div>';
     pop.querySelector('.tg-x').onclick = end;
     const q = (c) => pop.querySelector(c);
-    if (q('.tg-prev')) q('.tg-prev').onclick = () => go(-1);
-    if (q('.tg-next')) q('.tg-next').onclick = () => go(1);
-    if (q('.tg-skip')) q('.tg-skip').onclick = () => go(1);
-    if (q('.tg-act'))
+    if (q('.tg-prev')) {
+      q('.tg-prev').onclick = () => go(-1);
+    }
+    if (q('.tg-next')) {
+      q('.tg-next').onclick = () => go(1);
+    }
+    if (q('.tg-skip')) {
+      q('.tg-skip').onclick = () => go(1);
+    }
+    if (q('.tg-act')) {
       q('.tg-act').onclick = () => {
         end();
         setTimeout(s.action.run, 60);
       };
+    }
     clearTimeout(bt);
     pop.classList.remove('busy');
-    if (isDoing)
+    if (isDoing) {
       R.poll = setInterval(() => {
         if (s.do.until()) {
           clearInterval(R.poll);
           pop.classList.add('ok');
           setTimeout(() => {
             pop.classList.remove('ok');
-            if (tok === R.tok) go(1);
+            if (tok === R.tok) {
+              go(1);
+            }
           }, 550);
         }
       }, 200);
+    }
     place(true);
     const f = q('.tg-next') || q('.tg-skip');
     f && f.focus({ preventScroll: true });
   }
   function place(firstTime) {
-    if (!R.on) return;
+    if (!R.on) {
+      return;
+    }
     const W = innerWidth,
       H = innerHeight,
       pad = 6;
@@ -712,7 +764,9 @@ export function startTour(): void {
       R.el = find(s.sel);
     }
     let r = R.el ? R.el.getBoundingClientRect() : null;
-    if (r && !visible(r)) r = null;
+    if (r && !visible(r)) {
+      r = null;
+    }
     const x = r ? Math.max(4, r.left - pad) : W / 2,
       y = r ? Math.max(4, r.top - pad) : H / 2;
     const w = r ? Math.min(W - 8, r.right + pad) - x : 0,
@@ -763,7 +817,9 @@ export function startTour(): void {
     px = Math.max(8, Math.min(W - pw - 8, px));
     py = Math.max(8, Math.min(H - ph - 8, py));
     pop.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px)';
-    if (firstTime) pop.classList.add('in');
+    if (firstTime) {
+      pop.classList.add('in');
+    }
     R.raf = requestAnimationFrame(() => place(false));
   }
   window.addEventListener(
@@ -773,15 +829,18 @@ export function startTour(): void {
         closeHub();
         return;
       }
-      if (!R.on) return;
+      if (!R.on) {
+        return;
+      }
       const typing =
         /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '') || (e.target && e.target.isContentEditable);
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         end();
-      } else if (typing && R.mode === 'do') return;
-      else if (e.key === 'ArrowLeft' && R.mode !== 'do') {
+      } else if (typing && R.mode === 'do') {
+        return;
+      } else if (e.key === 'ArrowLeft' && R.mode !== 'do') {
         e.preventDefault();
         e.stopPropagation();
         go(1);
@@ -802,8 +861,12 @@ export function startTour(): void {
     }
   }
   function openHub(anchor) {
-    if (hub) return closeHub();
-    if (R.on) end();
+    if (hub) {
+      return closeHub();
+    }
+    if (R.on) {
+      end();
+    }
     const nn = unseenNew();
     const core = SPEC.topics.find((t) => t.core),
       rest = SPEC.topics.filter((t) => !t.core);
@@ -873,19 +936,31 @@ export function startTour(): void {
       hub.style.top = r.bottom + 8 + 'px';
       hub.style.left =
         Math.max(8, Math.min(innerWidth - hub.offsetWidth - 8, r.left + r.width / 2 - hub.offsetWidth / 2)) + 'px';
-    } else hub.classList.add('mid');
+    } else {
+      hub.classList.add('mid');
+    }
     hub.addEventListener('click', (e) => {
       const b = e.target.closest('button');
-      if (!b) return;
-      if (b.classList.contains('tg-x')) return closeHub();
+      if (!b) {
+        return;
+      }
+      if (b.classList.contains('tg-x')) {
+        return closeHub();
+      }
       if (b.dataset.k) {
         closeHub();
         window.STKbd && STKbd.show();
         return;
       }
-      if (b.dataset.new) return start(unseenNew());
-      if (b.dataset.s) return start([ALL.find((s) => s.id === b.dataset.s)]);
-      if (b.dataset.t) start(SPEC.topics.find((t) => t.id === b.dataset.t).steps);
+      if (b.dataset.new) {
+        return start(unseenNew());
+      }
+      if (b.dataset.s) {
+        return start([ALL.find((s) => s.id === b.dataset.s)]);
+      }
+      if (b.dataset.t) {
+        start(SPEC.topics.find((t) => t.id === b.dataset.t).steps);
+      }
     });
     setTimeout(
       () =>
@@ -893,7 +968,9 @@ export function startTour(): void {
           if (hub && !hub.contains(e.target) && !(anchor && anchor.contains && anchor.contains(e.target))) {
             closeHub();
           }
-          if (!hub) window.removeEventListener('mousedown', o);
+          if (!hub) {
+            window.removeEventListener('mousedown', o);
+          }
         }),
       0,
     );
@@ -915,7 +992,9 @@ export function startTour(): void {
   }
   function showNudge() {
     const nn = unseenNew();
-    if (!nn.length || sessionStorage.getItem('st.tour.nudged')) return;
+    if (!nn.length || sessionStorage.getItem('st.tour.nudged')) {
+      return;
+    }
     nudge.innerHTML =
       '<span class="tg-dotmini"></span><span class="tg-nt"><b>' +
       (nn.length === 1 ? 'פיצ׳ר חדש' : nn.length + ' פיצ׳רים חדשים') +
@@ -944,7 +1023,9 @@ export function startTour(): void {
   function syncDots() {
     const btn = document.querySelector('.tour-btn');
     const nn = unseenNew();
-    if (btn) btn.classList.toggle('has-new', nn.length > 0);
+    if (btn) {
+      btn.classList.toggle('has-new', nn.length > 0);
+    }
     dots.innerHTML = '';
     return;
     const want = nn
@@ -971,9 +1052,13 @@ export function startTour(): void {
     document.body.appendChild(dots);
     document.body.appendChild(nudge);
     (function ready() {
-      if (!document.querySelector('.topbar') || !window.STDispatch) return setTimeout(ready, 150);
+      if (!document.querySelector('.topbar') || !window.STDispatch) {
+        return setTimeout(ready, 150);
+      }
       setTimeout(() => {
-        if (!rd(LS.done, false)) welcome();
+        if (!rd(LS.done, false)) {
+          welcome();
+        }
       }, 700);
       setInterval(syncDots, 700);
       addEventListener('resize', syncDots);

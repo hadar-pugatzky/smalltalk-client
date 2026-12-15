@@ -48,11 +48,16 @@ export class SearchesSectionComponent {
   public loading = () => skelOwner('sq', this.$resetKey(), 650);
   public isFav = (s: any) => (this.$scope() !== 'team' ? !!s.pinned : this.$teamPins().includes(s.id));
   public pin(s: any): void {
-    if (this.$scope() !== 'team') this.store.dispatch({ type: 'PIN_SEARCH', id: s.id });
-    else this.$teamPins.update((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]));
+    if (this.$scope() !== 'team') {
+      this.store.dispatch({ type: 'PIN_SEARCH', id: s.id });
+    } else {
+      this.$teamPins.update((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]));
+    }
   }
   public onScroll(e: Event): void {
     const el = e.target as HTMLElement;
-    if (el.scrollTop + el.clientHeight > el.scrollHeight - 500) this.inf.request();
+    if (el.scrollTop + el.clientHeight > el.scrollHeight - 500) {
+      this.inf.request();
+    }
   }
 }

@@ -35,14 +35,15 @@ export class ContextMenuComponent implements AfterViewInit {
   public ngAfterViewInit(): void {
     this._opened = performance.now();
     const r = this._$el().nativeElement.getBoundingClientRect();
-    let left = this.$x(),
-      top = this.$y();
-    if (left + r.width > innerWidth - 8) left = innerWidth - r.width - 8;
-    if (top + r.height > innerHeight - 8) top = innerHeight - r.height - 8;
+    /* keep the menu 8px inside the window */
+    const left = this.$x() + r.width > innerWidth - 8 ? innerWidth - r.width - 8 : this.$x();
+    const top = this.$y() + r.height > innerHeight - 8 ? innerHeight - r.height - 8 : this.$y();
     setTimeout(() => this.$pos.set({ left, top, visible: true }));
   }
   public pick(it: MenuItem): void {
-    if (it.disabled) return;
+    if (it.disabled) {
+      return;
+    }
     it.onClick && it.onClick();
     this.closed.emit();
   }
@@ -50,7 +51,9 @@ export class ContextMenuComponent implements AfterViewInit {
   @HostListener('window:click')
   @HostListener('window:contextmenu')
   public away(): void {
-    if (performance.now() - this._opened > 30) this.closed.emit();
+    if (performance.now() - this._opened > 30) {
+      this.closed.emit();
+    }
   }
   @HostListener('window:keydown.escape') public esc(): void {
     this.closed.emit();

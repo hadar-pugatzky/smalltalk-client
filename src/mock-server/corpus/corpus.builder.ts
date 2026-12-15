@@ -7,10 +7,13 @@ import { installQueueFeed } from './queue-feed.corpus';
  * (extended corpus → base corpus → queue feed) and returns a JSON-safe payload.
  * Object links (chat.app, chat.lastSender) are re-created on the client.
  */
-let cached: any = null;
+/* built once, on first request */
+const memo: { cached: any } = { cached: null };
 
 export function buildCorpus(): any {
-  if (cached) return cached;
+  if (memo.cached) {
+    return memo.cached;
+  }
   const g: any = {};
   installExtendedCorpus(g);
   installBaseCorpus(g);
@@ -20,7 +23,7 @@ export function buildCorpus(): any {
   const appById: Record<string, any> = {};
   apps.forEach((a: any) => (appById[a.id] = a));
   appById['none'] = D.appById.none;
-  cached = {
+  memo.cached = {
     apps,
     appNone: appById['none'],
     people: D.P,
@@ -35,5 +38,5 @@ export function buildCorpus(): any {
     dateRange: D.dateRange,
     today: g.ST_TODAY,
   };
-  return cached;
+  return memo.cached;
 }

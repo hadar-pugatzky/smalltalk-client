@@ -41,7 +41,9 @@ export class CapWordsComponent implements OnDestroy {
   private _h = (e: MouseEvent) => {
     const b = this._$box()?.nativeElement,
       a = this.$anchor();
-    if (b && !b.contains(e.target as Node) && !(a && a.contains(e.target as Node))) this.closed.emit();
+    if (b && !b.contains(e.target as Node) && !(a && a.contains(e.target as Node))) {
+      this.closed.emit();
+    }
   };
   private _k = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {

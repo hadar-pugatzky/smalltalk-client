@@ -26,7 +26,9 @@ export class PvImageStageComponent {
     this.$z.update((v) => Math.max(0.4, Math.min(5, +(v * (e.deltaY < 0 ? 1.12 : 0.9)).toFixed(2))));
   }
   public move(e: MouseEvent): void {
-    if (this.drag && this.$z() > 1) this.$pan.set([e.clientX - this.drag[0], e.clientY - this.drag[1]]);
+    if (this.drag && this.$z() > 1) {
+      this.$pan.set([e.clientX - this.drag[0], e.clientY - this.drag[1]]);
+    }
   }
   public reset(): void {
     this.$z.set(1);

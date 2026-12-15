@@ -1,3 +1,4 @@
+import { countWhile, indexesOf } from '@core/domain/text-scan.util';
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
@@ -26,6 +27,34 @@ import { Chat } from '@core/types/corpus.types';
 import { CAP_KINDS } from '@features/conversation/consts/message.consts';
 
 /** Organism part · one message bubble: sender, quote, text / translation, attachments, transcript, in-file matches, ticks */
+/* snippet windows around the matches of one file page; close matches share a window */
+function fcWindows(p: any, pos: number[], qLen: number, b: number, k = 0): any[] {
+  if (k >= pos.length) {
+    return [];
+  }
+  const sp0 = p.text.indexOf(' ', Math.max(0, pos[k] - 45));
+  const st = pos[k] - 45 > 0 && sp0 !== -1 && sp0 < pos[k] ? sp0 + 1 : Math.max(0, pos[k] - 45);
+  const en0 = Math.min(p.text.length, pos[k] + qLen + 70);
+  const j =
+    k +
+    1 +
+    countWhile(pos.length - k - 1, (d) => {
+      const jj = k + 1 + d;
+      return pos[jj] - (pos[jj - 1] + qLen) <= 30 && pos[jj] + qLen <= en0;
+    });
+  const spEnd = en0 < p.text.length ? p.text.lastIndexOf(' ', en0) : -1;
+  const en = en0 < p.text.length && spEnd > pos[j - 1] + qLen ? spEnd : en0;
+  return [
+    {
+      n: p.n,
+      key: p.n + '-' + k,
+      base: b + k,
+      text: (st > 0 ? '… ' : '') + p.text.slice(st, en) + (en < p.text.length ? ' …' : ''),
+    },
+    ...fcWindows(p, pos, qLen, b, j),
+  ];
+}
+
 @Component({
   selector: 'st-message',
   standalone: true,
@@ -72,20 +101,26 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   public ngOnInit(): void {
     queueMicrotask(() => {
       const el = (this._host.nativeElement as HTMLElement).querySelector('.msg-row') as HTMLElement;
-      if (el) this.$rowRegistry()[this.$m().id] = el;
+      if (el) {
+        this.$rowRegistry()[this.$m().id] = el;
+      }
     });
   }
   public ngOnDestroy(): void {
     const r = this.$rowRegistry(),
       id = this.$m().id,
       el = r[id];
-    if (el && !el.isConnected) delete r[id];
+    if (el && !el.isConnected) {
+      delete r[id];
+    }
   }
   public ngAfterViewChecked(): void {
     const el = this._$vtRef()?.nativeElement;
     if (el && !this.$vtOpen()) {
       const isLong = el.scrollHeight > el.clientHeight + 1;
-      if (isLong !== this.$vtLong()) queueMicrotask(() => this.$vtLong.set(isLong));
+      if (isLong !== this.$vtLong()) {
+        queueMicrotask(() => this.$vtLong.set(isLong));
+      }
     }
   }
 
@@ -115,46 +150,22 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   public readonly $fcPages = computed(() => {
     const m = this.$m(),
       search = this.$search();
-    if (!m.fc || !this.$fcHit()) return [];
-    let b = this.$fcBase();
+    if (!m.fc || !this.$fcHit()) {
+      return [];
+    }
     const q = search.toLowerCase(),
       out: any[] = [];
-    m.fc.pages.forEach((p: any) => {
+    m.fc.pages.reduce((b: number, p: any) => {
       if (!search) {
-        if (this._termHit(p.text)) out.push({ ...p, key: p.n, base: b });
-        return;
-      }
-      const lo = p.text.toLowerCase(),
-        pos: number[] = [];
-      let i = 0;
-      while ((i = lo.indexOf(q, i)) !== -1) {
-        pos.push(i);
-        i += q.length;
-      }
-      let k = 0;
-      while (k < pos.length) {
-        let st = Math.max(0, pos[k] - 45);
-        if (st > 0) {
-          const sp = p.text.indexOf(' ', st);
-          if (sp !== -1 && sp < pos[k]) st = sp + 1;
+        if (this._termHit(p.text)) {
+          out.push({ ...p, key: p.n, base: b });
         }
-        let en = Math.min(p.text.length, pos[k] + q.length + 70),
-          j = k + 1;
-        while (j < pos.length && pos[j] - (pos[j - 1] + q.length) <= 30 && pos[j] + q.length <= en) j++;
-        if (en < p.text.length) {
-          const sp = p.text.lastIndexOf(' ', en);
-          if (sp > pos[j - 1] + q.length) en = sp;
-        }
-        out.push({
-          n: p.n,
-          key: p.n + '-' + k,
-          base: b + k,
-          text: (st > 0 ? '… ' : '') + p.text.slice(st, en) + (en < p.text.length ? ' …' : ''),
-        });
-        k = j;
+        return b;
       }
-      b += pos.length;
-    });
+      const pos = indexesOf(p.text.toLowerCase(), q);
+      out.push(...fcWindows(p, pos, q.length, b));
+      return b + pos.length;
+    }, this.$fcBase());
     return out;
   });
   public readonly $stkHit = computed(() =>

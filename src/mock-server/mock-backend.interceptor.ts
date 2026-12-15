@@ -22,7 +22,9 @@ function wire<T>(o: T): T {
 
 export const mockBackendInterceptor: HttpInterceptorFn = (req, next) => {
   const url = new URL(req.urlWithParams, location.origin);
-  if (!url.pathname.startsWith('/api/')) return next(req);
+  if (!url.pathname.startsWith('/api/')) {
+    return next(req);
+  }
   const route = routes[req.method + ' ' + url.pathname];
   if (!route) {
     return throwError(() => new HttpResponse({ status: 404, statusText: 'Not found', url: req.url }));

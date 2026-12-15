@@ -45,7 +45,9 @@ export class WordChipsComponent {
     () => this.$capOn(),
   );
   public readonly $items = computed<Capsule[]>(() => {
-    if (!this.$capOn()) return [];
+    if (!this.$capOn()) {
+      return [];
+    }
     const s = this.sug.$st(),
       q = this.$capQ()!;
     return s.q === q ? s.items : Caps.cached(q) || s.items;
@@ -66,12 +68,16 @@ export class WordChipsComponent {
   }
   public commit(): void {
     const w = this.$draft().trim();
-    if (w && w !== '#' && !this.$value().includes(w)) this.change.emit([...this.$value(), w]);
+    if (w && w !== '#' && !this.$value().includes(w)) {
+      this.change.emit([...this.$value(), w]);
+    }
     this.$draft.set('');
   }
   public pickCap(c: Capsule): void {
     const t = CAP_PREFIX + c.id;
-    if (!this.$value().includes(t)) this.change.emit([...this.$value(), t]);
+    if (!this.$value().includes(t)) {
+      this.change.emit([...this.$value(), t]);
+    }
     this.$draft.set('');
     this.$act.set(0);
   }
@@ -92,11 +98,14 @@ export class WordChipsComponent {
     } else if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault();
       this.commit();
-    } else if (e.key === 'Backspace' && !this.$draft() && this.$value().length)
+    } else if (e.key === 'Backspace' && !this.$draft() && this.$value().length) {
       this.change.emit(this.$value().slice(0, -1));
+    }
   }
   public onBlur(): void {
     this.$focus.set(false);
-    if (this.$capQ() === null) this.commit();
+    if (this.$capQ() === null) {
+      this.commit();
+    }
   }
 }

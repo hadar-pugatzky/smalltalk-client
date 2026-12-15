@@ -38,7 +38,9 @@ export class PersonNameComponent implements OnDestroy {
 
   public label(): string {
     Nick.version();
-    if (this.$text() != null) return this.$text()!;
+    if (this.$text() != null) {
+      return this.$text()!;
+    }
     const p: any = D.P[this.$id()] || D.subjectById[this.$id()];
     return p ? p.name : this.$id();
   }
@@ -55,7 +57,9 @@ export class PersonNameComponent implements OnDestroy {
   };
 
   public enter(e: MouseEvent): void {
-    if (!nkOn(this.$id())) return;
+    if (!nkOn(this.$id())) {
+      return;
+    }
     const el = e.currentTarget as HTMLElement;
     clearTimeout(this._tmr);
     this._tmr = setTimeout(() => {
@@ -63,11 +67,13 @@ export class PersonNameComponent implements OnDestroy {
       this.$tip.set(rect);
       requestAnimationFrame(() => {
         const t = document.querySelector('body > .nk-tip') as HTMLElement;
-        if (!t) return;
+        if (!t) {
+          return;
+        }
         const w = t.offsetWidth,
           h = t.offsetHeight;
-        let top = rect.bottom + 6;
-        if (top + h > innerHeight - 8) top = rect.top - h - 6;
+        /* flip above the name when there is no room below */
+        const top = rect.bottom + 6 + h > innerHeight - 8 ? rect.top - h - 6 : rect.bottom + 6;
         const left = Math.min(Math.max(8, rect.left + rect.width / 2 - w / 2), innerWidth - w - 8);
         this.$pos.set({ left, top });
       });
@@ -79,7 +85,9 @@ export class PersonNameComponent implements OnDestroy {
     this.$pos.set({ left: -9999, top: -9999 });
   }
   public menu(e: MouseEvent): void {
-    if (this.$noMenu()) return;
+    if (this.$noMenu()) {
+      return;
+    }
     this.leave();
     stNameMenu(e, this.$id(), this.$extra());
   }

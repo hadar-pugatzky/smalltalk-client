@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import { signal } from '@angular/core';
 import { HIST_FOREIGN, HIST_LINES_IN, HIST_LINES_OUT, HIST_MONTHS } from '../consts/history.consts';
 
@@ -11,8 +12,8 @@ export function histDateLabel(daysAgo: number): string {
   return `${d.getDate()} ב${HIST_MONTHS[d.getMonth()]}`;
 }
 export function chatLangOf(chat: any): string | null {
-  for (const d of chat.days) for (const m of d.msgs) if (m.lang) return m.lang;
-  return null;
+  const m = chat.days.flatMap((d: any) => d.msgs).find((x: any) => x.lang);
+  return m ? m.lang : null;
 }
 export function buildHistory(chat: any, total: number): { m: any; day: string }[] {
   const me = chat.owner || 'noam';
@@ -32,7 +33,7 @@ export function buildHistory(chat: any, total: number): { m: any; day: string }[
         g._hist = true;
       }
     });
-  for (let i = 0; i < total; i++) {
+  range(total).forEach((i) => {
     // i = 0 is the newest history message
     const dayIdx = Math.floor(i / perDay) + 1;
     const inDay = i % perDay;
@@ -52,13 +53,14 @@ export function buildHistory(chat: any, total: number): { m: any; day: string }[
       m.text = f.text;
       m.tr = f.tr;
     }
-    if (i % 17 === 5)
+    if (i % 17 === 5) {
       m.attach = {
         kind: 'pdf',
         name: `סיכום_${dayIdx}.pdf`,
         size: '180 KB',
         state: ['present', 'requestable', 'present', 'unavailable', 'present'][Math.floor(i / 17) % 5],
       };
+    }
     const ex = extras[i];
     if (ex) {
       const { id: _gid, msgId: _mid, _hist, time: _t, sender: _s, ...att } = ex;
@@ -69,7 +71,7 @@ export function buildHistory(chat: any, total: number): { m: any; day: string }[
       }
     }
     out.push({ m, day: histDateLabel(dayIdx) });
-  }
+  });
   return out.reverse();
 }
 

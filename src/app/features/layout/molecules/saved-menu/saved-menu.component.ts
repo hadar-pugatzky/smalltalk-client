@@ -1,3 +1,4 @@
+import { range } from '@core/domain/array.util';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -70,7 +71,9 @@ export class SavedMenuComponent implements OnDestroy {
       i0 = Math.max(0, Math.floor(t / SV_RH) - 4),
       i1 = Math.min(this.$total(), Math.ceil((t + this.$VH()) / SV_RH) + 4);
     const o: number[] = [];
-    for (let i = i0; i < i1; i++) o.push(i);
+    range(i0, i1).forEach((i) => {
+      o.push(i);
+    });
     return o;
   });
 
@@ -95,7 +98,9 @@ export class SavedMenuComponent implements OnDestroy {
     this.$lim.set(SV_PAGE);
     this.$top.set(0);
     const el = this._$listEl()?.nativeElement;
-    if (el) el.scrollTop = 0;
+    if (el) {
+      el.scrollTop = 0;
+    }
   }
   public setTab(t: 'mine' | 'team'): void {
     this.$tab.set(t);
@@ -108,18 +113,27 @@ export class SavedMenuComponent implements OnDestroy {
   }
   public isPin = (s: SavedSearch) => (this.$tab() === 'mine' ? !!s.pinned : this.$tPins().includes(s.id));
   public togglePin(s: SavedSearch): void {
-    if (this.$tab() === 'mine') this.store.dispatch({ type: 'PIN_SEARCH', id: s.id });
-    else this.$tPins.update((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]));
+    if (this.$tab() === 'mine') {
+      this.store.dispatch({ type: 'PIN_SEARCH', id: s.id });
+    } else {
+      this.$tPins.update((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]));
+    }
   }
   public hl(name: string): [string, string, string] | null {
     const q = this.$qq();
-    if (!q) return null;
+    if (!q) {
+      return null;
+    }
     const i = name.toLowerCase().indexOf(q);
-    if (i < 0) return null;
+    if (i < 0) {
+      return null;
+    }
     return [name.slice(0, i), name.slice(i, i + q.length), name.slice(i + q.length)];
   }
   private _loadMore(): void {
-    if (!this.$more() || this.$loading()) return;
+    if (!this.$more() || this.$loading()) {
+      return;
+    }
     this.$loading.set(true);
     this._tmr = setTimeout(() => {
       this.$lim.update((l) => l + SV_PAGE);
@@ -129,7 +143,9 @@ export class SavedMenuComponent implements OnDestroy {
   public onScroll(e: Event): void {
     const t = (e.currentTarget as HTMLElement).scrollTop;
     this.$top.set(t);
-    if (t + this.$VH() > this.$shown() * SV_RH - SV_RH * 4) this._loadMore();
+    if (t + this.$VH() > this.$shown() * SV_RH - SV_RH * 4) {
+      this._loadMore();
+    }
   }
   public ngOnDestroy(): void {
     clearTimeout(this._tmr);

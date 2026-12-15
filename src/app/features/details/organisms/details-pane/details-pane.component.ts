@@ -39,7 +39,7 @@ export class DetailsPaneComponent {
     const o: any[] = [];
     this.$chat().days.forEach((dd) =>
       dd.msgs.forEach((m: any) => {
-        if (m.loc)
+        if (m.loc) {
           o.push({
             id: m.id + '-loc',
             msgId: m.id,
@@ -50,6 +50,7 @@ export class DetailsPaneComponent {
             sender: m.sender,
             time: m.t,
           });
+        }
       }),
     );
     return o;
@@ -80,7 +81,9 @@ export class DetailsPaneComponent {
   public readonly $emptyMsg = computed(() => {
     const t = this.$tab(),
       isAll = this.$stf() === 'all';
-    if (t === 'all') return isAll ? 'אין מדיה או קבצים' : 'אין פריטים במצב זה';
+    if (t === 'all') {
+      return isAll ? 'אין מדיה או קבצים' : 'אין פריטים במצב זה';
+    }
     return t === 'files' ? (isAll ? 'אין קבצים' : 'אין קבצים במצב זה') : isAll ? 'אין מדיה' : 'אין מדיה במצב זה';
   });
 
@@ -112,9 +115,11 @@ export class DetailsPaneComponent {
     this.store.dispatch({ type: 'REQUEST_FILE', name: g.name });
   }
   public openFile(g: any): void {
-    if (g.kind === 'location' || g.state !== 'present')
+    if (g.kind === 'location' || g.state !== 'present') {
       this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: this.$chat().id, msgId: g.msgId });
-    else this.store.dispatch({ type: 'OPEN_VIEWER', chatId: this.$chat().id, fileId: g.id, att: g });
+    } else {
+      this.store.dispatch({ type: 'OPEN_VIEWER', chatId: this.$chat().id, fileId: g.id, att: g });
+    }
   }
   public editNick(el: Element): void {
     stEditNick(this.$peer()!, el);

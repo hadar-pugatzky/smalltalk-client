@@ -38,11 +38,14 @@ export class PvTextStageComponent {
         return `2024-09-12T03:${String(10 + Math.floor(i / 3)).padStart(2, '0')}:${String(Math.floor(r() * 60)).padStart(2, '0')}.${String(Math.floor(r() * 999)).padStart(3, '0')}Z  ${lv.padEnd(5)}  [${pvPick(r, ['deploy', 'db', 'api', 'worker'])}] ${pvPick(r, ev)}`;
       });
     }
-    if (/קניות|list|shopping/i.test(name)) return T.list.map((x: string) => '☐ ' + x);
-    if (/תמלול|transcript/i.test(name))
+    if (/קניות|list|shopping/i.test(name)) {
+      return T.list.map((x: string) => '☐ ' + x);
+    }
+    if (/תמלול|transcript/i.test(name)) {
       return T.trans.map(
         (x: any, i: number) => `[${pvFmt(i * 11)}] ${i % 2 ? 'דובר ב׳' : 'דובר א׳'}: ${Array.isArray(x) ? x[0] : x}`,
       );
+    }
     return T.para.concat(T.para.slice(0, 3));
   });
 }

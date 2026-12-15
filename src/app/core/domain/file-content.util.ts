@@ -9,8 +9,8 @@ import { PV_INVOICE, PV_TXT, ST_FC, ST_FC_UNIT, ST_OCR, ST_STK } from '../consts
    ============================================================ */
 export const pvHash = (s) => [...String(s)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7);
 export const pvRand = (seed) => {
-  let s = seed >>> 0 || 1;
-  return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const st = { s: seed >>> 0 || 1 };
+  return () => (st.s = (Math.imul(st.s, 1664525) + 1013904223) >>> 0) / 4294967296;
 };
 export const pvPick = (r, a) => a[Math.floor(r() * a.length)];
 export const pvLang = (name) =>
@@ -25,7 +25,9 @@ export const pvDir = (l) => (l === 'he' || l === 'ar' ? 'rtl' : 'ltr');
 export const pvTitle = (name) => name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
 export const pvExt = (name) => (name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
 export const pvDurSec = (d) => {
-  if (!d) return 14;
+  if (!d) {
+    return 14;
+  }
   const p = String(d).split(':').map(Number);
   return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
 };
@@ -45,7 +47,9 @@ export const pvSeekFrac = (e, el) => {
   return Math.max(0, Math.min(1, (e.clientX - b.left) / b.width));
 };
 export const pvDragSeek = (e, el, fn) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0) {
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   fn(pvSeekFrac(e, el));
@@ -60,7 +64,9 @@ export const pvDragSeek = (e, el, fn) => {
   window.addEventListener('pointerup', up);
 };
 export function pvAudioLang(item, chat) {
-  if (item.kind === 'music') return null;
+  if (item.kind === 'music') {
+    return null;
+  }
   const all = chat ? chat.days.flatMap((d) => d.msgs) : [];
   const m = all.find((x) => x.sender === item.sender && x.lang) || all.find((x) => x.lang);
   return m ? m.lang : 'he';
@@ -80,7 +86,9 @@ export function pvMakeVt(name, dur, lang) {
 /* ---------- voice-note transcripts: attached to messages so every search can reach them ---------- */
 export function stAttachTranscript(m: Message, chat: Chat) {
   const a = m.attach;
-  if (!a || a.kind !== 'audio' || m.deleted || m.vt) return;
+  if (!a || a.kind !== 'audio' || m.deleted || m.vt) {
+    return;
+  }
   const lang = pvAudioLang({ kind: 'audio', sender: m.sender }, chat);
   const segs = pvMakeVt(a.name, a.dur, lang);
   m.vt = { lang, segs };
@@ -98,9 +106,8 @@ export function pvDocPagesText(att) {
     L = T.L,
     total = pvPages(att),
     isInv = PV_INVOICE.test(att.name);
-  const org = T.org[pvHash(att.name) % T.org.length],
-    out = [];
-  for (let idx = 0; idx < total; idx++) {
+  const org = T.org[pvHash(att.name) % T.org.length];
+  return Array.from({ length: total }, (_, idx) => {
     const r = pvRand(pvHash(att.name + idx)),
       x = [];
     const paras = (n) => Array.from({ length: n }, () => pvPick(r, T.para));
@@ -116,25 +123,28 @@ export function pvDocPagesText(att) {
         x.push(L.to + ': ' + pvPick(r, T.people));
         x.push(table(6 + Math.floor(r() * 4)));
         x.push(pvPick(r, T.para));
-      } else x.push(...paras(3));
+      } else {
+        x.push(...paras(3));
+      }
     } else {
       x.push(idx + '. ' + T.heads[idx % T.heads.length], ...paras(2));
-      if (idx % 3 === 2) x.push(table(4));
-      else x.push(T.heads[(idx + 3) % T.heads.length]);
+      if (idx % 3 === 2) {
+        x.push(table(4));
+      } else {
+        x.push(T.heads[(idx + 3) % T.heads.length]);
+      }
       x.push(...paras(idx % 3 === 2 ? 1 : 3));
     }
-    out.push({ n: idx + 1, text: x.join(' ') });
-  }
-  return out;
+    return { n: idx + 1, text: x.join(' ') };
+  });
 }
 export function pvSlidesText(att) {
   const lang = pvLang(att.name),
     T = pvT(lang),
-    total = att.pages || 10,
-    out = [];
-  for (let idx = 0; idx < total; idx++) {
+    total = att.pages || 10;
+  return Array.from({ length: total }, (_, idx) => {
     const r = pvRand(pvHash(att.name + 's' + idx));
-    out.push({
+    return {
       n: idx + 1,
       text:
         idx === 0
@@ -143,15 +153,14 @@ export function pvSlidesText(att) {
               T.slides[idx % T.slides.length],
               ...Array.from({ length: 3 + (idx % 2) }, () => pvPick(r, T.bullets)),
             ].join(' · '),
-    });
-  }
-  return out;
+    };
+  });
 }
 export function pvSheetText(att) {
   const T = pvT(pvLang(att.name)),
     r = pvRand(pvHash(att.name + 0)),
     rows = [T.cols.join(' · ')];
-  for (let i = 0; i < 28; i++) {
+  Array.from({ length: 28 }).forEach(() => {
     const d = 1 + Math.floor(r() * 28);
     rows.push(
       [
@@ -163,7 +172,7 @@ export function pvSheetText(att) {
         pvPick(r, T.status),
       ].join(' · '),
     );
-  }
+  });
   return rows.map((t, i) => ({ n: i + 1, text: t }));
 }
 export function pvTxtText(att) {
@@ -176,7 +185,9 @@ export function pvTxtText(att) {
   return lines.map((t, i) => ({ n: i + 1, text: t }));
 }
 export function stAttachContent(m: Message) {
-  if (m.sticker && !m.stkText) m.stkText = ST_STK[m.sticker] || '';
+  if (m.sticker && !m.stkText) {
+    m.stkText = ST_STK[m.sticker] || '';
+  }
   const a = m.attach;
   if (
     !a ||
@@ -185,19 +196,28 @@ export function stAttachContent(m: Message) {
     !ST_FC[a.kind] ||
     (a.kind === 'image' && !ST_OCR.test(a.name)) ||
     /\.log$/i.test(a.name)
-  )
+  ) {
     return;
-  let pages;
-  if (a.kind === 'pdf' || a.kind === 'doc') pages = pvDocPagesText(a);
-  else if (a.kind === 'ppt') pages = pvSlidesText(a);
-  else if (a.kind === 'xls' || (a.kind as string) === 'sheet') pages = pvSheetText(a);
-  else if (a.kind === 'txt') pages = pvTxtText(a);
-  else {
-    const t = pvT(pvLang(a.name)),
-      r = pvRand(pvHash(a.name));
-    pages = [{ n: 1, text: [pvPick(r, t.org), t.L.to + ' ' + pvPick(r, t.people), pvPick(r, t.para)].join(' ') }];
   }
+  const pages = attachPages(a);
   m.fc = { label: ST_FC[a.kind], unit: ST_FC_UNIT[a.kind] || null, pages, text: pages.map((p) => p.text).join(' \n ') };
+}
+function attachPages(a) {
+  if (a.kind === 'pdf' || a.kind === 'doc') {
+    return pvDocPagesText(a);
+  }
+  if (a.kind === 'ppt') {
+    return pvSlidesText(a);
+  }
+  if (a.kind === 'xls' || (a.kind as string) === 'sheet') {
+    return pvSheetText(a);
+  }
+  if (a.kind === 'txt') {
+    return pvTxtText(a);
+  }
+  const t = pvT(pvLang(a.name)),
+    r = pvRand(pvHash(a.name));
+  return [{ n: 1, text: [pvPick(r, t.org), t.L.to + ' ' + pvPick(r, t.people), pvPick(r, t.para)].join(' ') }];
 }
 export const stHay = (m) => [m.text, m.vtText, m.fc && m.fc.text, m.stkText].filter(Boolean).join(' ');
 // search is source-text only (no translations): body → voice transcript → file content → sticker text
@@ -205,14 +225,28 @@ export function stMatchText(m: Message, terms: string[], srcs?: string[] | null)
   const ts = (terms || []).filter(Boolean).map((t) => String(t).toLowerCase());
   const has = (s) => !!s && ts.some((t) => s.toLowerCase().includes(t));
   if (srcs) {
-    if (srcs.includes('vt') && has(m.vtText)) return { text: m.vtText, src: 'vt' };
-    if (srcs.includes('fc') && m.fc && has(m.fc.text)) return { text: m.fc.text, src: 'fc' };
-    if (srcs.includes('text') && has(m.text)) return { text: m.text, src: 'text' };
+    if (srcs.includes('vt') && has(m.vtText)) {
+      return { text: m.vtText, src: 'vt' };
+    }
+    if (srcs.includes('fc') && m.fc && has(m.fc.text)) {
+      return { text: m.fc.text, src: 'fc' };
+    }
+    if (srcs.includes('text') && has(m.text)) {
+      return { text: m.text, src: 'text' };
+    }
   }
-  if (has(m.text)) return { text: m.text, src: 'text' };
-  if (has(m.vtText)) return { text: m.vtText, src: 'vt' };
-  if (m.fc && has(m.fc.text)) return { text: m.fc.text, src: 'fc' };
-  if (has(m.stkText)) return { text: m.stkText, src: 'stk' };
+  if (has(m.text)) {
+    return { text: m.text, src: 'text' };
+  }
+  if (has(m.vtText)) {
+    return { text: m.vtText, src: 'vt' };
+  }
+  if (m.fc && has(m.fc.text)) {
+    return { text: m.fc.text, src: 'fc' };
+  }
+  if (has(m.stkText)) {
+    return { text: m.stkText, src: 'stk' };
+  }
   return { text: m.text || m.tr || m.vtText || (m.attach ? m.attach.name : ''), src: 'text' };
 }
 

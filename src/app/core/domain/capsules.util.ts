@@ -17,47 +17,57 @@ const norm = (s: string) =>
     .trim()
     .toLowerCase();
 
-let http: HttpClient | null = null;
-let caps: Capsule[] = [];
-let byId: Record<string, Capsule> = {};
-let byNameIdx: Record<string, Capsule> = {};
+/* capsule index, filled by init() */
+const st: {
+  http: HttpClient | null;
+  caps: Capsule[];
+  byId: Record<string, Capsule>;
+  byNameIdx: Record<string, Capsule>;
+} = { http: null, caps: [], byId: {}, byNameIdx: {} };
 const cache = new Map<string, Capsule[]>();
 
 const index = (list: { id: string; name: string; words: string[] }[]) => {
-  caps = list.map((c) => ({ ...c, lower: c.words.map((w) => w.toLowerCase()) }));
-  byId = Object.fromEntries(caps.map((c) => [c.id, c]));
-  byNameIdx = Object.fromEntries(caps.map((c) => [norm(c.name), c]));
+  st.caps = list.map((c) => ({ ...c, lower: c.words.map((w) => w.toLowerCase()) }));
+  st.byId = Object.fromEntries(st.caps.map((c) => [c.id, c]));
+  st.byNameIdx = Object.fromEntries(st.caps.map((c) => [norm(c.name), c]));
 };
 
 export const Caps = {
   get all() {
-    return caps;
+    return st.caps;
   },
   async init(client: HttpClient) {
-    http = client;
+    st.http = client;
     index(await firstValueFrom(client.get<any[]>('/api/capsules')));
   },
-  get: (id: string): Capsule | null => byId[id] || null,
-  byName: (n: string): Capsule | null => byNameIdx[norm(n)] || null,
+  get: (id: string): Capsule | null => st.byId[id] || null,
+  byName: (n: string): Capsule | null => st.byNameIdx[norm(n)] || null,
   tokenName: (c: { name: string }) => c.name.replace(/\s+/g, '_'),
   searchSync(q: string): Capsule[] {
     const s = norm(q);
-    if (!s) return caps.slice();
+    if (!s) {
+      return st.caps.slice();
+    }
     const a: Capsule[] = [],
       b: Capsule[] = [];
-    caps.forEach((c) => {
+    st.caps.forEach((c) => {
       const n = norm(c.name);
-      if (n.startsWith(s) || n.split(' ').some((p) => p.startsWith(s))) a.push(c);
-      else if (n.includes(s)) b.push(c);
+      if (n.startsWith(s) || n.split(' ').some((p) => p.startsWith(s))) {
+        a.push(c);
+      } else if (n.includes(s)) {
+        b.push(c);
+      }
     });
     return [...a, ...b];
   },
   async search(q: string): Promise<Capsule[]> {
     const k = norm(q);
-    if (cache.has(k)) return cache.get(k)!;
-    const r = http
-      ? (await firstValueFrom(http.get<any[]>('/api/capsules', { params: { q } })))
-          .map((c) => byId[c.id])
+    if (cache.has(k)) {
+      return cache.get(k)!;
+    }
+    const r = st.http
+      ? (await firstValueFrom(st.http.get<any[]>('/api/capsules', { params: { q } })))
+          .map((c) => st.byId[c.id])
           .filter(Boolean)
       : Caps.searchSync(q);
     cache.set(k, r);
@@ -65,14 +75,18 @@ export const Caps = {
   },
   cached: (q: string) => cache.get(norm(q)),
   hit(id: string, hay: string): boolean {
-    const c = byId[id];
-    if (!c) return false;
+    const c = st.byId[id];
+    if (!c) {
+      return false;
+    }
     const h = (hay || '').toLowerCase();
     return c.lower.some((w) => h.includes(w));
   },
   hitWords(id: string, hay: string): string[] {
-    const c = byId[id];
-    if (!c) return [];
+    const c = st.byId[id];
+    if (!c) {
+      return [];
+    }
     const h = (hay || '').toLowerCase();
     return c.words.filter((w, i) => h.includes(c.lower[i]));
   },

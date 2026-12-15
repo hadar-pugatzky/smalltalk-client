@@ -36,12 +36,16 @@ export class Infinite<T> {
   public readonly $busy = computed(() => this._$cur().busy);
   public request(): void {
     const c = this._$cur();
-    if (c.busy || !this.$more()) return;
+    if (c.busy || !this.$more()) {
+      return;
+    }
     this._$st.set({ ...c, busy: true });
     clearTimeout(this._t);
     this._t = setTimeout(() => {
       const k = this._resetKey();
-      if (k === c.key) this._$st.set({ key: k, n: c.n + this._step, busy: false });
+      if (k === c.key) {
+        this._$st.set({ key: k, n: c.n + this._step, busy: false });
+      }
     }, 550);
   }
   public destroy(): void {
@@ -67,7 +71,9 @@ export class InfSentinelComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       const isB = this.$inf().$busy();
       this.$inf().$more();
-      if (!isB) queueMicrotask(() => this._arm());
+      if (!isB) {
+        queueMicrotask(() => this._arm());
+      }
     });
   }
   public ngAfterViewInit(): void {
@@ -76,10 +82,14 @@ export class InfSentinelComponent implements AfterViewInit, OnDestroy {
   private _arm(): void {
     this._io?.disconnect();
     const el = (this._host.nativeElement as HTMLElement).querySelector('.inf-sent');
-    if (!el) return;
+    if (!el) {
+      return;
+    }
     this._io = new IntersectionObserver(
       (es) => {
-        if (es[0].isIntersecting) this.$inf().request();
+        if (es[0].isIntersecting) {
+          this.$inf().request();
+        }
       },
       { root: el.closest('.scroll'), rootMargin: '0px 0px 120px 0px' },
     );

@@ -36,15 +36,18 @@ export class ProfilePageComponent {
   });
   public setZone(id: string): void {
     const z = D.zones.find((x) => x.id === id);
-    if (z) this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: z.id, offset: z.utc } });
+    if (z) {
+      this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: z.id, offset: z.utc } });
+    }
   }
   public setUtc(offset: number): void {
     this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'utc', zone: null, offset } });
   }
   public toggleUtc(v: boolean): void {
     const tz = this.store.$st().tz;
-    if (v) this.setUtc(tz.offset);
-    else {
+    if (v) {
+      this.setUtc(tz.offset);
+    } else {
       const z = D.zones.find((x) => x.utc === tz.offset) || D.zones[0];
       this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: z.id, offset: z.utc } });
     }

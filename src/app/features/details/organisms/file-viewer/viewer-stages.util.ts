@@ -8,8 +8,6 @@ import { PvVideoStageComponent } from './pv-video-stage.component';
 import { PvImageStageComponent } from './pv-image-stage.component';
 import { PvMissingStageComponent } from './pv-missing-stage.component';
 
-export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-
 export const VIEWER_STAGES = [
   PvDocStageComponent,
   PvSheetStageComponent,

@@ -54,6 +54,8 @@ export const isMediaKind = (k: string) => k === 'image' || k === 'video' || k ==
 export const stateLabel = (s: string) =>
   (({ present: 'קיים', requestable: 'ניתן לבקש', unavailable: 'לא זמין' }) as any)[s] || s;
 export function dirOf(text: string): 'rtl' | 'ltr' {
-  if (!text) return 'rtl';
+  if (!text) {
+    return 'rtl';
+  }
   return /[A-Za-zЀ-ӿ]/.test(text[0]) && !/[֐-׿]/.test(text.slice(0, 3)) ? 'ltr' : 'rtl';
 }
