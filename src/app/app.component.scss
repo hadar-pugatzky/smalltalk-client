@@ -2467,10 +2467,22 @@ body.preview-dragging {
   font-size: 13px;
   color: var(--c-text);
 }
+// portal wrapper in word-chips (moved to <body>); app-capsule-suggest's host is display: contents, so the wrapper carries the position
 .capsule-suggest-float {
   position: fixed;
   z-index: 400;
-  max-height: 320px;
+  .capsule-suggest {
+    max-height: 320px;
+  }
+}
+// cross-component: the class is set by top-bar but lands on the div inside app-capsule-suggest
+.capsule-suggest-global-search {
+  position: absolute;
+  top: 52px;
+  inset-inline: 0;
+  min-width: min(340px, calc(100vw - 32px));
+  max-height: min(420px, 60vh);
+  z-index: 60;
 }
 .global-search-capsule-outline {
   background: transparent;

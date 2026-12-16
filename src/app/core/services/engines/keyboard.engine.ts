@@ -790,6 +790,10 @@ export function startKeyboard(): void {
       H.show();
       return;
     }
+    // a word field with its capsule picker open handles its own keys (↑↓ Enter Esc), even inside the complex-search dropdown
+    if (inF && $('.capsule-suggest-float')) {
+      return;
+    }
     const p = popup();
     if (p) {
       popKey(e, p);

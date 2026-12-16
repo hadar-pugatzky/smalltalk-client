@@ -31,7 +31,7 @@ export class WordChipsComponent {
   public readonly $value = input<string[]>([], { alias: 'value' });
   public readonly $tone = input('must', { alias: 'tone' });
   public readonly $placeholder = input('', { alias: 'placeholder' });
-  public readonly change = output<string[]>();
+  public readonly wordsChange = output<string[]>();
   private _$box = viewChild<ElementRef<HTMLElement>>('box');
   private _$input = viewChild<ElementRef<HTMLInputElement>>('wordInput');
   public readonly $draft = signal('');
@@ -64,19 +64,19 @@ export class WordChipsComponent {
     this._$input()?.nativeElement.focus();
   }
   public removeWord(word: string): void {
-    this.change.emit(this.$value().filter((item) => item !== word));
+    this.wordsChange.emit(this.$value().filter((item) => item !== word));
   }
   public commit(): void {
     const word = this.$draft().trim();
     if (word && word !== '#' && !this.$value().includes(word)) {
-      this.change.emit([...this.$value(), word]);
+      this.wordsChange.emit([...this.$value(), word]);
     }
     this.$draft.set('');
   }
   public pickCapsule(capsule: Capsule): void {
     const token = CAPSULE_PREFIX + capsule.id;
     if (!this.$value().includes(token)) {
-      this.change.emit([...this.$value(), token]);
+      this.wordsChange.emit([...this.$value(), token]);
     }
     this.$draft.set('');
     this.$active.set(0);
@@ -101,7 +101,7 @@ export class WordChipsComponent {
       event.preventDefault();
       this.commit();
     } else if (event.key === 'Backspace' && !this.$draft() && this.$value().length) {
-      this.change.emit(this.$value().slice(0, -1));
+      this.wordsChange.emit(this.$value().slice(0, -1));
     }
   }
   public onBlur(): void {

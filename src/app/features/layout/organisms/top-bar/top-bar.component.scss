@@ -303,14 +303,6 @@
   overflow: hidden;
   animation: pop 0.12s ease;
 }
-.capsule-suggest-global-search {
-  position: absolute;
-  top: 52px;
-  inset-inline: 0;
-  min-width: min(340px, calc(100vw - 32px));
-  max-height: min(420px, 60vh);
-  z-index: 60;
-}
 .capsule-suggest-header {
   display: flex;
   align-items: center;

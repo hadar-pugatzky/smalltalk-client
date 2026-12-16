@@ -1,4 +1,5 @@
 import { Directive, ElementRef, OnDestroy, OnInit, inject, input, output } from '@angular/core';
+import { containsAcrossPortals } from '@shared/atoms/portal/portal.util';
 
 /** Atom · emits `(appOutside)` on a mousedown outside the host (armed on the next tick, so the opening click doesn't close it). */
 @Directive({ selector: '[appOutside]', standalone: true })
@@ -10,10 +11,10 @@ export class OutsideDirective implements OnInit, OnDestroy {
   private _timer: any = 0;
   private _onMouseDown = (event: MouseEvent) => {
     const node = event.target as Node;
-    if (this._element.nativeElement.contains(node)) {
+    if (containsAcrossPortals(this._element.nativeElement, node)) {
       return;
     }
-    if (this.$outsideIgnore().some((element) => element && element.contains(node))) {
+    if (this.$outsideIgnore().some((element) => element && containsAcrossPortals(element, node))) {
       return;
     }
     this.appOutside.emit(event);

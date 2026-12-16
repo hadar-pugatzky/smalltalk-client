@@ -33,7 +33,13 @@
     (blur)="onBlur()"
   />
   @if ($capsuleOn() && rect(); as r) {
-    <div appPortal>
+    <div
+      appPortal
+      class="capsule-suggest-float"
+      [style.top.px]="r.bottom + 4"
+      [style.right.px]="windowWidth() - r.right"
+      [style.width.px]="suggestWidth(r)"
+    >
       <app-capsule-suggest
         [searchTerm]="$capsuleSearchTerm() || ''"
         [items]="$items()"
@@ -41,11 +47,6 @@
         [active]="$activeIndex()"
         (activeChange)="$active.set($event)"
         (pick)="pickCapsule($event)"
-        className="capsule-suggest-float"
-        [style.position]="'fixed'"
-        [style.top.px]="r.bottom + 4"
-        [style.right.px]="windowWidth() - r.right"
-        [style.width.px]="suggestWidth(r)"
       />
     </div>
   }

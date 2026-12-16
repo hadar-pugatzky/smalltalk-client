@@ -30,7 +30,7 @@
         <app-word-chips
           [value]="node.words"
           [tone]="$tone()"
-          (change)="setWords($event)"
+          (wordsChange)="setWords($event)"
           [placeholder]="node.op === 'phrase' ? 'ביטוי מדויק + Enter' : 'מילה + Enter · # לכמוסה'"
         />
       }
@@ -38,7 +38,7 @@
         <app-value-picker
           [options]="$senderOptions()"
           [value]="node.values"
-          (change)="patch.emit({ values: $event })"
+          (valuesChange)="patch.emit({ values: $event })"
           placeholder="בחר אנשי קשר…"
         />
       }
@@ -46,7 +46,7 @@
         <app-value-picker
           [options]="$chatOptions()"
           [value]="node.values"
-          (change)="patch.emit({ values: $event })"
+          (valuesChange)="patch.emit({ values: $event })"
           placeholder="בחר צ׳אטים…"
         />
       }
@@ -54,7 +54,7 @@
         <app-value-picker
           [options]="langOptions"
           [value]="node.values"
-          (change)="patch.emit({ values: $event })"
+          (valuesChange)="patch.emit({ values: $event })"
           placeholder="בחר שפות…"
         />
       }

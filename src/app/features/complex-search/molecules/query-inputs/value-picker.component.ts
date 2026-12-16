@@ -17,7 +17,7 @@ export class ValuePickerComponent {
   public readonly $options = input<PickOption[]>([], { alias: 'options' });
   public readonly $value = input<string[]>([], { alias: 'value' });
   public readonly $placeholder = input('', { alias: 'placeholder' });
-  public readonly change = output<string[]>();
+  public readonly valuesChange = output<string[]>();
   public readonly $open = signal(false);
   public readonly $searchTerm = signal('');
   public readonly $selection = computed(() => this.$options().filter((option) => this.$value().includes(option.id)));
@@ -27,6 +27,6 @@ export class ValuePickerComponent {
   });
   public toggle(id: string): void {
     const value = this.$value();
-    this.change.emit(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
+    this.valuesChange.emit(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
   }
 }
