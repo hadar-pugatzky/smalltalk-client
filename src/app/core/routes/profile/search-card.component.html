@@ -100,7 +100,7 @@
         <button
           class="search-card-edit"
           title="שכפל"
-          (click)="store.dispatch({ type: 'DUP_SEARCH', id: search.id })"
+          (click)="store.dispatch({ type: 'DUPLICATE_SEARCH', id: search.id })"
         >
           <svg
             app-icon
@@ -135,8 +135,8 @@
     </div>
   </div>
   <div class="search-card-queue">
-    @if ($queue(); as q) {
-      @if (q.active) {
+    @if ($queue(); as queue) {
+      @if (queue.active) {
         <app-switch
           [on]="true"
           (change)="toggleQueue()"
@@ -149,7 +149,7 @@
         <div style="flex: 1"></div>
         <button
           class="search-card-queue-open"
-          (click)="store.dispatch({ type: 'OPEN_Q', q: q.id })"
+          (click)="store.dispatch({ type: 'OPEN_QUEUE', queueId: queue.id })"
         >
           פתח בעמוד התורים
         </button>

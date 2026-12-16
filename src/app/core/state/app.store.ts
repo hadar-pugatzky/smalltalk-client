@@ -3,7 +3,9 @@ import {
   corpus,
   TIME_ZONE,
   appHas,
+  assignOwner,
   chatInRange,
+  isChatMember,
   ownerOf,
   readLocalStorage,
   timeZoneLabel,
@@ -12,7 +14,7 @@ import {
 } from '../data/corpus.db';
 import { emptyFilters, emptyModes } from '../domain/facets.util';
 import { defaultQuery, readQueryHash, runQuery, textQuery, writeQueryHash } from '../domain/query.engine';
-import { STQ } from '../domain/queues.model';
+import { QueueModel } from '../domain/queues.model';
 import { SEED_SEARCHES } from '../domain/saved-searches.model';
 import { ToastService } from '../services/toast.service';
 import { Chat, Notification, TimeZoneSetting } from '../types/corpus.types';
@@ -36,27 +38,27 @@ export class AppStore {
   public readonly $chatOpen = signal(true);
   public readonly $resultsOpen = signal(true);
   public readonly $filtersOpen = signal(false);
-  public readonly $navigationMini = signal<boolean>(readLocalStorage('st.navMini', false));
+  public readonly $navigationMini = signal<boolean>(readLocalStorage('st.navigationMini', false));
   public readonly $paneWidths = signal<PaneWidths>({
-    usr: 290,
+    users: 290,
     chat: 340,
-    res: 300,
-    fil: 334,
-    nav: 234,
-    ...readLocalStorage('st.paneW', {}),
+    results: 300,
+    filters: 334,
+    navigation: 234,
+    ...readLocalStorage('st.paneWidths', {}),
   });
   public readonly $notifications = signal<Notification[]>([]);
   public readonly $reload = signal(0);
   /** filters actually applied to the results (the sidebar edits a draft until "apply") */
-  public readonly $complexSearchApplied = signal<{ f: any; m: any } | null>(null);
+  public readonly $complexSearchApplied = signal<{ filters: any; modes: any } | null>(null);
 
   /* ----- derived ----- */
-  public readonly $complexSearchOn = computed(() => !!(this.$state()?.cxRan && FILTERS_VARIANT === 'sidebar'));
+  public readonly $complexSearchOn = computed(() => !!(this.$state()?.complexSearchRun && FILTERS_VARIANT === 'sidebar'));
   /** state as seen by results/conversation: with the applied (not draft) filters */
   public readonly $appliedState = computed<AppState>(() => {
     const appState = this.$state(),
       applied = this.$complexSearchApplied();
-    return applied ? { ...appState, cxFilters: applied.f, cxModes: applied.m } : appState;
+    return applied ? { ...appState, complexSearchFilters: applied.filters, complexSearchModes: applied.modes } : appState;
   });
   /** visible chats: app + selected target (a target must be picked) */
   public readonly $visibleChats = computed<Chat[]>(() => {
@@ -66,7 +68,7 @@ export class AppStore {
     }
     return corpus.chats.filter(
       (chat) =>
-        appHas(appState.appId, chat.appId) && chat.owner === appState.subjectId && chatInRange(chat, appState.range),
+        appHas(appState.appId, chat.appId) && isChatMember(chat, appState.subjectId) && chatInRange(chat, appState.range),
     );
   });
   public readonly $searchChats = computed<Chat[]>(() => {
@@ -84,10 +86,10 @@ export class AppStore {
   /** call once the corpus is loaded */
   public init(): void {
     const savedDefaultApp = readLocalStorage('st.defaultApp', 'none');
-    const savedTimeZone = readLocalStorage<TimeZoneSetting>('st.tz', { mode: 'zone', zone: 'il', offset: 3 });
+    const savedTimeZone = readLocalStorage<TimeZoneSetting>('st.timeZone', { mode: 'zone', zone: 'il', offset: 3 });
     const savedSubjectId = readLocalStorage<string | null>('st.subject', null);
-    const savedPinChats = readLocalStorage<string[]>('st.pinChats', []);
-    const savedPinUsers = readLocalStorage<string[]>('st.pinUsers', []);
+    const savedPinnedChatIds = readLocalStorage<string[]>('st.pinnedChatIds', []);
+    const savedPinnedUserIds = readLocalStorage<string[]>('st.pinnedUserIds', []);
     const hashParams: Record<string, string> = {};
     (location.hash || '')
       .replace(/^#/, '')
@@ -113,66 +115,66 @@ export class AppStore {
           ? hashParams['app']
           : savedDefaultApp,
       defaultApp: savedDefaultApp,
-      cxAutoOpen: readLocalStorage('st.cxAutoOpen', false),
-      usrAutoCollapse: readLocalStorage('st.usrAutoCollapse', true),
-      smartSum: readLocalStorage('st.smartSum', 2),
-      ssNav: null,
-      tz: savedTimeZone,
+      complexSearchAutoOpen: readLocalStorage('st.complexSearchAutoOpen', false),
+      usersAutoCollapse: readLocalStorage('st.usersAutoCollapse', true),
+      smartSummaryDays: readLocalStorage('st.smartSummaryDays', 2),
+      smartSummaryNavigation: null,
+      timeZone: savedTimeZone,
       savedSearches: SEED_SEARCHES,
       alerts: SEED_ALERTS,
       queues: SEED_QUEUES,
-      qSeen: STQ.seed(SEED_QUEUES),
-      qPanel: null,
-      qFocus: null,
+      queueSeen: QueueModel.seed(SEED_QUEUES),
+      queuePanel: null,
+      queueFocus: null,
       newAlertFor: null,
       loadSearch: null,
-      cx: null,
-      cxOpen: false,
-      cxRan: null,
-      cxKey: 0,
-      cxEditId: null,
-      cxFilters: emptyFilters(),
-      cxModes: emptyModes(),
-      cxSort: 'hits',
+      complexQuery: null,
+      complexSearchOpen: false,
+      complexSearchRun: null,
+      complexSearchKey: 0,
+      complexSearchEditId: null,
+      complexSearchFilters: emptyFilters(),
+      complexSearchModes: emptyModes(),
+      complexSearchSort: 'hits',
       range: corpus.dateRange,
-      gsearch: '',
+      globalSearch: '',
       listSearch: hashParams['ls'] || '',
-      usrSearch: hashParams['us'] || '',
+      usersSearch: hashParams['us'] || '',
       activeChat: hashParamChat,
       subjectId: hashParamSubject || (savedSubjectId && corpus.subjectById[savedSubjectId] ? savedSubjectId : null),
       detailsOpen: false,
       detailsWide: false,
       chatSearchOpen: !!(hashParamChat && hashParams['cs']),
       chatSearch: hashParamChat ? hashParams['cs'] || '' : '',
-      transOn: false,
-      transId: null,
-      markedMsg: null,
+      translationOn: false,
+      translationTimerId: null,
+      markedMessageId: null,
       viewer: null,
       pendingScroll: hashParamChat && hashParams['m'] ? hashParams['m'] : null,
-      deepLinkMsg: hashParamChat && hashParams['m'] ? hashParams['m'] : null,
+      deepLinkMessageId: hashParamChat && hashParams['m'] ? hashParams['m'] : null,
       wallpaper: true,
-      pinChats: Array.isArray(savedPinChats) ? savedPinChats : [],
-      pinUsers: Array.isArray(savedPinUsers) ? savedPinUsers : [],
+      pinnedChatIds: Array.isArray(savedPinnedChatIds) ? savedPinnedChatIds : [],
+      pinnedUserIds: Array.isArray(savedPinnedUserIds) ? savedPinnedUserIds : [],
     });
-    this.$complexSearchApplied.set({ f: this.$state().cxFilters, m: this.$state().cxModes });
+    this.$complexSearchApplied.set({ filters: this.$state().complexSearchFilters, modes: this.$state().complexSearchModes });
 
     /* shareable link: a query in the URL runs immediately on load */
     const query = readQueryHash();
     if (query) {
       const ranQuery = runQuery(query),
-        ui = query._ui || {};
+        ui = query.viewState || {};
       this.$state.update((appState) => ({
         ...appState,
         page: 'chats',
-        cx: query,
-        cxRan: ranQuery,
-        cxOpen: true,
-        cxKey: appState.cxKey + 1,
-        cxFilters: { ...emptyFilters(), ...(ui.filters || {}) },
-        cxModes: { ...emptyModes(), ...(ui.modes || {}) },
-        cxSort: ui.sort || 'hits',
+        complexQuery: query,
+        complexSearchRun: ranQuery,
+        complexSearchOpen: true,
+        complexSearchKey: appState.complexSearchKey + 1,
+        complexSearchFilters: { ...emptyFilters(), ...(ui.filters || {}) },
+        complexSearchModes: { ...emptyModes(), ...(ui.modes || {}) },
+        complexSearchSort: ui.sort || 'hits',
       }));
-      this.$complexSearchApplied.set({ f: this.$state().cxFilters, m: this.$state().cxModes });
+      this.$complexSearchApplied.set({ filters: this.$state().complexSearchFilters, modes: this.$state().complexSearchModes });
       this.$resultsOpen.set(true);
       this.$filtersOpen.set(false);
       this.push('החיפוש מהקישור הורץ · ' + ranQuery.results.length + ' הודעות תואמות', 'link');
@@ -180,7 +182,7 @@ export class AppStore {
   }
 
   /** last values the constructor's effects reacted to */
-  private _last: { ran: any; subj: any; app: any } = { ran: undefined, subj: undefined, app: undefined };
+  private _last: { ranQuery: any; subjectId: any; appId: any } = { ranQuery: undefined, subjectId: undefined, appId: undefined };
   constructor() {
     /* applied filters follow the draft while the filter pane is closed, and reset on every new run */
     effect(() => {
@@ -189,10 +191,10 @@ export class AppStore {
         return;
       }
       const isFiltersOpen = this.$filtersOpen();
-      appState.cxFilters;
-      appState.cxModes;
+      appState.complexSearchFilters;
+      appState.complexSearchModes;
       if (!isFiltersOpen) {
-        untracked(() => this.$complexSearchApplied.set({ f: appState.cxFilters, m: appState.cxModes }));
+        untracked(() => this.$complexSearchApplied.set({ filters: appState.complexSearchFilters, modes: appState.complexSearchModes }));
       }
     });
     effect(() => {
@@ -200,25 +202,26 @@ export class AppStore {
       if (!appState) {
         return;
       }
-      if (appState.cxRan !== this._last.ran) {
-        this._last.ran = appState.cxRan;
+      if (appState.complexSearchRun !== this._last.ranQuery) {
+        this._last.ranQuery = appState.complexSearchRun;
         untracked(() => {
-          this.$complexSearchApplied.set({ f: appState.cxFilters, m: appState.cxModes });
-          if (appState.cxRan) {
+          this.$complexSearchApplied.set({ filters: appState.complexSearchFilters, modes: appState.complexSearchModes });
+          if (appState.complexSearchRun) {
             this.$resultsOpen.set(true);
             this.$filtersOpen.set(false);
           }
         });
       }
     });
-    /* picking a user re-opens the chats column */
+    /* picking a user makes them "me" in their chats and re-opens the chats column */
     effect(() => {
       const appState = this.$state();
       if (!appState) {
         return;
       }
-      if (appState.subjectId !== this._last.subj) {
-        this._last.subj = appState.subjectId;
+      if (appState.subjectId !== this._last.subjectId) {
+        this._last.subjectId = appState.subjectId;
+        assignOwner(appState.subjectId ?? null);
         if (appState.subjectId) {
           untracked(() => this.$chatOpen.set(true));
         }
@@ -243,10 +246,10 @@ export class AppStore {
         };
         add('app', appState.appId !== 'none' ? appState.appId : '');
         add('u', appState.subjectId);
-        add('us', appState.usrSearch);
+        add('us', appState.usersSearch);
         add('ls', appState.listSearch);
         add('c', appState.activeChat);
-        add('m', appState.activeChat ? appState.deepLinkMsg : '');
+        add('m', appState.activeChat ? appState.deepLinkMessageId : '');
         add('cs', appState.chatSearchOpen ? appState.chatSearch : '');
         const hash = parts.length ? '#' + parts.join('&') : '';
         if (hash !== (location.hash || '')) {
@@ -259,10 +262,10 @@ export class AppStore {
     /* if the active chat is not in the visible app, drop it */
     effect(() => {
       const appState = this.$state();
-      if (!appState || appState.appId === this._last.app) {
+      if (!appState || appState.appId === this._last.appId) {
         return;
       }
-      this._last.app = appState.appId;
+      this._last.appId = appState.appId;
       untracked(() => {
         if (appState.appId === 'none') {
           if (appState.subjectId || appState.activeChat) {
@@ -280,7 +283,7 @@ export class AppStore {
     effect(() => {
       const appState = this.$state();
       if (appState) {
-        timeZoneState.offset = appState.tz.offset;
+        timeZoneState.offset = appState.timeZone.offset;
       }
     });
   }
@@ -295,12 +298,12 @@ export class AppStore {
   public setPaneWidths(pane: keyof PaneWidths, width: number): void {
     this.$paneWidths.update((paneWidths) => {
       const next = { ...paneWidths, [pane]: width };
-      writeLocalStorage('st.paneW', next);
+      writeLocalStorage('st.paneWidths', next);
       return next;
     });
   }
   public setNavigationMini(isMini: boolean): void {
-    writeLocalStorage('st.navMini', isMini);
+    writeLocalStorage('st.navigationMini', isMini);
     this.$navigationMini.set(isMini);
   }
   public setPanes(results: boolean, filters: boolean): void {
@@ -311,12 +314,12 @@ export class AppStore {
   public revertDraft(): void {
     const applied = this.$complexSearchApplied();
     if (applied) {
-      this.set({ cxFilters: applied.f, cxModes: applied.m });
+      this.set({ complexSearchFilters: applied.filters, complexSearchModes: applied.modes });
     }
   }
   public applyDraft(): void {
     const appState = this.$state();
-    this.$complexSearchApplied.set({ f: appState.cxFilters, m: appState.cxModes });
+    this.$complexSearchApplied.set({ filters: appState.complexSearchFilters, modes: appState.complexSearchModes });
     this.$filtersOpen.set(false);
     this.$resultsOpen.set(true);
     this.$reload.update((count) => count + 1);
@@ -354,15 +357,15 @@ export class AppStore {
         writeQueryHash(null);
         this.$state.update((appState) => ({
           ...appState,
-          cxRan: null,
-          cx: defaultQuery(action['appId']),
-          cxKey: appState.cxKey + 1,
-          cxEditId: null,
-          gsearch: '',
-          ssNav: null,
-          cxFilters: emptyFilters(),
-          cxModes: emptyModes(),
-          cxSort: 'hits',
+          complexSearchRun: null,
+          complexQuery: defaultQuery(action['appId']),
+          complexSearchKey: appState.complexSearchKey + 1,
+          complexSearchEditId: null,
+          globalSearch: '',
+          smartSummaryNavigation: null,
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
         }));
         this.set({ ...CLOSED_CHAT, appId: action['appId'], subjectId: null, listSearch: '' });
         break;
@@ -370,7 +373,7 @@ export class AppStore {
         this.$state.update((appState) => {
           const isInRange = (chat: Chat) => chatInRange(chat, action['range']) && appHas(appState.appId, chat.appId);
           const isSubjectOk =
-            appState.subjectId && corpus.chats.some((chat) => chat.owner === appState.subjectId && isInRange(chat));
+            appState.subjectId && corpus.chats.some((chat) => isChatMember(chat, appState.subjectId) && isInRange(chat));
           if (!isSubjectOk && appState.subjectId) {
             writeLocalStorage('st.subject', null);
           }
@@ -380,21 +383,21 @@ export class AppStore {
         break;
       case 'OPEN_CHAT':
         if (action['toggle'] && snapshot.activeChat === action['chatId']) {
-          this.set({ ...CLOSED_CHAT, ssNav: null });
+          this.set({ ...CLOSED_CHAT, smartSummaryNavigation: null });
           break;
         }
-        if (snapshot.usrAutoCollapse && !this.$complexSearchOn()) {
+        if (snapshot.usersAutoCollapse && !this.$complexSearchOn()) {
           this.$chatOpen.set(false);
         }
         this.set({
           activeChat: action['chatId'],
           chatSearch: '',
           chatSearchOpen: false,
-          markedMsg: null,
-          transOn: false,
+          markedMessageId: null,
+          translationOn: false,
           detailsWide: false,
           pendingScroll: null,
-          ssNav: snapshot.ssNav && snapshot.ssNav.chatId === action['chatId'] ? snapshot.ssNav : null,
+          smartSummaryNavigation: snapshot.smartSummaryNavigation && snapshot.smartSummaryNavigation.chatId === action['chatId'] ? snapshot.smartSummaryNavigation : null,
         });
         break;
       case 'OPEN_MESSAGE':
@@ -402,12 +405,12 @@ export class AppStore {
           writeQueryHash(null);
           this.set({
             page: 'chats',
-            cxRan: null,
-            cxEditId: null,
-            ssNav: null,
-            cxFilters: emptyFilters(),
-            cxModes: emptyModes(),
-            cxSort: 'hits',
+            complexSearchRun: null,
+            complexSearchEditId: null,
+            smartSummaryNavigation: null,
+            complexSearchFilters: emptyFilters(),
+            complexSearchModes: emptyModes(),
+            complexSearchSort: 'hits',
             listSearch: '',
             detailsWide: false,
           });
@@ -416,79 +419,79 @@ export class AppStore {
           activeChat: action['chatId'],
           subjectId: ownerOf(action['chatId']),
           pendingScroll: action['msgId'],
-          gsearch: '',
+          globalSearch: '',
           chatSearch: action['query'] || '',
           chatSearchOpen: !!action['query'],
-          markedMsg: action['msgId'],
+          markedMessageId: action['msgId'],
         });
         break;
-      case 'OPEN_NOTIF':
+      case 'OPEN_NOTIFICATION':
         this.$notifications.update((notifications) =>
           notifications.map((notification) =>
-            notification.id === action['notif'].id ? { ...notification, unread: false } : notification,
+            notification.id === action['notification'].id ? { ...notification, unread: false } : notification,
           ),
         );
         this.set({
-          activeChat: action['notif'].chatId,
-          subjectId: ownerOf(action['notif'].chatId),
-          pendingScroll: action['notif'].targetMsg,
-          markedMsg: action['notif'].targetMsg,
+          activeChat: action['notification'].chatId,
+          subjectId: ownerOf(action['notification'].chatId),
+          pendingScroll: action['notification'].targetMessageId,
+          markedMessageId: action['notification'].targetMessageId,
           chatSearchOpen: false,
           chatSearch: '',
         });
         this.push('נפתח מתוך התראה · ההודעה מסומנת', 'bell');
         break;
-      case 'READ_ALL_NOTIFS':
+      case 'READ_ALL_NOTIFICATIONS':
         this.$notifications.update((notifications) =>
           notifications.map((notification) => ({ ...notification, unread: false })),
         );
         break;
-      case 'SET_TZ':
-        timeZoneState.offset = action['tz'].offset;
-        writeLocalStorage('st.tz', action['tz']);
-        this.set({ tz: action['tz'] });
-        this.push('אזור הזמן שונה ל' + timeZoneLabel(action['tz']) + ' · כל השעות מוצגות מחדש', 'clock');
+      case 'SET_TIME_ZONE':
+        timeZoneState.offset = action['timeZone'].offset;
+        writeLocalStorage('st.timeZone', action['timeZone']);
+        this.set({ timeZone: action['timeZone'] });
+        this.push('אזור הזמן שונה ל' + timeZoneLabel(action['timeZone']) + ' · כל השעות מוצגות מחדש', 'clock');
         break;
-      case 'SS_GO': {
-        const item = action['nav'].items[Math.max(0, action['i'])];
+      case 'GO_TO_SMART_SUMMARY': {
+        const item = action['navigation'].items[Math.max(0, action['index'])];
         this.$state.update((appState) => ({
           ...appState,
           page: 'chats',
-          activeChat: action['nav'].chatId,
-          ssNav: { ...action['nav'], i: Math.max(0, action['i']), tick: Date.now() },
-          pendingScroll: appState.activeChat === action['nav'].chatId ? appState.pendingScroll : item.id,
+          activeChat: action['navigation'].chatId,
+          smartSummaryNavigation: { ...action['navigation'], index: Math.max(0, action['index']), tick: Date.now() },
+          pendingScroll: appState.activeChat === action['navigation'].chatId ? appState.pendingScroll : item.id,
           chatSearchOpen: false,
           chatSearch: '',
           detailsWide: false,
-          transOn: appState.activeChat === action['nav'].chatId ? appState.transOn : false,
+          translationOn: appState.activeChat === action['navigation'].chatId ? appState.translationOn : false,
         }));
         break;
       }
-      case 'SS_STEP':
+      case 'STEP_SMART_SUMMARY':
         this.$state.update((appState) => {
-          const summaryNavigation = appState.ssNav;
+          const summaryNavigation = appState.smartSummaryNavigation;
           if (!summaryNavigation) {
             return appState;
           }
           const nextIndex =
-            (summaryNavigation.i + action['d'] + summaryNavigation.items.length) % summaryNavigation.items.length;
-          return { ...appState, ssNav: { ...summaryNavigation, i: nextIndex, tick: Date.now() } };
+            (summaryNavigation.index + action['step'] + summaryNavigation.items.length) % summaryNavigation.items.length;
+          return { ...appState, smartSummaryNavigation: { ...summaryNavigation, index: nextIndex, tick: Date.now() } };
         });
         break;
-      case 'SS_CLOSE':
-        this.set({ ssNav: null });
+      case 'CLOSE_SMART_SUMMARY':
+        this.set({ smartSummaryNavigation: null });
         break;
-      case 'SET_SMART_SUM':
-        writeLocalStorage('st.smartSum', action['days']);
-        this.set({ smartSum: action['days'] });
+      case 'SET_SMART_SUMMARY_DAYS':
+        writeLocalStorage('st.smartSummaryDays', action['days']);
+        this.set({ smartSummaryDays: action['days'] });
         break;
-      case 'SET_USR_COLLAPSE':
-        writeLocalStorage('st.usrAutoCollapse', action['on']);
-        this.set({ usrAutoCollapse: action['on'] });
+      case 'SET_USERS_AUTO_COLLAPSE':
+        writeLocalStorage('st.usersAutoCollapse', action['on']);
+        this.set({ usersAutoCollapse: action['on'] });
         break;
-      case 'SET_CX_AUTO':
-        writeLocalStorage('st.cxAutoOpen', action['on']);
-        this.set({ cxAutoOpen: action['on'] });
+      case 'SET_COMPLEX_SEARCH_AUTO_OPEN':
+        writeLocalStorage('st.complexSearchAutoOpen', action['on']);
+        this.set({ complexSearchAutoOpen: action['on'] });
         break;
       case 'SET_DEFAULT_APP':
         writeLocalStorage('st.defaultApp', action['appId']);
@@ -509,7 +512,7 @@ export class AppStore {
         this.$state.update((appState) => ({
           ...appState,
           savedSearches: [newSearch, ...appState.savedSearches],
-          cxEditId: action['keepEdit'] === false ? appState.cxEditId : newSearch.id,
+          complexSearchEditId: action['keepEdit'] === false ? appState.complexSearchEditId : newSearch.id,
         }));
         this.push('החיפוש “' + newSearch.name + '” נשמר בפרופיל', 'star');
         break;
@@ -535,10 +538,10 @@ export class AppStore {
         this.$state.update((appState) => ({
           ...appState,
           page: 'chats',
-          cx: query,
-          cxOpen: true,
-          cxKey: appState.cxKey + 1,
-          cxEditId: appState.savedSearches.some((savedSearch) => savedSearch.id === action['search'].id)
+          complexQuery: query,
+          complexSearchOpen: true,
+          complexSearchKey: appState.complexSearchKey + 1,
+          complexSearchEditId: appState.savedSearches.some((savedSearch) => savedSearch.id === action['search'].id)
             ? action['search'].id
             : null,
         }));
@@ -561,7 +564,7 @@ export class AppStore {
           ),
         }));
         break;
-      case 'DUP_SEARCH': {
+      case 'DUPLICATE_SEARCH': {
         const isExisting = !!action['search'];
         const source =
           action['search'] || snapshot.savedSearches.find((savedSearch) => savedSearch.id === action['id']);
@@ -596,12 +599,12 @@ export class AppStore {
         break;
       case 'TOGGLE_PIN_CHAT': {
         const chat = corpus.chatById[action['chatId']],
-          isOn = snapshot.pinChats.includes(action['chatId']);
+          isOn = snapshot.pinnedChatIds.includes(action['chatId']);
         const next = isOn
-          ? snapshot.pinChats.filter((id) => id !== action['chatId'])
-          : [action['chatId'], ...snapshot.pinChats];
-        writeLocalStorage('st.pinChats', next);
-        this.set({ pinChats: next });
+          ? snapshot.pinnedChatIds.filter((id) => id !== action['chatId'])
+          : [action['chatId'], ...snapshot.pinnedChatIds];
+        writeLocalStorage('st.pinnedChatIds', next);
+        this.set({ pinnedChatIds: next });
         this.push(
           isOn
             ? 'ההצמדה בוטלה · “' + (chat ? chat.title : '') + '” חוזר למקומו לפי זמן'
@@ -612,12 +615,12 @@ export class AppStore {
       }
       case 'TOGGLE_PIN_USER': {
         const subject = corpus.subjectById[action['id']],
-          isOn = snapshot.pinUsers.includes(action['id']);
+          isOn = snapshot.pinnedUserIds.includes(action['id']);
         const next = isOn
-          ? snapshot.pinUsers.filter((id) => id !== action['id'])
-          : [action['id'], ...snapshot.pinUsers];
-        writeLocalStorage('st.pinUsers', next);
-        this.set({ pinUsers: next });
+          ? snapshot.pinnedUserIds.filter((id) => id !== action['id'])
+          : [action['id'], ...snapshot.pinnedUserIds];
+        writeLocalStorage('st.pinnedUserIds', next);
+        this.set({ pinnedUserIds: next });
         this.push(
           isOn
             ? 'ההצמדה בוטלה · ' + (subject ? subject.name : '')
@@ -638,7 +641,7 @@ export class AppStore {
           break;
         }
         writeLocalStorage('st.subject', action['id']);
-        if (snapshot.usrAutoCollapse) {
+        if (snapshot.usersAutoCollapse) {
           this.$userOpen.set(false);
         }
         this.set({ ...CLOSED_CHAT, subjectId: action['id'], listSearch: '' });
@@ -657,21 +660,24 @@ export class AppStore {
           page: 'chats',
           appId: 'none',
           subjectId: null,
-          ssNav: null,
-          cx: null,
-          cxOpen: false,
-          cxRan: null,
-          cxKey: snapshot.cxKey + 1,
-          cxEditId: null,
-          cxFilters: emptyFilters(),
-          cxModes: emptyModes(),
-          cxSort: 'hits',
-          gsearch: '',
+          smartSummaryNavigation: null,
+          complexQuery: null,
+          complexSearchOpen: false,
+          complexSearchRun: null,
+          complexSearchKey: snapshot.complexSearchKey + 1,
+          complexSearchEditId: null,
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
+          globalSearch: '',
           listSearch: '',
-          usrSearch: '',
-          deepLinkMsg: null,
+          usersSearch: '',
+          deepLinkMessageId: null,
         });
-        this.$complexSearchApplied.set({ f: this.$state().cxFilters, m: this.$state().cxModes });
+        this.$complexSearchApplied.set({ filters: this.$state().complexSearchFilters, modes: this.$state().complexSearchModes });
+        // a full reset starts over: the users and chats columns open again, as on startup
+        this.$userOpen.set(true);
+        this.$chatOpen.set(true);
         break;
       case 'CLEAR_SUBJECT':
         writeLocalStorage('st.subject', null);
@@ -680,35 +686,35 @@ export class AppStore {
           activeChat: null,
           listSearch: '',
           detailsOpen: false,
-          markedMsg: null,
+          markedMessageId: null,
           pendingScroll: null,
         });
         break;
-      case 'OPEN_CX':
+      case 'OPEN_COMPLEX_SEARCH':
         this._reopenComplexSearchWindow();
         this.$state.update((appState) => ({
           ...appState,
           page: 'chats',
-          cxOpen: true,
-          cx: appState.cx || defaultQuery(appState.appId),
-          cxKey: appState.cxKey + 1,
+          complexSearchOpen: true,
+          complexQuery: appState.complexQuery || defaultQuery(appState.appId),
+          complexSearchKey: appState.complexSearchKey + 1,
         }));
         break;
-      case 'CLOSE_CX':
-        this.set({ cxOpen: false });
+      case 'CLOSE_COMPLEX_SEARCH':
+        this.set({ complexSearchOpen: false });
         break;
-      case 'RUN_CX': {
-        const query = action['cx'] || snapshot.cx || defaultQuery(snapshot.appId);
+      case 'RUN_COMPLEX_SEARCH': {
+        const query = action['complexQuery'] || snapshot.complexQuery || defaultQuery(snapshot.appId);
         const ranQuery = runQuery(query);
         writeQueryHash(query, { filters: null, modes: null, sort: 'hits' });
         const isSwitched = query.appId && query.appId !== snapshot.appId;
         this.set({
-          cx: query,
-          cxRan: ranQuery,
+          complexQuery: query,
+          complexSearchRun: ranQuery,
           page: 'chats',
-          cxFilters: emptyFilters(),
-          cxModes: emptyModes(),
-          cxSort: 'hits',
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
           ...(isSwitched ? { appId: query.appId } : {}),
         });
         this.push(
@@ -721,51 +727,51 @@ export class AppStore {
         );
         break;
       }
-      case 'TOGGLE_CXF':
+      case 'TOGGLE_COMPLEX_SEARCH_FILTER':
         this.$state.update((appState) => {
-          const current: string[] = (appState.cxFilters || emptyFilters())[action['cat']] || [];
+          const current: string[] = (appState.complexSearchFilters || emptyFilters())[action['category']] || [];
           const next = current.includes(action['value'])
             ? current.filter((value) => value !== action['value'])
             : [...current, action['value']];
-          const filters = { ...(appState.cxFilters || emptyFilters()), [action['cat']]: next };
-          if (appState.cx) {
-            writeQueryHash(appState.cx, { filters, modes: appState.cxModes, sort: appState.cxSort });
+          const filters = { ...(appState.complexSearchFilters || emptyFilters()), [action['category']]: next };
+          if (appState.complexQuery) {
+            writeQueryHash(appState.complexQuery, { filters, modes: appState.complexSearchModes, sort: appState.complexSearchSort });
           }
-          return { ...appState, cxFilters: filters };
+          return { ...appState, complexSearchFilters: filters };
         });
         break;
-      case 'SET_CXPERIOD':
+      case 'SET_COMPLEX_SEARCH_PERIOD':
         this.$state.update((appState) => {
-          const filters = { ...emptyFilters(), ...(appState.cxFilters || {}), period: action['period'] };
-          if (appState.cx) {
-            writeQueryHash(appState.cx, { filters, modes: appState.cxModes, sort: appState.cxSort });
+          const filters = { ...emptyFilters(), ...(appState.complexSearchFilters || {}), period: action['period'] };
+          if (appState.complexQuery) {
+            writeQueryHash(appState.complexQuery, { filters, modes: appState.complexSearchModes, sort: appState.complexSearchSort });
           }
-          return { ...appState, cxFilters: filters };
+          return { ...appState, complexSearchFilters: filters };
         });
         break;
-      case 'SET_CXMODE':
+      case 'SET_COMPLEX_SEARCH_MODE':
         this.$state.update((appState) => {
-          const modes = { ...(appState.cxModes || emptyModes()), [action['cat']]: action['mode'] };
-          if (appState.cx) {
-            writeQueryHash(appState.cx, { filters: appState.cxFilters, modes, sort: appState.cxSort });
+          const modes = { ...(appState.complexSearchModes || emptyModes()), [action['category']]: action['mode'] };
+          if (appState.complexQuery) {
+            writeQueryHash(appState.complexQuery, { filters: appState.complexSearchFilters, modes, sort: appState.complexSearchSort });
           }
-          return { ...appState, cxModes: modes };
+          return { ...appState, complexSearchModes: modes };
         });
         break;
-      case 'SET_CXSORT':
+      case 'SET_COMPLEX_SEARCH_SORT':
         this.$state.update((appState) => {
-          if (appState.cx) {
-            writeQueryHash(appState.cx, { filters: appState.cxFilters, modes: appState.cxModes, sort: action['sort'] });
+          if (appState.complexQuery) {
+            writeQueryHash(appState.complexQuery, { filters: appState.complexSearchFilters, modes: appState.complexSearchModes, sort: action['sort'] });
           }
-          return { ...appState, cxSort: action['sort'] };
+          return { ...appState, complexSearchSort: action['sort'] };
         });
         break;
-      case 'CLEAR_CXF':
+      case 'CLEAR_COMPLEX_SEARCH_FILTERS':
         this.$state.update((appState) => {
-          if (appState.cx) {
-            writeQueryHash(appState.cx, { filters: null, modes: null, sort: appState.cxSort });
+          if (appState.complexQuery) {
+            writeQueryHash(appState.complexQuery, { filters: null, modes: null, sort: appState.complexSearchSort });
           }
-          return { ...appState, cxFilters: emptyFilters(), cxModes: emptyModes() };
+          return { ...appState, complexSearchFilters: emptyFilters(), complexSearchModes: emptyModes() };
         });
         break;
       case 'RUN_TEXT': {
@@ -777,18 +783,18 @@ export class AppStore {
           ranQuery = runQuery(query);
         writeQueryHash(query, { filters: null, modes: null, sort: 'hits' });
         this.set({
-          cx: query,
-          cxRan: ranQuery,
+          complexQuery: query,
+          complexSearchRun: ranQuery,
           page: 'chats',
-          gsearch: text,
-          cxFilters: emptyFilters(),
-          cxModes: emptyModes(),
-          cxSort: 'hits',
+          globalSearch: text,
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
         });
         this.push(ranQuery.results.length + ' הודעות תואמות “' + text + '” · התוצאות ברשימת הצ׳אטים', 'search');
         break;
       }
-      case 'OPEN_CX_MESSAGE': {
+      case 'OPEN_COMPLEX_SEARCH_MESSAGE': {
         const text = (action['text'] || '').trim();
         if (!text) {
           break;
@@ -797,17 +803,17 @@ export class AppStore {
           ranQuery = runQuery(query);
         writeQueryHash(query, { filters: null, modes: null, sort: 'hits' });
         this.set({
-          cx: query,
-          cxRan: ranQuery,
+          complexQuery: query,
+          complexSearchRun: ranQuery,
           page: 'chats',
-          gsearch: text,
-          cxFilters: emptyFilters(),
-          cxModes: emptyModes(),
-          cxSort: 'hits',
+          globalSearch: text,
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
           activeChat: action['chatId'],
           subjectId: ownerOf(action['chatId']),
           pendingScroll: action['msgId'],
-          markedMsg: action['msgId'],
+          markedMessageId: action['msgId'],
           chatSearchOpen: false,
           chatSearch: '',
           detailsWide: false,
@@ -816,39 +822,39 @@ export class AppStore {
         break;
       }
       case 'DETACH_SEARCH':
-        this.set({ cxEditId: null });
+        this.set({ complexSearchEditId: null });
         this.push('העריכה נותקה — התנאים נשארו כחיפוש לא שמור', 'filter');
         break;
-      case 'NEW_CX':
+      case 'NEW_COMPLEX_SEARCH':
         writeQueryHash(null);
         this.$state.update((appState) => ({
           ...appState,
           page: 'chats',
-          cxOpen: true,
-          cxEditId: null,
-          cxRan: null,
-          cx: defaultQuery(appState.appId),
-          cxFilters: emptyFilters(),
-          cxModes: emptyModes(),
-          cxSort: 'hits',
+          complexSearchOpen: true,
+          complexSearchEditId: null,
+          complexSearchRun: null,
+          complexQuery: defaultQuery(appState.appId),
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
         }));
         this.push('חיפוש חדש — הכל נוקה', 'reset');
         break;
-      case 'CLEAR_CX':
+      case 'CLEAR_COMPLEX_SEARCH':
         writeQueryHash(null);
-        this.set({ cxRan: null, cxFilters: emptyFilters(), cxModes: emptyModes() });
+        this.set({ complexSearchRun: null, complexSearchFilters: emptyFilters(), complexSearchModes: emptyModes() });
         break;
-      case 'OPEN_CX_CHAT':
+      case 'OPEN_COMPLEX_SEARCH_CHAT':
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
           subjectId: ownerOf(action['chatId']),
           pendingScroll: action['msgId'],
-          markedMsg: null,
+          markedMessageId: null,
           chatSearchOpen: false,
           chatSearch: '',
           detailsWide: false,
-          gsearch: '',
+          globalSearch: '',
         });
         break;
       case 'LOAD_SEARCH': {
@@ -864,16 +870,16 @@ export class AppStore {
         this.$state.update((appState) => ({
           ...appState,
           page: 'chats',
-          cx: query,
-          cxRan: ranQuery,
-          cxOpen: appState.cxAutoOpen ? true : appState.cxOpen,
-          cxKey: appState.cxKey + 1,
-          cxEditId: appState.savedSearches.some((savedSearch) => savedSearch.id === action['search'].id)
+          complexQuery: query,
+          complexSearchRun: ranQuery,
+          complexSearchOpen: appState.complexSearchAutoOpen ? true : appState.complexSearchOpen,
+          complexSearchKey: appState.complexSearchKey + 1,
+          complexSearchEditId: appState.savedSearches.some((savedSearch) => savedSearch.id === action['search'].id)
             ? action['search'].id
             : null,
-          cxFilters: emptyFilters(),
-          cxModes: emptyModes(),
-          cxSort: 'hits',
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
         }));
         this.push('נטען החיפוש “' + action['search'].name + '” · ' + ranQuery.results.length + ' הודעות', 'filter');
         break;
@@ -907,7 +913,7 @@ export class AppStore {
         }));
         this.push('ההתראה נמחקה');
         break;
-      case 'NAV_CHAT': {
+      case 'NAVIGATE_CHAT': {
         const list = this.$visibleChats();
         const index = list.findIndex((chat) => chat.id === snapshot.activeChat);
         const next = list[(index + action['dir'] + list.length) % list.length];
@@ -932,17 +938,17 @@ export class AppStore {
         });
         break;
       case 'OPEN_VIEWER':
-        this.set({ viewer: { chatId: action['chatId'], fileId: action['fileId'], att: action['att'] || null } });
+        this.set({ viewer: { chatId: action['chatId'], fileId: action['fileId'], attachment: action['attachment'] || null } });
         break;
       case 'CLOSE_VIEWER':
         this.set({ viewer: null });
         break;
-      case 'SCROLL_TO_MSG':
+      case 'SCROLL_TO_MESSAGE':
         this.set({
           activeChat: action['chatId'],
           subjectId: ownerOf(action['chatId']),
           pendingScroll: action['msgId'],
-          markedMsg: action['msgId'],
+          markedMessageId: action['msgId'],
         });
         break;
       case 'OPEN_FROM_SEARCH':
@@ -951,7 +957,7 @@ export class AppStore {
           activeChat: action['chatId'],
           subjectId: ownerOf(action['chatId']),
           pendingScroll: action['msgId'],
-          markedMsg: action['msgId'],
+          markedMessageId: action['msgId'],
           chatSearchOpen: false,
           chatSearch: '',
         });
@@ -960,20 +966,20 @@ export class AppStore {
       case 'REQUEST_FILE':
         this.push('נשלחה בקשה לקובץ “' + action['name'] + '” · בקשה חד-כיוונית', 'request');
         break;
-      case 'MARK_MSG':
-        this.set({ markedMsg: snapshot.markedMsg === action['msgId'] ? null : action['msgId'] });
+      case 'MARK_MESSAGE':
+        this.set({ markedMessageId: snapshot.markedMessageId === action['msgId'] ? null : action['msgId'] });
         break;
       case 'TOAST':
         this.push(action['text'], action['icon'] || 'check');
         break;
-      case 'Q_SEEN': {
-        const at = STQ.now();
+      case 'MARK_QUEUE_SEEN': {
+        const at = QueueModel.now();
         this.$state.update((appState) => {
-          const seen = { ...appState.qSeen };
+          const seen = { ...appState.queueSeen };
           action['ids'].forEach((id: string) => {
             seen[id] = { by: 'me', at };
           });
-          return { ...appState, qSeen: seen };
+          return { ...appState, queueSeen: seen };
         });
         this.push(
           action['ids'].length > 1
@@ -983,24 +989,24 @@ export class AppStore {
         );
         break;
       }
-      case 'Q_UNSEEN':
+      case 'MARK_QUEUE_UNSEEN':
         this.$state.update((appState) => {
-          const seen = { ...appState.qSeen };
+          const seen = { ...appState.queueSeen };
           delete seen[action['id']];
-          return { ...appState, qSeen: seen };
+          return { ...appState, queueSeen: seen };
         });
         this.push('הפריט הוחזר לתור', 'queue');
         break;
-      case 'OPEN_Q':
-        this.set({ page: 'queues', qFocus: action['q'] ? { q: action['q'], t: Date.now() } : null });
+      case 'OPEN_QUEUE':
+        this.set({ page: 'queues', queueFocus: action['queueId'] ? { queueId: action['queueId'], time: Date.now() } : null });
         break;
-      case 'OPEN_Q_MSG':
+      case 'OPEN_QUEUE_MESSAGE':
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
           subjectId: ownerOf(action['chatId']),
           pendingScroll: action['msgId'],
-          markedMsg: action['msgId'],
+          markedMessageId: action['msgId'],
           chatSearchOpen: false,
           chatSearch: '',
         });
@@ -1025,7 +1031,7 @@ export class AppStore {
                 id: 'q' + Date.now(),
                 searchId: action['search'].id,
                 name: action['search'].name,
-                col: QUEUE_COLORS[appState.queues.length % QUEUE_COLORS.length],
+                color: QUEUE_COLORS[appState.queues.length % QUEUE_COLORS.length],
                 mine: !action['search'].shared,
                 owner: action['search'].owner,
                 active: true,
@@ -1045,7 +1051,7 @@ export class AppStore {
 
 /** clipboard text for "copy message details" */
 export function copyMessageDetails(message: any, chat: Chat): void {
-  const person: any = corpus.P[message.sender];
-  const text = `צ׳אט: ${chat.title}\nאפליקציה: ${chat.app.name}\nשולח: ${person?.origName || person?.name}\nזמן: ${TIME_ZONE(message.t)}\nתוכן: ${message.text || (message.attach ? message.attach.name : '')}\nמזהה: ${message.id}`;
+  const person: any = corpus.people[message.sender];
+  const text = `צ׳אט: ${chat.title}\nאפליקציה: ${chat.app.name}\nשולח: ${person?.originalName || person?.name}\nזמן: ${TIME_ZONE(message.t)}\nתוכן: ${message.text || (message.attach ? message.attach.name : '')}\nמזהה: ${message.id}`;
   navigator.clipboard?.writeText(text);
 }

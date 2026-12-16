@@ -40,7 +40,7 @@ export class PreviewSheetStageComponent {
         ? ['engine', 'dataset', 'p50_ms', 'p99_ms', 'qps', 'recall@10']
         : isCsv
           ? ['id', 'age', 'sex', 'lactate', 'wbc', 'outcome']
-          : texts.cols;
+          : texts.columns;
     const rows: any[][] = [columns];
     range(28).forEach((index) => {
       if (isCsv && /bench/i.test(attachment.name)) {

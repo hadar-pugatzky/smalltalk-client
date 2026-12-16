@@ -158,9 +158,9 @@ export function startKeyboard(): void {
   const keyOf = (el) =>
     el
       ? el.dataset.chatId ||
-        el.dataset.msgid ||
-        el.dataset.k ||
-        (el.parentElement && el.parentElement.dataset.k) ||
+        el.dataset.messageId ||
+        el.dataset.cardKey ||
+        (el.parentElement && el.parentElement.dataset.cardKey) ||
         null
       : null;
   /* queues board: jump to the visually adjacent column, keeping the vertical position */
@@ -170,7 +170,7 @@ export function startKeyboard(): void {
       return;
     }
     const bd = $('.queue-board'),
-      cols = $$('[data-qcol]', bd).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      cols = $$('[data-queue-column]', bd).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     let ci = cols.findIndex((c) => c.contains(cur)),
       y = cur.getBoundingClientRect().top,
       best = null;
@@ -218,7 +218,7 @@ export function startKeyboard(): void {
   }
   function qbReveal(el) {
     const bd = $('.queue-board'),
-      col = el.closest('[data-qcol]');
+      col = el.closest('[data-queue-column]');
     if (!bd || !col) {
       return;
     }
@@ -381,7 +381,7 @@ export function startKeyboard(): void {
       return null;
     }
     for (const d of c.days) {
-      const m = d.msgs.find((x) => x.id === el.dataset.msgid);
+      const m = d.msgs.find((x) => x.id === el.dataset.messageId);
       if (m) {
         return { m, c, el };
       }
@@ -400,12 +400,12 @@ export function startKeyboard(): void {
     navigator.clipboard && navigator.clipboard.writeText(t);
     toast(msg, 'copy');
   };
-  const msgMark = needMsg(({ m }) => disp({ type: 'MARK_MSG', msgId: m.id }));
+  const msgMark = needMsg(({ m }) => disp({ type: 'MARK_MESSAGE', msgId: m.id }));
   const msgLink = needMsg(({ m, c }) => clip(`smalltalk://${c.app.id}/${c.id}/${m.id}`, 'הקישור להודעה הועתק'));
   const msgCopy = needMsg(({ m, c }) => {
-    const P = D().P[m.sender] || {};
+    const P = D().people[m.sender] || {};
     clip(
-      `צ׳אט: ${c.title}\nאפליקציה: ${c.app.name}\nשולח: ${P.origName || P.name || ''}\nזמן: ${window.TZ ? window.TZ(m.t) : m.t}\nתוכן: ${m.text || (m.attach ? m.attach.name : '')}\nמזהה: ${m.id}`,
+      `צ׳אט: ${c.title}\nאפליקציה: ${c.app.name}\nשולח: ${P.originalName || P.name || ''}\nזמן: ${window.TIME_ZONE ? window.TIME_ZONE(m.t) : m.t}\nתוכן: ${m.text || (m.attach ? m.attach.name : '')}\nמזהה: ${m.id}`,
       'פרטי ההודעה הועתקו',
     );
   });
@@ -490,7 +490,7 @@ export function startKeyboard(): void {
       toast('בחרו משתמש קודם');
       return;
     }
-    disp({ type: 'NAV_CHAT', dir: d });
+    disp({ type: 'NAVIGATE_CHAT', dir: d });
     after(() => {
       S.key.chat = st().activeChat;
       paint();
@@ -554,7 +554,7 @@ export function startKeyboard(): void {
           if (!$('.top-bar')) {
             disp({ type: 'SET', page: 'chats' });
           }
-          disp({ type: st().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' });
+          disp({ type: st().complexSearchOpen ? 'CLOSE_COMPLEX_SEARCH' : 'OPEN_COMPLEX_SEARCH' });
         };
       case 'KeyV':
         return () => clickSel('.global-search-inline .global-search-button:first-child');
@@ -567,7 +567,7 @@ export function startKeyboard(): void {
       case 'KeyT':
         return () => clickSel('.conversation-head [title^="תרגום"], .queue-panel [title^="תרגום"]');
       case 'KeyE':
-        return qSeen;
+        return queueSeen;
       case 'KeyM':
         return msgMark;
       case 'KeyL':
@@ -585,7 +585,7 @@ export function startKeyboard(): void {
     return null;
   }
 
-  function qSeen() {
+  function queueSeen() {
     const b = $('.queue-panel .queue-seen-all');
     if (b && vis(b)) {
       b.click();
@@ -893,25 +893,25 @@ export function startKeyboard(): void {
     const pc = p && S.popIdx >= 0 ? popItems(p)[S.popIdx] : null;
     const zl = S.zone ? items(S.zone) : [],
       zc = S.zone && S.kb ? zl[curIdx(S.zone, zl)] : null;
-    $$('[data-kb-cur]').forEach((el) => {
+    $$('[data-keyboard-current]').forEach((el) => {
       if (el !== pc && el !== zc) {
-        el.removeAttribute('data-kb-cur');
+        el.removeAttribute('data-keyboard-current');
       }
     });
-    if (zc && zc.getAttribute('data-kb-cur') !== '') {
-      zc.setAttribute('data-kb-cur', '');
+    if (zc && zc.getAttribute('data-keyboard-current') !== '') {
+      zc.setAttribute('data-keyboard-current', '');
     }
     if (pc) {
-      pc.setAttribute('data-kb-cur', 'pop');
+      pc.setAttribute('data-keyboard-current', 'pop');
     }
     const zr = S.zone ? root(S.zone) : null;
-    $$('[data-kb-zone]').forEach((el) => {
+    $$('[data-keyboard-zone]').forEach((el) => {
       if (el !== zr) {
-        el.removeAttribute('data-kb-zone');
+        el.removeAttribute('data-keyboard-zone');
       }
     });
-    if (zr && zr.getAttribute('data-kb-zone') !== S.zone) {
-      zr.setAttribute('data-kb-zone', S.zone);
+    if (zr && zr.getAttribute('data-keyboard-zone') !== S.zone) {
+      zr.setAttribute('data-keyboard-zone', S.zone);
     }
     place(zr);
     decorate();
@@ -942,22 +942,22 @@ export function startKeyboard(): void {
   const HINTS = [];
   SPEC.forEach((g) =>
     g.items.forEach((it) => {
-      if (it.sel) {
-        HINTS.push({ sel: it.sel, t: it.t || it.sel, k: it.k[0], d: it.d });
+      if (it.selector) {
+        HINTS.push({ selector: it.selector, target: it.target || it.selector, key: it.keys[0], description: it.description });
       }
     }),
   );
   function decorate() {
     HINTS.forEach((h) =>
-      $$(h.t).forEach((el) => {
+      $$(h.target).forEach((el) => {
         const cur = el.getAttribute('title');
-        if (cur != null && el.dataset.kbT === cur) {
+        if (cur != null && el.dataset.keyboardTitle === cur) {
           return;
         }
-        const base = cur == null ? h.d : cur;
-        const nt = base.includes(h.k) ? base : base + ' (' + h.k + ')';
+        const base = cur == null ? h.description : cur;
+        const nt = base.includes(h.key) ? base : base + ' (' + h.key + ')';
         el.setAttribute('title', nt);
-        el.dataset.kbT = nt;
+        el.dataset.keyboardTitle = nt;
       }),
     );
   }
@@ -979,15 +979,15 @@ export function startKeyboard(): void {
     }
     let h = '';
     HINTS.forEach((x) =>
-      $$(x.sel)
+      $$(x.selector)
         .filter(vis)
-        .slice(0, x.sel.includes(',') ? 4 : 1)
+        .slice(0, x.selector.includes(',') ? 4 : 1)
         .forEach((el) => {
           const r = el.getBoundingClientRect();
           if (r.bottom < 0 || r.top > innerHeight || !r.width) {
             return;
           }
-          const lab = x.k.replace('Alt+Shift+', '⇧').replace('Alt+', '');
+          const lab = x.key.replace('Alt+Shift+', '⇧').replace('Alt+', '');
           h += `<span class="keyboard-hint" style="top:${Math.max(2, r.top - 9)}px;left:${Math.max(2, r.left - 7)}px">${esc(lab)}</span>`;
         }),
     );
@@ -1065,7 +1065,7 @@ export function startKeyboard(): void {
         );
       d.chats
         .filter((c) => has(c.title))
-        .sort((a, b) => (b.owner === s.subjectId) - (a.owner === s.subjectId))
+        .sort((a, b) => b.participants.includes(s.subjectId) - a.participants.includes(s.subjectId))
         .slice(0, 6)
         .forEach((c) =>
           out.push({
@@ -1074,7 +1074,7 @@ export function startKeyboard(): void {
             sub: ((d.subjectById[c.owner] || {}).name || '') + ' · ' + (c.app ? c.app.name : ''),
             run: () =>
               ensureApp(() => {
-                disp({ type: 'OPEN_CX_CHAT', chatId: c.id });
+                disp({ type: 'OPEN_COMPLEX_SEARCH_CHAT', chatId: c.id });
                 after(() => root('convo') && setZone('convo'), 160);
               }),
           }),
@@ -1104,14 +1104,14 @@ export function startKeyboard(): void {
         g = c.g;
         h += `<div class="command-palette-group">${esc(g)}</div>`;
       }
-      h += `<div class="command-palette-item${i === P.i ? ' on' : ''}" data-i="${i}"><span class="command-palette-label">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span>${c.k ? `<span class="keyboard-key">${esc(c.k)}</span>` : ''}</div>`;
+      h += `<div class="command-palette-item${i === P.i ? ' on' : ''}" data-index="${i}"><span class="command-palette-label">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span>${c.k ? `<span class="keyboard-key">${esc(c.k)}</span>` : ''}</div>`;
     });
     K.plist.innerHTML = h || '<div class="command-palette-empty">אין תוצאות</div>';
     const on = $('.command-palette-item.on', K.plist);
     on && ensureVisible(on);
   };
   P.paint = () => {
-    $$('.command-palette-item', K.plist).forEach((el) => el.classList.toggle('on', +el.dataset.i === P.i));
+    $$('.command-palette-item', K.plist).forEach((el) => el.classList.toggle('on', +el.dataset.index === P.i));
     const on = $('.command-palette-item.on', K.plist);
     on && ensureVisible(on);
   };
@@ -1179,7 +1179,7 @@ export function startKeyboard(): void {
     P.open && P.close();
     K.help.querySelector('.keyboard-help-body').innerHTML = SPEC.map(
       (g) =>
-        `<section><h4>${esc(g.g)}</h4>${g.items.map((it) => `<div class="keyboard-help-row"><span class="keyboard-help-description">${esc(it.d)}</span><span class="keyboard-help-keys">${it.k.map(kbdHTML).join('<em>/</em>')}</span></div>`).join('')}</section>`,
+        `<section><h4>${esc(g.group)}</h4>${g.items.map((it) => `<div class="keyboard-help-row"><span class="keyboard-help-description">${esc(it.description)}</span><span class="keyboard-help-keys">${it.keys.map(kbdHTML).join('<em>/</em>')}</span></div>`).join('')}</section>`,
     ).join('');
     H.open = true;
     K.help.classList.add('on');
@@ -1217,15 +1217,15 @@ export function startKeyboard(): void {
     });
     K.plist.addEventListener('mousemove', (e) => {
       const it = e.target.closest('.command-palette-item');
-      if (it && +it.dataset.i !== P.i) {
-        P.i = +it.dataset.i;
+      if (it && +it.dataset.index !== P.i) {
+        P.i = +it.dataset.index;
         P.paint();
       }
     });
     K.plist.addEventListener('click', (e) => {
       const it = e.target.closest('.command-palette-item');
       if (it) {
-        P.run(+it.dataset.i);
+        P.run(+it.dataset.index);
       }
     });
     K.pal.addEventListener('mousedown', (e) => {

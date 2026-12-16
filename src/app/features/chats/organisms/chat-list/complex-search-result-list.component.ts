@@ -53,13 +53,13 @@ export class ComplexSearchResultListComponent implements AfterViewChecked, OnDes
   public readonly skeletonWidth = skeletonWidth;
   public readonly $state = computed<any>(() => this.store.$state());
   public readonly $view = this.staged.$state;
-  public readonly $terms = computed(() => this.$state().cxRan?.terms || []);
-  public readonly $activeFilterCount = computed(() => filtersActive(this.$state().cxFilters));
+  public readonly $terms = computed(() => this.$state().complexSearchRun?.terms || []);
+  public readonly $activeFilterCount = computed(() => filtersActive(this.$state().complexSearchFilters));
   public readonly $loading = computed(() => this.$view().phase === 's1');
   constructor() {
     effect(() => {
       const state = this.$state();
-      this.staged.bind(state.cxRan, state.cxFilters, state.cxModes, state.cxSort);
+      this.staged.bind(state.complexSearchRun, state.complexSearchFilters, state.complexSearchModes, state.complexSearchSort);
     });
   }
   public ngAfterViewChecked(): void {

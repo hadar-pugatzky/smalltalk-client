@@ -2,11 +2,10 @@
   display: contents;
 }
 
-// from styles/organisms/chat-list
+// from styles/organisms/chat-list; fills its pane, whose width the app layout sets (it shrinks on narrow screens)
 .pane-list {
-  width: 380px;
-  flex: 0 1 380px;
-  min-width: 264px;
+  flex: 1 1 auto;
+  min-width: 0;
   background: var(--c-surface);
   border-inline-start: 1px solid var(--c-border);
   display: flex;

@@ -3,7 +3,7 @@
   class="complex-editor dropdown"
   [style.left.px]="$box().x"
   [style.top.px]="$box().y"
-  [style.width.px]="$box().w"
+  [style.width.px]="$box().width"
   [style.max-height]="'calc(100vh - ' + ($box().y + 12) + 'px)'"
   [outsideIgnore]="[toggles]"
   (appOutside)="close()"

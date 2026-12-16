@@ -1,8 +1,8 @@
-export const FIELDS: Record<string, { label: string; icon: string; ops: string[] }> = {
-  content: { label: 'תוכן ההודעה', icon: 'msgmatch', ops: ['all', 'any', 'none', 'phrase'] },
-  sender: { label: 'שולח', icon: 'users', ops: ['isOneOf', 'isNot'] },
-  chat: { label: 'צ׳אט / קבוצה', icon: 'panel', ops: ['isOneOf', 'isNot'] },
-  attachment: { label: 'קובץ מצורף', icon: 'file', ops: ['hasAny', 'hasNone', 'kindIs'] },
+export const FIELDS: Record<string, { label: string; icon: string; operators: string[] }> = {
+  content: { label: 'תוכן ההודעה', icon: 'msgmatch', operators: ['all', 'any', 'none', 'phrase'] },
+  sender: { label: 'שולח', icon: 'users', operators: ['isOneOf', 'isNot'] },
+  chat: { label: 'צ׳אט / קבוצה', icon: 'panel', operators: ['isOneOf', 'isNot'] },
+  attachment: { label: 'קובץ מצורף', icon: 'file', operators: ['hasAny', 'hasNone', 'kindIs'] },
 };
 
 export const OPERATORS: Record<string, string> = {
@@ -64,38 +64,38 @@ export const NATURAL_LANGUAGE_LABEL: Record<string, string> = { or: 'או', and:
 /* שדה:ערך — explicit field scoping in the free-text box (_ in the value = space) */
 export const NATURAL_LANGUAGE_FIELDS: Record<
   string,
-  { label: string; tok: string; icon: string; hint: string; a: string[] }
+  { label: string; token: string; icon: string; hint: string; aliases: string[] }
 > = {
   text: {
     label: 'הודעה',
-    tok: 'הודעה',
+    token: 'הודעה',
     icon: 'msgmatch',
     hint: 'בטקסט ההודעה בלבד',
-    a: ['הודעה', 'טקסט', 'text', 'msg'],
+    aliases: ['הודעה', 'טקסט', 'text', 'msg'],
   },
-  fc: {
+  fileContent: {
     label: 'קובץ / תמלול',
-    tok: 'קובץ',
+    token: 'קובץ',
     icon: 'file',
     hint: 'בתוכן קבצים ובתמלולי הקלטות',
-    a: ['קובץ', 'תוכן_קובץ', 'file', 'fc', 'תמלול', 'הקלטה', 'transcript', 'vt'],
+    aliases: ['קובץ', 'תוכן_קובץ', 'file', 'fc', 'תמלול', 'הקלטה', 'transcript', 'vt'],
   },
-  sender: { label: 'שולח', tok: 'שולח', icon: 'users', hint: 'בשם השולח', a: ['שולח', 'מאת', 'sender', 'from'] },
+  sender: { label: 'שולח', token: 'שולח', icon: 'users', hint: 'בשם השולח', aliases: ['שולח', 'מאת', 'sender', 'from'] },
   chat: {
     label: 'צ׳אט',
-    tok: 'צ׳אט',
+    token: 'צ׳אט',
     icon: 'panel',
     hint: 'בשם הצ׳אט / הקבוצה',
-    a: ['צאט', 'צ׳אט', "צ'אט", 'קבוצה', 'chat'],
+    aliases: ['צאט', 'צ׳אט', "צ'אט", 'קבוצה', 'chat'],
   },
-  fname: {
+  fileName: {
     label: 'שם קובץ',
-    tok: 'שם_קובץ',
+    token: 'שם_קובץ',
     icon: 'file',
     hint: 'בשם הקובץ המצורף',
-    a: ['שם_קובץ', 'filename', 'fname'],
+    aliases: ['שם_קובץ', 'filename', 'fname'],
   },
-  kind: { label: 'סוג', tok: 'סוג', icon: 'image', hint: 'סוג הקובץ — pdf, תמונה, וידאו…', a: ['סוג', 'type', 'kind'] },
+  kind: { label: 'סוג', token: 'סוג', icon: 'image', hint: 'סוג הקובץ — pdf, תמונה, וידאו…', aliases: ['סוג', 'type', 'kind'] },
 };
 
 /* where a chat-list search hit landed — plain text gets no badge; anything else is labelled */

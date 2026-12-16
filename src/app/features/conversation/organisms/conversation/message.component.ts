@@ -52,8 +52,8 @@ function fileContentWindows(page: any, position: number[], queryLength: number, 
   const end = rawEnd < page.text.length && spaceEnd > position[windowEnd - 1] + queryLength ? spaceEnd : rawEnd;
   return [
     {
-      n: page.n,
-      key: page.n + '-' + start,
+      number: page.number,
+      key: page.number + '-' + start,
       base: base + start,
       text: (windowStart > 0 ? '… ' : '') + page.text.slice(windowStart, end) + (end < page.text.length ? ' …' : ''),
     },
@@ -100,7 +100,7 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   public readonly $isVoiceTranscriptExpanded = signal(false);
   public readonly $isVoiceTranscriptOverflowing = signal(false);
   public readonly TIME_ZONE = TIME_ZONE;
-  public readonly peopleById = corpus.P;
+  public readonly peopleById = corpus.people;
   public readonly fileKindIcon = fileKindIcon;
   public readonly describeMessage = describe;
 
@@ -130,7 +130,7 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  public readonly $sender = computed<any>(() => corpus.P[this.$message().sender]);
+  public readonly $sender = computed<any>(() => corpus.people[this.$message().sender]);
   public readonly $showSender = computed(() => this.$chat().type === 'group' && this.$message().dir === 'in');
   public readonly $hasText = computed(() => !!this.$message().text);
   public readonly $hasTerms = computed(() => !!(this.$complexSearchTerms() && this.$complexSearchTerms().length));
@@ -147,35 +147,35 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   private _termHit = (text: string) =>
     !!text && this.$complexSearchTerms().some((term) => term && text.toLowerCase().includes(term.toLowerCase()));
   public readonly $voiceTranscriptMatches = computed(() =>
-    this.$searchTerm() ? countMatches(this.$message().vtText, this.$searchTerm()) : 0,
+    this.$searchTerm() ? countMatches(this.$message().voiceTranscriptText, this.$searchTerm()) : 0,
   );
   public readonly $voiceTranscriptHit = computed(() =>
-    this.$searchTerm() ? this.$voiceTranscriptMatches() > 0 : this.$hasTerms() && this._termHit(this.$message().vtText),
+    this.$searchTerm() ? this.$voiceTranscriptMatches() > 0 : this.$hasTerms() && this._termHit(this.$message().voiceTranscriptText),
   );
   public readonly $voiceTranscriptBase = computed(
     () => this.$firstMatchIndex() + (this.$searchTerm() ? countMatches(this.$message().text, this.$searchTerm()) : 0),
   );
   public readonly $fileContentBase = computed(() => this.$voiceTranscriptBase() + this.$voiceTranscriptMatches());
   public readonly $fileContentMatches = computed(() =>
-    this.$searchTerm() ? countMatches(this.$message().fc ? this.$message().fc.text : '', this.$searchTerm()) : 0,
+    this.$searchTerm() ? countMatches(this.$message().fileContent ? this.$message().fileContent.text : '', this.$searchTerm()) : 0,
   );
   public readonly $fileContentHit = computed(() =>
     this.$searchTerm()
       ? this.$fileContentMatches() > 0
-      : this.$hasTerms() && this._termHit(this.$message().fc ? this.$message().fc.text : ''),
+      : this.$hasTerms() && this._termHit(this.$message().fileContent ? this.$message().fileContent.text : ''),
   );
   public readonly $fileContentPages = computed(() => {
     const message = this.$message(),
       searchTerm = this.$searchTerm();
-    if (!message.fc || !this.$fileContentHit()) {
+    if (!message.fileContent || !this.$fileContentHit()) {
       return [];
     }
     const query = searchTerm.toLowerCase(),
       out: any[] = [];
-    message.fc.pages.reduce((base: number, page: any) => {
+    message.fileContent.pages.reduce((base: number, page: any) => {
       if (!searchTerm) {
         if (this._termHit(page.text)) {
-          out.push({ ...page, key: page.n, base: base });
+          out.push({ ...page, key: page.number, base: base });
         }
         return base;
       }
@@ -187,32 +187,32 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   });
   public readonly $stickerHit = computed(() =>
     this.$searchTerm()
-      ? countMatches(this.$message().stkText, this.$searchTerm()) > 0
-      : this.$hasTerms() && this._termHit(this.$message().stkText),
+      ? countMatches(this.$message().stickerText, this.$searchTerm()) > 0
+      : this.$hasTerms() && this._termHit(this.$message().stickerText),
   );
   public readonly $hasPhrase = computed(() => {
     const message = this.$message();
     return !!(
-      (message.loc && (phraseTranslation(message.loc.name) || phraseTranslation(message.loc.addr))) ||
-      (message.poll && phraseTranslation(message.poll.q))
+      (message.location && (phraseTranslation(message.location.name) || phraseTranslation(message.location.address))) ||
+      (message.poll && phraseTranslation(message.poll.question))
     );
   });
   public readonly $voiceTranscriptShowTranslation = computed(
     () =>
       this.$isTranslationEnabled() &&
-      !!this.$message().vt &&
+      !!this.$message().voiceTranscript &&
       this.$translationStatus() === 'done' &&
-      !!this.$message().vtTr,
+      !!this.$message().voiceTranscriptTranslation,
   );
   public readonly $voiceTranscriptLoad = computed(
     () =>
       this.$isTranslationEnabled() &&
-      !!this.$message().vt &&
+      !!this.$message().voiceTranscript &&
       this.$translationStatus() === 'loading' &&
-      !!this.$message().vtTr,
+      !!this.$message().voiceTranscriptTranslation,
   );
   public readonly $voiceTranscriptMain = computed(() =>
-    this.$voiceTranscriptShowTranslation() ? this.$message().vtTr : this.$message().vtText,
+    this.$voiceTranscriptShowTranslation() ? this.$message().voiceTranscriptTranslation : this.$message().voiceTranscriptText,
   );
   public readonly $voiceTranscriptMainHit = computed(() =>
     this.$voiceTranscriptShowTranslation() ? false : this.$voiceTranscriptHit(),

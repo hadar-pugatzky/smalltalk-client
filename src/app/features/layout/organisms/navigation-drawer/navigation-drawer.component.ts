@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input, signal } from '@angular/core';
-import { STQ } from '@core/domain/queues.model';
+import { QueueModel } from '@core/domain/queues.model';
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 
@@ -20,9 +20,9 @@ export class NavigationDrawerComponent implements OnDestroy {
   private _timer = setTimeout(() => this.$loaded.set(true), 900 + Math.random() * 900);
   public readonly $state = computed(() => this.store.$state());
   public readonly $items = computed(() => [
-    { page: 'chats', match: ['chats'], icon: 'home', label: 'עמוד ראשי', n: 0, load: false },
-    { page: 'profile', match: ['profile', 'alerts'], icon: 'user', label: 'הפרופיל שלי', n: 0, load: false },
-    { page: 'queues', match: ['queues'], icon: 'queue', label: 'תורים', n: STQ.total(this.$state()), load: true },
+    { page: 'chats', match: ['chats'], icon: 'home', label: 'עמוד ראשי', count: 0, load: false },
+    { page: 'profile', match: ['profile', 'alerts'], icon: 'user', label: 'הפרופיל שלי', count: 0, load: false },
+    { page: 'queues', match: ['queues'], icon: 'queue', label: 'תורים', count: QueueModel.total(this.$state()), load: true },
   ]);
   public ngOnDestroy(): void {
     clearTimeout(this._timer);

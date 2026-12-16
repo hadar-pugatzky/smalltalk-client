@@ -1,1 +1,1 @@
-export type SmartSummary = { sents: { s: string; ids: string[] }[]; msgs: number; ppl: number };
+export type SmartSummary = { sentences: { text: string; ids: string[] }[]; messageCount: number; peopleCount: number };

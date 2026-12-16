@@ -24,7 +24,7 @@ export class DatePickerComponent {
   public readonly presets = DATE_PRESETS;
   public rect!: DOMRect;
   public viewportWidth = innerWidth;
-  public readonly $cal = signal<'from' | 'to' | null>(null);
+  public readonly $openCalendar = signal<'from' | 'to' | null>(null);
   public readonly $preset = signal('custom');
   public readonly $from = signal<string | null>(null);
   public readonly $to = signal<string | null>(null);

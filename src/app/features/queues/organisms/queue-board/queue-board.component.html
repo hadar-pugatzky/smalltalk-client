@@ -16,7 +16,7 @@
         (drop)="boardDrop($event)"
       >
         @for (queue of $columns(); track queue.id) {
-          @let pending = pendOf(queue.id);
+          @let pending = pendingOf(queue.id);
           @let insertSide =
             $over() && $over()!.split(':')[0] === queue.id
               ? $over()!.endsWith(':s')
@@ -24,9 +24,9 @@
                 : ' insert-end'
               : '';
           @let draggingClass = $dragging() === queue.id ? ' dragging' : '';
-          @if (config.col[queue.id]) {
+          @if (config.collapsed[queue.id]) {
             <div
-              [attr.data-qcol]="queue.id"
+              [attr.data-queue-column]="queue.id"
               [class]="'queue-column cz' + insertSide + draggingClass"
             >
               <button
@@ -34,17 +34,17 @@
                 title="הרחב"
                 (click)="setColumn(queue.id, false)"
               >
-                <b>{{ pending.length }}</b><i [style.background]="queue.col"></i><span>{{ queue.name }}</span>
+                <b>{{ pending.length }}</b><i [style.background]="queue.color"></i><span>{{ queue.name }}</span>
               </button>
             </div>
           } @else {
-            @let hist = !!(config.hist || {})[queue.id];
+            @let showHistory = !!(config.showHistory || {})[queue.id];
             @let sort = config.sort[queue.id] || 'new';
             @let history = historyOf(queue);
             <div
-              [attr.data-qcol]="queue.id"
+              [attr.data-queue-column]="queue.id"
               [class]="
-                'queue-column' + insertSide + draggingClass + ($panel() && $panel()!.q === queue.id ? ' active' : '')
+                'queue-column' + insertSide + draggingClass + ($panel() && $panel()!.queueId === queue.id ? ' active' : '')
               "
             >
               <div
@@ -64,7 +64,7 @@
                 ></span>
                 <i
                   class="queue-swatch"
-                  [style.background]="queue.col"
+                  [style.background]="queue.color"
                 ></i
                 ><b>{{ queue.name }}</b
                 ><span class="queue-count">{{ pending.length }}</span>
@@ -86,18 +86,18 @@
               >
                 <button
                   role="tab"
-                  [attr.aria-selected]="!hist"
-                  [class.on]="!hist"
-                  (click)="hist && setHistory(queue.id, false)"
+                  [attr.aria-selected]="!showHistory"
+                  [class.on]="!showHistory"
+                  (click)="showHistory && setHistory(queue.id, false)"
                 >
                   בתור<b>{{ pending.length }}</b>
                 </button>
                 <button
                   role="tab"
-                  [attr.aria-selected]="hist"
+                  [attr.aria-selected]="showHistory"
                   class="queue-history-tab"
-                  [class.on]="hist"
-                  (click)="!hist && setHistory(queue.id, true)"
+                  [class.on]="showHistory"
+                  (click)="!showHistory && setHistory(queue.id, true)"
                 >
                   <svg
                     app-icon
@@ -111,7 +111,7 @@
                 <div class="queue-column-meta">
                   <span>{{ owner(queue) }}</span>
                   <div style="flex: 1"></div>
-                  @if (!hist && pending.length > 0) {
+                  @if (!showHistory && pending.length > 0) {
                     <app-queue-sort
                       [value]="sort"
                       [grouped]="config.grouped"
@@ -120,10 +120,10 @@
                   }
                 </div>
               }
-              @if (hist) {
+              @if (showHistory) {
                 <app-queue-column-body
                   [groups]="history"
-                  [card]="hcardT"
+                  [card]="historyCardTemplate"
                   [dense]="config.dense"
                   [fade]="tabSwapQueueId === queue.id"
                   [loading]="queryLoad()"
@@ -133,7 +133,7 @@
               } @else {
                 <app-queue-column-body
                   [groups]="groups(queue.id)"
-                  [card]="cardT"
+                  [card]="cardTemplate"
                   [dense]="config.dense"
                   [fade]="tabSwapQueueId === queue.id || $sortLoad()[queue.id] === false"
                   [loading]="queryLoad() || !!$sortLoad()[queue.id]"
@@ -206,8 +206,8 @@
       </div>
       @if ($panel(); as p) {
         <app-queue-panel
-          [queueId]="p.q"
-          [chatId]="p.c"
+          [queueId]="p.queueId"
+          [chatId]="p.chatId"
         />
       }
     </div>
@@ -238,55 +238,55 @@
 </div>
 
 <ng-template
-  #okBtn
-  let-g
+  #seenButton
+  let-groupRow
 >
   <button
     class="queue-mark-seen-button"
-    [title]="g.items.length > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
-    (click)="$event.stopPropagation(); seenAll(g)"
+    [title]="groupRow.items.length > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+    (click)="$event.stopPropagation(); seenAll(groupRow)"
   >
     <svg
       app-icon
       name="check"
       [size]="14"
     ></svg
-    >{{ $config().dense ? '' : g.items.length > 1 ? 'סמן הכול' : 'נראה' }}
+    >{{ $config().dense ? '' : groupRow.items.length > 1 ? 'סמן הכול' : 'נראה' }}
   </button>
 </ng-template>
 <ng-template
-  #cardT
-  let-g
+  #cardTemplate
+  let-groupRow
 >
-  @if (cardModel(g); as v) {
+  @if (cardModel(groupRow); as card) {
     @if ($config().dense) {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
       <div
-        [attr.data-k]="v.k"
+        [attr.data-card-key]="card.key"
         class="queue-dense-card"
-        [class.on]="isSelected(g)"
-        (click)="open(g)"
+        [class.on]="isSelected(groupRow)"
+        (click)="open(groupRow)"
       >
         <div class="queue-dense-card-title">
-          <b>{{ $config().grouped ? v.c.title : name(v.i.sender) }}</b>
-          @if (v.n > 1) {
-            <span class="queue-dense-count">{{ v.n }}</span>
+          <b>{{ $config().grouped ? card.chat.title : name(card.item.sender) }}</b>
+          @if (card.count > 1) {
+            <span class="queue-dense-count">{{ card.count }}</span>
           }
           <div style="flex: 1"></div>
           <span
             class="queue-time"
-            [title]="entryFull(v.i) + ' · נשלחה ' + TIME_ZONE(v.i.sent)"
+            [title]="entryFull(card.item) + ' · נשלחה ' + TIME_ZONE(card.item.sent)"
             ><svg
               app-icon
               name="queue"
               [size]="11"
             ></svg
-            >{{ entry(v.i) }}</span
+            >{{ entry(card.item) }}</span
           >
           <button
             class="queue-mark-seen-button"
-            [title]="v.n > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
-            (click)="$event.stopPropagation(); seenAll(g)"
+            [title]="card.count > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+            (click)="$event.stopPropagation(); seenAll(groupRow)"
           >
             <svg
               app-icon
@@ -300,50 +300,50 @@
           dir="auto"
         >
           <app-queue-panel-mark
-            [text]="messageText(v.m)"
-            [width]="v.i.hit"
+            [text]="messageText(card.message)"
+            [width]="card.item.hit"
           />
         </div>
       </div>
     } @else {
       <div
-        [attr.data-k]="v.k"
-        [class]="'queue-stack-wrap stack-depth-' + min(v.n, 3)"
+        [attr.data-card-key]="card.key"
+        [class]="'queue-stack-wrap stack-depth-' + min(card.count, 3)"
       >
-        @if (v.n > 2) {
+        @if (card.count > 2) {
           <i class="queue-stack-layer depth-2"></i>
         }
-        @if (v.n > 1) {
+        @if (card.count > 1) {
           <i class="queue-stack-layer depth-1"></i>
         }
         <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
         <div
           class="queue-card"
-          [class.on]="isSelected(g)"
-          (click)="open(g)"
+          [class.on]="isSelected(groupRow)"
+          (click)="open(groupRow)"
         >
           <div class="queue-card-header">
             <div
               app-avatar
-              [name]="name(v.i.sender)"
-              [letter]="name(v.i.sender)[0]"
-              [color]="v.c.color"
+              [name]="name(card.item.sender)"
+              [letter]="name(card.item.sender)[0]"
+              [color]="card.chat.color"
               [size]="24"
             ></div>
             <div class="queue-history-name">
               <b
                 ><app-person-name
-                  [personId]="v.i.sender"
+                  [personId]="card.item.sender"
                   [noMenu]="true"
               /></b>
-              @if (v.c.type === 'group') {
-                <span>{{ v.c.title }}</span>
+              @if (card.chat.type === 'group') {
+                <span>{{ card.chat.title }}</span>
               }
             </div>
             <span
               class="queue-time"
               title="זמן שליחה"
-              >{{ TIME_ZONE(v.i.sent) }}</span
+              >{{ TIME_ZONE(card.item.sent) }}</span
             >
           </div>
           <div
@@ -351,36 +351,36 @@
             dir="auto"
           >
             <app-queue-panel-mark
-              [text]="messageText(v.m)"
-              [width]="v.i.hit"
+              [text]="messageText(card.message)"
+              [width]="card.item.hit"
             />
           </div>
           <div class="queue-card-footer">
             <span
               class="queue-entry"
-              [title]="entryFull(v.i) + ' · נשלחה ' + TIME_ZONE(v.i.sent)"
+              [title]="entryFull(card.item) + ' · נשלחה ' + TIME_ZONE(card.item.sent)"
               ><svg
                 app-icon
                 name="queue"
                 [size]="12"
               ></svg
-              ><span class="queue-entry-text">{{ entry(v.i) }}</span></span
+              ><span class="queue-entry-text">{{ entry(card.item) }}</span></span
             >
-            @if (v.n > 1) {
-              <span class="queue-stack-count">+{{ v.n - 1 }} בצ׳אט</span>
+            @if (card.count > 1) {
+              <span class="queue-stack-count">+{{ card.count - 1 }} בצ׳אט</span>
             }
             <div style="flex: 1"></div>
             <button
               class="queue-mark-seen-button"
-              [title]="v.n > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
-              (click)="$event.stopPropagation(); seenAll(g)"
+              [title]="card.count > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+              (click)="$event.stopPropagation(); seenAll(groupRow)"
             >
               <svg
                 app-icon
                 name="check"
                 [size]="14"
               ></svg
-              >{{ v.n > 1 ? 'סמן הכול' : 'נראה' }}
+              >{{ card.count > 1 ? 'סמן הכול' : 'נראה' }}
             </button>
           </div>
         </div>
@@ -389,21 +389,21 @@
   }
 </ng-template>
 <ng-template
-  #hcardT
-  let-g
+  #historyCardTemplate
+  let-groupRow
 >
-  @if (cardModel(g); as v) {
-    @let seen = $any($seenMap()[v.i.id] || {});
+  @if (cardModel(groupRow); as card) {
+    @let seen = $any($seenMap()[card.item.id] || {});
     @if ($config().dense) {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
       <div
-        [attr.data-k]="'h' + v.k"
+        [attr.data-card-key]="'h' + card.key"
         class="queue-dense-card queue-history-card"
-        [class.on]="isSelected(g)"
-        (click)="open(g)"
+        [class.on]="isSelected(groupRow)"
+        (click)="open(groupRow)"
       >
         <div class="queue-dense-card-title">
-          <b>{{ name(v.i.sender) }}</b>
+          <b>{{ name(card.item.sender) }}</b>
           <div style="flex: 1"></div>
           <span class="queue-time"
             ><span
@@ -420,7 +420,7 @@
           <button
             class="queue-mark-seen-button"
             title="החזר לתור"
-            (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'MARK_QUEUE_UNSEEN', id: card.item.id })"
           >
             <svg
               app-icon
@@ -434,41 +434,41 @@
           dir="auto"
         >
           <app-queue-panel-mark
-            [text]="messageText(v.m)"
-            [width]="v.i.hit"
+            [text]="messageText(card.message)"
+            [width]="card.item.hit"
           />
         </div>
       </div>
     } @else {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
       <div
-        [attr.data-k]="'h' + v.k"
+        [attr.data-card-key]="'h' + card.key"
         class="queue-card queue-history-card"
-        [class.on]="isSelected(g)"
-        (click)="open(g)"
+        [class.on]="isSelected(groupRow)"
+        (click)="open(groupRow)"
       >
         <div class="queue-card-header">
           <div
             app-avatar
-            [name]="name(v.i.sender)"
-            [letter]="name(v.i.sender)[0]"
-            [color]="v.c.color"
+            [name]="name(card.item.sender)"
+            [letter]="name(card.item.sender)[0]"
+            [color]="card.chat.color"
             [size]="24"
           ></div>
           <div class="queue-history-name">
             <b
               ><app-person-name
-                [personId]="v.i.sender"
+                [personId]="card.item.sender"
                 [noMenu]="true"
             /></b>
-            @if (v.c.type === 'group') {
-              <span>{{ v.c.title }}</span>
+            @if (card.chat.type === 'group') {
+              <span>{{ card.chat.title }}</span>
             }
           </div>
           <span
             class="queue-time"
             title="זמן שליחה"
-            >{{ TIME_ZONE(v.i.sent) }}</span
+            >{{ TIME_ZONE(card.item.sent) }}</span
           >
         </div>
         <div
@@ -476,8 +476,8 @@
           dir="auto"
         >
           <app-queue-panel-mark
-            [text]="messageText(v.m)"
-            [width]="v.i.hit"
+            [text]="messageText(card.message)"
+            [width]="card.item.hit"
           />
         </div>
         <div class="queue-card-footer">
@@ -495,7 +495,7 @@
           <button
             class="queue-mark-seen-button"
             title="החזר לתור"
-            (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'MARK_QUEUE_UNSEEN', id: card.item.id })"
           >
             <svg
               app-icon

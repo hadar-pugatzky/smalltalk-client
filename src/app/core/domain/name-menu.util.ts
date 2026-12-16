@@ -17,6 +17,6 @@ export function openNameMenu(event: MouseEvent, id: string, extra?: any): boolea
 }
 export function openNicknameEditor(id: string, element: Element): void {
   window.dispatchEvent(
-    new CustomEvent('st-nickedit', { detail: { id, rect: element.getBoundingClientRect(), t: Date.now() } }),
+    new CustomEvent('app-nickname-edit', { detail: { id, rect: element.getBoundingClientRect(), openedAt: Date.now() } }),
   );
 }

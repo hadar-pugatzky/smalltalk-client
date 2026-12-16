@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { corpus } from '@core/data/corpus.db';
+import { LIST_PANE_MIN_WIDTH } from '@core/consts/layout.consts';
 import { Nickname } from '@core/domain/nickname.util';
 import { stateLabel } from '@core/domain/file-kinds.util';
 import { emptyFilters, emptyModes } from '@core/domain/facets.util';
@@ -76,7 +77,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly context = inject(ContextMenuService);
   private _bridge = inject(LegacyBridge);
   private _$mainElement = viewChild<ElementRef<HTMLElement>>('main');
-  public readonly $nicknameEdit = signal<{ id: string; rect: DOMRect; t: number } | null>(null);
+  public readonly $nicknameEdit = signal<{ id: string; rect: DOMRect; openedAt: number } | null>(null);
   public readonly $mainWidth = signal(0);
   private _resizeObserver: ResizeObserver | null = null;
   private _lastWidths: Record<string, number> = {};
@@ -88,7 +89,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return page === 'profile' || page === 'alerts';
   });
   /** pane widths; on narrow screens users+chats share at most 52% of the main area */
-  public readonly $lay = computed(() => {
+  public readonly $layout = computed(() => {
     const paneWidths = this.store.$paneWidths(),
       isComplexSearchOn = this.store.$complexSearchOn(),
       isUserOpen = this.store.$userOpen(),
@@ -96,27 +97,28 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       isResultsOpen = this.store.$resultsOpen(),
       isFiltersOpen = this.store.$filtersOpen(),
       mainWidth = this.$mainWidth();
-    const resultsWidth = isResultsOpen ? paneWidths.res : 42,
-      filtersWidth = isFiltersOpen ? paneWidths.fil : 42;
+    const resultsWidth = isResultsOpen ? paneWidths.results : 42,
+      filtersWidth = isFiltersOpen ? paneWidths.filters : 42;
     const capsule =
       !isComplexSearchOn && mainWidth && window.innerWidth <= 1240 ? Math.round(mainWidth * 0.52) : Infinity;
     const avail = capsule - (isUserOpen ? 14 : 42) - (isChatOpen ? 14 : 42),
-      want = (isUserOpen ? paneWidths.usr : 0) + (isChatOpen ? paneWidths.chat : 0);
+      want = (isUserOpen ? paneWidths.users : 0) + (isChatOpen ? paneWidths.chat : 0);
     const fit = want > 0 && avail < want ? Math.max(0, avail) / want : 1;
-    const userWidth = isUserOpen ? Math.round(paneWidths.usr * fit) : 42,
-      chatWidth = isChatOpen ? Math.round(paneWidths.chat * fit) : 42;
+    // a list column never gets narrower than its minimum: when there is no room, the conversation gives way
+    const userWidth = isUserOpen ? Math.max(LIST_PANE_MIN_WIDTH, Math.round(paneWidths.users * fit)) : 42,
+      chatWidth = isChatOpen ? Math.max(LIST_PANE_MIN_WIDTH, Math.round(paneWidths.chat * fit)) : 42;
     const lastWidths = this._lastWidths;
     if (isUserOpen) {
-      lastWidths['usr'] = userWidth;
+      lastWidths['users'] = userWidth;
     }
     if (isChatOpen) {
       lastWidths['chat'] = chatWidth;
     }
     if (isResultsOpen) {
-      lastWidths['res'] = resultsWidth;
+      lastWidths['results'] = resultsWidth;
     }
     if (isFiltersOpen) {
-      lastWidths['fil'] = filtersWidth;
+      lastWidths['filters'] = filtersWidth;
     }
     const zoneWidth = isComplexSearchOn
       ? resultsWidth + filtersWidth + (isResultsOpen ? 14 : 0) + (isFiltersOpen ? 14 : 0)
@@ -124,12 +126,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     // narrow screen, users pane open and a chat open: the users zone takes the free room
     const isUserFill = !isComplexSearchOn && isUserOpen && !!this.store.$activeChat() && window.innerWidth <= 1240;
     return {
-      resW: resultsWidth,
-      filW: filtersWidth,
-      usrW: userWidth,
-      chatW: chatWidth,
-      zoneW: zoneWidth,
-      isUsrFill: isUserFill,
+      resultsWidth: resultsWidth,
+      filtersWidth: filtersWidth,
+      usersWidth: userWidth,
+      chatWidth: chatWidth,
+      zoneWidth: zoneWidth,
+      isUsersFill: isUserFill,
     };
   });
   public paneMin(open: boolean, pane: string, width: number): number {
@@ -138,7 +140,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public ngOnInit(): void {
     this._bridge.setPanes({
-      usr: (isOpen) => this.store.$userOpen.set(isOpen),
+      users: (isOpen) => this.store.$userOpen.set(isOpen),
       chat: (isOpen) => this.store.$chatOpen.set(isOpen),
     });
     (window as any).STCollapsePanes = () => this.store.collapsePanes();
@@ -181,13 +183,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.store.$state.update((appState) => ({
       ...appState,
       page: 'chats',
-      cx: query,
-      cxRan: ranQuery,
-      cxOpen: true,
-      cxKey: appState.cxKey + 1,
-      cxFilters: { ...emptyFilters(), ...(ui.filters || {}) },
-      cxModes: { ...emptyModes(), ...(ui.modes || {}) },
-      cxSort: ui.sort || 'hits',
+      complexQuery: query,
+      complexSearchRun: ranQuery,
+      complexSearchOpen: true,
+      complexSearchKey: appState.complexSearchKey + 1,
+      complexSearchFilters: { ...emptyFilters(), ...(ui.filters || {}) },
+      complexSearchModes: { ...emptyModes(), ...(ui.modes || {}) },
+      complexSearchSort: ui.sort || 'hits',
     }));
     this.store.push('החיפוש מהקישור הורץ · ' + ranQuery.results.length + ' הודעות תואמות', 'link');
   }
@@ -260,8 +262,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public onNameMenu(event: CustomEvent): void {
     const nickname = Nickname,
       { id, x, y, rect, extra } = event.detail,
-      record = nickname.rec(id),
-      person: any = corpus.P[id] || corpus.subjectById[id];
+      record = nickname.record(id),
+      person: any = corpus.people[id] || corpus.subjectById[id];
     const clip = (text: string, message: string) => {
       navigator.clipboard?.writeText(text);
       this.store.push(message);
@@ -270,7 +272,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       {
         icon: 'tag',
         label: record ? 'ערוך כינוי…' : 'תן כינוי…',
-        onClick: () => this.$nicknameEdit.set({ id, rect, t: Date.now() }),
+        onClick: () => this.$nicknameEdit.set({ id, rect, openedAt: Date.now() }),
       },
     ];
     if (record) {
@@ -288,16 +290,16 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
     if (extra && extra.length) {
-      items.push({ sep: true }, ...extra);
+      items.push({ isSeparator: true }, ...extra);
     }
-    items.push({ sep: true });
+    items.push({ isSeparator: true });
     if (record) {
       items.push({ icon: 'copy', label: 'העתק כינוי', onClick: () => clip(record.nickname, 'הכינוי הועתק') });
     }
     items.push({
       icon: 'copy',
       label: record ? 'העתק שם מקורי' : 'העתק שם',
-      onClick: () => clip(nickname.orig(id), 'השם הועתק'),
+      onClick: () => clip(nickname.originalName(id), 'השם הועתק'),
     });
     if (person && person.phone) {
       items.push({ icon: 'phone', label: 'העתק מספר', onClick: () => clip(person.phone, 'המספר הועתק') });
@@ -307,13 +309,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       y,
       items,
       head: record
-        ? record.nickname + ' · מקור: ' + nickname.orig(id)
-        : nickname.orig(id) + (person && person.phone ? ' · ' + person.phone : ''),
+        ? record.nickname + ' · מקור: ' + nickname.originalName(id)
+        : nickname.originalName(id) + (person && person.phone ? ' · ' + person.phone : ''),
     });
   }
-  @HostListener('window:st-nickedit', ['$event'])
+  @HostListener('window:app-nickname-edit', ['$event'])
   public onNicknameEdit(event: CustomEvent): void {
-    this.$nicknameEdit.set({ ...event.detail, t: event.detail.t || Date.now() });
+    this.$nicknameEdit.set({ ...event.detail, openedAt: event.detail.openedAt || Date.now() });
   }
 
   /* ----- context menus ----- */
@@ -326,9 +328,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const items: MenuItem[] = [
       {
         icon: 'pin',
-        label: appState.markedMsg === message.id ? 'בטל סימון' : 'סמן הודעה',
+        label: appState.markedMessageId === message.id ? 'בטל סימון' : 'סמן הודעה',
         shortcut: 'Alt+M',
-        onClick: () => this.store.dispatch({ type: 'MARK_MSG', msgId: message.id }),
+        onClick: () => this.store.dispatch({ type: 'MARK_MESSAGE', msgId: message.id }),
       },
       {
         icon: 'copy',
@@ -341,7 +343,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       },
     ];
     if (attachment) {
-      items.push({ sep: true });
+      items.push({ isSeparator: true });
       if (attachment.state === 'present') {
         items.push({
           icon: 'download',
@@ -358,7 +360,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         items.push({ icon: 'close', label: 'הקובץ אינו זמין', disabled: true });
       }
     }
-    items.push({ sep: true });
+    items.push({ isSeparator: true });
     items.push({
       icon: 'link',
       label: 'העתק קישור להודעה',
@@ -378,7 +380,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       {
         icon: 'goto',
         label: 'מעבר להודעה בצ׳אט',
-        onClick: () => this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: chat.id, msgId: item.msgId }),
+        onClick: () => this.store.dispatch({ type: 'SCROLL_TO_MESSAGE', chatId: chat.id, msgId: item.msgId }),
       },
     ];
     if (item.state === 'requestable') {
@@ -390,7 +392,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     } else if (item.state === 'present') {
       items.push({ icon: 'download', label: 'הורד קובץ', onClick: () => this.store.push('מוריד את ' + item.name) });
     }
-    items.push({ sep: true });
+    items.push({ isSeparator: true });
     items.push({
       icon: 'copy',
       label: 'העתק פרטי קובץ',

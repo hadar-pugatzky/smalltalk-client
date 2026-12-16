@@ -1,5 +1,5 @@
 @let state = store.$state();
-@let timeZone = state.tz;
+@let timeZone = state.timeZone;
 <div class="profile-page">
   <div class="profile-page-body scroll">
     <div class="settings">
@@ -25,7 +25,7 @@
                 }
                 @for (zone of corpus.zones; track zone.id) {
                   <option [value]="zone.id">
-                    {{ zone.label }} (UTC{{ zone.utc >= 0 ? '+' : '−' }}{{ abs(zone.utc) }})
+                    {{ zone.label }} (UTC{{ zone.utcOffset >= 0 ? '+' : '−' }}{{ abs(zone.utcOffset) }})
                   </option>
                 }
               </select>
@@ -66,14 +66,14 @@
             <div class="settings-label">
               <b>פתיחת בונה החיפוש המורכב</b
               ><span>{{
-                state.cxAutoOpen
+                state.complexSearchAutoOpen
                   ? 'הרצת חיפוש שמור מהפרופיל או מהסרגל הצדדי תפתח את חלון הבונה.'
                   : 'הרצת חיפוש שמור תציג רק את התוצאות. הבונה נפתח מהכפתור בסרגל העליון.'
               }}</span>
             </div>
             <app-switch
-              [on]="state.cxAutoOpen"
-              (change)="store.dispatch({ type: 'SET_CX_AUTO', on: $event })"
+              [on]="state.complexSearchAutoOpen"
+              (change)="store.dispatch({ type: 'SET_COMPLEX_SEARCH_AUTO_OPEN', on: $event })"
             />
           </div>
         </div>
@@ -113,14 +113,14 @@
             <div class="settings-label">
               <b>צמצום עמודות בבחירה</b
               ><span>{{
-                state.usrAutoCollapse
+                state.usersAutoCollapse
                   ? 'בחירת משתמש תצמצם את עמודת המשתמשים, ובחירת צ׳אט תצמצם את עמודת הצ׳אטים, כדי לפנות מקום לשיחה.'
                   : 'עמודות המשתמשים והצ׳אטים נשארות פתוחות אחרי בחירה. אפשר לצמצם ידנית (Alt+U / Alt+C).'
               }}</span>
             </div>
             <app-switch
-              [on]="state.usrAutoCollapse"
-              (change)="store.dispatch({ type: 'SET_USR_COLLAPSE', on: $event })"
+              [on]="state.usersAutoCollapse"
+              (change)="store.dispatch({ type: 'SET_USERS_AUTO_COLLAPSE', on: $event })"
             />
           </div>
           <div class="settings-row">
@@ -128,21 +128,21 @@
               <b>סיכום חכם</b
               ><span
                 >סיכום בנקודות מתחת לכל צ׳אט, על בסיס ההודעות
-                {{ state.smartSum ? 'מ' + smartSummarySpan(state.smartSum) : 'בטווח שתבחר' }}. סגור כברירת מחדל.</span
+                {{ state.smartSummaryDays ? 'מ' + smartSummarySpan(state.smartSummaryDays) : 'בטווח שתבחר' }}. סגור כברירת מחדל.</span
               >
             </div>
             <div class="smart-summary-segment">
-              @for (option of SMART_SUMMARY_OPTIONS; track option.v) {
+              @for (option of SMART_SUMMARY_OPTIONS; track option.days) {
                 <button
-                  [class.on]="state.smartSum === option.v"
-                  (click)="store.dispatch({ type: 'SET_SMART_SUM', days: option.v })"
+                  [class.on]="state.smartSummaryDays === option.days"
+                  (click)="store.dispatch({ type: 'SET_SMART_SUMMARY_DAYS', days: option.days })"
                 >
-                  {{ option.l }}
+                  {{ option.label }}
                 </button>
               }
             </div>
           </div>
-          @if (state.smartSum > 0) {
+          @if (state.smartSummaryDays > 0) {
             <div class="settings-sub muted">
               <kbd>←</kbd> פתיחה <kbd>→</kbd> סגירה <kbd>↑</kbd><kbd>↓</kbd> מעבר בין צ׳אטים
             </div>

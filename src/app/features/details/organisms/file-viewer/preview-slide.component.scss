@@ -21,11 +21,11 @@
   inset-block: 0;
   inset-inline-start: 0;
   width: 10px;
-  background: oklch(0.55 0.12 var(--sh));
+  background: oklch(0.55 0.12 var(--slide-hue));
 }
 .preview-slide.title {
   justify-content: center;
-  background: oklch(0.28 0.05 var(--sh));
+  background: oklch(0.28 0.05 var(--slide-hue));
   color: #fff;
 }
 .preview-slide.title::before {
@@ -52,7 +52,7 @@
   font-size: 32px;
   font-weight: 800;
   margin-bottom: 26px;
-  color: oklch(0.4 0.1 var(--sh));
+  color: oklch(0.4 0.1 var(--slide-hue));
 }
 .preview-slide-body {
   flex: 1;

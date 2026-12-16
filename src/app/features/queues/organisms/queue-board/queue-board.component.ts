@@ -22,7 +22,7 @@ import { QueueColumnBodyComponent } from './queue-column-body.component';
 import { QueueSortComponent } from './queue-sort.component';
 import { AppStore } from '@core/state/app.store';
 import { TIME_ZONE, readLocalStorage, corpus, writeLocalStorage } from '@core/data/corpus.db';
-import { queuePanelName, queuePanelMessageText, STQ } from '@core/domain/queues.model';
+import { queuePanelName, queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
 import { QueueConfig, QueueGroupRow } from '@features/queues/types/queue-board.types';
 import { QUEUE_PANEL_LOCAL_STORAGE } from '@features/queues/consts/queue-board.consts';
 import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
@@ -51,14 +51,14 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public min = Math.min;
   public name = queuePanelName;
   public messageText = queuePanelMessageText;
-  public entry = STQ.entry;
-  public entryFull = STQ.entryFull;
-  public byName = STQ.byName;
-  public owner = STQ.owner;
+  public entry = QueueModel.entry;
+  public entryFull = QueueModel.entryFull;
+  public byName = QueueModel.byName;
+  public owner = QueueModel.owner;
   private _$boardElement = viewChild<ElementRef<HTMLElement>>('board');
   public readonly $config = signal<QueueConfig>({
     order: [],
-    col: {},
+    collapsed: {},
     hideEmpty: false,
     dense: false,
     grouped: true,
@@ -76,8 +76,8 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   private _interval: any;
   private _wheelOff: (() => void) | null = null;
 
-  public readonly $seenMap = computed(() => this.store.$state().qSeen || {});
-  public readonly $activeQueues = computed(() => STQ.active(this.store.$state() as any));
+  public readonly $seenMap = computed(() => this.store.$state().queueSeen || {});
+  public readonly $activeQueues = computed(() => QueueModel.active(this.store.$state() as any));
   public readonly $order = computed(() => {
     const order = this.$config().order,
       queues = this.$activeQueues();
@@ -91,24 +91,24 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       config = this.$config();
     return this.$order()
       .map((id) => queues.find((queue) => queue.id === id)!)
-      .filter((queue) => !(config.hideEmpty && !this.pendOf(queue.id).length));
+      .filter((queue) => !(config.hideEmpty && !this.pendingOf(queue.id).length));
   });
   public readonly $panel = computed(() => {
-    const panel = this.store.$state().qPanel,
+    const panel = this.store.$state().queuePanel,
       config = this.$config();
     return panel &&
-      this.$columns().some((queue) => queue.id === panel.q && !config.col[queue.id]) &&
-      corpus.chats.some((chat) => chat.id === panel.c)
+      this.$columns().some((queue) => queue.id === panel.queueId && !config.collapsed[queue.id]) &&
+      corpus.chats.some((chat) => chat.id === panel.chatId)
       ? panel
       : null;
   });
-  public queryLoad = () => skeletonOwner('qboard', 'init', 1100);
+  public queryLoad = () => skeletonOwner('queueBoard', 'init', 1100);
 
   constructor() {
     effect(() => {
-      const focus = this.store.$state().qFocus,
+      const focus = this.store.$state().queueFocus,
         panel = this.$panel(),
-        target = (focus && focus.q) || (panel && panel.q);
+        target = (focus && focus.queueId) || (panel && panel.queueId);
       if (target) {
         untracked(() =>
           requestAnimationFrame(() => {
@@ -146,47 +146,47 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     );
   }
   public setColumn(queueId: string, value: boolean): void {
-    this.setConfig((queueConfig) => ({ col: { ...queueConfig.col, [queueId]: value } }));
-    if (value && this.$panel()?.q === queueId) {
-      this.store.dispatch({ type: 'SET', qPanel: null });
+    this.setConfig((queueConfig) => ({ collapsed: { ...queueConfig.collapsed, [queueId]: value } }));
+    if (value && this.$panel()?.queueId === queueId) {
+      this.store.dispatch({ type: 'SET', queuePanel: null });
     }
   }
   public setHistory(queueId: string, value: boolean): void {
     this.tabSwapQueueId = queueId;
-    this.setConfig((queueConfig) => ({ hist: { ...(queueConfig.hist || {}), [queueId]: value } }));
+    this.setConfig((queueConfig) => ({ showHistory: { ...(queueConfig.showHistory || {}), [queueId]: value } }));
   }
 
-  public pendOf(queueId: string): any[] {
-    return STQ.pend(this.store.$state() as any, queueId);
+  public pendingOf(queueId: string): any[] {
+    return QueueModel.pending(this.store.$state() as any, queueId);
   }
   public historyOf(queue: any): QueueGroupRow[] {
     const seen = this.$seenMap();
-    return STQ.itemsOf(queue)
+    return QueueModel.itemsOf(queue)
       .filter((item: any) => seen[item.id])
       .sort(
         (first: any, second: any) =>
           (seen[second.id].at || '').localeCompare(seen[first.id].at || '') || second.key.localeCompare(first.key),
       )
-      .map((item: any) => ({ q: queue.id, c: item.chatId, items: [item] }));
+      .map((item: any) => ({ queueId: queue.id, chatId: item.chatId, items: [item] }));
   }
   public groups(queueId: string): QueueGroupRow[] {
     const config = this.$config(),
-      items = this.pendOf(queueId)
+      items = this.pendingOf(queueId)
         .slice()
         .sort((first, second) => second.key.localeCompare(first.key));
     const groupRows: QueueGroupRow[] = config.grouped
-      ? items.reduce<{ rows: QueueGroupRow[]; m: Record<string, QueueGroupRow> }>(
+      ? items.reduce<{ rows: QueueGroupRow[]; byChatId: Record<string, QueueGroupRow> }>(
           (result, item) => {
-            if (!result.m[item.chatId]) {
-              result.m[item.chatId] = { q: queueId, c: item.chatId, items: [] };
-              result.rows.push(result.m[item.chatId]);
+            if (!result.byChatId[item.chatId]) {
+              result.byChatId[item.chatId] = { queueId: queueId, chatId: item.chatId, items: [] };
+              result.rows.push(result.byChatId[item.chatId]);
             }
-            result.m[item.chatId].items.push(item);
+            result.byChatId[item.chatId].items.push(item);
             return result;
           },
-          { rows: [], m: {} },
+          { rows: [], byChatId: {} },
         ).rows
-      : items.map((item) => ({ q: queueId, c: item.chatId, items: [item] }));
+      : items.map((item) => ({ queueId: queueId, chatId: item.chatId, items: [item] }));
     const sort = config.sort[queueId] || 'new',
       title = (id: string) => (corpus.chats.find((chat) => chat.id === id) || ({} as any)).title || '';
     groupRows.sort(
@@ -196,38 +196,38 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
         : sort === 'sender'
           ? (firstRow, secondRow) =>
               config.grouped
-                ? title(firstRow.c).localeCompare(title(secondRow.c))
+                ? title(firstRow.chatId).localeCompare(title(secondRow.chatId))
                 : queuePanelName(firstRow.items[0].sender).localeCompare(queuePanelName(secondRow.items[0].sender))
           : (firstRow, secondRow) => secondRow.items[0].key.localeCompare(firstRow.items[0].key),
     );
     return groupRows;
   }
   public cardModel(groupRow: QueueGroupRow): any {
-    const chat: any = corpus.chats.find((candidate) => candidate.id === groupRow.c);
+    const chat: any = corpus.chats.find((candidate) => candidate.id === groupRow.chatId);
     if (!chat) {
       return null;
     }
     const item = groupRow.items[0],
       message =
-        chat.days.flatMap((day: any) => day.msgs || []).find((candidate: any) => candidate.id === item.msgId) || {};
-    return { c: chat, i: item, m: message, n: groupRow.items.length, k: groupRow.q + groupRow.c + item.id };
+        chat.days.flatMap((day: any) => day.msgs || []).find((candidate: any) => candidate.id === item.messageId) || {};
+    return { chat, item, message, count: groupRow.items.length, key: groupRow.queueId + groupRow.chatId + item.id };
   }
   public isSelected(groupRow: QueueGroupRow): boolean {
     const panel = this.$panel();
-    return !!panel && panel.q === groupRow.q && panel.c === groupRow.c;
+    return !!panel && panel.queueId === groupRow.queueId && panel.chatId === groupRow.chatId;
   }
   public open(groupRow: QueueGroupRow): void {
     if (!this.isSelected(groupRow)) {
-      this.store.dispatch({ type: 'SET', qPanel: { q: groupRow.q, c: groupRow.c } });
+      this.store.dispatch({ type: 'SET', queuePanel: { queueId: groupRow.queueId, chatId: groupRow.chatId } });
     }
   }
   public seenAll(groupRow: QueueGroupRow): void {
-    this.store.dispatch({ type: 'Q_SEEN', ids: groupRow.items.map((item) => item.id) });
+    this.store.dispatch({ type: 'MARK_QUEUE_SEEN', ids: groupRow.items.map((item) => item.id) });
   }
 
   private _center(queueId: string): void {
     const board = this._$boardElement()?.nativeElement,
-      column = board && board.querySelector('[data-qcol="' + queueId + '"]');
+      column = board && board.querySelector('[data-queue-column="' + queueId + '"]');
     if (!board || !column) {
       return;
     }
@@ -242,11 +242,11 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       return;
     }
     /* wheel gesture state, kept between events */
-    const wheelState: { acc: number; lock: number; mode: string | null; lockCb: Element | null; last: number } = {
-      acc: 0,
+    const wheelState: { accumulatedDelta: number; lock: number; mode: string | null; lockedColumnBody: Element | null; last: number } = {
+      accumulatedDelta: 0,
       lock: 0,
       mode: null,
-      lockCb: null,
+      lockedColumnBody: null,
       last: 0,
     };
     const IDLE = 220;
@@ -260,11 +260,11 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       const columnBody = (event.target as Element).closest?.('.queue-column-body') || null;
       if (now - wheelState.last > IDLE) {
         wheelState.mode = isHorizontal ? 'nh' : canScrollVertically(columnBody, event.deltaY) ? 'v' : 'h';
-        wheelState.lockCb = columnBody;
+        wheelState.lockedColumnBody = columnBody;
       }
       wheelState.last = now;
       if (wheelState.mode === 'v') {
-        if (isHorizontal || columnBody !== wheelState.lockCb || !canScrollVertically(columnBody, event.deltaY)) {
+        if (isHorizontal || columnBody !== wheelState.lockedColumnBody || !canScrollVertically(columnBody, event.deltaY)) {
           event.preventDefault();
         }
         return;
@@ -284,13 +284,13 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       if (now < wheelState.lock) {
         return;
       }
-      wheelState.acc += delta;
-      if (Math.abs(wheelState.acc) < 24) {
+      wheelState.accumulatedDelta += delta;
+      if (Math.abs(wheelState.accumulatedDelta) < 24) {
         return;
       }
-      const direction = Math.sign(wheelState.acc);
-      wheelState.acc = 0;
-      const columns = [...board.querySelectorAll('[data-qcol]')],
+      const direction = Math.sign(wheelState.accumulatedDelta);
+      wheelState.accumulatedDelta = 0;
+      const columns = [...board.querySelectorAll('[data-queue-column]')],
         boardRect = board.getBoundingClientRect(),
         middle = boardRect.left + boardRect.width / 2;
       const index = Math.max(
@@ -330,7 +330,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     }
     event.preventDefault();
     const board = this._$boardElement()!.nativeElement,
-      columns = [...board.querySelectorAll<HTMLElement>('[data-qcol]')];
+      columns = [...board.querySelectorAll<HTMLElement>('[data-queue-column]')];
     if (!columns.length) {
       return;
     }

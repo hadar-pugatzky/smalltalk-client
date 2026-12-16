@@ -25,7 +25,7 @@ import { openNicknameEditor } from '@core/domain/name-menu.util';
 export class DetailsPaneComponent {
   public readonly store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
-  public readonly fileContext = output<{ e: MouseEvent; g: any }>();
+  public readonly fileContext = output<{ event: MouseEvent; galleryItem: any }>();
   public readonly corpus = corpus;
   public readonly TIME_ZONE = TIME_ZONE;
   public readonly STATE_FILTER = STATE_FILTER;
@@ -39,14 +39,14 @@ export class DetailsPaneComponent {
     const items: any[] = [];
     this.$chat().days.forEach((chatDay) =>
       chatDay.msgs.forEach((message: any) => {
-        if (message.loc) {
+        if (message.location) {
           items.push({
             id: message.id + '-loc',
             msgId: message.id,
             kind: 'location',
-            name: message.loc.name,
-            size: message.loc.addr,
-            state: message.loc.state || 'present',
+            name: message.location.name,
+            size: message.location.address,
+            state: message.location.state || 'present',
             sender: message.sender,
             time: message.t,
           });
@@ -57,8 +57,8 @@ export class DetailsPaneComponent {
   });
   public readonly $history = computed(() =>
     buildHistory(this.$chat(), 380)
-      .filter((entry) => entry.m.attach && !entry.m.attach._extra)
-      .map(({ m: message, day }) => ({
+      .filter((entry) => entry.message.attach && !entry.message.attach._extra)
+      .map(({ message, day }) => ({
         id: message.id + '-f',
         msgId: message.id,
         ...message.attach,
@@ -106,19 +106,19 @@ export class DetailsPaneComponent {
   public record() {
     Nickname.version();
     const peerId = this.$peerId();
-    return peerId ? Nickname.rec(peerId) : null;
+    return peerId ? Nickname.record(peerId) : null;
   }
   public readonly $allParts = computed<any[]>(() => {
     const chat = this.$chat(),
-      parts = chat.participants.map((id) => corpus.P[id]);
+      parts = chat.participants.map((id) => corpus.people[id]);
     const left = ((chat as any).left || [])
-      .map((id: string) => corpus.P[id])
+      .map((id: string) => corpus.people[id])
       .filter((person: any) => person && !chat.participants.includes(person.id));
     return [...parts, ...left].filter(Boolean);
   });
   public partOriginal(id: string): string {
     Nickname.version();
-    return nicknameOn(id) && Nickname.show ? Nickname.orig(id) + ' · ' : '';
+    return nicknameOn(id) && Nickname.show ? Nickname.originalName(id) + ' · ' : '';
   }
 
   public requestFile(item: any): void {
@@ -126,15 +126,15 @@ export class DetailsPaneComponent {
   }
   public openFile(item: any): void {
     if (item.kind === 'location' || item.state !== 'present') {
-      this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: this.$chat().id, msgId: item.msgId });
+      this.store.dispatch({ type: 'SCROLL_TO_MESSAGE', chatId: this.$chat().id, msgId: item.msgId });
     } else {
-      this.store.dispatch({ type: 'OPEN_VIEWER', chatId: this.$chat().id, fileId: item.id, att: item });
+      this.store.dispatch({ type: 'OPEN_VIEWER', chatId: this.$chat().id, fileId: item.id, attachment: item });
     }
   }
   public editNickname(element: Element): void {
     openNicknameEditor(this.$peerId()!, element);
   }
-  public firstName = (id: string) => ((corpus.P[id] as any)?.name || '').split(' ')[0];
+  public firstName = (id: string) => ((corpus.people[id] as any)?.name || '').split(' ')[0];
   public fileColor = (item: any) => (item.kind === 'location' ? '#e0453a' : fileKindColor(item.kind));
   public fileIcon = (item: any) => (item.kind === 'location' ? 'location' : fileKindIcon(item.kind));
 }

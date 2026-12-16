@@ -70,8 +70,8 @@
 
   <div
     class="global-search"
-    [class.parsed]="$parsed().has"
-    #gsRef
+    [class.parsed]="$parsed().isStructured"
+    #globalSearchRef
   >
     <span class="global-search-icon"
       ><svg
@@ -80,18 +80,18 @@
         [size]="18"
       ></svg
     ></span>
-    @if ($parsed().has) {
+    @if ($parsed().isStructured) {
       <div
         class="global-search-mirror"
-        #gsMir
+        #globalSearchMirror
         aria-hidden="true"
       >
         @for (token of $parsed().tokens; track $index) {
           @if (token.kind === 'sp' || token.kind === 'word') {
-            <span class="global-search-word">{{ token.t }}</span>
+            <span class="global-search-word">{{ token.text }}</span>
           } @else if (token.kind === 'cap') {
             <span class="global-search-token global-search-capsule global-search-capsule-tag">
-              @for (part of capsuleParts(token.t); track $index; let partIndex = $index) {
+              @for (part of capsuleParts(token.text); track $index; let partIndex = $index) {
                 @if (partIndex > 0) {
                   <span class="global-search-capsule-underscore">_</span>
                 }
@@ -99,16 +99,16 @@
               }
             </span>
           } @else if (token.kind === 'from') {
-            <span class="global-search-token global-search-from">{{ token.t }}</span>
+            <span class="global-search-token global-search-from">{{ token.text }}</span>
           } @else {
-            <span [class]="'global-search-token global-search-' + token.kind">{{ token.t }}</span>
+            <span [class]="'global-search-token global-search-' + token.kind">{{ token.text }}</span>
           }
         }
       </div>
     }
     <input
-      #gsIn
-      data-gsearch
+      #globalSearchInput
+      data-globalSearch
       placeholder="חיפוש בכל ההודעות, צ׳אטים ומשתמשים… (“משלוח או סופר”, : לשדה, # לכמוסה, @ לשולח)"
       [value]="$globalSearchTerm()"
       (focus)="onFocus($event)"
@@ -140,7 +140,7 @@
       <span class="global-search-button-separator"></span>
       <button
         class="global-search-button"
-        [class.on]="$state().cxOpen"
+        [class.on]="$state().complexSearchOpen"
         title="חיפוש מורכב — בונה שאילתות"
         (mousedown)="$event.preventDefault()"
         (click)="complexSearchClick()"
@@ -150,15 +150,15 @@
           name="branch"
           [size]="17"
         ></svg>
-        @if ($state().cxRan) {
-          <span class="global-search-button-count accent">{{ $state().cxRan!.results.length }}</span>
+        @if ($state().complexSearchRun) {
+          <span class="global-search-button-count accent">{{ $state().complexSearchRun!.results.length }}</span>
         }
       </button>
     </span>
 
     @if ($capsuleOn()) {
       <app-capsule-suggest
-        [searchTerm]="$capsuleContext()!.q"
+        [searchTerm]="$capsuleContext()!.query"
         [items]="$capsuleItems()"
         [loading]="$capsuleLoading()"
         [active]="$capsuleIndex()"
@@ -174,8 +174,8 @@
       >
         <div class="capsule-suggest-header">
           <span class="capsule-suggest-hash mention-suggest-at">&#64;</span>הודעות מאת
-          @if ($atContext()!.q) {
-            · “{{ unquote($atContext()!.q) }}”
+          @if ($atContext()!.query) {
+            · “{{ unquote($atContext()!.query) }}”
           }
           <span class="capsule-suggest-keys"
             ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
@@ -217,7 +217,7 @@
             <span class="capsule-suggest-body"
               ><span class="capsule-suggest-name"
                 ><app-capsule-mark
-                  [searchTerm]="$atContext()!.q"
+                  [searchTerm]="$atContext()!.query"
                   [name]="p.name" /></span
             ></span>
             @if (p.phone) {
@@ -238,8 +238,8 @@
       >
         <div class="capsule-suggest-header">
           <span class="capsule-suggest-hash field-suggest-colon">:</span>חיפוש לפי שדה
-          @if ($fieldContext()!.q) {
-            · “{{ $fieldContext()!.q }}”
+          @if ($fieldContext()!.query) {
+            · “{{ $fieldContext()!.query }}”
           }
           <span class="capsule-suggest-keys"
             ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
@@ -267,7 +267,7 @@
             <span
               class="field-suggest-token"
               dir="rtl"
-              >:{{ fields[field].tok }}:</span
+              >:{{ fields[field].token }}:</span
             >
           </button>
         }
@@ -279,16 +279,16 @@
         (mousedown)="$event.preventDefault()"
       >
         <div class="capsule-suggest-header">
-          <span class="capsule-suggest-hash field-suggest-colon">:</span>{{ fields[$valueContext()!.fk].label }}
-          @if ($valueContext()!.q) {
-            · “{{ unquote($valueContext()!.q) }}”
+          <span class="capsule-suggest-hash field-suggest-colon">:</span>{{ fields[$valueContext()!.fieldKey].label }}
+          @if ($valueContext()!.query) {
+            · “{{ unquote($valueContext()!.query) }}”
           }
           <span class="capsule-suggest-keys"
             ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
           >
         </div>
         <div class="field-suggest-list scroll">
-          @for (option of $valueItems(); track option.v + index; let index = $index) {
+          @for (option of $valueItems(); track option.value + index; let index = $index) {
             <div
               role="button"
               tabindex="0"
@@ -324,7 +324,7 @@
                 <span class="field-suggest-icon"
                   ><svg
                     app-icon
-                    [name]="fields[$valueContext()!.fk].icon"
+                    [name]="fields[$valueContext()!.fieldKey].icon"
                     [size]="15"
                   ></svg
                 ></span>
@@ -332,14 +332,14 @@
               <span class="capsule-suggest-body"
                 ><span class="capsule-suggest-name"
                   ><app-capsule-mark
-                    [searchTerm]="unquote($valueContext()!.q)"
-                    [name]="option.v" /></span
+                    [searchTerm]="unquote($valueContext()!.query)"
+                    [name]="option.value" /></span
               ></span>
-              @if (option.sub) {
+              @if (option.subtitle) {
                 <span
                   class="capsule-suggest-count"
                   dir="auto"
-                  >{{ option.sub }}</span
+                  >{{ option.subtitle }}</span
                 >
               }
             </div>

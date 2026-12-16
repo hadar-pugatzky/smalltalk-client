@@ -1,21 +1,21 @@
 export type DocumentBlock =
-  | { t: 'head'; logo: string; org: string; ref: string }
-  | { t: 'title'; text: string }
-  | { t: 'small'; text: string; mb?: number }
-  | { t: 'p'; text: string; n?: string }
-  | { t: 'h2'; text: string }
-  | { t: 'table'; rows: (string | number)[][]; sub: number };
+  | { type: 'head'; logo: string; organization: string; reference: string }
+  | { type: 'title'; text: string }
+  | { type: 'small'; text: string; marginBottom?: number }
+  | { type: 'paragraph'; text: string; number?: string }
+  | { type: 'heading'; text: string }
+  | { type: 'table'; rows: (string | number)[][]; subtotal: number };
 
-export type DocumentPage = { blocks: DocumentBlock[]; L: any; sign: boolean; foot: string };
+export type DocumentPage = { blocks: DocumentBlock[]; labels: any; sign: boolean; footer: string };
 
 export type Slide = {
   title: boolean;
   kicker?: string;
-  big?: string;
-  h?: string;
+  bigText?: string;
+  heading?: string;
   bullets?: string[];
   variant?: number;
   chart?: number[];
   hue: number;
-  num: number;
+  number: number;
 };

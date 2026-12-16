@@ -6,6 +6,7 @@ import { Capsules } from '../domain/capsules.util';
 import { Nickname } from '../domain/nickname.util';
 import { enrichCorpus } from '../domain/file-content.util';
 import { AppStore } from '../state/app.store';
+import { API_BASE } from '../consts/app.consts';
 import { CorpusDto } from '../types/corpus.types';
 
 /** Loads the read-only corpus + capsule list and initialises the client state. */
@@ -16,7 +17,7 @@ export class CorpusService {
 
   public async boot(): Promise<void> {
     const [dto] = await Promise.all([
-      firstValueFrom(this._http.get<CorpusDto>('/api/bootstrap')),
+      firstValueFrom(this._http.get<CorpusDto>(`${API_BASE}/bootstrap`)),
       Capsules.init(this._http),
     ]);
     hydrateCorpus(dto);

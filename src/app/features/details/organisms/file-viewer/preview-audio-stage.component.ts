@@ -47,7 +47,7 @@ export class PreviewAudioStageComponent implements OnInit, OnDestroy {
     this.playback = new Playback(previewDurationSeconds(this.$item().dur));
   }
   public readonly $music = computed(() => this.$item().kind === 'music');
-  public readonly $sender = computed<any>(() => corpus.P[this.$item().sender]);
+  public readonly $sender = computed<any>(() => corpus.people[this.$item().sender]);
   public readonly $bars = computed(() => {
     const random = previewRandom(previewHash(this.$item().name));
     return Array.from(
@@ -62,9 +62,9 @@ export class PreviewAudioStageComponent implements OnInit, OnDestroy {
       chat && item.msgId
         ? chat.days.flatMap((day: any) => day.msgs).find((message: any) => message.id === item.msgId)
         : null;
-    const lang = viewMessage && viewMessage.vt ? viewMessage.vt.lang : previewAudioLang(item, chat);
-    return viewMessage && viewMessage.vt
-      ? viewMessage.vt.segs
+    const lang = viewMessage && viewMessage.voiceTranscript ? viewMessage.voiceTranscript.language : previewAudioLang(item, chat);
+    return viewMessage && viewMessage.voiceTranscript
+      ? viewMessage.voiceTranscript.segments
       : lang
         ? previewMakeVoiceTranscript(item.name, item.dur, lang)
         : [];

@@ -1,11 +1,11 @@
-@if ($state().cxRan) {
+@if ($state().complexSearchRun) {
   <app-complex-search-result-list />
 } @else {
   <ng-template
-    #secHead
-    let-k="k"
+    #sectionHead
+    let-sectionKey="sectionKey"
     let-label="label"
-    let-n="n"
+    let-count="count"
     let-tip="tip"
   >
     <div class="section-anchor"></div>
@@ -15,12 +15,12 @@
         $event.target === $event.currentTarget && $any($event.currentTarget).click()
       "
       class="section-label section-toggle"
-      [class.shut]="$sectionShut()[k]"
+      [class.shut]="$sectionShut()[sectionKey]"
       role="button"
       tabindex="0"
-      [attr.aria-expanded]="!$sectionShut()[k]"
-      (click)="toggleSection(k, $any($event.currentTarget).previousElementSibling)"
-      (keydown.enter)="$event.preventDefault(); toggleSection(k, $any($event.currentTarget).previousElementSibling)"
+      [attr.aria-expanded]="!$sectionShut()[sectionKey]"
+      (click)="toggleSection(sectionKey, $any($event.currentTarget).previousElementSibling)"
+      (keydown.enter)="$event.preventDefault(); toggleSection(sectionKey, $any($event.currentTarget).previousElementSibling)"
     >
       <span class="section-chevron"
         ><svg
@@ -28,7 +28,7 @@
           name="chevdown"
           [size]="14"
         ></svg></span
-      >{{ label }}<span class="section-count">{{ n }}</span>
+      >{{ label }}<span class="section-count">{{ count }}</span>
       <span
         appStopClick
         style="display: contents"
@@ -120,7 +120,7 @@
       class="list-scroll scroll sender-view-host"
       #scroll
     >
-      @for (viewKey of [$viewedSenderId() || 'res']; track viewKey) {
+      @for (viewKey of [$viewedSenderId() || 'results']; track viewKey) {
         <div [class]="'sender-view-slide' + ($savedSearchDirection() ? ' sender-view-' + $savedSearchDirection() : '')">
           @if (!$subject()) {
             <div class="subject-no-app">
@@ -203,18 +203,18 @@
               } @else {
                 @for (
                   savedSearch of savedSearchInfinite.$shown();
-                  track savedSearch.msg.id + index;
+                  track savedSearch.message.id + index;
                   let index = $index
                 ) {
                   <button
                     type="button"
                     class="message-match button-reset button-fill"
-                    [class.active]="$state().markedMsg === savedSearch.msg.id"
+                    [class.active]="$state().markedMessageId === savedSearch.message.id"
                     (click)="
                       store.dispatch({
                         type: 'OPEN_MESSAGE',
                         chatId: savedSearch.chat.id,
-                        msgId: savedSearch.msg.id,
+                        msgId: savedSearch.message.id,
                         query: '',
                       })
                     "
@@ -248,11 +248,11 @@
               @if ($searchTerm() && $chatMatches().length > 0) {
                 <ng-container
                   *ngTemplateOutlet="
-                    secHead;
+                    sectionHead;
                     context: {
-                      k: 'chats',
+                      sectionKey: 'chats',
                       label: 'צ׳אטים',
-                      n: $chatMatches().length,
+                      count: $chatMatches().length,
                       tip: 'צ׳אטים ששם הצ׳אט או ההודעה האחרונה בהם תואמים לחיפוש',
                     }
                   "
@@ -304,11 +304,11 @@
               @if ($searchTerm() && $showUsers() && $userMatches().length > 0) {
                 <ng-container
                   *ngTemplateOutlet="
-                    secHead;
+                    sectionHead;
                     context: {
-                      k: 'users',
+                      sectionKey: 'users',
                       label: 'משתמשים',
-                      n: $userMatches().length,
+                      count: $userMatches().length,
                       tip: 'משתתפים בצ׳אטים של הנבדק ששמם או מספר הטלפון שלהם תואמים לחיפוש · לחיצה מציגה את ההודעות שלהם',
                     }
                   "
@@ -328,27 +328,27 @@
                     >
                       <div
                         app-avatar
-                        [name]="sender.p.name"
-                        [letter]="sender.p.letter"
-                        [color]="sender.p.color"
+                        [name]="sender.person.name"
+                        [letter]="sender.person.letter"
+                        [color]="sender.person.color"
                         [size]="49"
                       ></div>
                       <div class="meta">
                         <div class="first-line">
                           <span class="title"
                             ><app-highlight
-                              [text]="sender.p.name"
+                              [text]="sender.person.name"
                               [searchTerm]="$searchTerm()"
                           /></span>
                         </div>
                         <div class="second-line">
                           <span class="preview"
-                            >{{ sender.p.phone }} · {{ sender.n }}
-                            {{ sender.n === 1 ? 'הודעה התקבלה' : 'הודעות התקבלו' }}</span
+                            >{{ sender.person.phone }} · {{ sender.count }}
+                            {{ sender.count === 1 ? 'הודעה התקבלה' : 'הודעות התקבלו' }}</span
                           ><span
                             class="badge sender-badge"
-                            [title]="sender.n + ' הודעות התקבלו מ' + sender.p.name"
-                            >{{ sender.n }}</span
+                            [title]="sender.count + ' הודעות התקבלו מ' + sender.person.name"
+                            >{{ sender.count }}</span
                           >
                         </div>
                         <span class="sender-chevron"
@@ -369,17 +369,17 @@
               @if ($searchTerm() && $showMessages() && $messageMatches().length > 0) {
                 <ng-container
                   *ngTemplateOutlet="
-                    secHead;
+                    sectionHead;
                     context: {
-                      k: 'msgs',
+                      sectionKey: 'messages',
                       label: 'הודעות',
-                      n: $messageMatches().length,
+                      count: $messageMatches().length,
                       tip: 'הודעות מכל הצ׳אטים של הנבדק שמכילות את מילת החיפוש',
                     }
                   "
                 />
-                @if (!$sectionShut()['msgs']) {
-                  @for (message of messageInfinite.$shown(); track message.msg.id + index; let index = $index) {
+                @if (!$sectionShut()['messages']) {
+                  @for (match of messageInfinite.$shown(); track match.message.id + index; let index = $index) {
                     <div
                       role="button"
                       tabindex="0"
@@ -392,36 +392,36 @@
                       (click)="
                         store.dispatch({
                           type: 'OPEN_MESSAGE',
-                          chatId: message.chat.id,
-                          msgId: message.msg.id,
+                          chatId: match.chat.id,
+                          msgId: match.message.id,
                           query: $state().listSearch,
                         })
                       "
                     >
                       <div
                         app-avatar
-                        [name]="message.chat.title"
-                        [letter]="message.chat.letter"
-                        [color]="message.chat.color"
+                        [name]="match.chat.title"
+                        [letter]="match.chat.letter"
+                        [color]="match.chat.color"
                         [size]="49"
                       ></div>
                       <div class="message-match-body">
                         <div class="message-match-top">
-                          <span class="message-match-chat">{{ message.chat.title }}</span><span
+                          <span class="message-match-chat">{{ match.chat.title }}</span><span
                             class="message-match-time"
-                            >{{ message.day.date }}</span
+                            >{{ match.day.date }}</span
                           >
                         </div>
-                        @if (message.src.label) {
+                        @if (match.source.label) {
                           <span
                             class="message-match-source"
-                            [class.has-kind]="message.src.kind"
+                            [class.has-kind]="match.source.kind"
                             ><svg
                               app-icon
-                              [name]="message.src.icon"
+                              [name]="match.source.icon"
                               [size]="12"
                             ></svg
-                            >{{ message.src.label }}</span
+                            >{{ match.source.label }}</span
                           >
                         }
                         <div
@@ -429,7 +429,7 @@
                           dir="auto"
                         >
                           <app-highlight
-                            [text]="message.text"
+                            [text]="match.text"
                             [searchTerm]="$state().listSearch"
                           />
                         </div>

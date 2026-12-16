@@ -6,11 +6,11 @@ export function range(start: number, end?: number): number[] {
 
 /** Index of the item with the lowest score (the first one on a tie), or -1 for an empty list. */
 export function argMin<T>(items: readonly T[], score: (item: T, index: number) => number): number {
-  return items.reduce<{ i: number; s: number }>(
+  return items.reduce<{ index: number; score: number }>(
     (best, item, index) => {
       const itemScore = score(item, index);
-      return itemScore < best.s ? { i: index, s: itemScore } : best;
+      return itemScore < best.score ? { index: index, score: itemScore } : best;
     },
-    { i: -1, s: Infinity },
-  ).i;
+    { index: -1, score: Infinity },
+  ).index;
 }

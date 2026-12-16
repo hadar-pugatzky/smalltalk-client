@@ -5,13 +5,13 @@ function messageMatchWindow(part: any, unit: string, query: string) {
   const text = part.text,
     found = text.toLowerCase().indexOf(query),
     start = Math.max(0, found - 24);
-  return (unit ? unit + ' ' + part.n + ' · ' : '') + (start > 0 ? '…' : '') + text.slice(start);
+  return (unit ? unit + ' ' + part.number + ' · ' : '') + (start > 0 ? '…' : '') + text.slice(start);
 }
 
 export function messageMatchSource(message: any, query: string): MessageMatchSource | null {
   const has = (value: any) => !!value && String(value).toLowerCase().includes(query);
   const kindOf = () =>
-    message.vt || (message.attach && message.attach.voice)
+    message.voiceTranscript || (message.attach && message.attach.voice)
       ? ['mic', 'הודעה קולית']
       : message.attach
         ? (MESSAGE_MATCH_ATTACHMENT[message.attach.kind] || ['file', 'קובץ']).map((label, index) =>
@@ -19,7 +19,7 @@ export function messageMatchSource(message: any, query: string): MessageMatchSou
           )
         : message.link
           ? ['link', 'קישור']
-          : message.loc
+          : message.location
             ? ['location', 'מיקום']
             : message.poll
               ? ['poll', 'סקר']
@@ -35,53 +35,53 @@ export function messageMatchSource(message: any, query: string): MessageMatchSou
       kind: true,
     };
   }
-  if (has(message.vtText)) {
-    return { text: message.vtText, icon: 'mic', label: 'התאמה בתמלול' };
+  if (has(message.voiceTranscriptText)) {
+    return { text: message.voiceTranscriptText, icon: 'mic', label: 'התאמה בתמלול' };
   }
-  if (message.fc && has(message.fc.text)) {
+  if (message.fileContent && has(message.fileContent.text)) {
     return {
       text: messageMatchWindow(
-        message.fc.pages.find((page: any) => has(page.text)),
-        message.fc.unit,
+        message.fileContent.pages.find((page: any) => has(page.text)),
+        message.fileContent.unit,
         query,
       ),
       icon: (MESSAGE_MATCH_ATTACHMENT[message.attach.kind] || ['file'])[0],
-      label: 'התאמה ב' + message.fc.label,
+      label: 'התאמה ב' + message.fileContent.label,
     };
   }
-  if (has(message.stkText)) {
-    return { text: message.sticker + ' ' + message.stkText, icon: 'image', label: 'התאמה בטקסט המדבקה' };
+  if (has(message.stickerText)) {
+    return { text: message.sticker + ' ' + message.stickerText, icon: 'image', label: 'התאמה בטקסט המדבקה' };
   }
   if (message.attach && has(message.attach.name)) {
     const labels = MESSAGE_MATCH_ATTACHMENT[message.attach.kind] || ['file', 'שם קובץ'];
     return { text: message.attach.name, icon: labels[0], label: 'התאמה ב' + labels[1] };
   }
-  if (message.link && (has(message.link.title) || has(message.link.desc) || has(message.link.url))) {
+  if (message.link && (has(message.link.title) || has(message.link.description) || has(message.link.url))) {
     return {
       text: has(message.link.title)
         ? message.link.title
-        : has(message.link.desc)
-          ? message.link.desc
+        : has(message.link.description)
+          ? message.link.description
           : message.link.url,
       icon: 'link',
       label: 'התאמה בקישור',
     };
   }
-  if (message.loc && (has(message.loc.name) || has(message.loc.addr))) {
+  if (message.location && (has(message.location.name) || has(message.location.address))) {
     return {
-      text: has(message.loc.name) ? message.loc.name : message.loc.addr,
+      text: has(message.location.name) ? message.location.name : message.location.address,
       icon: 'location',
       label: 'התאמה במיקום',
     };
   }
   if (
     message.poll &&
-    (has(message.poll.q) ||
-      (message.poll.opts || message.poll.options || []).some((option: any) =>
+    (has(message.poll.question) ||
+      (message.poll.options || []).some((option: any) =>
         has(option && (option.t || option.text || option)),
       ))
   ) {
-    return { text: message.poll.q, icon: 'poll', label: 'התאמה בסקר' };
+    return { text: message.poll.question, icon: 'poll', label: 'התאמה בסקר' };
   }
   if (message.contact && (has(message.contact.name) || has(message.contact.phone))) {
     return { text: message.contact.name + ' · ' + message.contact.phone, icon: 'user', label: 'התאמה באיש קשר' };

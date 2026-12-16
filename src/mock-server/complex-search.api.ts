@@ -14,7 +14,7 @@ import { MatchRecord, RanQuery } from '../app/core/types/query.types';
 
 /**
  * Mock server for the 3-stage complex search (in-process, with latency).
- * The results it pages over are the client's own evaluated query (`ran`) —
+ * The results it pages over are the client's own evaluated query (`ranQuery`) —
  * a real backend would receive the query and evaluate it server-side.
  */
 const wait = (delay: number, signal?: AbortSignal) =>
@@ -43,30 +43,30 @@ export class MockComplexSearchApi implements ComplexSearchApi {
   private _failed = new Set<string>();
 
   private _groups(ranQuery: RanQuery, filters: any, modes: any, sort: string) {
-    const per = this._cache.get(ranQuery) || new Map<string, any>();
-    this._cache.set(ranQuery, per);
+    const viewsByKey = this._cache.get(ranQuery) || new Map<string, any>();
+    this._cache.set(ranQuery, viewsByKey);
     const cacheKey = JSON.stringify([filters, modes, sort || 'hits']);
-    if (per.has(cacheKey)) {
-      return per.get(cacheKey);
+    if (viewsByKey.has(cacheKey)) {
+      return viewsByKey.get(cacheKey);
     }
     const shown = applyFacets(ranQuery.results, filters, modes, ranQuery.terms || []);
-    const order = new Map<string, number>(ranQuery.results.map((matchRecord, index) => [matchRecord.msg.id, index]));
+    const order = new Map<string, number>(ranQuery.results.map((matchRecord, index) => [matchRecord.message.id, index]));
     const groups =
       (sort || 'hits') === 'recent'
         ? groupByChat(shown)
             .slice()
             .sort(
               (firstChatGroup, secondChatGroup) =>
-                (order.get(secondChatGroup.last.msg.id) || 0) - (order.get(firstChatGroup.last.msg.id) || 0),
+                (order.get(secondChatGroup.last.message.id) || 0) - (order.get(firstChatGroup.last.message.id) || 0),
             )
         : groupByChat(shown);
     const view = { shown, groups, byChat: new Map(groups.map((chatGroup) => [chatGroup.chat.id, chatGroup])) };
-    per.set(cacheKey, view);
+    viewsByKey.set(cacheKey, view);
     return view;
   }
 
   public async stage1({
-    ran: ranQuery,
+    ranQuery: ranQuery,
     filters,
     modes,
     sort,
@@ -81,13 +81,13 @@ export class MockComplexSearchApi implements ComplexSearchApi {
       before: ranQuery.results.length,
       items: groups
         .slice(cursor, cursor + COMPLEX_SEARCHES_PAGE)
-        .map((group: any) => ({ chatId: group.chat.id, n: group.n })),
+        .map((group: any) => ({ chatId: group.chat.id, count: group.count })),
       next: cursor + COMPLEX_SEARCHES_PAGE < groups.length ? cursor + COMPLEX_SEARCHES_PAGE : null,
     };
   }
 
   public async stage2({
-    ran: ranQuery,
+    ranQuery: ranQuery,
     filters,
     modes,
     sort,
@@ -102,35 +102,35 @@ export class MockComplexSearchApi implements ComplexSearchApi {
       const key = id + '|' + JSON.stringify(filters);
       if (hash(id) % 9 === 0 && !this._failed.has(key)) {
         this._failed.add(key);
-        out[id] = { err: true };
+        out[id] = { isError: true };
         return;
       }
       const group = byChat.get(id);
       if (!group) {
-        out[id] = { err: true };
+        out[id] = { isError: true };
         return;
       }
-      const matchText = findMatchText(group.first.msg, terms);
+      const matchText = findMatchText(group.first.message, terms);
       out[id] = {
         chat: group.chat,
-        msgId: group.first.msg.id,
-        t: group.last.msg.t,
-        src: matchText.src,
+        messageId: group.first.message.id,
+        time: group.last.message.t,
+        source: matchText.source,
         snippet: snipAround(matchText.text, terms),
-        attach: !!group.first.msg.attach,
+        hasAttachment: !!group.first.message.attach,
       };
     });
     return out;
   }
 
   public async stage3({
-    ran: ranQuery,
+    ranQuery,
     filters,
     modes,
     chatId,
     signal,
   }: {
-    ran: RanQuery;
+    ranQuery: RanQuery;
     filters: any;
     modes: any;
     chatId: string;

@@ -75,7 +75,7 @@
   gap: 6px;
 }
 .queue-column-body-fade-in {
-  animation: qpCbIn 0.18s ease-out both;
+  animation: queueColumnBodyFadeIn 0.18s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   .queue-column-body-fade-in {

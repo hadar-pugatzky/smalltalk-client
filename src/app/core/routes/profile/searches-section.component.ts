@@ -56,7 +56,7 @@ export class SearchesSectionComponent {
     15,
     15,
   );
-  public loading = () => skeletonOwner('sq', this.$resetKey(), 650);
+  public loading = () => skeletonOwner('savedSearches', this.$resetKey(), 650);
   public isFavorite = (search: any) =>
     this.$scope() !== 'team' ? !!search.pinned : this.$teamPins().includes(search.id);
   public pin(search: any): void {

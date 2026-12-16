@@ -23,11 +23,11 @@ function complexSearchWindowAnchor() {
   const inlineSearch = document.querySelector('.global-search-inline');
   const parent = inlineSearch && inlineSearch.parentElement;
   if (!parent) {
-    return { x: 24, y: 70, w: 640 };
+    return { x: 24, y: 70, width: 640 };
   }
   const rect = parent.getBoundingClientRect();
   const width = Math.max(rect.width, Math.min(560, window.innerWidth - 16));
-  return { x: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)), y: rect.bottom + 6, w: width };
+  return { x: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)), y: rect.bottom + 6, width };
 }
 
 /** Organism · the floating complex-search window (bracket tree builder + saved searches) */
@@ -50,7 +50,7 @@ export class ComplexSearchComponent {
   public readonly store = inject(AppStore);
   /** the top-bar star/branch buttons toggle the window themselves, so they don't count as "outside" */
   public readonly toggles = document.querySelector('.global-search-inline');
-  private _source: Query = this.store.$state().cx || defaultQuery(this.store.$state().appId);
+  private _source: Query = this.store.$state().complexQuery || defaultQuery(this.store.$state().appId);
   public readonly $tree = signal<QueryGroup>(this._source.tree);
   public readonly $box = signal(complexSearchWindowAnchor());
   public readonly $savePanel = signal<'save' | 'list' | null>(null);
@@ -58,11 +58,11 @@ export class ComplexSearchComponent {
   public readonly $appId = computed(() => this.store.$state().appId);
   public readonly $editing = computed<any>(() => {
     const appState = this.store.$state();
-    return appState.savedSearches.find((search: any) => search.id === appState.cxEditId) || null;
+    return appState.savedSearches.find((search: any) => search.id === appState.complexSearchEditId) || null;
   });
   public readonly $scopeChats = computed(() => corpus.chats.filter((chat) => appHas(this.$appId(), chat.appId)));
   public readonly $hits = computed(() => {
-    const ranQuery = this.store.$state().cxRan;
+    const ranQuery = this.store.$state().complexSearchRun;
     return ranQuery ? ranQuery.results.length : null;
   });
   public readonly $conditionCount = computed(() => countConditions(this.$tree()));
@@ -79,18 +79,18 @@ export class ComplexSearchComponent {
   public apply(treeOperator: TreeOperator): void {
     this.$tree.update(
       (group) =>
-        (treeOperator.k === 'upd'
+        (treeOperator.kind === 'update'
           ? treeUpdate(group, treeOperator.id, treeOperator.patch)
-          : treeOperator.k === 'rm'
+          : treeOperator.kind === 'remove'
             ? treeRemove(group, treeOperator.id)
             : treeAdd(group, treeOperator.groupId, treeOperator.child)) as QueryGroup,
     );
   }
   public close(): void {
-    this.store.dispatch({ type: 'CLOSE_CX' });
+    this.store.dispatch({ type: 'CLOSE_COMPLEX_SEARCH' });
   }
   public run(): void {
-    this.store.dispatch({ type: 'RUN_CX', cx: this._query() });
+    this.store.dispatch({ type: 'RUN_COMPLEX_SEARCH', complexQuery: this._query() });
     this.close();
   }
   public saveNew(): void {
@@ -133,7 +133,7 @@ export class ComplexSearchComponent {
     this.$name.set('');
     this.$savePanel.set(null);
     this.$tree.set(defaultQuery(this.$appId()).tree);
-    this.store.dispatch({ type: 'NEW_CX' });
+    this.store.dispatch({ type: 'NEW_COMPLEX_SEARCH' });
   }
   public copyLink(): void {
     writeQueryHash(this._query());

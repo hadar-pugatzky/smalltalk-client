@@ -39,6 +39,6 @@ export class ChatRowComponent {
   public title(): string {
     Nickname.version();
     const peerId = this.$peerId();
-    return peerId && nicknameOn(peerId) && Nickname.show ? (corpus.P[peerId] as any).baseName : this.$chat().title;
+    return peerId && nicknameOn(peerId) && Nickname.show ? (corpus.people[peerId] as any).baseName : this.$chat().title;
   }
 }

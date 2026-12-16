@@ -42,10 +42,10 @@ export class PreviewZipStageComponent {
           extension
         : `${base}_${String(index + 1).padStart(3, '0')}.${extension}`;
       const kilobytes = isPhoto ? 2000 + random() * 30000 : isCode ? 1 + random() * 40 : 40 + random() * 900;
-      return { nm: fileName, e: extension, kb: kilobytes, folder: index % 7 === 0 && !isCode ? 'extra/' : '' };
+      return { name: fileName, extension, kilobytes, folder: index % 7 === 0 && !isCode ? 'extra/' : '' };
     });
   });
-  public readonly $total = computed(() => this.$rows().reduce((total, row) => total + row.kb, 0));
+  public readonly $total = computed(() => this.$rows().reduce((total, row) => total + row.kilobytes, 0));
   public formatKilobytes = (kilobytes: number) =>
     kilobytes > 1000 ? (kilobytes / 1000).toFixed(1) + ' MB' : Math.max(1, Math.round(kilobytes)) + ' KB';
   private _kindOf = (extension: string) =>

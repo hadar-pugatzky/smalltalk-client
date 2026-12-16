@@ -17,8 +17,8 @@ import {
 export const previewHash = (value) =>
   [...String(value)].reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 7);
 export const previewRandom = (seed) => {
-  const state = { s: seed >>> 0 || 1 };
-  return () => (state.s = (Math.imul(state.s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const state = { seed: seed >>> 0 || 1 };
+  return () => (state.seed = (Math.imul(state.seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 };
 export const previewPick = (random, items) => items[Math.floor(random() * items.length)];
 export const previewLang = (name) =>
@@ -85,9 +85,9 @@ export function previewAudioLang(item, chat) {
   }
   const all = chat ? chat.days.flatMap((day) => day.msgs) : [];
   const source =
-    all.find((candidate) => candidate.sender === item.sender && candidate.lang) ||
-    all.find((candidate) => candidate.lang);
-  return source ? source.lang : 'he';
+    all.find((candidate) => candidate.sender === item.sender && candidate.language) ||
+    all.find((candidate) => candidate.language);
+  return source ? source.language : 'he';
 }
 export function previewMakeVoiceTranscript(name, duration, lang) {
   const source = previewTexts(lang).trans,
@@ -106,14 +106,14 @@ export function previewMakeVoiceTranscript(name, duration, lang) {
 /* ---------- voice-note transcripts: attached to messages so every search can reach them ---------- */
 export function attachTranscript(message: Message, chat: Chat) {
   const attachment = message.attach;
-  if (!attachment || attachment.kind !== 'audio' || message.deleted || message.vt) {
+  if (!attachment || attachment.kind !== 'audio' || message.deleted || message.voiceTranscript) {
     return;
   }
   const lang = previewAudioLang({ kind: 'audio', sender: message.sender }, chat);
   const segments = previewMakeVoiceTranscript(attachment.name, attachment.dur, lang);
-  message.vt = { lang, segs: segments };
-  message.vtText = segments.map((segment) => segment[0]).join(' ');
-  message.vtTr = segments
+  message.voiceTranscript = { language: lang, segments };
+  message.voiceTranscriptText = segments.map((segment) => segment[0]).join(' ');
+  message.voiceTranscriptTranslation = segments
     .map((segment) => segment[1] || '')
     .join(' ')
     .trim();
@@ -123,14 +123,14 @@ export function attachTranscript(message: Message, chat: Chat) {
 export function previewDocumentPagesText(attachment) {
   const lang = previewLang(attachment.name),
     texts = previewTexts(lang),
-    labels = texts.L,
+    labels = texts.labels,
     total = previewPages(attachment),
     isInvoice = PREVIEW_INVOICE.test(attachment.name);
-  const organization = texts.org[previewHash(attachment.name) % texts.org.length];
+  const organization = texts.organizations[previewHash(attachment.name) % texts.organizations.length];
   return Array.from({ length: total }, (_, index) => {
     const random = previewRandom(previewHash(attachment.name + index)),
       blocks = [];
-    const paras = (count) => Array.from({ length: count }, () => previewPick(random, texts.para));
+    const paras = (count) => Array.from({ length: count }, () => previewPick(random, texts.paragraphs));
     const table = (rows) =>
       Array.from({ length: rows }, () => {
         const quantity = 1 + Math.floor(random() * 9),
@@ -140,26 +140,26 @@ export function previewDocumentPagesText(attachment) {
     if (index === 0) {
       blocks.push(
         organization,
-        labels.ref + ' ' + (1000 + (previewHash(attachment.name) % 9000)) + ' · ' + labels.date + ' 12.09.2024',
+        labels.reference + ' ' + (1000 + (previewHash(attachment.name) % 9000)) + ' · ' + labels.date + ' 12.09.2024',
         previewTitle(attachment.name),
       );
       if (isInvoice) {
         blocks.push(labels.to + ': ' + previewPick(random, texts.people));
         blocks.push(table(6 + Math.floor(random() * 4)));
-        blocks.push(previewPick(random, texts.para));
+        blocks.push(previewPick(random, texts.paragraphs));
       } else {
         blocks.push(...paras(3));
       }
     } else {
-      blocks.push(index + '. ' + texts.heads[index % texts.heads.length], ...paras(2));
+      blocks.push(index + '. ' + texts.headings[index % texts.headings.length], ...paras(2));
       if (index % 3 === 2) {
         blocks.push(table(4));
       } else {
-        blocks.push(texts.heads[(index + 3) % texts.heads.length]);
+        blocks.push(texts.headings[(index + 3) % texts.headings.length]);
       }
       blocks.push(...paras(index % 3 === 2 ? 1 : 3));
     }
-    return { n: index + 1, text: blocks.join(' ') };
+    return { number: index + 1, text: blocks.join(' ') };
   });
 }
 export function previewSlidesText(attachment) {
@@ -169,11 +169,11 @@ export function previewSlidesText(attachment) {
   return Array.from({ length: total }, (_, index) => {
     const random = previewRandom(previewHash(attachment.name + 's' + index));
     return {
-      n: index + 1,
+      number: index + 1,
       text:
         index === 0
           ? [
-              texts.org[previewHash(attachment.name) % texts.org.length],
+              texts.organizations[previewHash(attachment.name) % texts.organizations.length],
               previewTitle(attachment.name),
               '09 · 2024',
             ].join(' ')
@@ -187,7 +187,7 @@ export function previewSlidesText(attachment) {
 export function previewSheetText(attachment) {
   const texts = previewTexts(previewLang(attachment.name)),
     random = previewRandom(previewHash(attachment.name + 0)),
-    rows = [texts.cols.join(' · ')];
+    rows = [texts.columns.join(' · ')];
   Array.from({ length: 28 }).forEach(() => {
     const day = 1 + Math.floor(random() * 28);
     rows.push(
@@ -201,7 +201,7 @@ export function previewSheetText(attachment) {
       ].join(' · '),
     );
   });
-  return rows.map((row, index) => ({ n: index + 1, text: row }));
+  return rows.map((row, index) => ({ number: index + 1, text: row }));
 }
 export function previewPlainText(attachment) {
   const texts = previewTexts(previewLang(attachment.name));
@@ -209,18 +209,18 @@ export function previewPlainText(attachment) {
     ? texts.list
     : /תמלול|transcript/i.test(attachment.name)
       ? texts.trans.map((translation) => (Array.isArray(translation) ? translation[0] : translation))
-      : texts.para.concat(texts.para.slice(0, 3));
-  return lines.map((line, index) => ({ n: index + 1, text: line }));
+      : texts.paragraphs.concat(texts.paragraphs.slice(0, 3));
+  return lines.map((line, index) => ({ number: index + 1, text: line }));
 }
 export function attachContent(message: Message) {
-  if (message.sticker && !message.stkText) {
-    message.stkText = STICKER_TEXTS[message.sticker] || '';
+  if (message.sticker && !message.stickerText) {
+    message.stickerText = STICKER_TEXTS[message.sticker] || '';
   }
   const attachment = message.attach;
   if (
     !attachment ||
     message.deleted ||
-    message.fc ||
+    message.fileContent ||
     !FILE_CONTENT_TEXTS[attachment.kind] ||
     (attachment.kind === 'image' && !OCR_TEXT.test(attachment.name)) ||
     /\.log$/i.test(attachment.name)
@@ -228,7 +228,7 @@ export function attachContent(message: Message) {
     return;
   }
   const pages = attachPages(attachment);
-  message.fc = {
+  message.fileContent = {
     label: FILE_CONTENT_TEXTS[attachment.kind],
     unit: FILE_CONTENT_UNITS[attachment.kind] || null,
     pages,
@@ -252,51 +252,54 @@ function attachPages(attachment) {
     random = previewRandom(previewHash(attachment.name));
   return [
     {
-      n: 1,
+      number: 1,
       text: [
-        previewPick(random, texts.org),
-        texts.L.to + ' ' + previewPick(random, texts.people),
-        previewPick(random, texts.para),
+        previewPick(random, texts.organizations),
+        texts.labels.to + ' ' + previewPick(random, texts.people),
+        previewPick(random, texts.paragraphs),
       ].join(' '),
     },
   ];
 }
 export const messageHaystack = (message) =>
-  [message.text, message.vtText, message.fc && message.fc.text, message.stkText].filter(Boolean).join(' ');
+  [message.text, message.voiceTranscriptText, message.fileContent && message.fileContent.text, message.stickerText]
+    .filter(Boolean)
+    .join(' ');
 // search is source-text only (no translations): body → voice transcript → file content → sticker text
 export function findMatchText(
   message: Message,
   terms: string[],
   sources?: string[] | null,
-): { text: string; src: string } {
+): { text: string; source: string } {
   const lowerTerms = (terms || []).filter(Boolean).map((term) => String(term).toLowerCase());
   const has = (text) => !!text && lowerTerms.some((term) => text.toLowerCase().includes(term));
   if (sources) {
-    if (sources.includes('vt') && has(message.vtText)) {
-      return { text: message.vtText, src: 'vt' };
+    if (sources.includes('voiceTranscript') && has(message.voiceTranscriptText)) {
+      return { text: message.voiceTranscriptText, source: 'voiceTranscript' };
     }
-    if (sources.includes('fc') && message.fc && has(message.fc.text)) {
-      return { text: message.fc.text, src: 'fc' };
+    if (sources.includes('fileContent') && message.fileContent && has(message.fileContent.text)) {
+      return { text: message.fileContent.text, source: 'fileContent' };
     }
     if (sources.includes('text') && has(message.text)) {
-      return { text: message.text, src: 'text' };
+      return { text: message.text, source: 'text' };
     }
   }
   if (has(message.text)) {
-    return { text: message.text, src: 'text' };
+    return { text: message.text, source: 'text' };
   }
-  if (has(message.vtText)) {
-    return { text: message.vtText, src: 'vt' };
+  if (has(message.voiceTranscriptText)) {
+    return { text: message.voiceTranscriptText, source: 'voiceTranscript' };
   }
-  if (message.fc && has(message.fc.text)) {
-    return { text: message.fc.text, src: 'fc' };
+  if (message.fileContent && has(message.fileContent.text)) {
+    return { text: message.fileContent.text, source: 'fileContent' };
   }
-  if (has(message.stkText)) {
-    return { text: message.stkText, src: 'stk' };
+  if (has(message.stickerText)) {
+    return { text: message.stickerText, source: 'sticker' };
   }
   return {
-    text: message.text || message.tr || message.vtText || (message.attach ? message.attach.name : ''),
-    src: 'text',
+    text:
+      message.text || message.translation || message.voiceTranscriptText || (message.attach ? message.attach.name : ''),
+    source: 'text',
   };
 }
 

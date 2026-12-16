@@ -24,7 +24,7 @@ export class ChatReadTicksComponent {
     Reads.version();
     return Reads.chatReaders(this.$chat());
   });
-  public readonly $messageCount = computed(() => Reads.chatMsgIds(this.$chat()).length);
+  public readonly $messageCount = computed(() => Reads.chatMessageIds(this.$chat()).length);
   public readonly $status = computed(() => {
     const ids = this.$ids();
     return !ids.length ? 'none' : ids.includes('me') ? 'me' : 'others';

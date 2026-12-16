@@ -22,7 +22,7 @@ export type SavedSearch = {
   tree: QueryGroup;
   owner?: string;
   shared?: boolean;
-  subs?: number;
+  subscriberCount?: number;
 };
 
 export type Alert = {
@@ -31,15 +31,15 @@ export type Alert = {
   searchId: string;
   channels: string[];
   active: boolean;
-  lastTrig: string;
-  hits24: number;
+  lastTriggered: string;
+  hitsLast24Hours: number;
 };
 
 export type Queue = {
   id: string;
   searchId: string;
   name: string;
-  col: string;
+  color: string;
   mine?: boolean;
   owner?: string;
   active: boolean;
@@ -49,18 +49,18 @@ export type Queue = {
 
 export type QueueItem = {
   id: string;
-  q: string;
+  queueId: string;
   chatId: string;
-  msgId: string;
+  messageId: string;
   sender: string;
   hit: string;
   sent: string;
-  qt: string;
+  queuedTime: string;
   day: string;
-  iso: string;
+  queuedIsoDate: string;
   key: string;
 };
 
 export type SeenRecord = { by: string; at: string };
 
-export type QueueStateLike = { queues: Queue[]; qSeen: Record<string, SeenRecord> };
+export type QueueStateLike = { queues: Queue[]; queueSeen: Record<string, SeenRecord> };

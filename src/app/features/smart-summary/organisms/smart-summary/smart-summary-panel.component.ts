@@ -13,7 +13,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
   styleUrl: './smart-summary-panel.component.scss',
   templateUrl: './smart-summary-panel.component.html',
 })
-export class SmartSumPanelComponent implements OnDestroy {
+export class SmartSummaryPanelComponent implements OnDestroy {
   private _store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $days = input(1, { alias: 'days' });
@@ -23,12 +23,12 @@ export class SmartSumPanelComponent implements OnDestroy {
   public readonly $sum = computed(() => smartSummaryBuild(this.$chat(), this.$days()));
   public readonly $span = computed(() => smartSummarySpan(this.$days()));
   public readonly $live = computed(() => {
-    const summaryNavigation = this._store.$state().ssNav;
+    const summaryNavigation = this._store.$state().smartSummaryNavigation;
     return summaryNavigation && summaryNavigation.chatId === this.$chat().id ? summaryNavigation : null;
   });
   public readonly $currentSentence = computed(() => {
     const summaryNavigation = this.$live();
-    return summaryNavigation ? (summaryNavigation.items[summaryNavigation.i] as any).s : -1;
+    return summaryNavigation ? (summaryNavigation.items[summaryNavigation.index] as any).sentenceIndex : -1;
   });
   constructor() {
     effect(() => {
@@ -43,9 +43,9 @@ export class SmartSumPanelComponent implements OnDestroy {
   public go(sentenceIndex: number): void {
     const navigation = smartSummaryNavigationOf(this.$chat(), this.$sum(), this.$days());
     this._store.dispatch({
-      type: 'SS_GO',
-      nav: navigation,
-      i: navigation.items.findIndex((item) => item.s === sentenceIndex),
+      type: 'GO_TO_SMART_SUMMARY',
+      navigation,
+      index: navigation.items.findIndex((item) => item.sentenceIndex === sentenceIndex),
     });
   }
   public ngOnDestroy(): void {

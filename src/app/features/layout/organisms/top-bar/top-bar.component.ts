@@ -79,9 +79,9 @@ export class TopBarComponent implements OnDestroy {
   public readonly $dateRef = viewChild<ElementRef<HTMLElement>>('dateRef');
   public readonly $savedRef = viewChild<ElementRef<HTMLElement>>('savedRef');
   public readonly $linkRef = viewChild<ElementRef<HTMLElement>>('linkRef');
-  private _$globalSearchRef = viewChild<ElementRef<HTMLElement>>('gsRef');
-  private _$globalSearchIn = viewChild<ElementRef<HTMLInputElement>>('gsIn');
-  private _$globalSearchMirror = viewChild<ElementRef<HTMLElement>>('gsMir');
+  private _$globalSearchRef = viewChild<ElementRef<HTMLElement>>('globalSearchRef');
+  private _$globalSearchIn = viewChild<ElementRef<HTMLInputElement>>('globalSearchInput');
+  private _$globalSearchMirror = viewChild<ElementRef<HTMLElement>>('globalSearchMirror');
 
   public readonly $dropdown = signal<Dropdown>(null);
   public readonly $globalSearchFocus = signal(false);
@@ -92,7 +92,7 @@ export class TopBarComponent implements OnDestroy {
   private _previousCaret = 0;
 
   public readonly $state = computed(() => this.store.$state());
-  public readonly $globalSearchTerm = computed(() => this.$state().gsearch);
+  public readonly $globalSearchTerm = computed(() => this.$state().globalSearch);
   public readonly $globalSearchChats = computed(() => this.store.$searchChats() || this.store.$visibleChats());
   public readonly $currentApp = computed<any>(() => corpus.appById[this.$state().appId]);
   public readonly $appTitle = computed(() => {
@@ -114,7 +114,7 @@ export class TopBarComponent implements OnDestroy {
 
   /* ---- suggesters: #capsule → :field → :field:value → @person ---- */
   private _$inToken = computed(() =>
-    capsuleRanges(this.$globalSearchTerm()).some((range) => this.$caret() > range.s && this.$caret() <= range.e),
+    capsuleRanges(this.$globalSearchTerm()).some((range) => this.$caret() > range.start && this.$caret() <= range.end),
   );
   public readonly $capsuleContext = computed(() =>
     this._$inToken() ? null : capsuleContextAt(this.$globalSearchTerm(), this.$caret()),
@@ -123,7 +123,7 @@ export class TopBarComponent implements OnDestroy {
     this.$capsuleContext() ? null : fieldContextAt(this.$globalSearchTerm(), this.$caret()),
   );
   public readonly $fieldOn = computed(() => this.$globalSearchFocus() && !!this.$fieldContext() && !this.$capsuleOff());
-  public readonly $fieldItems = computed(() => (this.$fieldOn() ? fieldSuggest(this.$fieldContext()!.q) : []));
+  public readonly $fieldItems = computed(() => (this.$fieldOn() ? fieldSuggest(this.$fieldContext()!.query) : []));
   public readonly $fieldIndex = computed(() =>
     Math.min(this.$capsuleActive(), Math.max(0, this.$fieldItems().length - 1)),
   );
@@ -137,14 +137,14 @@ export class TopBarComponent implements OnDestroy {
       (this.$globalSearchFocus() &&
         this.$valueContext() &&
         !this.$capsuleOff() &&
-        fieldValues(this.$valueContext()!.fk, this.$globalSearchChats(), this.$valueContext()!.q)) ||
+        fieldValues(this.$valueContext()!.fieldKey, this.$globalSearchChats(), this.$valueContext()!.query)) ||
       [],
   );
   public readonly $valueOn = computed(() => {
     const valueItems = this.$valueItems();
     return (
       valueItems.length > 0 &&
-      !(valueItems.length === 1 && valueItems[0].v.replace(/\s+/g, '_') === this.$valueContext()!.q)
+      !(valueItems.length === 1 && valueItems[0].value.replace(/\s+/g, '_') === this.$valueContext()!.query)
     );
   });
   public readonly $valueIndex = computed(() =>
@@ -164,9 +164,9 @@ export class TopBarComponent implements OnDestroy {
     this.$globalSearchChats().forEach((chat) =>
       chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => seen.add(message.sender))),
     );
-    const searchTerm = this.$atContext()!.q.replace(/_/g, ' ').trim().toLowerCase();
+    const searchTerm = this.$atContext()!.query.replace(/_/g, ' ').trim().toLowerCase();
     return [...seen]
-      .map((id) => corpus.P[id])
+      .map((id) => corpus.people[id])
       .filter(
         (person: any) =>
           person &&
@@ -182,7 +182,7 @@ export class TopBarComponent implements OnDestroy {
   });
   public readonly atInfinite = new AtInfinite<any>(
     () => this.$atAll(),
-    () => this.$atOn() + '|' + (this.$atContext() ? this.$atContext()!.q : ''),
+    () => this.$atOn() + '|' + (this.$atContext() ? this.$atContext()!.query : ''),
   );
   public readonly $atView = computed(() => ({
     items: this.atInfinite.$items(),
@@ -198,14 +198,14 @@ export class TopBarComponent implements OnDestroy {
     () => this.$globalSearchFocus() && !!this.$capsuleContext() && !this.$capsuleOff(),
   );
   private _capsuleSuggest = new CapsuleSearch(
-    () => (this.$capsuleContext() ? this.$capsuleContext()!.q : ''),
+    () => (this.$capsuleContext() ? this.$capsuleContext()!.query : ''),
     () => this.$capsuleOn(),
   );
   public readonly $capsuleItems = computed(() =>
-    this.$capsuleOn() ? Capsules.cached(this.$capsuleContext()!.q) || this._capsuleSuggest.$state().items : [],
+    this.$capsuleOn() ? Capsules.cached(this.$capsuleContext()!.query) || this._capsuleSuggest.$state().items : [],
   );
   public readonly $capsuleLoading = computed(
-    () => this._capsuleSuggest.$state().loading && !Capsules.cached(this.$capsuleContext()?.q || ''),
+    () => this._capsuleSuggest.$state().loading && !Capsules.cached(this.$capsuleContext()?.query || ''),
   );
   public readonly $capsuleIndex = computed(() =>
     Math.min(this.$capsuleActive(), Math.max(0, this.$capsuleItems().length - 1)),
@@ -223,14 +223,14 @@ export class TopBarComponent implements OnDestroy {
       chat.days.forEach((chatDay) =>
         chatDay.msgs.forEach((message) => {
           if (naturalLanguageMatchMessage(message, parsed, chat)) {
-            const matchText = findMatchText(message, parsed.pos, parsed.srcs);
+            const matchText = findMatchText(message, parsed.positive, parsed.sources);
             out.push({
               chat: chat,
-              msg: message,
+              message: message,
               day: chatDay,
-              sender: corpus.P[message.sender],
+              sender: corpus.people[message.sender],
               text: matchText.text,
-              src: matchText.src,
+              source: matchText.source,
             });
           }
         }),
@@ -256,7 +256,7 @@ export class TopBarComponent implements OnDestroy {
   };
   constructor() {
     effect(() => {
-      if (this.$state().cxOpen && this.$dropdown() === 'saved') {
+      if (this.$state().complexSearchOpen && this.$dropdown() === 'saved') {
         this.$dropdown.set(null);
       }
     });
@@ -306,7 +306,7 @@ export class TopBarComponent implements OnDestroy {
     }
   };
   private _setGlobalSearch(value: string): void {
-    this.store.dispatch({ type: 'SET', gsearch: value });
+    this.store.dispatch({ type: 'SET', globalSearch: value });
   }
   private _placeCaret(position: number, focus = true): void {
     this.$caret.set(position);
@@ -345,14 +345,14 @@ export class TopBarComponent implements OnDestroy {
   public pickField(field: string): void {
     const context = this.$fieldContext()!,
       text = this.$globalSearchTerm(),
-      token = ':' + NATURAL_LANGUAGE_FIELDS[field].tok + ':';
+      token = ':' + NATURAL_LANGUAGE_FIELDS[field].token + ':';
     this._setGlobalSearch(text.slice(0, context.start) + token + text.slice(context.end).replace(/^:/, ''));
     this._placeCaret(context.start + token.length);
   }
   public pickValue(option: any): void {
     this._insertToken(
       this.$valueContext()!,
-      (option.tokV || option.v).replace(/[⁦-⁩]/g, '').trim().replace(/\s+/g, '_'),
+      (option.tokenValue || option.value).replace(/[⁦-⁩]/g, '').trim().replace(/\s+/g, '_'),
     );
   }
   public pickAt(person: any): void {
@@ -371,14 +371,14 @@ export class TopBarComponent implements OnDestroy {
     const input = event.target as HTMLInputElement,
       previous = this.$globalSearchTerm(),
       guarded = capsuleGuardEdit(previous, input.value);
-    this._setGlobalSearch(guarded.v);
+    this._setGlobalSearch(guarded.value);
     this.$keyboard.set(-1);
     this.$capsuleActive.set(0);
     this.$capsuleOff.set(false);
     if (guarded.caret != null) {
       const caret = guarded.caret;
-      if (guarded.v === previous) {
-        input.value = guarded.v;
+      if (guarded.value === previous) {
+        input.value = guarded.value;
       }
       this._previousCaret = caret;
       this.$caret.set(caret);
@@ -404,7 +404,7 @@ export class TopBarComponent implements OnDestroy {
       return false;
     }
     const range = capsuleRanges(input.value).find((candidate) =>
-      event.key === 'Backspace' ? start === candidate.e : start === candidate.s,
+      event.key === 'Backspace' ? start === candidate.end : start === candidate.start,
     );
     if (!range) {
       return false;
@@ -412,9 +412,9 @@ export class TopBarComponent implements OnDestroy {
     event.preventDefault();
     const value = input.value;
     /* also remove one space next to the token: the one after it, else the one before it */
-    const isSpaceAfter = value[range.e] === ' ';
-    const cutEnd = isSpaceAfter ? range.e + 1 : range.e;
-    const cutStart = !isSpaceAfter && range.s > 0 && value[range.s - 1] === ' ' ? range.s - 1 : range.s;
+    const isSpaceAfter = value[range.end] === ' ';
+    const cutEnd = isSpaceAfter ? range.end + 1 : range.end;
+    const cutStart = !isSpaceAfter && range.start > 0 && value[range.start - 1] === ' ' ? range.start - 1 : range.start;
     this._setGlobalSearch(value.slice(0, cutStart) + value.slice(cutEnd));
     this._previousCaret = cutStart;
     this.$caret.set(cutStart);
@@ -449,11 +449,11 @@ export class TopBarComponent implements OnDestroy {
       const input = event.target as HTMLInputElement,
         caret = input.selectionStart!;
       if (caret === input.selectionEnd) {
-        const range = capsuleRanges(input.value).find((candidate) => caret === candidate.e || caret === candidate.s);
+        const range = capsuleRanges(input.value).find((candidate) => caret === candidate.end || caret === candidate.start);
         if (range) {
           event.preventDefault();
-          const inserted = caret === range.e ? ' ' + key : key + ' ',
-            position = caret === range.e ? caret + 2 : caret + 1;
+          const inserted = caret === range.end ? ' ' + key : key + ' ',
+            position = caret === range.end ? caret + 2 : caret + 1;
           this._setGlobalSearch(input.value.slice(0, caret) + inserted + input.value.slice(caret));
           this._previousCaret = position;
           this.$caret.set(position);
@@ -533,11 +533,11 @@ export class TopBarComponent implements OnDestroy {
   public pickResult(searchResult: GlobalSearchResult): void {
     const parsed = this.$parsed();
     // in-chat search is literal text: a structured query opens the message through the complex search instead
-    if (parsed.has || (parsed.caps && parsed.caps.length)) {
+    if (parsed.isStructured || (parsed.capsules && parsed.capsules.length)) {
       this.store.dispatch({
-        type: 'OPEN_CX_MESSAGE',
+        type: 'OPEN_COMPLEX_SEARCH_MESSAGE',
         chatId: searchResult.chat.id,
-        msgId: searchResult.msg.id,
+        msgId: searchResult.message.id,
         text: this.$globalSearchTerm(),
       });
       this.$globalSearchFocus.set(false);
@@ -546,21 +546,21 @@ export class TopBarComponent implements OnDestroy {
     this.store.dispatch({
       type: 'OPEN_MESSAGE',
       chatId: searchResult.chat.id,
-      msgId: searchResult.msg.id,
+      msgId: searchResult.message.id,
       query: this.$globalSearchTerm(),
       fromGlobal: true,
     });
     this.$globalSearchFocus.set(false);
   }
   public savedClick(): void {
-    if (this.$dropdown() !== 'saved' && this.$state().cxOpen) {
-      this.store.dispatch({ type: 'CLOSE_CX' });
+    if (this.$dropdown() !== 'saved' && this.$state().complexSearchOpen) {
+      this.store.dispatch({ type: 'CLOSE_COMPLEX_SEARCH' });
     }
     this.toggleDropdown('saved');
   }
   public complexSearchClick(): void {
     this.$dropdown.set(null);
-    this.store.dispatch({ type: this.$state().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' });
+    this.store.dispatch({ type: this.$state().complexSearchOpen ? 'CLOSE_COMPLEX_SEARCH' : 'OPEN_COMPLEX_SEARCH' });
   }
   public tourHub(event: MouseEvent): void {
     this._tour.hub(event.currentTarget as HTMLElement);

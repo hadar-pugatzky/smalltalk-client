@@ -18,7 +18,7 @@ import { SkeletonNoteComponent } from '@shared/atoms/skeleton/skeleton-note.comp
  */
 export class Infinite<T> {
   /** revealed count, valid only for the reset key it was recorded under */
-  private _$state = signal<{ key: any; n: number; busy: boolean }>({ key: undefined, n: 0, busy: false });
+  private _$state = signal<{ key: any; shownCount: number; busy: boolean }>({ key: undefined, shownCount: 0, busy: false });
   private _timer: any = 0;
   constructor(
     private _items: () => T[],
@@ -29,10 +29,10 @@ export class Infinite<T> {
   private _$current = computed(() => {
     const state = this._$state(),
       key = this._resetKey();
-    return state.key === key ? state : { key: key, n: this._page, busy: false };
+    return state.key === key ? state : { key: key, shownCount: this._page, busy: false };
   });
-  public readonly $shown = computed(() => this._items().slice(0, this._$current().n));
-  public readonly $more = computed(() => this._$current().n < this._items().length);
+  public readonly $shown = computed(() => this._items().slice(0, this._$current().shownCount));
+  public readonly $more = computed(() => this._$current().shownCount < this._items().length);
   public readonly $busy = computed(() => this._$current().busy);
   public request(): void {
     const current = this._$current();
@@ -44,7 +44,7 @@ export class Infinite<T> {
     this._timer = setTimeout(() => {
       const key = this._resetKey();
       if (key === current.key) {
-        this._$state.set({ key: key, n: current.n + this._step, busy: false });
+        this._$state.set({ key: key, shownCount: current.shownCount + this._step, busy: false });
       }
     }, 550);
   }

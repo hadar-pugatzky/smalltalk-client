@@ -11,7 +11,7 @@ import { smartSummarySpan } from '@core/domain/smart-summary.util';
   styleUrl: './smart-summary-bar.component.scss',
   templateUrl: './smart-summary-bar.component.html',
 })
-export class SmartSumBarComponent {
+export class SmartSummaryBarComponent {
   public readonly $days = input(1, { alias: 'days' });
   public readonly $openCount = input(0, { alias: 'openCount' });
   public readonly $total = input(0, { alias: 'total' });

@@ -20,16 +20,16 @@ import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
 export class FacetSidebarComponent {
   public readonly store = inject(AppStore);
   public readonly apply = output<void>();
-  public readonly $terms = computed<string[]>(() => this.store.$state().cxRan?.terms || []);
-  public readonly $results = computed<any[]>(() => this.store.$state().cxRan?.results || []);
+  public readonly $terms = computed<string[]>(() => this.store.$state().complexSearchRun?.terms || []);
+  public readonly $results = computed<any[]>(() => this.store.$state().complexSearchRun?.results || []);
   public readonly $context = computed(() => {
     const appState = this.store.$state();
     return facetContext(
       this.$results(),
-      appState.cxFilters || emptyFilters(),
-      appState.cxModes || emptyModes(),
+      appState.complexSearchFilters || emptyFilters(),
+      appState.complexSearchModes || emptyModes(),
       this.$terms(),
     );
   });
-  public loading = () => skeletonFollow('cx', SKELETON_MILLISECONDS.cx);
+  public loading = () => skeletonFollow('complexSearch', SKELETON_MILLISECONDS.complexSearch);
 }

@@ -1,12 +1,12 @@
 @for (part of $parts(); track $index) {
-  @if (part.m) {
+  @if (part.isMatch) {
     <mark
       class="highlight"
-      [class.current]="$current() === part.idx"
-      [attr.data-hlidx]="part.idx"
-      >{{ part.t }}</mark
+      [class.current]="$current() === part.matchIndex"
+      [attr.data-highlight-index]="part.matchIndex"
+      >{{ part.text }}</mark
     >
   } @else {
-    {{ part.t }}
+    {{ part.text }}
   }
 }

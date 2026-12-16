@@ -1,6 +1,6 @@
-export const STORAGE_KEY = 'st.nick.v1';
+export const STORAGE_KEY = 'st.nickname.v1';
 
-export const SHOW_STORAGE_KEY = 'st.nick.show';
+export const SHOW_STORAGE_KEY = 'st.nickname.show';
 
 export const DAY = 864e5;
 

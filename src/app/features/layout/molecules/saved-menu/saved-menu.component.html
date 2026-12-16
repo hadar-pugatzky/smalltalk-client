@@ -114,7 +114,7 @@
                   title="שכפל לחיפושים שלי"
                   (click)="
                     $event.stopPropagation();
-                    store.dispatch({ type: 'DUP_SEARCH', search: search });
+                    store.dispatch({ type: 'DUPLICATE_SEARCH', search: search });
                     setQuery('');
                     setTab('mine')
                   "
@@ -143,7 +143,7 @@
     </div>
   }
   <div class="saved-complex-footer">
-    <button (click)="closed.emit(); store.dispatch({ type: 'OPEN_CX' })">
+    <button (click)="closed.emit(); store.dispatch({ type: 'OPEN_COMPLEX_SEARCH' })">
       <svg
         app-icon
         name="plus"

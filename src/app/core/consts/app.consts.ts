@@ -6,11 +6,14 @@ export const CLOSED_CHAT = {
   activeChat: null,
   detailsOpen: false,
   detailsWide: false,
-  markedMsg: null,
+  markedMessageId: null,
   pendingScroll: null,
   chatSearchOpen: false,
   chatSearch: '',
-  transOn: false,
-  transId: null,
+  translationOn: false,
+  translationTimerId: null,
   viewer: null,
 } as const;
+
+/** Base path of smalltalk-server's API (`ng serve` proxies `/api` to it). */
+export const API_BASE = '/api/v1';

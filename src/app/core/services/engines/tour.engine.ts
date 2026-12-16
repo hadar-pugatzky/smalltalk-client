@@ -69,7 +69,7 @@ const TOUR_SPEC = {
           kbd: 'Ctrl+F · Alt+T · Alt+O',
         },
         {
-          id: 'b-gsearch',
+          id: 'b-globalSearch',
           sel: '.top-bar .global-search',
           title: 'חיפוש גלובלי',
           body: 'מחפש בכל ההודעות של כל הצ׳אטים תוך כדי הקלדה. Enter מציג את כל התוצאות בעמודה עם סינון.',
@@ -149,15 +149,15 @@ const TOUR_SPEC = {
           prep: () => STTour.h.profile('.smart-summary-segment'),
           body: 'כאן בוחרים על כמה זמן אחורה הסיכום מתבסס — או מכבים אותו לגמרי.',
           tip: 'טווח קצר נותן סיכום ממוקד במה שקרה עכשיו; שבוע נותן תמונה רחבה.',
-          do: { hint: 'בחר טווח כדי להדליק את הסיכום', until: () => STState.smartSum > 0 },
+          do: { hint: 'בחר טווח כדי להדליק את הסיכום', until: () => STState.smartSummaryDays > 0 },
         },
         {
           id: 'ss-toggle',
           sel: '.chat-row .smart-summary-toggle',
           title: 'סיכום לצ׳אט',
           prep: async () => {
-            if (!STState.smartSum) {
-              STDispatch({ type: 'SET_SMART_SUM', days: 2 });
+            if (!STState.smartSummaryDays) {
+              STDispatch({ type: 'SET_SMART_SUMMARY_DAYS', days: 2 });
             }
             await STTour.h.user();
           },
@@ -229,7 +229,7 @@ const TOUR_SPEC = {
           title: 'עמוד התורים',
           added: '2026-10-16',
           prep: async () => {
-            STDispatch({ type: 'SET', page: 'queues', qPanel: null });
+            STDispatch({ type: 'SET', page: 'queues', queuePanel: null });
             await new Promise((r) => setTimeout(r, 150));
           },
           body: 'עמודה לכל תור. הודעה נשארת בתור עד שמישהו בצוות מסמן אותה כנראתה, ואז היא יוצאת מהתור אצל כולם.',
@@ -280,9 +280,9 @@ const TOUR_SPEC = {
           added: '2026-10-16',
           prep: async () => {
             const s = STState,
-              q = STQ.active(s).find((x) => STQ.pend(s, x.id).length);
+              q = QueueModel.active(s).find((x) => QueueModel.pending(s, x.id).length);
             if (q) {
-              STDispatch({ type: 'SET', page: 'queues', qPanel: { q: q.id, c: STQ.pend(s, q.id)[0].chatId } });
+              STDispatch({ type: 'SET', page: 'queues', queuePanel: { queueId: q.id, chatId: QueueModel.pending(s, q.id)[0].chatId } });
             }
             await new Promise((r) => setTimeout(r, 250));
           },
@@ -461,8 +461,8 @@ export function startTour(): void {
         Dp({ type: 'SET', page: 'chats' });
         await frame();
       }
-      if (S().cxOpen) {
-        Dp({ type: 'CLOSE_CX' });
+      if (S().complexSearchOpen) {
+        Dp({ type: 'CLOSE_COMPLEX_SEARCH' });
         await frame();
       }
     },
@@ -499,22 +499,22 @@ export function startTour(): void {
     },
     async plain() {
       await h.app();
-      if (S().cxRan) {
-        Dp({ type: 'CLEAR_CX' });
+      if (S().complexSearchRun) {
+        Dp({ type: 'CLEAR_COMPLEX_SEARCH' });
         await frame();
       }
     },
     async usersPane() {
       await h.plain();
       if (!find('.pane-list.subjects')) {
-        window.STPanes && STPanes.usr(true);
+        window.STPanes && STPanes.users(true);
         await frame();
       }
     },
     async user() {
       await h.plain();
       if (!S().subjectId) {
-        const s = D().subjects.find((u) => D().chats.some((c) => c.owner === u.id && inR(c)));
+        const s = D().subjects.find((u) => D().chats.some((c) => c.participants.includes(u.id) && inR(c)));
         if (s) {
           Dp({ type: 'PICK_SUBJECT', id: s.id });
           await frame();
@@ -535,13 +535,13 @@ export function startTour(): void {
         await h.plain();
         const g = D().chats.find((c) => c.type === 'group' && inR(c));
         if (g) {
-          Dp({ type: 'SET', subjectId: g.owner, activeChat: g.id });
+          Dp({ type: 'SET', subjectId: g.participants[0], activeChat: g.id });
           await frame();
           return;
         }
       }
       await h.user();
-      const c = D().chats.find((x) => x.owner === S().subjectId && inR(x));
+      const c = D().chats.find((x) => x.participants.includes(S().subjectId) && inR(x));
       if (c) {
         Dp({ type: 'OPEN_CHAT', chatId: c.id });
         await frame();
@@ -889,7 +889,7 @@ export function startTour(): void {
       (core
         ? '<button class="tour-card' +
           (nn.length ? ' tour-card-wide' : '') +
-          '" data-t="' +
+          '" data-topic="' +
           core.id +
           '"><span class="tour-card-title">' +
           esc(core.title) +
@@ -902,7 +902,7 @@ export function startTour(): void {
           nn
             .map(
               (s) =>
-                '<button class="tour-row" data-s="' +
+                '<button class="tour-row" data-step="' +
                 s.id +
                 '"><span class="tour-dot-mini"></span><span class="tour-row-title">' +
                 esc(s.title) +
@@ -918,7 +918,7 @@ export function startTour(): void {
         .map((t) => {
           const n = t.steps.filter((s) => isNew(s) && !seen.has(s.id)).length;
           return (
-            '<button class="tour-row" data-t="' +
+            '<button class="tour-row" data-topic="' +
             t.id +
             '"><span class="tour-row-title">' +
             esc(t.title) +
@@ -929,7 +929,7 @@ export function startTour(): void {
           );
         })
         .join('') +
-      '<div class="tour-hub-footer"><button class="tour-link" data-k="1">כל קיצורי המקלדת<kbd>?</kbd></button></div>';
+      '<div class="tour-hub-footer"><button class="tour-link" data-keyboard-help="1">כל קיצורי המקלדת<kbd>?</kbd></button></div>';
     document.body.appendChild(hub);
     const r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
     if (r) {
@@ -947,7 +947,7 @@ export function startTour(): void {
       if (b.classList.contains('tour-close')) {
         return closeHub();
       }
-      if (b.dataset.k) {
+      if (b.dataset.keyboardHelp) {
         closeHub();
         window.STKbd && STKbd.show();
         return;
@@ -955,11 +955,11 @@ export function startTour(): void {
       if (b.dataset.new) {
         return start(unseenNew());
       }
-      if (b.dataset.s) {
-        return start([ALL.find((s) => s.id === b.dataset.s)]);
+      if (b.dataset.step) {
+        return start([ALL.find((s) => s.id === b.dataset.step)]);
       }
-      if (b.dataset.t) {
-        start(SPEC.topics.find((t) => t.id === b.dataset.t).steps);
+      if (b.dataset.topic) {
+        start(SPEC.topics.find((t) => t.id === b.dataset.topic).steps);
       }
     });
     setTimeout(

@@ -18,7 +18,7 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { QueuePanelMarkComponent } from './queue-panel-mark.component';
 import { AppStore } from '@core/state/app.store';
 import { corpus, TIME_ZONE } from '@core/data/corpus.db';
-import { queuePanelMessageText, STQ } from '@core/domain/queues.model';
+import { queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
 import { QUEUE_PANEL_CONTEXT_LINES } from '@features/queues/consts/queue-board.consts';
 
 /** Molecule · context panel: the queue's hits inside one chat, with surrounding messages */
@@ -39,11 +39,11 @@ export class QueuePanelComponent {
   private _$body = viewChild<ElementRef<HTMLElement>>('body');
   public readonly $translation = signal<string | null>(null);
   public readonly $translationOpen = signal(false);
-  public readonly $extension = signal<Record<string, { b: number; a: number; g: Record<number, 1> }>>({});
+  public readonly $extension = signal<Record<string, { before: number; after: number; gaps: Record<number, 1> }>>({});
   public messageText = queuePanelMessageText;
-  public byName = STQ.byName;
-  public entry = STQ.entry;
-  public entryFull = STQ.entryFull;
+  public byName = QueueModel.byName;
+  public entry = QueueModel.entry;
+  public entryFull = QueueModel.entryFull;
   public readonly $chat = computed<any>(() => corpus.chats.find((chat) => chat.id === this.$chatId()) || null);
   public readonly $queue = computed<any>(
     () => this.store.$state().queues.find((queue: any) => queue.id === this.$queueId()) || null,
@@ -52,25 +52,25 @@ export class QueuePanelComponent {
   public readonly $entries = computed(() => {
     const chat = this.$chat();
     return chat
-      ? chat.days.flatMap((day: any) => (day.msgs || []).map((message: any) => ({ m: message, day: day.date })))
+      ? chat.days.flatMap((day: any) => (day.msgs || []).map((message: any) => ({ message, day: day.date })))
       : [];
   });
-  public readonly $seen = computed(() => this.store.$state().qSeen || {});
+  public readonly $seen = computed(() => this.store.$state().queueSeen || {});
   public readonly $items = computed(() => {
     const queue = this.$queue();
-    return queue ? STQ.itemsOf(queue).filter((item: any) => item.chatId === this.$chatId()) : [];
+    return queue ? QueueModel.itemsOf(queue).filter((item: any) => item.chatId === this.$chatId()) : [];
   });
-  public readonly $byMessage = computed(() => Object.fromEntries(this.$items().map((item: any) => [item.msgId, item])));
-  public readonly $pend = computed(() => this.$items().filter((item: any) => !this.$seen()[item.id]));
-  public readonly $pendIds = computed(() => this.$pend().map((item: any) => item.id));
-  public readonly $foreign = computed(() => this.$entries().some((entry: any) => entry.m.tr));
+  public readonly $byMessage = computed(() => Object.fromEntries(this.$items().map((item: any) => [item.messageId, item])));
+  public readonly $pending = computed(() => this.$items().filter((item: any) => !this.$seen()[item.id]));
+  public readonly $pendingIds = computed(() => this.$pending().map((item: any) => item.id));
+  public readonly $foreign = computed(() => this.$entries().some((entry: any) => entry.message.translation));
   public readonly $others = computed(() => {
     const byMessage: Record<string, any[]> = {};
-    STQ.active(this.store.$state() as any).forEach((queue) => {
+    QueueModel.active(this.store.$state() as any).forEach((queue) => {
       if (queue.id !== this.$queueId()) {
-        STQ.itemsOf(queue).forEach((item: any) => {
+        QueueModel.itemsOf(queue).forEach((item: any) => {
           if (item.chatId === this.$chatId()) {
-            (byMessage[item.msgId] = byMessage[item.msgId] || []).push(queue);
+            (byMessage[item.messageId] = byMessage[item.messageId] || []).push(queue);
           }
         });
       }
@@ -80,22 +80,22 @@ export class QueuePanelComponent {
   public readonly $rows = computed(() => {
     const entries = this.$entries(),
       byMessage = this.$byMessage(),
-      extension = this.$extension()[this.$key()] || { b: 0, a: 0, g: {} };
+      extension = this.$extension()[this.$key()] || { before: 0, after: 0, gaps: {} };
     const hits = entries
-      .map((entry: any, index: number) => (byMessage[entry.m.id] ? index : -1))
+      .map((entry: any, index: number) => (byMessage[entry.message.id] ? index : -1))
       .filter((index: number) => index >= 0);
     const out: number[][] = [];
     if (hits.length) {
       const ranges = hits.map((hit: number) => [hit - QUEUE_PANEL_CONTEXT_LINES, hit + QUEUE_PANEL_CONTEXT_LINES]);
-      ranges[0][0] -= extension.b * 5;
-      ranges[ranges.length - 1][1] += extension.a * 5;
+      ranges[0][0] -= extension.before * 5;
+      ranges[ranges.length - 1][1] += extension.after * 5;
       ranges.forEach((range: number[]) => {
         range[0] = Math.max(0, range[0]);
         range[1] = Math.min(entries.length - 1, range[1]);
       });
       ranges.forEach((range: number[]) => {
         const last = out[out.length - 1];
-        if (last && (range[0] <= last[1] + 1 || (extension.g as any)[range[0]])) {
+        if (last && (range[0] <= last[1] + 1 || (extension.gaps as any)[range[0]])) {
           last[1] = Math.max(last[1], range[1]);
         } else {
           out.push(range.slice());
@@ -104,24 +104,24 @@ export class QueuePanelComponent {
     }
     const rows: any[] = [];
     if (out.length && out[0][0] > 0) {
-      rows.push({ t: 'more-b', k: 'mb', n: Math.min(5, out[0][0]) });
+      rows.push({ type: 'more-before', key: 'more-before', count: Math.min(5, out[0][0]) });
     }
     /* a day header goes in front of the first message of each day */
     out.reduce<string | null>((previousDay, span, spanIndex) => {
       if (spanIndex) {
-        rows.push({ t: 'gap', k: 'g' + spanIndex, n: span[0] - out[spanIndex - 1][1] - 1, s0: span[0] });
+        rows.push({ type: 'gap', key: 'gap-' + spanIndex, count: span[0] - out[spanIndex - 1][1] - 1, gapStart: span[0] });
       }
       return range(span[0], span[1] + 1).reduce<string | null>((day, index) => {
         if (entries[index].day !== day) {
-          rows.push({ t: 'day', k: 'd' + index, day: entries[index].day });
+          rows.push({ type: 'day', key: 'day-' + index, day: entries[index].day });
         }
-        rows.push({ t: 'msg', k: entries[index].m.id, m: entries[index].m });
+        rows.push({ type: 'message', key: entries[index].message.id, message: entries[index].message });
         return entries[index].day;
       }, previousDay);
     }, null);
     const last = out.length ? out[out.length - 1][1] : entries.length - 1;
     if (last < entries.length - 1) {
-      rows.push({ t: 'more-a', k: 'ma', n: Math.min(5, entries.length - 1 - last) });
+      rows.push({ type: 'more-after', key: 'more-after', count: Math.min(5, entries.length - 1 - last) });
     }
     return rows;
   });
@@ -142,30 +142,30 @@ export class QueuePanelComponent {
       );
     });
   }
-  private _complexSearch() {
-    return this.$extension()[this.$key()] || { b: 0, a: 0, g: {} };
+  private _currentExtension() {
+    return this.$extension()[this.$key()] || { before: 0, after: 0, gaps: {} };
   }
-  public update(side: 'a' | 'b'): void {
-    const extension = this._complexSearch();
+  public extend(side: 'before' | 'after'): void {
+    const extension = this._currentExtension();
     this.$extension.update((extensions) => ({
       ...extensions,
       [this.$key()]: { ...extension, [side]: extension[side] + 1 },
     }));
   }
   public openGap(start: number): void {
-    const extension = this._complexSearch();
+    const extension = this._currentExtension();
     this.$extension.update((extensions) => ({
       ...extensions,
-      [this.$key()]: { ...extension, g: { ...extension.g, [start]: 1 } },
+      [this.$key()]: { ...extension, gaps: { ...extension.gaps, [start]: 1 } },
     }));
   }
   public openInChat(): void {
-    const queueItems = this.$pend(),
+    const queueItems = this.$pending(),
       currentItems = this.$items();
     this.store.dispatch({
-      type: 'OPEN_Q_MSG',
+      type: 'OPEN_QUEUE_MESSAGE',
       chatId: this.$chatId(),
-      msgId: (queueItems[0] || currentItems[0] || {}).msgId,
+      msgId: (queueItems[0] || currentItems[0] || {}).messageId,
     });
   }
 }

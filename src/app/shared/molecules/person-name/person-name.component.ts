@@ -41,12 +41,12 @@ export class PersonNameComponent implements OnDestroy {
     if (this.$text() != null) {
       return this.$text()!;
     }
-    const person: any = corpus.P[this.$personId()] || corpus.subjectById[this.$personId()];
+    const person: any = corpus.people[this.$personId()] || corpus.subjectById[this.$personId()];
     return person ? person.name : this.$personId();
   }
   public show = () => Nickname.show;
-  public record = () => Nickname.rec(this.$personId());
-  public original = () => Nickname.orig(this.$personId());
+  public record = () => Nickname.record(this.$personId());
+  public original = () => Nickname.originalName(this.$personId());
   public by = () => {
     const nicknameRecord = this.record();
     return !nicknameRecord

@@ -3,7 +3,7 @@ import { AppSource, Chat, CorpusDto, DateRange, Message, TimeZoneSetting, Db } f
 export const corpus: Db = {
   apps: [],
   appById: {},
-  P: {},
+  people: {},
   chats: [],
   chatById: {},
   subjects: [],
@@ -43,7 +43,7 @@ export function hydrateCorpus(dto: CorpusDto): void {
       } as AppSource;
     },
   });
-  corpus.P = dto.people;
+  corpus.people = dto.people;
   corpus.chats = dto.chats.map(
     ({ lastSenderId, ...chat }) => ({ ...chat, app: byId[chat.appId], lastSender: dto.people[lastSenderId] }) as Chat,
   );
@@ -127,10 +127,10 @@ export function describe(message: Message): string {
       : (message.call.video ? '📹 שיחת וידאו' : '📞 שיחה קולית') + (message.call.dur ? ' · ' + message.call.dur : '');
   }
   if (message.poll) {
-    return '📊 סקר: ' + message.poll.q;
+    return '📊 סקר: ' + message.poll.question;
   }
-  if (message.loc) {
-    return (message.loc.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + message.loc.name;
+  if (message.location) {
+    return (message.location.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + message.location.name;
   }
   if (message.contact) {
     return '👤 איש קשר: ' + message.contact.name;
@@ -166,8 +166,28 @@ export function describe(message: Message): string {
     }
     return label || 'קובץ';
   }
-  return message.tr || '';
+  return message.translation || '';
 }
+
+/** a chat belongs to every member (Watson `chatrooms.all_users`), not to a single owner */
+export const isChatMember = (chat: Chat, personId: string | null | undefined): boolean =>
+  !!personId && chat.participants.includes(personId);
+
+/**
+ * The selected user is "me": each of their chats gets them as owner and their own messages become outgoing.
+ * The data has no owner (a chat belongs to every member), so the side of a message depends on who is selected.
+ */
+export const assignOwner = (personId: string | null): void => {
+  corpus.chats.forEach((chat) => {
+    const owner = isChatMember(chat, personId) ? personId : null;
+    chat.owner = owner;
+    chat.days.forEach((day) =>
+      day.msgs.forEach((message) => {
+        message.dir = owner && message.sender === owner ? 'out' : 'in';
+      }),
+    );
+  });
+};
 
 /** owner (collected target) of a chat */
 export const ownerOf = (chatId: string): string | null => corpus.chatById[chatId]?.owner ?? null;

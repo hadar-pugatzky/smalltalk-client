@@ -12,16 +12,16 @@ export function historyDateLabel(daysAgo: number): string {
   return `${date.getDate()} ב${HISTORY_MONTHS[date.getMonth()]}`;
 }
 export function chatLangOf(chat: any): string | null {
-  const sample = chat.days.flatMap((day: any) => day.msgs).find((message: any) => message.lang);
-  return sample ? sample.lang : null;
+  const sample = chat.days.flatMap((day: any) => day.msgs).find((message: any) => message.language);
+  return sample ? sample.language : null;
 }
-export function buildHistory(chat: any, total: number): { m: any; day: string }[] {
+export function buildHistory(chat: any, total: number): { message: any; day: string }[] {
   const me = chat.owner || 'noam';
   const others = chat.participants.filter((participant: string) => participant !== me);
   const lang = chatLangOf(chat);
   const foreignEvery = lang ? (chat.type === 'group' ? 4 : 2) : 0;
   const perDay = 14;
-  const out: { m: any; day: string }[] = [];
+  const out: { message: any; day: string }[] = [];
   const extras: Record<number, any> = {};
   (chat.gallery || [])
     .filter((item: any) => !item.msgId || item._hist)
@@ -51,9 +51,9 @@ export function buildHistory(chat: any, total: number): { m: any; day: string }[
     };
     if (!isOutgoing && foreignEvery && index % foreignEvery === 0) {
       const foreign = HISTORY_FOREIGN[lang][index % HISTORY_FOREIGN[lang].length];
-      message.lang = lang;
+      message.language = lang;
       message.text = foreign.text;
-      message.tr = foreign.tr;
+      message.translation = foreign.translation;
     }
     if (index % 17 === 5) {
       message.attach = {
@@ -72,7 +72,7 @@ export function buildHistory(chat: any, total: number): { m: any; day: string }[
         message.dir = extra.sender === me ? 'out' : 'in';
       }
     }
-    out.push({ m: message, day: historyDateLabel(dayIndex) });
+    out.push({ message, day: historyDateLabel(dayIndex) });
   });
   return out.reverse();
 }

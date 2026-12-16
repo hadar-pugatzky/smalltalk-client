@@ -15,17 +15,17 @@ const state: { map: Record<string, NicknameRecord>; isShow: boolean } = { map: {
 const subs = new Set<() => void>();
 const pad = (value: number) => String(value).padStart(2, '0');
 
-const people = (id: string): Person[] => [corpus.P[id], corpus.subjectById[id]].filter(Boolean) as Person[];
+const people = (id: string): Person[] => [corpus.people[id], corpus.subjectById[id]].filter(Boolean) as Person[];
 const capture = (person: any) => {
-  if (person._nk) {
+  if (person._isOriginalCaptured) {
     return;
   }
-  person._nk = 1;
-  person.origBase = person.baseName || person.name;
-  person.origName = person.name;
+  person._isOriginalCaptured = true;
+  person.originalBaseName = person.baseName || person.name;
+  person.originalName = person.name;
   person._hadBase = !!person.baseName;
   if (!person.letter) {
-    const letters = (person.origBase || '').replace(/[^\p{L}\p{N}]/gu, '');
+    const letters = (person.originalBaseName || '').replace(/[^\p{L}\p{N}]/gu, '');
     person.letter = letters[0] || '?';
   }
 };
@@ -34,14 +34,14 @@ const applyOne = (id: string) => {
   people(id).forEach((person: any) => {
     capture(person);
     if (state.isShow && nicknameRecord) {
-      person.nick = nicknameRecord.nickname;
+      person.nickname = nicknameRecord.nickname;
       person.baseName = nicknameRecord.nickname;
       person.name = person._hadBase ? '⁨' + nicknameRecord.nickname + '⁩ (⁦' + id + '⁩)' : nicknameRecord.nickname;
     } else {
-      person.nick = null;
-      person.name = person.origName;
+      person.nickname = null;
+      person.name = person.originalName;
       if (person._hadBase) {
-        person.baseName = person.origBase;
+        person.baseName = person.originalBaseName;
       } else {
         delete person.baseName;
       }
@@ -49,7 +49,7 @@ const applyOne = (id: string) => {
   });
 };
 const applyAll = () => {
-  Object.keys(corpus.P).forEach(applyOne);
+  Object.keys(corpus.people).forEach(applyOne);
   corpus.subjects.forEach((subject) => applyOne(subject.id));
 };
 const emit = () => {
@@ -80,7 +80,7 @@ export const Nickname = {
     if (!stored) {
       state.map = {};
       Object.keys(SEED).forEach((id) => {
-        if (corpus.P[id]) {
+        if (corpus.people[id]) {
           state.map[id] = SEED[id];
         }
       });
@@ -97,21 +97,21 @@ export const Nickname = {
     applyAll();
     emit();
   },
-  rec: (id: string): NicknameRecord | null => state.map[id] || null,
+  record: (id: string): NicknameRecord | null => state.map[id] || null,
   has: (id: string) => !!state.map[id],
-  orig: (id: string): string => {
-    const person: any = corpus.P[id] || corpus.subjectById[id];
-    return person ? person.origBase || person.baseName || person.name : id;
+  originalName: (id: string): string => {
+    const person: any = corpus.people[id] || corpus.subjectById[id];
+    return person ? person.originalBaseName || person.baseName || person.name : id;
   },
-  origFull: (id: string): string => {
-    const person: any = corpus.P[id] || corpus.subjectById[id];
-    return person ? person.origName || person.name : id;
+  originalFullName: (id: string): string => {
+    const person: any = corpus.people[id] || corpus.subjectById[id];
+    return person ? person.originalName || person.name : id;
   },
   member: (analystId: string) =>
     GROUP.members.find((member) => member.id === analystId) || { id: analystId, name: 'חבר צוות', color: '#8696a0' },
   set(id: string, nickname: string): NicknameRecord | null {
     nickname = String(nickname || '').trim();
-    if (!nickname || nickname === Nickname.orig(id)) {
+    if (!nickname || nickname === Nickname.originalName(id)) {
       return Nickname.remove(id);
     }
     state.map[id] = { nickname: nickname, setBy: ME.id, setAt: Date.now() };
@@ -131,7 +131,7 @@ export const Nickname = {
     state.map[id] = nicknameRecord;
     commit(id);
   },
-  dup: (id: string, nickname: string) =>
+  isTaken: (id: string, nickname: string) =>
     Object.keys(state.map).find(
       (otherId) => otherId !== id && state.map[otherId].nickname.trim() === String(nickname).trim(),
     ) || null,

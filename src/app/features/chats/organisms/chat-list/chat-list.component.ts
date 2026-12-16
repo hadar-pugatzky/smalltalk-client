@@ -24,8 +24,8 @@ import { SectionInfoComponent } from '@shared/atoms/section-info/section-info.co
 import { SkeletonChatRowsComponent } from '@shared/molecules/skeletons/skeleton-chat-rows.component';
 import { InfiniteSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 import { ChatRowComponent } from '@features/chats/molecules/chat-row/chat-row.component';
-import { SmartSumBarComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-bar.component';
-import { SmartSumPanelComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-panel.component';
+import { SmartSummaryBarComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-bar.component';
+import { SmartSummaryPanelComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-panel.component';
 import { ComplexSearchResultListComponent } from './complex-search-result-list.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { Chat } from '@core/types/corpus.types';
@@ -46,8 +46,8 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
     SkeletonChatRowsComponent,
     InfiniteSentinelComponent,
     ChatRowComponent,
-    SmartSumBarComponent,
-    SmartSumPanelComponent,
+    SmartSummaryBarComponent,
+    SmartSummaryPanelComponent,
     ComplexSearchResultListComponent,
     NgTemplateOutlet,
   ],
@@ -82,7 +82,7 @@ export class ChatListComponent implements OnDestroy {
         SKELETON_MILLISECONDS.chats,
       ) || this._searchTermLoading(),
   );
-  public readonly $pins = computed(() => this.$state().pinChats || []);
+  public readonly $pins = computed(() => this.$state().pinnedChatIds || []);
   public readonly nickname = Nickname;
   public nicknameHidden = () => {
     Nickname.version();
@@ -123,11 +123,11 @@ export class ChatListComponent implements OnDestroy {
           if (source) {
             out.push({
               chat: chat,
-              msg: message,
+              message: message,
               day: chatDay,
-              sender: corpus.P[message.sender],
+              sender: corpus.people[message.sender],
               text: source.text,
-              src: source,
+              source: source,
             });
           }
         }),
@@ -155,15 +155,15 @@ export class ChatListComponent implements OnDestroy {
     const ids = new Set<string>();
     chats.forEach((chat) => (chat.participants || []).forEach((participantId) => ids.add(participantId)));
     return [...ids]
-      .map((id) => ({ id, p: corpus.P[id] as any, n: count.get(id) || 0 }))
+      .map((id) => ({ id, person: corpus.people[id] as any, count: count.get(id) || 0 }))
       .filter(
         (sender) =>
-          sender.p &&
-          (subject ? sender.p.name !== subject.name : true) &&
-          ((sender.p.name || '').toLowerCase().includes(searchTerm) ||
-            (sender.p.phone || '').replace(/\D/g, '').includes(searchTerm.replace(/\D/g, '') || '\u0000')),
+          sender.person &&
+          (subject ? sender.person.name !== subject.name : true) &&
+          ((sender.person.name || '').toLowerCase().includes(searchTerm) ||
+            (sender.person.phone || '').replace(/\D/g, '').includes(searchTerm.replace(/\D/g, '') || '\u0000')),
       )
-      .sort((first, second) => second.n - first.n);
+      .sort((first, second) => second.count - first.count);
   });
   public readonly $senderMessages = computed(() => {
     const viewedSenderId = this.$viewedSenderId();
@@ -177,9 +177,9 @@ export class ChatListComponent implements OnDestroy {
           if (message.sender === viewedSenderId) {
             out.push({
               chat: chat,
-              msg: message,
+              message: message,
               day: chatDay,
-              text: message.text || message.tr || (message.attach ? message.attach.name : ''),
+              text: message.text || message.translation || (message.attach ? message.attach.name : ''),
             });
           }
         }),
@@ -188,10 +188,10 @@ export class ChatListComponent implements OnDestroy {
     return out.reverse();
   });
   public readonly $savedSearch = computed<any>(() =>
-    this.$viewedSenderId() ? corpus.P[this.$viewedSenderId()!] : null,
+    this.$viewedSenderId() ? corpus.people[this.$viewedSenderId()!] : null,
   );
   public readonly $savedSearchLoading = computed(
-    () => skeletonOwner('sv', this.$viewedSenderId(), 750) && !!this.$savedSearch(),
+    () => skeletonOwner('senderView', this.$viewedSenderId(), 750) && !!this.$savedSearch(),
   );
   private _$infiniteKey = computed(
     () =>
@@ -235,7 +235,7 @@ export class ChatListComponent implements OnDestroy {
   );
 
   // smart summary
-  public readonly $smartSummaryDays = computed(() => this.$state().smartSum || 0);
+  public readonly $smartSummaryDays = computed(() => this.$state().smartSummaryDays || 0);
   public readonly $smartSummaryOn = computed(
     () => this.$smartSummaryDays() > 0 && !this.$savedSearch() && !this.$loading(),
   );
@@ -332,7 +332,7 @@ export class ChatListComponent implements OnDestroy {
   }
 
   @HostListener('window:keydown', ['$event']) public onKey(event: KeyboardEvent): void {
-    if (this.$state().cxRan) {
+    if (this.$state().complexSearchRun) {
       return;
     }
     if (event.metaKey || event.ctrlKey || event.altKey) {

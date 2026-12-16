@@ -23,22 +23,22 @@
         name="poll"
         [size]="16"
       ></svg>
-      <span dir="auto">{{ translate(message.poll.q) }}</span>
+      <span dir="auto">{{ translate(message.poll.question) }}</span>
     </div>
-    @for (option of message.poll.opts; track $index) {
+    @for (option of message.poll.options; track $index) {
       <div
         class="panel-open"
-        [class.top]="option.n === $pollMax()"
+        [class.top]="option.votes === $pollMax()"
       >
         <div class="poll-label">
-          <span dir="auto">{{ translate(option.t) }}</span><b>{{ option.n }}</b>
+          <span dir="auto">{{ translate(option.text) }}</span><b>{{ option.votes }}</b>
         </div>
-        <div class="poll-bar"><i [style.width]="(option.n / $pollTotal()) * 100 + '%'"></i></div>
+        <div class="poll-bar"><i [style.width]="(option.votes / $pollTotal()) * 100 + '%'"></i></div>
       </div>
     }
     <div class="poll-footer">{{ $pollTotal() }} הצבעות · סקר</div>
   </div>
-} @else if (message.loc) {
+} @else if (message.location) {
   <div [class]="'location-attachment' + ($locationState() !== 'present' ? ' off request-' + $locationState() : '')">
     <div class="location-map">
       <span class="location-pin"
@@ -48,14 +48,14 @@
           [size]="30"
         ></svg
       ></span>
-      @if (message.loc.live) {
+      @if (message.location.live) {
         <span class="location-live">מיקום חי · 15 דק׳</span>
       }
       @if ($locationState() !== 'present') {
         <app-request-center
           [state]="$locationState()"
           what="מיקום"
-          (request)="request.emit({ kind: 'location', name: message.loc.name })"
+          (request)="request.emit({ kind: 'location', name: message.location.name })"
         />
       }
     </div>
@@ -64,13 +64,13 @@
         class="line"
         dir="auto"
       >
-        {{ translate(message.loc.name) }}
+        {{ translate(message.location.name) }}
       </div>
       <div
         class="location-address"
         dir="auto"
       >
-        {{ translate(message.loc.addr) }}
+        {{ translate(message.location.address) }}
       </div>
     </div>
   </div>
@@ -120,7 +120,7 @@
         class="loading"
         dir="auto"
       >
-        {{ message.link.desc }}
+        {{ message.link.description }}
       </div>
       <div class="link-url">{{ message.link.url }}</div>
     </div></a

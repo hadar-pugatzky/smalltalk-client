@@ -3,7 +3,7 @@
     <button
       title="הודעה קודמת"
       [disabled]="$navigation().items.length < 2"
-      (click)="store.dispatch({ type: 'SS_STEP', d: -1 })"
+      (click)="store.dispatch({ type: 'STEP_SMART_SUMMARY', step: -1 })"
     >
       <svg
         app-icon
@@ -15,7 +15,7 @@
     <button
       title="הודעה הבאה"
       [disabled]="$navigation().items.length < 2"
-      (click)="store.dispatch({ type: 'SS_STEP', d: 1 })"
+      (click)="store.dispatch({ type: 'STEP_SMART_SUMMARY', step: 1 })"
     >
       <svg
         app-icon
@@ -31,15 +31,15 @@
         name="spark"
         [size]="12"
       ></svg>
-      משפט {{ $item().s + 1 }} מתוך {{ $navigation().sents.length
+      משפט {{ $item().sentenceIndex + 1 }} מתוך {{ $navigation().sentences.length
       }}<span>· מקור {{ $itemIndex() + 1 }}/{{ $sameSentenceItems().length }}</span>
     </div>
-    <div class="summary-pill-sentence">{{ $navigation().sents[$item().s] }}</div>
+    <div class="summary-pill-sentence">{{ $navigation().sentences[$item().sentenceIndex] }}</div>
   </div>
   <button
     class="summary-pill-close"
     title="סגור ניווט סיכום"
-    (click)="store.dispatch({ type: 'SS_CLOSE' })"
+    (click)="store.dispatch({ type: 'CLOSE_SMART_SUMMARY' })"
   >
     <svg
       app-icon

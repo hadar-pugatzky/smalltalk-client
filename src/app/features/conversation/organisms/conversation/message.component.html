@@ -1,7 +1,7 @@
 @let message = $message();
 <div
   [class]="'message-row ' + message.dir"
-  [attr.data-msgid]="message.id"
+  [attr.data-message-id]="message.id"
 >
   <div
     [class]="$bubbleClasses()"
@@ -15,7 +15,7 @@
         <app-person-name [personId]="message.sender" />
       </div>
     }
-    @if (message.fwd) {
+    @if (message.forwarded) {
       <div class="forwarded">
         <svg
           app-icon
@@ -35,7 +35,7 @@
           $event.target === $event.currentTarget && $any($event.currentTarget).click()
         "
         class="quote"
-        [style.--qc]="peopleById[message.reply.sender]?.color"
+        [style.--quote-color]="peopleById[message.reply.sender]?.color"
         (click)="jumpToMessage.emit(message.reply.msgId)"
       >
         <div class="quote-name">
@@ -91,7 +91,7 @@
           dir="auto"
         >
           <app-highlight-or
-            [text]="message.stkText"
+            [text]="message.stickerText"
             [searchTerm]="$searchTerm()"
             [current]="$activeMatchIndex()"
             [base]="$fileContentBase() + $fileContentMatches()"
@@ -131,7 +131,7 @@
             [name]="message.attach.kind === 'image' ? 'image' : 'doc'"
             [size]="13"
           ></svg>
-          {{ message.fc.label }}<span class="text-panel-match">ההתאמה בתוך הקובץ</span>
+          {{ message.fileContent.label }}<span class="text-panel-match">ההתאמה בתוך הקובץ</span>
         </div>
         @for (page of $fileContentPages(); track page.key) {
           <div
@@ -139,8 +139,8 @@
             [class.file-content-expanded]="!!$searchTerm()"
             dir="auto"
           >
-            @if (message.fc.unit) {
-              <span class="file-content-unit">{{ message.fc.unit }} {{ page.n }}</span>
+            @if (message.fileContent.unit) {
+              <span class="file-content-unit">{{ message.fileContent.unit }} {{ page.number }}</span>
             }
             <app-highlight-or
               [text]="page.text"
@@ -168,7 +168,7 @@
         ><bdi>{{ $nameTranslation() }}</bdi>
       </div>
     }
-    @if (message.vt) {
+    @if (message.voiceTranscript) {
       <div class="text-panel voice-transcript">
         <div class="text-panel-label">
           <svg
@@ -186,7 +186,7 @@
             class="text-panel-text text-shimmer"
             dir="auto"
           >
-            <span>{{ message.vtText }}</span>
+            <span>{{ message.voiceTranscriptText }}</span>
           </div>
         } @else {
           <div
@@ -249,7 +249,7 @@
       </div>
     }
     @if ($translationShown()) {
-      <div class="text rtl">{{ message.tr || message.text }}</div>
+      <div class="text rtl">{{ message.translation || message.text }}</div>
     }
     @if ($translationShown()) {
       <span class="translated-from"

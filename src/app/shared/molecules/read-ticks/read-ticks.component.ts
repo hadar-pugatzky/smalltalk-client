@@ -37,7 +37,7 @@ export class ReadTicksComponent implements AfterViewInit, OnDestroy {
   public readonly $loading = computed(() => lazyLoading('m:' + this.$chatId() + ':' + this.$messageId()));
   public readonly $list = computed(() => {
     Reads.version();
-    return Reads.forMsg(this.$chatId(), this.$messageId());
+    return Reads.forMessage(this.$chatId(), this.$messageId());
   });
   public readonly $status = computed(() => {
     const list = this.$list();

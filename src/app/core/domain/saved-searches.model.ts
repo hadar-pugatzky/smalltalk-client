@@ -12,7 +12,7 @@ function makeTree(operator: 'AND' | 'OR', conditions: QueryNode[]): QueryGroup {
   return group;
 }
 function makeCondition(field: string, operator: string, patch?: Partial<QueryCondition>): QueryCondition {
-  return Object.assign(newCondition(field), { op: operator }, patch || {});
+  return Object.assign(newCondition(field), { operator }, patch || {});
 }
 
 export const SEED_SEARCHES: SavedSearch[] = [
@@ -188,7 +188,7 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     created: '04.06.24',
     lastRun: 'היום 07:40',
     hits: 21,
-    subs: 5,
+    subscriberCount: 5,
     queue: { state: 'pending', pending: 3, next: 'כל 30 דקות' },
     tree: makeTree('AND', [
       makeCondition('content', 'any', { words: ['העברה', 'swift', 'iban'] }),
@@ -207,7 +207,7 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     created: '21.06.24',
     lastRun: 'אתמול 19:05',
     hits: 12,
-    subs: 3,
+    subscriberCount: 3,
     queue: { state: 'running', pending: 0, next: 'כל שעה', progress: 38 },
     tree: makeTree('AND', [
       makeCondition('content', 'all', { words: ['הצטרפו'] }),
@@ -229,7 +229,7 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     created: '09.07.24',
     lastRun: 'לפני יומיים',
     hits: 8,
-    subs: 2,
+    subscriberCount: 2,
     queue: { state: 'idle', pending: 0, next: 'ידני' },
     tree: makeTree('AND', [
       makeCondition('sender', 'isOneOf', { values: ['dmitri'] }),
@@ -295,13 +295,13 @@ export const TEAM_SEARCHES: SavedSearch[] = [
   const own = [...new Set(TEAM_SEARCHES.map((savedSearch) => savedSearch.owner))];
   const lastRunLabels = ['היום 08:20', 'אתמול 21:10', 'לפני 3 ימים', 'לפני שבוע', 'לפני חודש'];
   const appKeys = ['wm', 'tg', 'sg', 'wm,tg'];
-  const counter = { n: 0 };
+  const counter = { count: 0 };
   suffixes.forEach((suffix, suffixIndex) =>
     topics.forEach((topic, topicIndex) => {
       if ((topicIndex + suffixIndex) % 3 === 2) {
         return;
       }
-      const sequence = counter.n++;
+      const sequence = counter.count++;
       TEAM_SEARCHES.push({
         id: 'tx' + sequence,
         name: topic + ' ' + suffix,
@@ -314,7 +314,7 @@ export const TEAM_SEARCHES: SavedSearch[] = [
         created: ((sequence % 27) + 1).toString().padStart(2, '0') + '.0' + ((sequence % 9) + 1) + '.24',
         lastRun: lastRunLabels[sequence % lastRunLabels.length],
         hits: ((sequence * 11 + 5) % 57) + 1,
-        subs: sequence % 6,
+        subscriberCount: sequence % 6,
         queue: { state: 'idle', pending: 0, next: 'ידני' },
         tree: makeTree('AND', [makeCondition('content', 'any', { words: wordSets[sequence % wordSets.length] })]),
       });

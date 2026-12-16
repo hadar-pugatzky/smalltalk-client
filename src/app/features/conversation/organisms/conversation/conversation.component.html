@@ -56,15 +56,15 @@
         ></svg>
       </button>
       <div
-        #transRef
+        #translationRef
         style="position: relative"
       >
         <button
           class="icon-button"
           title="תרגום"
           (click)="$translationOpen.set(!$translationOpen())"
-          [style.color]="$state().transOn ? 'var(--c-accent)' : null"
-          [style.background]="$state().transOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
+          [style.color]="$state().translationOn ? 'var(--c-accent)' : null"
+          [style.background]="$state().translationOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
         >
           <svg
             app-icon
@@ -84,7 +84,7 @@
               <button
                 type="button"
                 class="dropdown-app-item button-reset button-fill"
-                [class.on]="$state().transOn && $state().transId === translator.id"
+                [class.on]="$state().translationOn && $state().translationTimerId === translator.id"
                 (click)="pickTranslation(translator.id)"
               >
                 <span style="color: var(--c-accent)"
@@ -104,7 +104,7 @@
             <button
               type="button"
               class="dropdown-app-item button-reset button-fill"
-              [class.on]="!$state().transOn"
+              [class.on]="!$state().translationOn"
               (click)="pickTranslation(null)"
             >
               <span style="color: var(--c-text-2)"
@@ -249,24 +249,24 @@
         <div class="day-separator">
           <span>{{ block.date }}</span>
         </div>
-        @for (item of block.msgs; track item.m.id) {
+        @for (item of block.messages; track item.message.id) {
           <app-message
-            [message]="item.m"
+            [message]="item.message"
             [chat]="chat"
             [searchTerm]="$searchTerm()"
             [activeMatchIndex]="$activeMatchIndex()"
             [firstMatchIndex]="item.base"
             [complexSearchTerms]="$complexSearchTerms()"
             [isActiveComplexSearchResult]="
-              $complexSearchShow() && $complexSearchRows()[$complexSearchIndex()]?.msg.id === item.m.id
+              $complexSearchShow() && $complexSearchRows()[$complexSearchIndex()]?.message.id === item.message.id
             "
-            [smartSummaryCategory]="smartSummaryCategory(item.m.id)"
-            [isTranslationEnabled]="$state().transOn"
-            [translationStatus]="translationStatus(item.m.id)"
-            [isHighlighted]="$state().markedMsg === item.m.id"
+            [smartSummaryCategory]="smartSummaryCategory(item.message.id)"
+            [isTranslationEnabled]="$state().translationOn"
+            [translationStatus]="translationStatus(item.message.id)"
+            [isHighlighted]="$state().markedMessageId === item.message.id"
             [messageRowElements]="messageElements"
-            (contextMenuOpened)="messageContext.emit({ e: $event, m: item.m })"
-            (attachmentOpened)="openAttachment(item.m, $event)"
+            (contextMenuOpened)="messageContext.emit({ event: $event, message: item.message })"
+            (attachmentOpened)="openAttachment(item.message, $event)"
             (jumpToMessage)="jumpTo($event)"
             (fileRequested)="store.dispatch({ type: 'REQUEST_FILE', name: $event?.name })"
           />
@@ -276,7 +276,7 @@
         <button
           type="button"
           class="load-bar button-reset"
-          (click)="extendForwarded()"
+          (click)="extendForward()"
         >
           <svg
             app-icon

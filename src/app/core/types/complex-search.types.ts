@@ -3,7 +3,7 @@ import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 import { Chat } from './corpus.types';
 
 export type ComplexSearchStage1Request = {
-  ran: RanQuery;
+  ranQuery: RanQuery;
   filters: ComplexSearchFilters;
   modes: ComplexSearchModes;
   sort: string;
@@ -15,25 +15,25 @@ export type ComplexSearchStage1Results = {
   total: number;
   chats: number;
   before: number;
-  items: { chatId: string; n: number }[];
+  items: { chatId: string; count: number }[];
   next: number | null;
 };
 
 export type ComplexSearchRow = {
-  err?: boolean;
+  isError?: boolean;
   chat?: Chat;
-  msgId?: string;
-  t?: string;
-  src?: string;
+  messageId?: string;
+  time?: string;
+  source?: string;
   snippet?: string;
-  attach?: boolean;
+  hasAttachment?: boolean;
 };
 
 export type ComplexSearchApi = {
   stage1(request: ComplexSearchStage1Request): Promise<ComplexSearchStage1Results>;
   stage2(request: ComplexSearchStage1Request & { chatIds: string[] }): Promise<Record<string, ComplexSearchRow>>;
   stage3(request: {
-    ran: RanQuery;
+    ranQuery: RanQuery;
     filters: ComplexSearchFilters;
     modes: ComplexSearchModes;
     chatId: string;
@@ -43,7 +43,7 @@ export type ComplexSearchApi = {
 
 export type ComplexSearchStagedState = {
   phase: 's1' | 'ready' | 'error' | 'cancelled';
-  items: { chatId: string; n: number }[];
+  items: { chatId: string; count: number }[];
   rows: Record<string, ComplexSearchRow>;
   next: number | null;
   more: boolean;

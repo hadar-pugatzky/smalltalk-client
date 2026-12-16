@@ -5,24 +5,24 @@ import { HighlightPart } from '@shared/types/highlight.types';
 /** split `text` on case-insensitive occurrences of `searchTerm`; matches carry a running index from `base` */
 export function highlightParts(text: string, searchTerm: string, base = 0): HighlightPart[] {
   if (!searchTerm || !text) {
-    return [{ t: text || '' }];
+    return [{ text: text || '' }];
   }
   const needle = searchTerm.trim();
   if (!needle) {
-    return [{ t: text }];
+    return [{ text: text }];
   }
   const out: HighlightPart[] = [],
     lower = text.toLowerCase(),
     lowerNeedle = needle.toLowerCase();
   const end = indexesOf(lower, lowerNeedle).reduce((lastEnd, found, index) => {
     if (found > lastEnd) {
-      out.push({ t: text.slice(lastEnd, found) });
+      out.push({ text: text.slice(lastEnd, found) });
     }
-    out.push({ t: text.slice(found, found + needle.length), m: true, idx: base + index });
+    out.push({ text: text.slice(found, found + needle.length), isMatch: true, matchIndex: base + index });
     return found + needle.length;
   }, 0);
   if (end < text.length) {
-    out.push({ t: text.slice(end) });
+    out.push({ text: text.slice(end) });
   }
   return out;
 }

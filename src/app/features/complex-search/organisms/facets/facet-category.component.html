@@ -64,7 +64,7 @@
           <button
             class="filter-person"
             [class.on]="isPicked"
-            [class.zero]="entry.n === 0 && !isPicked"
+            [class.zero]="entry.count === 0 && !isPicked"
             (click)="toggle(entry.id)"
           >
             <span
@@ -81,17 +81,17 @@
             </span>
             <div
               app-avatar
-              [name]="category.label_for(entry.id)"
-              [letter]="category.letter_for ? category.letter_for(entry.id) : null"
-              [color]="category.color_for?.(entry.id)"
+              [name]="category.labelFor(entry.id)"
+              [letter]="category.letterFor ? category.letterFor(entry.id) : null"
+              [color]="category.colorFor?.(entry.id)"
               [size]="28"
             ></div>
             <span class="filter-person-body"
-              ><span class="filter-person-name">{{ category.label_for(entry.id) }}</span
-              ><span class="filter-person-sub">{{ category.sub_for?.(entry.id) }}</span></span
+              ><span class="filter-person-name">{{ category.labelFor(entry.id) }}</span
+              ><span class="filter-person-sub">{{ category.subtitleFor?.(entry.id) }}</span></span
             >
-            <span class="filter-bar"><i [style.width]="barWidth(entry.n) + '%'"></i></span>
-            <span class="filter-entry-count">{{ entry.n }}</span>
+            <span class="filter-bar"><i [style.width]="barWidth(entry.count) + '%'"></i></span>
+            <span class="filter-entry-count">{{ entry.count }}</span>
           </button>
         }
       </div>
@@ -104,10 +104,10 @@
         <button
           [class]="'filter-term term-' + (termIndex(entry.id) % 6)"
           [class.on]="isPicked"
-          [class.zero]="entry.n === 0 && !isPicked"
+          [class.zero]="entry.count === 0 && !isPicked"
           (click)="toggle(entry.id)"
         >
-          <span class="filter-term-word">{{ entry.id }}</span><span class="filter-term-count">{{ entry.n }}</span>
+          <span class="filter-term-word">{{ entry.id }}</span><span class="filter-term-count">{{ entry.count }}</span>
         </button>
       }
     </div>
@@ -119,7 +119,7 @@
         <button
           class="filter-tile"
           [class.on]="isPicked"
-          [class.zero]="entry.n === 0 && !isPicked"
+          [class.zero]="entry.count === 0 && !isPicked"
           (click)="toggle(entry.id)"
         >
           <svg
@@ -128,7 +128,7 @@
             [size]="18"
           ></svg
           ><span class="filter-tile-label">{{ attachment(entry.id).label }}</span
-          ><span class="filter-tile-count">{{ entry.n }}</span>
+          ><span class="filter-tile-count">{{ entry.count }}</span>
         </button>
       }
     </div>

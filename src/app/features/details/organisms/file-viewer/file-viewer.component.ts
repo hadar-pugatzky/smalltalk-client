@@ -60,7 +60,7 @@ export class FileViewerComponent implements OnDestroy {
           ? chat.gallery.filter((item: any) => item.msgId)
           : [];
     const list = [...loaded].reverse().filter((item: any) => item.kind !== 'location');
-    const attachment = view.att;
+    const attachment = view.attachment;
     if (attachment && !list.some((item: any) => item.id === view.fileId)) {
       list.unshift({
         id: view.fileId,
@@ -133,7 +133,7 @@ export class FileViewerComponent implements OnDestroy {
   public gotoMessage(current: any): void {
     const id = this.$chat().id;
     this.close();
-    this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: id, msgId: current.msgId });
+    this.store.dispatch({ type: 'SCROLL_TO_MESSAGE', chatId: id, msgId: current.msgId });
   }
   public backgroundClick(event: MouseEvent): void {
     const selection = window.getSelection();

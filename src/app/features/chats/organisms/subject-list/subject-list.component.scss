@@ -2,11 +2,10 @@
   display: contents;
 }
 
-// from styles/organisms/chat-list
+// from styles/organisms/chat-list; fills its pane, whose width the app layout sets (it shrinks on narrow screens)
 .pane-list {
-  width: 380px;
-  flex: 0 1 380px;
-  min-width: 264px;
+  flex: 1 1 auto;
+  min-width: 0;
   background: var(--c-surface);
   border-inline-start: 1px solid var(--c-border);
   display: flex;
@@ -85,6 +84,31 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+.subject-app-section:hover {
+  background: var(--c-surface-2);
+}
+.subject-app-section:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--c-accent-2);
+}
+// same chevron as the chat list's collapsible sections
+.section-chevron {
+  display: inline-grid;
+  place-items: center;
+  color: var(--c-text-3);
+  transition: transform 0.15s;
+}
+.subject-app-section.shut .section-chevron {
+  transform: rotate(90deg);
 }
 .subject-app-section .app-badge {
   width: 16px;

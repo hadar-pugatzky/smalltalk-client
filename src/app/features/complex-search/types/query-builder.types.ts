@@ -1,6 +1,6 @@
 import { QueryNode } from '@core/types/query.types';
 
 export type TreeOperator =
-  { k: 'upd'; id: string; patch: any } | { k: 'rm'; id: string } | { k: 'add'; groupId: string; child: QueryNode };
+  { kind: 'update'; id: string; patch: any } | { kind: 'remove'; id: string } | { kind: 'add'; groupId: string; child: QueryNode };
 
-export type PickOption = { id: string; label: string; color?: string; sub?: string };
+export type PickOption = { id: string; label: string; color?: string; subtitle?: string };

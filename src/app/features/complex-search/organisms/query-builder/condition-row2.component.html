@@ -17,8 +17,8 @@
   </select>
   <select
     [class]="'condition-row-operator tone-' + $tone()"
-    [ngModel]="node.op"
-    (ngModelChange)="patch.emit({ op: $event })"
+    [ngModel]="node.operator"
+    (ngModelChange)="patch.emit({ operator: $event })"
   >
     @for (operator of $operators(); track operator) {
       <option [value]="operator">{{ OPERATORS[operator] }}</option>
@@ -31,7 +31,7 @@
           [value]="node.words"
           [tone]="$tone()"
           (wordsChange)="setWords($event)"
-          [placeholder]="node.op === 'phrase' ? 'ביטוי מדויק + Enter' : 'מילה + Enter · # לכמוסה'"
+          [placeholder]="node.operator === 'phrase' ? 'ביטוי מדויק + Enter' : 'מילה + Enter · # לכמוסה'"
         />
       }
       @case ('sender') {
@@ -59,7 +59,7 @@
         />
       }
       @case ('attachment') {
-        @if (node.op === 'kindIs') {
+        @if (node.operator === 'kindIs') {
           <select
             class="condition-row-plain"
             [ngModel]="node.kind"
@@ -75,14 +75,14 @@
       }
       @case ('date') {
         <div class="condition-row-dates">
-          @if (node.op === 'after' || node.op === 'between') {
+          @if (node.operator === 'after' || node.operator === 'between') {
             <input
               type="date"
               [ngModel]="node.from"
               (ngModelChange)="patch.emit({ from: $event })"
             />
           }
-          @if (node.op === 'before' || node.op === 'between') {
+          @if (node.operator === 'before' || node.operator === 'between') {
             <input
               type="date"
               [ngModel]="node.to"

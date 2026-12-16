@@ -10,7 +10,7 @@ export class CapsuleSearch {
     loading: false,
   });
   constructor(getQuery: () => string, enabled: () => boolean) {
-    const live = { n: 0 };
+    const live = { ticket: 0 };
     effect(() => {
       const searchTerm = getQuery();
       if (!enabled()) {
@@ -21,10 +21,10 @@ export class CapsuleSearch {
         this.$state.set({ q: searchTerm, items: hit, loading: false });
         return;
       }
-      const ticket = ++live.n;
+      const ticket = ++live.ticket;
       this.$state.update((state) => ({ ...state, loading: true }));
       Capsules.search(searchTerm).then((items) => {
-        if (ticket === live.n) {
+        if (ticket === live.ticket) {
           this.$state.set({ q: searchTerm, items, loading: false });
         }
       });

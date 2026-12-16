@@ -41,11 +41,11 @@
             aria-label="טוען"
             ><i></i
           ></span>
-        } @else if (item.n > 0) {
+        } @else if (item.count > 0) {
           <span
             class="navigation-drawer-count"
             [class.in]="item.load"
-            >{{ item.n }}</span
+            >{{ item.count }}</span
           >
         }
       </button>

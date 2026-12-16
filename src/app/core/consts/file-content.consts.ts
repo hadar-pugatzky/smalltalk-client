@@ -1,6 +1,6 @@
 export const PREVIEW_TEXT: Record<string, any> = {
   he: {
-    org: [
+    organizations: [
       'לשכת עורכי דין אברהם-זילבר',
       'נימבוס טכנולוגיות בע״מ',
       'דהן נכסים ושיווק',
@@ -8,7 +8,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'המרכז הרפואי הצפון',
       'סאני טורס — נסיעות ותיירות',
     ],
-    heads: [
+    headings: [
       'רקע',
       'הגדרות',
       'התחייבויות הצדדים',
@@ -19,7 +19,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'המלצות',
       'הוראות סיום',
     ],
-    para: [
+    paragraphs: [
       'הצדדים מסכימים כי ההתקשרות תיכנס לתוקף במועד החתימה על מסמך זה ותימשך עד להשלמת כל ההתחייבויות המפורטות בו.',
       'כל שינוי בתנאים ייעשה בכתב בלבד ובחתימת שני הצדדים, ולא יהיה תוקף לכל הסכמה בעל פה.',
       'המסמך מבוסס על המידע שנמסר עד למועד כתיבתו, ויעודכן ככל שיתקבלו נתונים נוספים מהגורמים הרלוונטיים.',
@@ -29,17 +29,17 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'לאחר בחינת החומר עולה כי נדרשת השלמת מסמכים נוספים לפני קבלת החלטה סופית בעניין.',
       'הנתונים המוצגים בטבלה שלהלן מתייחסים לתקופה שבין תחילת החודש ועד למועד הפקת הדוח.',
     ],
-    L: {
+    labels: {
       date: 'תאריך',
-      ref: 'אסמכתא',
+      reference: 'אסמכתא',
       page: 'עמוד',
       of: 'מתוך',
       total: 'סה״כ לתשלום',
-      sub: 'סכום ביניים',
+      subtotal: 'סכום ביניים',
       vat: 'מע״מ 17%',
       sign: 'חתימה',
       item: 'פריט',
-      qty: 'כמות',
+      quantity: 'כמות',
       price: 'מחיר יח׳',
       sum: 'סכום',
       to: 'לכבוד',
@@ -60,7 +60,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
     ],
     status: ['שולם', 'ממתין', 'באיחור', 'בוטל'],
     people: ['אבי', 'דנה', 'יוסי', 'מיכל', 'רון', 'שירה', 'גיל'],
-    cols: ['תאריך', 'תיאור', 'אחראי', 'כמות', 'סכום (₪)', 'סטטוס'],
+    columns: ['תאריך', 'תיאור', 'אחראי', 'כמות', 'סכום (₪)', 'סטטוס'],
     sheets: ['גיליון1', 'סיכום', 'נתונים גולמיים'],
     slides: [
       'סקירה כללית',
@@ -93,7 +93,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
     ],
   },
   en: {
-    org: [
+    organizations: [
       'Nimbus Technologies Ltd.',
       'Lumen Studio',
       'Price & Hale LLP',
@@ -101,7 +101,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'The Long Read',
       'Hôtel Lyon Centre',
     ],
-    heads: [
+    headings: [
       'Background',
       'Definitions',
       'Scope of Work',
@@ -112,7 +112,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'Recommendations',
       'Termination',
     ],
-    para: [
+    paragraphs: [
       'This agreement enters into force on the date of signature and remains valid until all obligations described herein are fulfilled.',
       'Any amendment to these terms shall be made in writing and signed by both parties; verbal agreements shall have no effect.',
       'This document reflects the information available at the time of writing and will be updated as further data is received.',
@@ -122,17 +122,17 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'Our review indicates that additional supporting documents are required before a final decision can be made.',
       'The figures shown in the table below cover the period from the start of the month until the report date.',
     ],
-    L: {
+    labels: {
       date: 'Date',
-      ref: 'Ref.',
+      reference: 'Ref.',
       page: 'Page',
       of: 'of',
       total: 'Total due',
-      sub: 'Subtotal',
+      subtotal: 'Subtotal',
       vat: 'VAT 20%',
       sign: 'Signature',
       item: 'Item',
-      qty: 'Qty',
+      quantity: 'Qty',
       price: 'Unit price',
       sum: 'Amount',
       to: 'To',
@@ -151,7 +151,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
     ],
     status: ['Paid', 'Pending', 'Overdue', 'Cancelled'],
     people: ['Sarah', 'Tom', 'Mia', 'Leo', 'Anna', 'Mark', 'Ben'],
-    cols: ['Date', 'Description', 'Owner', 'Qty', 'Amount', 'Status'],
+    columns: ['Date', 'Description', 'Owner', 'Qty', 'Amount', 'Status'],
     sheets: ['Sheet1', 'Summary', 'Raw data'],
     slides: [
       'Overview',
@@ -184,9 +184,9 @@ export const PREVIEW_TEXT: Record<string, any> = {
     ],
   },
   ar: {
-    org: ['مطعم الزيتونة', 'مستشفى الشمال', 'شركة النقل الشمالي', 'مكتب الترجمة القانونية', 'بنك الأمل'],
-    heads: ['خلفية', 'التعريفات', 'التزامات الطرفين', 'شروط الدفع', 'السرية', 'النتائج', 'التوصيات', 'أحكام ختامية'],
-    para: [
+    organizations: ['مطعم الزيتونة', 'مستشفى الشمال', 'شركة النقل الشمالي', 'مكتب الترجمة القانونية', 'بنك الأمل'],
+    headings: ['خلفية', 'التعريفات', 'التزامات الطرفين', 'شروط الدفع', 'السرية', 'النتائج', 'التوصيات', 'أحكام ختامية'],
+    paragraphs: [
       'يتفق الطرفان على أن يدخل هذا الاتفاق حيز التنفيذ من تاريخ التوقيع ويستمر حتى إتمام جميع الالتزامات الواردة فيه.',
       'أي تعديل على الشروط يجب أن يكون خطياً وموقعاً من الطرفين، ولا يعتد بأي اتفاق شفهي.',
       'يستند هذا المستند إلى المعلومات المتوفرة حتى تاريخ كتابته، وسيتم تحديثه عند ورود معطيات إضافية.',
@@ -194,17 +194,17 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'يلتزم الطرف المستلم بالحفاظ على سرية جميع المعلومات وعدم نقلها لأي طرف ثالث.',
       'تشير المراجعة إلى ضرورة استكمال مستندات إضافية قبل اتخاذ القرار النهائي.',
     ],
-    L: {
+    labels: {
       date: 'التاريخ',
-      ref: 'مرجع',
+      reference: 'مرجع',
       page: 'صفحة',
       of: 'من',
       total: 'المجموع المستحق',
-      sub: 'المجموع الفرعي',
+      subtotal: 'المجموع الفرعي',
       vat: 'ضريبة 17%',
       sign: 'التوقيع',
       item: 'البند',
-      qty: 'الكمية',
+      quantity: 'الكمية',
       price: 'سعر الوحدة',
       sum: 'المبلغ',
       to: 'إلى',
@@ -212,7 +212,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
     items: ['طحين', 'طماطم', 'زيت زيتون', 'لحم', 'أرز', 'بهارات', 'غاز', 'تنظيف', 'نقل', 'صيانة'],
     status: ['مدفوع', 'قيد الانتظار', 'متأخر', 'ملغى'],
     people: ['سامي', 'هالة', 'طارق', 'كريم', 'منى', 'فادي'],
-    cols: ['التاريخ', 'الوصف', 'المسؤول', 'الكمية', 'المبلغ (₪)', 'الحالة'],
+    columns: ['التاريخ', 'الوصف', 'المسؤول', 'الكمية', 'المبلغ (₪)', 'الحالة'],
     sheets: ['ورقة1', 'ملخص', 'بيانات'],
     slides: ['نظرة عامة', 'التحدي', 'الحل', 'النتائج', 'الخطة', 'الفريق', 'الخطوات التالية'],
     bullets: [
@@ -232,8 +232,8 @@ export const PREVIEW_TEXT: Record<string, any> = {
     ],
   },
   ru: {
-    org: ['Sunny Tours', 'Кузнецов IT', 'ООО «Восток-Логистик»', 'Склад Рига', 'Запчасти Белов'],
-    heads: [
+    organizations: ['Sunny Tours', 'Кузнецов IT', 'ООО «Восток-Логистик»', 'Склад Рига', 'Запчасти Белов'],
+    headings: [
       'Общие положения',
       'Определения',
       'Обязанности сторон',
@@ -243,7 +243,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'Рекомендации',
       'Заключительные положения',
     ],
-    para: [
+    paragraphs: [
       'Настоящий договор вступает в силу с момента подписания и действует до полного исполнения сторонами своих обязательств.',
       'Любые изменения условий оформляются в письменном виде и подписываются обеими сторонами.',
       'Документ основан на информации, доступной на момент составления, и будет обновлён по мере поступления новых данных.',
@@ -251,17 +251,17 @@ export const PREVIEW_TEXT: Record<string, any> = {
       'Получающая сторона обязуется сохранять конфиденциальность всей полученной информации.',
       'По итогам проверки требуется предоставить дополнительные документы до принятия окончательного решения.',
     ],
-    L: {
+    labels: {
       date: 'Дата',
-      ref: '№',
+      reference: '№',
       page: 'Стр.',
       of: 'из',
       total: 'Итого к оплате',
-      sub: 'Промежуточный итог',
+      subtotal: 'Промежуточный итог',
       vat: 'НДС 17%',
       sign: 'Подпись',
       item: 'Позиция',
-      qty: 'Кол-во',
+      quantity: 'Кол-во',
       price: 'Цена',
       sum: 'Сумма',
       to: 'Кому',
@@ -280,7 +280,7 @@ export const PREVIEW_TEXT: Record<string, any> = {
     ],
     status: ['Оплачено', 'Ожидает', 'Просрочено', 'Отменено'],
     people: ['Света', 'Борис', 'Юля', 'Игорь', 'Никита', 'Вера'],
-    cols: ['Дата', 'Описание', 'Ответственный', 'Кол-во', 'Сумма', 'Статус'],
+    columns: ['Дата', 'Описание', 'Ответственный', 'Кол-во', 'Сумма', 'Статус'],
     sheets: ['Лист1', 'Итоги', 'Данные'],
     slides: ['Обзор', 'Проблема', 'Решение', 'Рынок', 'Результаты', 'План', 'Команда', 'Следующие шаги'],
     bullets: [

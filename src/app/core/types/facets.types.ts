@@ -9,10 +9,10 @@ export type Facet = {
   ui: 'people' | 'terms' | 'tiles' | 'range';
   multi?: boolean;
   values: (matchRecord: MatchRecord, terms?: string[]) => string[];
-  label_for: (id: string) => string;
-  sub_for?: (id: string) => string;
-  color_for?: (id: string) => string;
-  letter_for?: (id: string) => string;
+  labelFor: (id: string) => string;
+  subtitleFor?: (id: string) => string;
+  colorFor?: (id: string) => string;
+  letterFor?: (id: string) => string;
   order?: string[];
 };
 
@@ -29,18 +29,18 @@ export type ComplexSearchFilters = {
 
 export type ComplexSearchModes = Record<string, 'or' | 'and'>;
 
-export type FacetEntry = { id: string; n: number };
+export type FacetEntry = { id: string; count: number };
 
-export type FacetCounts = { [cat: string]: any; period: { min: string; max: string; n: number; days: number } };
+export type FacetCounts = { [category: string]: any; period: { min: string; max: string; count: number; days: number } };
 
 /** derived facet context shared by every filter layout (the prototype's useFacetCtx) */
 export type FacetContext = {
   filters: ComplexSearchFilters;
   modes: ComplexSearchModes;
   counts: FacetCounts;
-  nShown: number;
-  nActive: number;
-  cats: Facet[];
-  per: Period;
-  pc: FacetCounts['period'];
+  shownCount: number;
+  activeCount: number;
+  categories: Facet[];
+  period: Period;
+  periodCounts: FacetCounts['period'];
 };

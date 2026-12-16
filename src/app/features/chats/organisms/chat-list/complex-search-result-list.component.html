@@ -7,11 +7,11 @@
         [size]="16"
       ></svg>
       תוצאות חיפוש מורכב
-      @if ($state().cx?.name) {
+      @if ($state().complexQuery?.name) {
         <span
           class="complex-results-name"
-          [title]="$state().cx.name"
-          >· {{ $state().cx.name }}</span
+          [title]="$state().complexQuery.name"
+          >· {{ $state().complexQuery.name }}</span
         >
       }
       <div class="complex-results-actions">
@@ -30,7 +30,7 @@
         <button
           class="complex-results-button"
           title="ערוך שאילתה"
-          (click)="store.dispatch({ type: 'OPEN_CX' })"
+          (click)="store.dispatch({ type: 'OPEN_COMPLEX_SEARCH' })"
         >
           <svg
             app-icon
@@ -42,7 +42,7 @@
         <button
           class="complex-results-button"
           title="נקה"
-          (click)="store.dispatch({ type: 'CLEAR_CX' })"
+          (click)="store.dispatch({ type: 'CLEAR_COMPLEX_SEARCH' })"
         >
           <svg
             app-icon
@@ -93,8 +93,8 @@
       <div class="filter-segment">
         @for (sort of sorts; track sort.id) {
           <button
-            [class.on]="($state().cxSort || 'hits') === sort.id"
-            (click)="store.dispatch({ type: 'SET_CXSORT', sort: sort.id })"
+            [class.on]="($state().complexSearchSort || 'hits') === sort.id"
+            (click)="store.dispatch({ type: 'SET_COMPLEX_SEARCH_SORT', sort: sort.id })"
           >
             {{ sort.label }}
           </button>
@@ -163,7 +163,7 @@
               <div class="skeleton-line">
                 <span
                   app-skeleton
-                  [width]="skeletonWidth(item.n, ['52%', '40%', '62%'])"
+                  [width]="skeletonWidth(item.count, ['52%', '40%', '62%'])"
                   [height]="13"
                 ></span
                 ><span class="grow"></span
@@ -182,14 +182,14 @@
                 ></span
                 ><span
                   app-skeleton
-                  [width]="skeletonWidth(item.n, ['70%', '58%', '80%'])"
+                  [width]="skeletonWidth(item.count, ['70%', '58%', '80%'])"
                   [height]="11"
                 ></span
-                ><span class="grow"></span><span class="badge">{{ item.n }}</span>
+                ><span class="grow"></span><span class="badge">{{ item.count }}</span>
               </div>
             </div>
           </div>
-        } @else if (row.err) {
+        } @else if (row.isError) {
           <div class="chat-row complex-result-row complex-results-error">
             <span class="complex-results-error-icon"
               ><svg
@@ -215,7 +215,7 @@
                   class="grow"
                   style="flex: 1"
                 ></span
-                ><span class="badge">{{ item.n }}</span>
+                ><span class="badge">{{ item.count }}</span>
               </div>
             </div>
           </div>
@@ -231,7 +231,7 @@
             "
             class="chat-row complex-result-row"
             [class.active]="$state().activeChat === chat.id"
-            (click)="store.dispatch({ type: 'OPEN_CX_CHAT', chatId: chat.id, msgId: row.msgId })"
+            (click)="store.dispatch({ type: 'OPEN_COMPLEX_SEARCH_CHAT', chatId: chat.id, msgId: row.messageId })"
           >
             <div
               app-avatar
@@ -243,7 +243,7 @@
             <div class="meta">
               <div class="first-line">
                 <span class="title">{{ chat.title }}</span><app-chat-read-ticks [chat]="chat" /><span class="time">{{
-                  TIME_ZONE(row.t)
+                  TIME_ZONE(row.time)
                 }}</span>
               </div>
               <div class="second-line">
@@ -253,7 +253,7 @@
                   [title]="chat.app.name"
                   >{{ chat.app.letter }}</span
                 >
-                @if (row.src === 'vt' || row.src === 'vtTr') {
+                @if (row.source === 'voiceTranscript' || row.source === 'voiceTranscriptTranslation') {
                   <span
                     class="complex-result-translation-mark"
                     title="ההתאמה נמצאה בתמלול הקלטה"
@@ -264,7 +264,7 @@
                     ></svg
                   ></span>
                 }
-                @if (row.src === 'tr' || row.src === 'vtTr') {
+                @if (row.source === 'translation' || row.source === 'voiceTranscriptTranslation') {
                   <span
                     class="complex-result-translation-mark"
                     title="ההתאמה נמצאה בתרגום"
@@ -275,7 +275,7 @@
                     ></svg
                   ></span>
                 }
-                @if (row.src === 'fc') {
+                @if (row.source === 'fileContent') {
                   <span
                     class="complex-result-translation-mark"
                     title="ההתאמה נמצאה בתוכן קובץ"
@@ -291,7 +291,7 @@
                     [text]="row.snippet"
                     [terms]="$terms()"
                 /></span>
-                @if (row.attach && row.src !== 'fc') {
+                @if (row.hasAttachment && row.source !== 'fileContent') {
                   <span class="complex-result-clip"
                     ><svg
                       app-icon
@@ -300,7 +300,7 @@
                     ></svg
                   ></span>
                 }
-                <span class="badge">{{ item.n }}</span>
+                <span class="badge">{{ item.count }}</span>
               </div>
             </div>
           </div>

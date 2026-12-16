@@ -81,9 +81,9 @@ export function scrollToElement(
 export class ConversationComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
-  public readonly messageContext = output<{ e: MouseEvent; m: any }>();
+  public readonly messageContext = output<{ event: MouseEvent; message: any }>();
   public readonly $scroller = viewChild<ElementRef<HTMLElement>>('scroller');
-  private _$translationRef = viewChild<ElementRef<HTMLElement>>('transRef');
+  private _$translationRef = viewChild<ElementRef<HTMLElement>>('translationRef');
   public readonly messageElements: Record<string, HTMLElement> = {};
   public readonly corpus = corpus;
   public readonly HISTORY_BATCH = HISTORY_BATCH;
@@ -92,7 +92,7 @@ export class ConversationComponent implements OnDestroy {
   public readonly $translationOpen = signal(false);
   public readonly $olderDays = signal(0);
   public readonly $remaining = signal({ up: 47, down: 12 });
-  public readonly $loading = computed(() => skeletonOwner('conv', this.$chat().id, SKELETON_MILLISECONDS.conv));
+  public readonly $loading = computed(() => skeletonOwner('conversation', this.$chat().id, SKELETON_MILLISECONDS.conversation));
 
   /* ---- upward infinite scroll over the current date range ---- */
   public readonly $historyPool = computed(() => {
@@ -112,17 +112,17 @@ export class ConversationComponent implements OnDestroy {
     if (!query) {
       return 0;
     }
-    if (!message.fc) {
+    if (!message.fileContent) {
       attachContent(message);
     }
-    if (!message.vt) {
+    if (!message.voiceTranscript) {
       attachTranscript(message, this.$chat());
     }
     return (
       countMatches(message.text, query) +
-      countMatches(message.vtText, query) +
-      countMatches(message.fc && message.fc.text, query) +
-      countMatches(message.stkText, query)
+      countMatches(message.voiceTranscriptText, query) +
+      countMatches(message.fileContent && message.fileContent.text, query) +
+      countMatches(message.stickerText, query)
     );
   };
   public readonly $model = computed(() => {
@@ -136,7 +136,7 @@ export class ConversationComponent implements OnDestroy {
     const counter = { base: 0 };
     const push = (message: any) => {
       const count = this._countMatches(message, searchTerm);
-      const item = { m: message, base: counter.base };
+      const item = { message, base: counter.base };
       counter.base += count;
       matches.push(...Array.from({ length: count }, () => ({ msgId: message.id })));
       return item;
@@ -144,23 +144,23 @@ export class ConversationComponent implements OnDestroy {
     /* older days count down: older, older-1 … 1 */
     Array.from({ length: older }, (_, offset) => older - offset).forEach((daysBack) => {
       const olderDay = makeOlderDay(chat, daysBack);
-      blocks.push({ date: olderDay.date, msgs: olderDay.msgs.map(push) });
+      blocks.push({ date: olderDay.date, messages: olderDay.msgs.map(push) });
     });
     // unloaded history in range: count its matches (totals cover the whole range) but don't render it
-    pool.slice(0, pool.length - loaded).forEach(({ m: message }) => {
+    pool.slice(0, pool.length - loaded).forEach(({ message }) => {
       const count = this._countMatches(message, searchTerm);
       counter.base += count;
       matches.push(...Array.from({ length: count }, () => ({ msgId: message.id, unloaded: true })));
     });
-    pool.slice(pool.length - loaded).forEach(({ m: message, day }) => {
+    pool.slice(pool.length - loaded).forEach(({ message, day }) => {
       const last = blocks[blocks.length - 1];
       if (last && last.date === day) {
-        last.msgs.push(push(message));
+        last.messages.push(push(message));
       } else {
-        blocks.push({ date: day, msgs: [push(message)] });
+        blocks.push({ date: day, messages: [push(message)] });
       }
     });
-    chat.days.forEach((chatDay) => blocks.push({ date: chatDay.date, msgs: chatDay.msgs.map(push) }));
+    chat.days.forEach((chatDay) => blocks.push({ date: chatDay.date, messages: chatDay.msgs.map(push) }));
     return { blocks, matches };
   });
   public readonly $totalMatches = computed(() => this.$model().matches.length);
@@ -169,13 +169,13 @@ export class ConversationComponent implements OnDestroy {
 
   /* ---- per-message translation: what's on screen, then more as you scroll ---- */
   private _translationDone = new Set<string>();
-  private _translationPend = new Set<string>();
+  private _translationPending = new Set<string>();
   public readonly $translationTick = signal(0);
   private _translationInterval: any = 0;
   private _$messageById = computed(() => {
     const map: Record<string, any> = {};
     this.$model().blocks.forEach((block) =>
-      block.msgs.forEach(({ m: message }) => {
+      block.messages.forEach(({ message: message }) => {
         map[message.id] = message;
       }),
     );
@@ -183,19 +183,19 @@ export class ConversationComponent implements OnDestroy {
   });
   public translationStatus(id: string): 'idle' | 'loading' | 'done' {
     this.$translationTick();
-    return this._translationDone.has(id) ? 'done' : this._translationPend.has(id) ? 'loading' : 'idle';
+    return this._translationDone.has(id) ? 'done' : this._translationPending.has(id) ? 'loading' : 'idle';
   }
 
   /* ---- complex-search matches inside this chat ---- */
   public readonly complexSearchMatches = new ComplexSearchMatches(inject(COMPLEX_SEARCH_API));
   public readonly $complexSearchRows = computed(() => this.complexSearchMatches.$state().rows);
   public readonly $complexSearchTerms = computed(() =>
-    !this.$searchTerm() && this.$state().cxRan ? this.$state().cxRan!.terms : [],
+    !this.$searchTerm() && this.$state().complexSearchRun ? this.$state().complexSearchRun!.terms : [],
   );
   public readonly $complexSearchIndex = signal(0);
   public readonly $pillOff = signal(false);
   public readonly $smartSummaryNavigation = computed(() => {
-    const summaryNavigation = this.$state().ssNav;
+    const summaryNavigation = this.$state().smartSummaryNavigation;
     return summaryNavigation && summaryNavigation.chatId === this.$chat().id ? summaryNavigation : null;
   });
   public readonly $smartSummaryIds = computed(
@@ -212,7 +212,7 @@ export class ConversationComponent implements OnDestroy {
     this.$complexSearchShow()
       ? hitTerms(
           this.$complexSearchRows()[this.$complexSearchIndex()] || this.$complexSearchRows()[0],
-          this.$state().cxRan!.terms,
+          this.$state().complexSearchRun!.terms,
         )
       : [],
   );
@@ -221,7 +221,7 @@ export class ConversationComponent implements OnDestroy {
   /* ---- header ---- */
   public readonly $onlineNames = computed(() =>
     this.$chat()
-      .online.map((id) => (corpus.P[id] as any)?.name.split(' ')[0])
+      .online.map((id) => (corpus.people[id] as any)?.name.split(' ')[0])
       .filter(Boolean),
   );
   public readonly $subtitleText = computed(() => {
@@ -237,7 +237,7 @@ export class ConversationComponent implements OnDestroy {
   public peerText(): string {
     Nickname.version();
     const peerId = this.$peerId()!;
-    return (nicknameOn(peerId) && Nickname.show ? (corpus.P[peerId] as any).baseName : null) || this.$chat().title;
+    return (nicknameOn(peerId) && Nickname.show ? (corpus.people[peerId] as any).baseName : null) || this.$chat().title;
   }
 
   constructor() {
@@ -259,14 +259,14 @@ export class ConversationComponent implements OnDestroy {
       });
     });
     effect(() => {
-      this.$state().transId;
+      this.$state().translationTimerId;
       untracked(() => this._resetTranslation());
     });
     // attachments of what's rendered (details-pane gallery / viewer)
     effect(() => {
       const attachment: any[] = [];
       this.$model().blocks.forEach((block) =>
-        block.msgs.forEach(({ m: message }) => {
+        block.messages.forEach(({ message: message }) => {
           if (message.attach) {
             attachment.push({
               id: message.id + '-f',
@@ -313,17 +313,17 @@ export class ConversationComponent implements OnDestroy {
       );
     });
     // scroll to a message on demand (deep link / result click)
-    const pend: { t: any[] } = { t: [] };
+    const scrollTimers: { pending: any[] } = { pending: [] };
     effect(() => {
       const id = this.$state().pendingScroll,
         isLoading = this.$loading();
       this.$chat().id;
-      pend.t.forEach(clearTimeout);
-      pend.t = [];
+      scrollTimers.pending.forEach(clearTimeout);
+      scrollTimers.pending = [];
       if (!id || isLoading) {
         return;
       }
-      const timers = pend.t;
+      const timers = scrollTimers.pending;
       untracked(() => timers.push(setTimeout(() => this._landOn(id, timers), 60)));
     });
     // once the skeleton clears, land at the bottom of the real messages
@@ -342,7 +342,7 @@ export class ConversationComponent implements OnDestroy {
     });
     // translation scanning while on
     effect(() => {
-      const isOn = this.$state().transOn;
+      const isOn = this.$state().translationOn;
       this.$chat().id;
       clearInterval(this._translationInterval);
       if (!isOn) {
@@ -356,13 +356,13 @@ export class ConversationComponent implements OnDestroy {
     // complex-search matches for this chat
     effect(() => {
       const appState = this.$state();
-      this.complexSearchMatches.bind(appState.cxRan, appState.cxFilters, appState.cxModes, this.$chat().id);
+      this.complexSearchMatches.bind(appState.complexSearchRun, appState.complexSearchFilters, appState.complexSearchModes, this.$chat().id);
     });
     effect(() => {
       this.complexSearchMatches.$state().key;
       untracked(() => {
         const index = this.$complexSearchRows().findIndex(
-          (matchRecord) => matchRecord.msg.id === this.$state().markedMsg,
+          (matchRecord) => matchRecord.message.id === this.$state().markedMessageId,
         );
         this.$complexSearchIndex.set(index < 0 ? 0 : index);
         this.$pillOff.set(false);
@@ -372,13 +372,13 @@ export class ConversationComponent implements OnDestroy {
     effect(() => {
       const navigation = this.$smartSummaryNavigation(),
         isLoading = this.$loading(),
-        pend = this.$state().pendingScroll;
-      if (!navigation || isLoading || pend) {
+        pendingScroll = this.$state().pendingScroll;
+      if (!navigation || isLoading || pendingScroll) {
         return;
       }
       untracked(() =>
         requestAnimationFrame(() => {
-          const id = navigation.items[navigation.i].id,
+          const id = navigation.items[navigation.index].id,
             target = this.messageElements[id];
           if (this._smartSummaryDone === navigation.tick) {
             return;
@@ -443,7 +443,7 @@ export class ConversationComponent implements OnDestroy {
     }
     // not in the loaded window — pull in the history around it, then land on it
     const pool = this.$historyPool(),
-      index = pool.findIndex((entry) => entry.m.id === id);
+      index = pool.findIndex((entry) => entry.message.id === id);
     if (index < 0) {
       this.store.dispatch({ type: 'SET', pendingScroll: null });
       return;
@@ -519,25 +519,25 @@ export class ConversationComponent implements OnDestroy {
   }
   public extendBack(): void {
     const scroller = this.$scroller()?.nativeElement,
-      anchor = scroller ? { h: scroller.scrollHeight, t: scroller.scrollTop } : null;
+      anchor = scroller ? { scrollHeight: scroller.scrollHeight, scrollTop: scroller.scrollTop } : null;
     this.$olderDays.update((count) => count + 1);
     this.$remaining.update((remaining) => ({ ...remaining, up: Math.max(0, remaining.up - 18) }));
     this.store.dispatch({ type: 'TOAST', text: 'הטווח הורחב בחודש אחורה · נטענו הודעות קודמות' });
     requestAnimationFrame(() => {
       const element = this.$scroller()?.nativeElement;
       if (element && anchor) {
-        element.scrollTop = anchor.t + (element.scrollHeight - anchor.h);
+        element.scrollTop = anchor.scrollTop + (element.scrollHeight - anchor.scrollHeight);
       }
     });
   }
-  public extendForwarded(): void {
+  public extendForward(): void {
     this.store.dispatch({ type: 'TOAST', text: 'הטווח הורחב בחודש קדימה · נטענו הודעות נוספות' });
     this.$remaining.update((remaining) => ({ ...remaining, down: Math.max(0, remaining.down - 12) }));
   }
 
   private _resetTranslation(): void {
     this._translationDone = new Set();
-    this._translationPend = new Set();
+    this._translationPending = new Set();
     this.$translationTick.update((tick) => tick + 1);
   }
   private _requestTranslation(ids: string[]): void {
@@ -548,27 +548,27 @@ export class ConversationComponent implements OnDestroy {
         !message ||
         !(
           message.text ||
-          message.vt ||
-          message.loc ||
+          message.voiceTranscript ||
+          message.location ||
           message.poll ||
           (message.attach && nameTranslation(message.attach.name))
         )
       ) {
         return false;
       }
-      return !this._translationDone.has(id) && !this._translationPend.has(id);
+      return !this._translationDone.has(id) && !this._translationPending.has(id);
     });
     if (!want.length) {
       return;
     }
-    want.forEach((id) => this._translationPend.add(id));
+    want.forEach((id) => this._translationPending.add(id));
     this.$translationTick.update((tick) => tick + 1);
     const done = this._translationDone,
-      pend = this._translationPend;
+      pending = this._translationPending;
     setTimeout(
       () => {
         want.forEach((id) => {
-          pend.delete(id);
+          pending.delete(id);
           done.add(id);
         });
         this.$translationTick.update((tick) => tick + 1);
@@ -600,11 +600,11 @@ export class ConversationComponent implements OnDestroy {
   public pickTranslation(timerId: string | null): void {
     this.$translationOpen.set(false);
     if (!timerId) {
-      this.store.dispatch({ type: 'SET', transOn: false, transId: null });
+      this.store.dispatch({ type: 'SET', translationOn: false, translationTimerId: null });
       return;
     }
     this._resetTranslation();
-    this.store.dispatch({ type: 'SET', transOn: true, transId: timerId });
+    this.store.dispatch({ type: 'SET', translationOn: true, translationTimerId: timerId });
   }
   @HostListener('window:mousedown', ['$event']) public down(event: MouseEvent): void {
     const element = this._$translationRef()?.nativeElement;
@@ -619,25 +619,25 @@ export class ConversationComponent implements OnDestroy {
       return;
     }
     const center = scroller.getBoundingClientRect().top + scroller.clientHeight / 2;
-    const { id: best } = Object.entries(this.messageElements).reduce<{ id: string | null; d: number }>(
+    const { id: best } = Object.entries(this.messageElements).reduce<{ id: string | null; distance: number }>(
       (closest, [id, element]) => {
         if (!element || !element.isConnected) {
           return closest;
         }
         const rect = element.getBoundingClientRect();
         const distance = Math.abs(rect.top + rect.height / 2 - center);
-        return distance < closest.d ? { id, d: distance } : closest;
+        return distance < closest.distance ? { id, distance } : closest;
       },
-      { id: null, d: Infinity },
+      { id: null, distance: Infinity },
     );
-    if (best && best !== this.$state().deepLinkMsg) {
-      this.store.dispatch({ type: 'SET', deepLinkMsg: best });
+    if (best && best !== this.$state().deepLinkMessageId) {
+      this.store.dispatch({ type: 'SET', deepLinkMessageId: best });
     }
     this.$showFab.set(scroller.scrollTop > 240);
     if (scroller.scrollTop < Math.max(900, scroller.clientHeight * 1.5) && !this.$loading()) {
       this.loadOlder();
     }
-    if (this.$state().transOn) {
+    if (this.$state().translationOn) {
       this._scanVisible();
     }
   }
@@ -675,11 +675,11 @@ export class ConversationComponent implements OnDestroy {
     if (!matchRecord) {
       return;
     }
-    const element = this.messageElements[matchRecord.msg.id];
+    const element = this.messageElements[matchRecord.message.id];
     if (element) {
       scrollToElement(this.$scroller()?.nativeElement, element, { center: true, flash: true });
     } else {
-      this.store.dispatch({ type: 'SET', pendingScroll: matchRecord.msg.id });
+      this.store.dispatch({ type: 'SET', pendingScroll: matchRecord.message.id });
     }
   }
   public jumpTo(id: string): void {
@@ -691,7 +691,7 @@ export class ConversationComponent implements OnDestroy {
   public smartSummaryCategory(id: string): string | null {
     const summaryNavigation = this.$smartSummaryNavigation();
     return summaryNavigation
-      ? summaryNavigation.items[summaryNavigation.i].id === id
+      ? summaryNavigation.items[summaryNavigation.index].id === id
         ? 'cur'
         : this.$smartSummaryIds().has(id)
           ? 'ref'
@@ -703,11 +703,11 @@ export class ConversationComponent implements OnDestroy {
       type: 'OPEN_VIEWER',
       chatId: this.$chat().id,
       fileId: message.id + '-f',
-      att: { ...attachment, msgId: message.id, sender: message.sender, time: message.t },
+      attachment: { ...attachment, msgId: message.id, sender: message.sender, time: message.t },
     });
   }
   public termIndex(word: string): number {
-    return this.$state().cxRan!.terms.indexOf(word) % 6;
+    return this.$state().complexSearchRun!.terms.indexOf(word) % 6;
   }
   public ngOnDestroy(): void {
     clearInterval(this._translationInterval);

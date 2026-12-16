@@ -14,9 +14,9 @@ import { AppStore } from '@core/state/app.store';
 export class SmartSummaryNavigationPillComponent {
   public readonly store = inject(AppStore);
   public readonly $navigation = input.required<any>({ alias: 'navigation' });
-  public readonly $item = computed(() => this.$navigation().items[this.$navigation().i]);
+  public readonly $item = computed(() => this.$navigation().items[this.$navigation().index]);
   public readonly $sameSentenceItems = computed(() =>
-    this.$navigation().items.filter((item: any) => item.s === this.$item().s),
+    this.$navigation().items.filter((item: any) => item.sentenceIndex === this.$item().sentenceIndex),
   );
   public readonly $itemIndex = computed(() =>
     this.$sameSentenceItems().findIndex((item: any) => item.id === this.$item().id),

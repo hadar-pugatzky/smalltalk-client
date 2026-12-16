@@ -20,11 +20,11 @@ export class PeriodCategoryComponent {
   public readonly $context = input.required<FacetContext>({ alias: 'context' });
   public readonly $bare = input(false, { alias: 'bare' });
   public formatDate = formatDate;
-  public readonly $on = computed(() => periodActive(this.$context().per));
+  public readonly $on = computed(() => periodActive(this.$context().period));
   public set(patch: any): void {
     setPeriod(this.store, this.$context(), patch);
   }
   public preset(days: number): void {
-    this.store.dispatch({ type: 'SET_CXPERIOD', period: presetPeriod(days) });
+    this.store.dispatch({ type: 'SET_COMPLEX_SEARCH_PERIOD', period: presetPeriod(days) });
   }
 }

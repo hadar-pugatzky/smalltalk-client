@@ -32,7 +32,7 @@ export class QueueColumnBodyComponent {
   );
   public skeletonWidth = skeletonWidth;
   public range = (count: number) => Array.from({ length: count }, (_, index) => index);
-  public keyOf = (groupRow: QueueGroupRow) => groupRow.q + groupRow.c + groupRow.items[0].id;
+  public keyOf = (groupRow: QueueGroupRow) => groupRow.queueId + groupRow.chatId + groupRow.items[0].id;
   public onScroll(event: Event): void {
     const element = event.target as HTMLElement;
     if (!this.$loading() && element.scrollTop + element.clientHeight >= element.scrollHeight - 240) {

@@ -31,25 +31,25 @@ export class ProfilePageComponent {
   public max = Math.max;
   public min = Math.min;
   public readonly $clock = computed(() => {
-    this.store.$state().tz;
+    this.store.$state().timeZone;
     return TIME_ZONE('14:05');
   });
   public setZone(id: string): void {
     const zone = corpus.zones.find((candidate) => candidate.id === id);
     if (zone) {
-      this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: zone.id, offset: zone.utc } });
+      this.store.dispatch({ type: 'SET_TIME_ZONE', timeZone: { mode: 'zone', zone: zone.id, offset: zone.utcOffset } });
     }
   }
   public setUtc(offset: number): void {
-    this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'utc', zone: null, offset } });
+    this.store.dispatch({ type: 'SET_TIME_ZONE', timeZone: { mode: 'utc', zone: null, offset } });
   }
   public toggleUtc(isUtc: boolean): void {
-    const timeZone = this.store.$state().tz;
+    const timeZone = this.store.$state().timeZone;
     if (isUtc) {
       this.setUtc(timeZone.offset);
     } else {
-      const zone = corpus.zones.find((candidate) => candidate.utc === timeZone.offset) || corpus.zones[0];
-      this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: zone.id, offset: zone.utc } });
+      const zone = corpus.zones.find((candidate) => candidate.utcOffset === timeZone.offset) || corpus.zones[0];
+      this.store.dispatch({ type: 'SET_TIME_ZONE', timeZone: { mode: 'zone', zone: zone.id, offset: zone.utcOffset } });
     }
   }
 }

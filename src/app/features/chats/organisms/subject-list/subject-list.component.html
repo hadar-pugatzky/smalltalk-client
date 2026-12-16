@@ -9,6 +9,20 @@
         ></svg>
         בחירת משתמש
         <div class="subject-actions">
+          @if ($groupAppIds().length > 1) {
+            <button
+              class="complex-results-button"
+              [title]="$isAllCollapsed() ? 'הרחב את כל האפליקציות' : 'כווץ את כל האפליקציות'"
+              (click)="toggleAllApps()"
+            >
+              <svg
+                app-icon
+                [name]="$isAllCollapsed() ? 'chevdown' : 'chevleft'"
+                [size]="13"
+              ></svg>
+              {{ $isAllCollapsed() ? 'הרחב הכל' : 'כווץ הכל' }}
+            </button>
+          }
           @if ($selection()) {
             <button
               class="complex-results-button"
@@ -107,13 +121,25 @@
           <div class="section-label">כל המשתמשים</div>
         }
         @if (groupHead(index); as g) {
-          <div class="section-label subject-app-section">
-            <i
+          <button
+            class="section-label subject-app-section"
+            [class.shut]="isCollapsed(g.id)"
+            [attr.aria-expanded]="!isCollapsed(g.id)"
+            (click)="toggleApp(g.id)"
+          >
+            <span class="section-chevron"
+              ><svg
+                app-icon
+                name="chevdown"
+                [size]="14"
+              ></svg></span
+            ><i
               class="app-badge"
               [style.background]="g.color"
-              >{{ g.letter }}</i>{{ g.name }}<span>{{ groupCount(g.id) }} משתמשים</span>
-          </div>
+              >{{ g.letter }}</i>{{ g.name }}<span class="section-count">{{ groupCount(g.id) }} משתמשים</span>
+          </button>
         }
+        @if (!(index >= pinnedCount && $multi() && isCollapsed(subject.appIds[0]))) {
         <button
           class="subject-row"
           [class.on]="isActive"
@@ -148,11 +174,11 @@
                 className="subject-name-text"
                 noMenu
               />
-              @if (subject.baseName) {
+              @if (subject.original_id) {
                 <bdi
                   class="subject-id"
                   dir="ltr"
-                  >({{ subject.id }})</bdi
+                  >({{ subject.original_id }})</bdi
                 >
               }
             </span>
@@ -160,7 +186,7 @@
               @if (originalHit(subject)) {
                 מקור:
                 <app-highlight
-                  [text]="subject.origBase"
+                  [text]="subject.originalBaseName"
                   [searchTerm]="$searchTerm().trim()"
                 />
                 · {{ subject.phone }}
@@ -197,6 +223,7 @@
             ></svg
           ></span>
         </button>
+        }
       }
       @if (!$noApp()) {
         <app-infinite-sentinel [infinite]="infinite"

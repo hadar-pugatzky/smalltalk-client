@@ -12,7 +12,7 @@ import { RAIL_CLASSES } from '@features/complex-search/consts/facets.consts';
   templateUrl: './pane-rail.component.html',
 })
 export class PaneRailComponent {
-  public readonly $kind = input('res', { alias: 'kind' });
+  public readonly $kind = input('results', { alias: 'kind' });
   public readonly $count = input(0, { alias: 'count' });
   public readonly $label = input('', { alias: 'label' });
   public readonly $icon = input('panel', { alias: 'icon' });

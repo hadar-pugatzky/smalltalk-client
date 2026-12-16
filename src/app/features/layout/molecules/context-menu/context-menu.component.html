@@ -11,7 +11,7 @@
     <div class="context-menu-head">{{ $head() }}</div>
   }
   @for (item of $items(); track $index) {
-    @if (item.sep) {
+    @if (item.isSeparator) {
       <div class="context-menu-separator"></div>
     } @else {
       <button

@@ -17,7 +17,7 @@ export class LegacyBridge {
   constructor() {
     const globalWindow = window as any;
     globalWindow.STData = corpus;
-    globalWindow.TZ = TIME_ZONE;
+    globalWindow.TIME_ZONE = TIME_ZONE;
     globalWindow.STAppHas = appHas;
     globalWindow.STChatInRange = chatInRange;
     globalWindow.STDispatch = (action: any) => this._zone.run(() => this._store.dispatch(action));
@@ -26,7 +26,7 @@ export class LegacyBridge {
     });
   }
   /** panes API used by the tour helpers (set by the shell) */
-  public setPanes(panes: { usr: (on: boolean) => void; chat: (on: boolean) => void }): void {
+  public setPanes(panes: { users: (on: boolean) => void; chat: (on: boolean) => void }): void {
     (window as any).STPanes = panes;
   }
   public start(): void {

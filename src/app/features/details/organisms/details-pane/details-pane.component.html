@@ -48,12 +48,12 @@
           <div class="name">
             <app-person-name
               [personId]="peerId"
-              [text]="peerNickname() ? corpus.P[peerId].baseName : chat.title"
+              [text]="peerNickname() ? corpus.people[peerId].baseName : chat.title"
               [tagSize]="15"
             />
           </div>
           <div class="users">
-            {{ peerNickname() ? nickname.orig(peerId) + ' · ' : '' }}{{ corpus.P[peerId]?.phone }}
+            {{ peerNickname() ? nickname.originalName(peerId) + ' · ' : '' }}{{ corpus.people[peerId]?.phone }}
           </div>
         } @else {
           <div class="name">{{ chat.title }}</div>
@@ -150,7 +150,7 @@
               [item]="item"
               (pick)="item.state === 'present' && openFile(item)"
               (request)="requestFile(item)"
-              (context)="fileContext.emit({ e: $event, g: item })"
+              (context)="fileContext.emit({ event: $event, galleryItem: item })"
             />
           }
           @if (!$media().length) {
@@ -168,7 +168,7 @@
             <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
             <div
               [class]="'gallery-file state-' + file.state"
-              (contextmenu)="file.kind !== 'location' && fileContext.emit({ e: $event, g: file })"
+              (contextmenu)="file.kind !== 'location' && fileContext.emit({ event: $event, galleryItem: file })"
               (click)="openFile(file)"
             >
               <div

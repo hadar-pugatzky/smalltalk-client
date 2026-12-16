@@ -17,7 +17,7 @@ import { SearchChipsComponent } from './search-chips.component';
 import { AppStore } from '@core/state/app.store';
 import { corpus } from '@core/data/corpus.db';
 import { analyst } from '@core/domain/saved-searches.model';
-import { STQ } from '@core/domain/queues.model';
+import { QueueModel } from '@core/domain/queues.model';
 
 /** Molecule · one saved-search card */
 @Component({
@@ -44,7 +44,7 @@ export class SearchCardComponent {
   );
   public readonly $pendingCount = computed(() => {
     const queue = this.$queue();
-    return queue && queue.active ? STQ.pend(this.store.$state() as any, queue.id).length : 0;
+    return queue && queue.active ? QueueModel.pending(this.store.$state() as any, queue.id).length : 0;
   });
   public startRename(): void {
     this.$nameDraft.set(this.$savedSearch().name);
@@ -66,7 +66,7 @@ export class SearchCardComponent {
     const search = this.$savedSearch();
     this.store.dispatch({
       type: 'SAVE_SEARCH',
-      search: { ...search, name: search.name + ' — עותק שלי', shared: false, owner: 'me', subs: 0 },
+      search: { ...search, name: search.name + ' — עותק שלי', shared: false, owner: 'me', subscriberCount: 0 },
     });
   }
 }

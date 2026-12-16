@@ -9,7 +9,7 @@ const snapKey = (filters: any, modes: any, sort: string) => JSON.stringify([filt
 
 /**
  * List-side driver for the staged search: stage-1 page → stage-2 for that page;
- * scrolling asks for the next page. (The prototype's `useCxStaged` hook.)
+ * scrolling asks for the next page. (The prototype's `useComplexSearchStaged` hook.)
  */
 export class ComplexSearchStaged {
   public readonly $state = signal<ComplexSearchStagedState>({
@@ -20,18 +20,18 @@ export class ComplexSearchStaged {
     more: false,
   });
   private _control: AbortController | null = null;
-  private _live: { ran: RanQuery; filters: any; modes: any; sort: string } | null = null;
+  private _live: { ranQuery: RanQuery; filters: any; modes: any; sort: string } | null = null;
   private _key = '';
 
   constructor(private _api: ComplexSearchApi) {}
 
   private _save(stagedState: ComplexSearchStagedState) {
     this.$state.set(stagedState);
-    if (!this._live?.ran) {
+    if (!this._live?.ranQuery) {
       return;
     }
-    const snapshots = snaps.get(this._live.ran) || new Map();
-    snaps.set(this._live.ran, snapshots);
+    const snapshots = snaps.get(this._live.ranQuery) || new Map();
+    snaps.set(this._live.ranQuery, snapshots);
     snapshots.set(this._key, stagedState);
   }
   private _patch(update: (stagedState: ComplexSearchStagedState) => ComplexSearchStagedState) {
@@ -41,11 +41,11 @@ export class ComplexSearchStaged {
   /** (re)bind to a query + filters; restores a finished snapshot when one exists */
   public bind(ranQuery: RanQuery | null, filters: any, modes: any, sort: string): void {
     const key = snapKey(filters, modes, sort);
-    if (this._live && this._live.ran === ranQuery && this._key === key) {
-      this._live = { ran: ranQuery, filters, modes, sort };
+    if (this._live && this._live.ranQuery === ranQuery && this._key === key) {
+      this._live = { ranQuery: ranQuery, filters, modes, sort };
       return;
     }
-    this._live = { ran: ranQuery, filters, modes, sort };
+    this._live = { ranQuery: ranQuery, filters, modes, sort };
     this._key = key;
     if (!ranQuery) {
       return;
@@ -78,7 +78,7 @@ export class ComplexSearchStaged {
         this._patch((stagedState) => {
           const rows = { ...stagedState.rows };
           ids.forEach((id) => {
-            rows[id] = { err: true };
+            rows[id] = { isError: true };
           });
           return { ...stagedState, rows: rows };
         });
@@ -133,7 +133,7 @@ export class ComplexSearchStaged {
       const rows = { ...stagedState.rows };
       stagedState.items.forEach((item) => {
         if (!rows[item.chatId]) {
-          rows[item.chatId] = { err: true };
+          rows[item.chatId] = { isError: true };
         }
       });
       return { ...stagedState, rows, more: false, next: null, stopped: true };
@@ -149,7 +149,7 @@ export class ComplexSearchStaged {
   };
 }
 
-/** chat-side stage 3: the matches inside one chat (the prototype's `useCxMatches`) */
+/** chat-side stage 3: the matches inside one chat (the prototype's `useComplexSearchMatches`) */
 export class ComplexSearchMatches {
   public readonly $state = signal<{ rows: MatchRecord[]; loading: boolean; key: number }>({
     rows: [],
@@ -173,7 +173,7 @@ export class ComplexSearchMatches {
     const abortController = (this._control = new AbortController());
     this.$state.update((previous) => ({ rows: [], loading: true, key: previous.key }));
     this._api
-      .stage3({ ran: ranQuery, filters, modes, chatId, signal: abortController.signal })
+      .stage3({ ranQuery: ranQuery, filters, modes, chatId, signal: abortController.signal })
       .then((rows) => this.$state.update((previous) => ({ rows, loading: false, key: previous.key + 1 })))
       .catch((error) => {
         if (!isAbort(error)) {

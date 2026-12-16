@@ -23,9 +23,9 @@ export type Person = {
   /** display name without the "(id)" decoration */
   baseName?: string;
   /* nickname layer (see NickService) */
-  nick?: string | null;
-  origName?: string;
-  origBase?: string;
+  nickname?: string | null;
+  originalName?: string;
+  originalBaseName?: string;
   [key: string]: any;
 };
 
@@ -47,22 +47,22 @@ export type Message = {
   dir: 'in' | 'out';
   t: string;
   text?: string;
-  lang?: string;
-  tr?: string;
+  language?: string;
+  translation?: string;
   attach?: Attachment;
   reactions: any[];
   deleted?: boolean;
   sticker?: string;
   call?: any;
   poll?: any;
-  loc?: any;
+  location?: any;
   contact?: any;
   link?: any;
   reply?: any;
-  fwd?: any;
-  vtText?: string;
-  fc?: { text: string; [key: string]: any };
-  stkText?: string;
+  forwarded?: any;
+  voiceTranscriptText?: string;
+  fileContent?: { text: string; [key: string]: any };
+  stickerText?: string;
   transcript?: string;
   [key: string]: any;
 };
@@ -95,7 +95,8 @@ export type Chat = {
   time: string;
   unread: number;
   days: ChatDay[];
-  owner: string;
+  /** the selected user when they are a member, else null (see assignOwner) */
+  owner: string | null;
   preview: string;
   lastSender: Person;
   gallery: GalleryItem[];
@@ -119,17 +120,17 @@ export type Notification = {
   id: string;
   rule: string;
   hit: string;
-  src: string;
+  source: string;
   chatId: string;
   appId: string;
   sender: string;
   text: string;
   time: string;
   unread: boolean;
-  targetMsg: string | null;
+  targetMessageId: string | null;
 };
 
-export type Zone = { id: string; label: string; city: string; utc: number };
+export type Zone = { id: string; label: string; city: string; utcOffset: number };
 
 export type DateRange = { from: string | null; to: string | null; preset?: string };
 
@@ -157,7 +158,7 @@ export type Db = {
   apps: AppSource[];
   /** lookup by id; also resolves multi-app scopes such as "wm,tg" */
   appById: Record<string, AppSource>;
-  P: Record<string, Person>;
+  people: Record<string, Person>;
   chats: Chat[];
   chatById: Record<string, Chat>;
   subjects: Subject[];

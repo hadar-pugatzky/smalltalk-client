@@ -7,8 +7,8 @@
       [size]="15"
     ></svg
     ><span class="filter-sidebar-title">סינון תוצאות</span>
-    @if (context.nActive > 0) {
-      <span class="filter-active-count">{{ context.nActive }}</span>
+    @if (context.activeCount > 0) {
+      <span class="filter-active-count">{{ context.activeCount }}</span>
     }
     <div style="flex: 1"></div>
   </div>
@@ -20,12 +20,12 @@
         [height]="11"
       ></span>
     } @else {
-      <b>{{ context.nShown }}</b> מתוך {{ $results().length }} הודעות
+      <b>{{ context.shownCount }}</b> מתוך {{ $results().length }} הודעות
     }
-    @if (context.nActive > 0) {
+    @if (context.activeCount > 0) {
       <button
         class="filter-clear"
-        (click)="store.dispatch({ type: 'CLEAR_CXF' })"
+        (click)="store.dispatch({ type: 'CLEAR_COMPLEX_SEARCH_FILTERS' })"
       >
         <svg
           app-icon
@@ -60,7 +60,7 @@
           name="filter"
           [size]="13"
         ></svg>
-        הפעל סינון · {{ context.nShown }} תוצאות
+        הפעל סינון · {{ context.shownCount }} תוצאות
       }
     </button>
   </div>

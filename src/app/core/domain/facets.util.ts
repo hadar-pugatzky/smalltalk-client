@@ -60,10 +60,10 @@ export const FACETS: Facet[] = [
     label: 'שולח',
     icon: 'user',
     ui: 'people',
-    values: (matchRecord) => [matchRecord.msg.sender],
-    label_for: (id) => (corpus.P[id] || ({} as any)).name || id,
-    sub_for: (id) => (corpus.P[id] || ({} as any)).phone,
-    color_for: (id) => (corpus.P[id] || ({} as any)).color,
+    values: (matchRecord) => [matchRecord.message.sender],
+    labelFor: (id) => (corpus.people[id] || ({} as any)).name || id,
+    subtitleFor: (id) => (corpus.people[id] || ({} as any)).phone,
+    colorFor: (id) => (corpus.people[id] || ({} as any)).color,
   },
   {
     id: 'chat',
@@ -71,16 +71,16 @@ export const FACETS: Facet[] = [
     icon: 'users',
     ui: 'people',
     values: (matchRecord) => [matchRecord.chat.id],
-    label_for: (id) => {
+    labelFor: (id) => {
       const chat = corpus.chatById[id];
       return chat ? chat.title : id;
     },
-    sub_for: (id) => {
+    subtitleFor: (id) => {
       const chat = corpus.chatById[id];
       return chat ? (chat.type === 'group' ? chat.participants.length + ' משתתפים' : 'שיחה אישית') : '';
     },
-    letter_for: (id) => corpus.chatById[id]?.letter,
-    color_for: (id) => corpus.chatById[id]?.color,
+    letterFor: (id) => corpus.chatById[id]?.letter,
+    colorFor: (id) => corpus.chatById[id]?.color,
   },
   {
     id: 'term',
@@ -89,15 +89,15 @@ export const FACETS: Facet[] = [
     ui: 'terms',
     multi: true,
     values: (matchRecord, terms) => hitTerms(matchRecord, terms || []),
-    label_for: (id) => id,
+    labelFor: (id) => id,
   },
   {
     id: 'attach',
     label: 'קובץ מצורף',
     icon: 'file',
     ui: 'tiles',
-    values: (matchRecord) => [matchRecord.msg.attach ? matchRecord.msg.attach.kind : 'none'],
-    label_for: (id) => (ATTACHMENT_BY[id] || ({} as any)).label || id,
+    values: (matchRecord) => [matchRecord.message.attach ? matchRecord.message.attach.kind : 'none'],
+    labelFor: (id) => (ATTACHMENT_BY[id] || ({} as any)).label || id,
     order: ATTACHMENT_KINDS.map((attachmentKind) => attachmentKind.id),
   },
   {
@@ -106,7 +106,7 @@ export const FACETS: Facet[] = [
     icon: 'calendar',
     ui: 'range',
     values: (matchRecord) => [recordDate(matchRecord)],
-    label_for: (id) => formatDate(id),
+    labelFor: (id) => formatDate(id),
   },
 ];
 export const FACET_BY: Record<string, Facet> = Object.fromEntries(FACETS.map((facet) => [facet.id, facet]));
@@ -198,18 +198,18 @@ export function facetCounts(
     base.forEach((matchRecord) =>
       category.values(matchRecord, terms).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1)),
     );
-    const entries: FacetEntry[] = [...counts.entries()].map(([id, count]) => ({ id, n: count }));
+    const entries: FacetEntry[] = [...counts.entries()].map(([id, count]) => ({ id, count }));
     if (category.order) {
       entries.sort(
         (firstFacetEntry, secondFacetEntry) =>
           category.order!.indexOf(firstFacetEntry.id) - category.order!.indexOf(secondFacetEntry.id),
       );
     } else {
-      entries.sort((firstFacetEntry, secondFacetEntry) => secondFacetEntry.n - firstFacetEntry.n);
+      entries.sort((firstFacetEntry, secondFacetEntry) => secondFacetEntry.count - firstFacetEntry.count);
     }
     (allFilters[category.id] || []).forEach((id: string) => {
       if (!entries.some((facetEntry) => facetEntry.id === id)) {
-        entries.push({ id, n: 0 });
+        entries.push({ id, count: 0 });
       }
     });
     out[category.id] = entries;
@@ -217,7 +217,7 @@ export function facetCounts(
   /* period: the span actually available, ignoring the period filter itself */
   const base = applyFacets(results, { ...allFilters, period: { from: '', to: '' } }, modes, terms);
   const dates = [...new Set(base.map(recordDate))].sort();
-  out.period = { min: dates[0] || '', max: dates[dates.length - 1] || '', n: base.length, days: dates.length };
+  out.period = { min: dates[0] || '', max: dates[dates.length - 1] || '', count: base.length, days: dates.length };
   return out;
 }
 export function facetContext(
@@ -238,11 +238,11 @@ export function facetContext(
     filters,
     modes,
     counts,
-    nShown: shownCount,
-    nActive: activeCount,
-    cats: categories,
-    per: filters.period,
-    pc: counts.period,
+    shownCount: shownCount,
+    activeCount: activeCount,
+    categories: categories,
+    period: filters.period,
+    periodCounts: counts.period,
   };
 }
 export function presetPeriod(days: number): Period {

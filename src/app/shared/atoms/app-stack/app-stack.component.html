@@ -10,7 +10,7 @@
 } @else {
   <span
     class="app-stack"
-    [style.--s]="$size() + 'px'"
+    [style.--stack-size]="$size() + 'px'"
   >
     @for (appId of $appIds().slice(0, 4); track appId) {
       <i

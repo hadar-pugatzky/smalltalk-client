@@ -140,7 +140,7 @@
   margin-bottom: 2px;
 }
 .quote {
-  border-inline-start: 4px solid var(--qc, var(--c-accent));
+  border-inline-start: 4px solid var(--quote-color, var(--c-accent));
   background: color-mix(in srgb, var(--c-text) 5%, transparent);
   border-radius: 6px;
   padding: 5px 9px;
@@ -151,7 +151,7 @@
 .quote .quote-name {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--qc, var(--c-accent));
+  color: var(--quote-color, var(--c-accent));
 }
 .quote .quote-text {
   font-size: 13px;

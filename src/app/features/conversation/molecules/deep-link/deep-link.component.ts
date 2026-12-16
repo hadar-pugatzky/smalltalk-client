@@ -17,14 +17,14 @@ export class DeepLinkComponent {
   private _store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $state = computed(() => this._store.$state());
-  public readonly $message = computed(() => this.$state().deepLinkMsg || this.$chat().days[0].msgs[0].id);
+  public readonly $message = computed(() => this.$state().deepLinkMessageId || this.$chat().days[0].msgs[0].id);
   public readonly $segments = computed(() =>
     `smalltalk://${this.$chat().app.id}/${this.$chat().id}/${this.$message()}`.split('/'),
   );
   public readonly $parts = computed(() => {
     const appState = this.$state(),
       parts: any[] = [];
-    if (appState.cxRan) {
+    if (appState.complexSearchRun) {
       const match = /[#&]q=([^&]+)/.exec(location.hash || '');
       if (match) {
         parts.push(['q', match[1], true]);
@@ -33,8 +33,8 @@ export class DeepLinkComponent {
     if (appState.subjectId) {
       parts.push(['u', appState.subjectId]);
     }
-    if (appState.usrSearch) {
-      parts.push(['us', appState.usrSearch]);
+    if (appState.usersSearch) {
+      parts.push(['us', appState.usersSearch]);
     }
     if (appState.listSearch) {
       parts.push(['ls', appState.listSearch]);

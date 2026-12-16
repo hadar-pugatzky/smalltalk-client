@@ -29,10 +29,10 @@ export class ConditionRow2Component {
   public readonly kindList = Object.entries(KINDS);
   public readonly langOptions: PickOption[] = Object.entries(LANGUAGES).map(([id, label]) => ({ id, label }));
   public readonly $field = computed(() => FIELDS[this.$node().field] || FIELDS['content']);
-  public readonly $tone = computed(() => OPERATOR_TONE[this.$node().op] || 'must');
+  public readonly $tone = computed(() => OPERATOR_TONE[this.$node().operator] || 'must');
   public readonly $operators = computed(() => {
     const condition = this.$node();
-    return this.$field().ops.filter(
+    return this.$field().operators.filter(
       (operator) =>
         !(operator !== 'any' && condition.field === 'content' && (condition.words || []).some(isCapsuleToken)),
     );
@@ -41,23 +41,23 @@ export class ConditionRow2Component {
     const ids = new Set<string>();
     this.$scopeChats().forEach((chat) => chat.participants.forEach((participant: string) => ids.add(participant)));
     return [...ids]
-      .filter((id) => corpus.P[id])
-      .map((id) => ({ id, label: corpus.P[id].name, color: corpus.P[id].color, sub: corpus.P[id].phone }));
+      .filter((id) => corpus.people[id])
+      .map((id) => ({ id, label: corpus.people[id].name, color: corpus.people[id].color, subtitle: corpus.people[id].phone }));
   });
   public readonly $chatOptions = computed<PickOption[]>(() =>
     this.$scopeChats().map((chat) => ({
       id: chat.id,
       label: chat.title,
       color: chat.color,
-      sub: chat.type === 'group' ? 'קבוצה' : 'שיחה',
+      subtitle: chat.type === 'group' ? 'קבוצה' : 'שיחה',
     })),
   );
   public setField(field: string): void {
-    this.patch.emit({ field: field, op: FIELDS[field].ops[0], words: [], values: [] });
+    this.patch.emit({ field: field, operator: FIELDS[field].operators[0], words: [], values: [] });
   }
   public setWords(words: string[]): void {
     this.patch.emit(
-      words.some(isCapsuleToken) && this.$node().op !== 'any' ? { words: words, op: 'any' } : { words: words },
+      words.some(isCapsuleToken) && this.$node().operator !== 'any' ? { words: words, operator: 'any' } : { words: words },
     );
   }
 }

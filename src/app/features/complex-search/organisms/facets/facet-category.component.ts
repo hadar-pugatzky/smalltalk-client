@@ -30,11 +30,11 @@ export class FacetCategoryComponent {
       facet = this.$category();
     return searchTerm
       ? this.$entries().filter((entry) =>
-          (facet.label_for(entry.id) + ' ' + (facet.sub_for?.(entry.id) || '')).toLowerCase().includes(searchTerm),
+          (facet.labelFor(entry.id) + ' ' + (facet.subtitleFor?.(entry.id) || '')).toLowerCase().includes(searchTerm),
         )
       : this.$entries();
   });
-  private _$top = computed(() => Math.max(1, this.$entries().length ? this.$entries()[0].n : 1));
+  private _$top = computed(() => Math.max(1, this.$entries().length ? this.$entries()[0].count : 1));
   public barWidth = (count: number) => Math.max(4, Math.round((100 * count) / this._$top()));
   public termIndex = (id: string) => {
     const index = this.$terms().indexOf(id);
@@ -42,6 +42,6 @@ export class FacetCategoryComponent {
   };
   public attachment = (id: string) => ATTACHMENT_BY[id] || { icon: 'file', label: id };
   public toggle(value: string): void {
-    this.store.dispatch({ type: 'TOGGLE_CXF', cat: this.$category().id, value: value });
+    this.store.dispatch({ type: 'TOGGLE_COMPLEX_SEARCH_FILTER', category: this.$category().id, value: value });
   }
 }

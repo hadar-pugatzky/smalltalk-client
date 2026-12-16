@@ -53,7 +53,7 @@ export class GlobalSearchPanelComponent implements OnDestroy {
 
   public readonly labels = NATURAL_LANGUAGE_LABEL;
   public readonly fields = NATURAL_LANGUAGE_FIELDS;
-  public readonly people = corpus.P;
+  public readonly people = corpus.people;
   public readonly kinds = KINDS;
   public readonly FILE_ICONS = FILE_ICONS;
   public readonly SOURCE = GLOBAL_SEARCH_SOURCE;
@@ -66,13 +66,13 @@ export class GlobalSearchPanelComponent implements OnDestroy {
   );
   private _fieldTerms = (fieldKey: string) =>
     this.$parsed()
-      .fields.filter((field: any) => field.fk === fieldKey && !field.neg)
-      .map((field: any) => field.w);
+      .fields.filter((field: any) => field.fieldKey === fieldKey && !field.isNegated)
+      .map((field: any) => field.word);
   public readonly $chatTerms = computed(() => this._fieldTerms('chat'));
   public readonly $senderTerms = computed(() => this._fieldTerms('sender'));
-  public readonly $fileNameTerms = computed(() => this._fieldTerms('fname'));
+  public readonly $fileNameTerms = computed(() => this._fieldTerms('fileName'));
   public readonly $fileField = computed(() =>
-    this.$parsed().fields.some((field: any) => !field.neg && (field.fk === 'kind' || field.fk === 'fname')),
+    this.$parsed().fields.some((field: any) => !field.isNegated && (field.fieldKey === 'kind' || field.fieldKey === 'fileName')),
   );
   public haystack = (message: any) => messageHaystack(message);
 

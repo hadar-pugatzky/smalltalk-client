@@ -10,7 +10,7 @@ function contextAt(text: string, caret: number, trigger: '#' | '@'): TokenContex
     return null;
   }
   const after = /^[^\s]*/.exec((text || '').slice(caret))![0];
-  return { q: match[2] + after, start: before.length - match[2].length - 1, end: caret + after.length };
+  return { query: match[2] + after, start: before.length - match[2].length - 1, end: caret + after.length };
 }
 /** token under the caret that starts with # */
 export const capsuleContextAt = (text: string, caret: number) => contextAt(text, caret, '#');
@@ -18,7 +18,7 @@ export const capsuleContextAt = (text: string, caret: number) => contextAt(text,
 export const atContextAt = (text: string, caret: number) => contextAt(text, caret, '@');
 
 /** ranges of confirmed capsule / person tokens — treated as atomic in text inputs */
-export function capsuleRanges(text: string): { s: number; e: number }[] {
+export function capsuleRanges(text: string): { start: number; end: number }[] {
   return execAll(/(^|\s)([#@][^\s#@]+)/g, text || '')
     .filter((match) => {
       const token = match[2].slice(1);
@@ -26,7 +26,7 @@ export function capsuleRanges(text: string): { s: number; e: number }[] {
     })
     .map((match) => {
       const start = match.index + match[1].length;
-      return { s: start, e: start + match[2].length };
+      return { start, end: start + match[2].length };
     });
 }
 /** keep caret / selection off the inside of a token; prev = last caret, to know the direction of travel */
@@ -34,32 +34,32 @@ export function capsuleSnapSelection(text: string, start: number, end: number, p
   return capsuleRanges(text).reduce<[number, number]>(
     ([snapStart, snapEnd], range) => {
       if (snapStart === snapEnd) {
-        if (snapStart > range.s && snapStart < range.e) {
+        if (snapStart > range.start && snapStart < range.end) {
           const snapped =
-            previous <= range.s
-              ? range.e
-              : previous >= range.e
-                ? range.s
-                : snapStart - range.s < range.e - snapStart
-                  ? range.s
-                  : range.e;
+            previous <= range.start
+              ? range.end
+              : previous >= range.end
+                ? range.start
+                : snapStart - range.start < range.end - snapStart
+                  ? range.start
+                  : range.end;
           return [snapped, snapped];
         }
         return [snapStart, snapEnd];
       }
       return [
-        snapStart > range.s && snapStart < range.e ? range.s : snapStart,
-        snapEnd > range.s && snapEnd < range.e ? range.e : snapEnd,
+        snapStart > range.start && snapStart < range.end ? range.start : snapStart,
+        snapEnd > range.start && snapEnd < range.end ? range.end : snapEnd,
       ];
     },
     [start, end],
   );
 }
 /** an edit that touches part of a token removes the whole token; typing inside one is ignored */
-export function capsuleGuardEdit(previous: string, next: string): { v: string; caret?: number } {
+export function capsuleGuardEdit(previous: string, next: string): { value: string; caret?: number } {
   const ranges = capsuleRanges(previous);
   if (!ranges.length || previous === next) {
-    return { v: next };
+    return { value: next };
   }
   const maxLength = Math.min(previous.length, next.length);
   const prefix = countWhile(maxLength, (index) => previous[index] === next[index]);
@@ -72,21 +72,21 @@ export function capsuleGuardEdit(previous: string, next: string): { v: string; c
     editEnd = previous.length - suffix;
   if (editStart === editEnd) {
     /* typing inside a token is ignored */
-    const inside = ranges.find((range) => editStart > range.s && editStart < range.e);
-    return inside ? { v: previous, caret: inside.e } : { v: next };
+    const inside = ranges.find((range) => editStart > range.start && editStart < range.end);
+    return inside ? { value: previous, caret: inside.end } : { value: next };
   }
   /* the edited range only grows, so each token is tested against the range as it stands */
-  const span = ranges.reduce(
+  const span = ranges.reduce<{ start: number; end: number; isHit: boolean }>(
     (current, range) =>
-      current.a < range.e && current.b > range.s && (current.a > range.s || current.b < range.e)
-        ? { a: Math.min(current.a, range.s), b: Math.max(current.b, range.e), isHit: true }
+      current.start < range.end && current.end > range.start && (current.start > range.start || current.end < range.end)
+        ? { start: Math.min(current.start, range.start), end: Math.max(current.end, range.end), isHit: true }
         : current,
-    { a: editStart, b: editEnd, isHit: false },
+    { start: editStart, end: editEnd, isHit: false },
   );
   if (!span.isHit) {
-    return { v: next };
+    return { value: next };
   }
-  return { v: previous.slice(0, span.a) + inserted + previous.slice(span.b), caret: span.a + inserted.length };
+  return { value: previous.slice(0, span.start) + inserted + previous.slice(span.end), caret: span.start + inserted.length };
 }
 
 /** split a name around the typed query (for bolding the match) */

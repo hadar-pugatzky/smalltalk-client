@@ -20,7 +20,7 @@ function innerPane(element: HTMLElement | null): HTMLElement | null {
   styleUrl: './pane-divider.component.scss',
 })
 export class PaneDividerComponent {
-  public readonly $side = input('res', { alias: 'side' });
+  public readonly $side = input('results', { alias: 'side' });
   public readonly $open = input(false, { alias: 'open' });
   public readonly $always = input(false, { alias: 'always' });
   public readonly $minWidth = input(42, { alias: 'minWidth' });
@@ -60,17 +60,17 @@ export class PaneDividerComponent {
     const targetRect = target.getBoundingClientRect(),
       buttonRect = button.getBoundingClientRect();
     this._drag = {
-      x: event.clientX,
+      startX: event.clientX,
       moved: false,
-      btn: button,
-      tgt: target,
+      button,
+      target,
       zone,
-      w0: targetRect.width,
-      z0: zone ? zone.getBoundingClientRect().width : 0,
+      startWidth: targetRect.width,
+      startZoneWidth: zone ? zone.getBoundingClientRect().width : 0,
       sign: targetRect.left + targetRect.width / 2 > buttonRect.left + buttonRect.width / 2 ? 1 : -1,
-      sv: [target.style.cssText, zone ? zone.style.cssText : ''],
-      w: targetRect.width,
-      arm: false,
+      savedStyles: [target.style.cssText, zone ? zone.style.cssText : ''],
+      width: targetRect.width,
+      isArmed: false,
     };
     button.setPointerCapture(event.pointerId);
   }
@@ -79,7 +79,7 @@ export class PaneDividerComponent {
     if (!drag) {
       return;
     }
-    const deltaX = (event.clientX - drag.x) * drag.sign;
+    const deltaX = (event.clientX - drag.startX) * drag.sign;
     if (!drag.moved) {
       if (Math.abs(deltaX) < 4) {
         return;
@@ -87,16 +87,16 @@ export class PaneDividerComponent {
       drag.moved = true;
       document.body.classList.add('pane-divider-dragging');
     }
-    const width = Math.max(this.$minWidth(), Math.min(this.$maxWidth(), drag.w0 - deltaX));
-    drag.w = width;
-    this._setWidth(drag.tgt, width);
+    const width = Math.max(this.$minWidth(), Math.min(this.$maxWidth(), drag.startWidth - deltaX));
+    drag.width = width;
+    this._setWidth(drag.target, width);
     if (drag.zone) {
-      this._setWidth(drag.zone, drag.z0 - (drag.w0 - width));
+      this._setWidth(drag.zone, drag.startZoneWidth - (drag.startWidth - width));
     }
-    const cut = this.$minWidth() + 110,
-      isArm = this.$open() ? width < cut : width >= cut;
-    drag.btn.classList.toggle('armed', isArm);
-    drag.arm = isArm;
+    const collapseWidth = this.$minWidth() + 110,
+      isArmed = this.$open() ? width < collapseWidth : width >= collapseWidth;
+    drag.button.classList.toggle('armed', isArmed);
+    drag.isArmed = isArmed;
   }
   public up(): void {
     const drag = this._drag;
@@ -104,22 +104,22 @@ export class PaneDividerComponent {
     if (!drag) {
       return;
     }
-    drag.btn.classList.remove('armed');
+    drag.button.classList.remove('armed');
     if (!drag.moved) {
       this.toggle();
       return;
     }
     const isOpen = this.$open(),
-      keep = isOpen ? !drag.arm : drag.arm;
+      keep = isOpen ? !drag.isArmed : drag.isArmed;
     if (!keep) {
       document.body.classList.remove('pane-divider-dragging');
     }
-    drag.tgt.style.cssText = drag.sv[0];
+    drag.target.style.cssText = drag.savedStyles[0];
     if (drag.zone) {
-      drag.zone.style.cssText = drag.sv[1];
+      drag.zone.style.cssText = drag.savedStyles[1];
     }
     if (keep) {
-      this.resized.emit(Math.round(drag.w));
+      this.resized.emit(Math.round(drag.width));
       if (!isOpen) {
         this.toggle();
       }

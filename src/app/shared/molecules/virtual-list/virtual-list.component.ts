@@ -18,7 +18,7 @@ import { AtInfiniteView } from '@shared/types/virtual-list.types';
  * Usage: create once per component with `new AtInfinite(() => items, () => resetKey)`.
  */
 export class AtInfinite<T> {
-  private _$state = signal<{ key: any; n: number; loading: boolean }>({ key: undefined, n: 0, loading: true });
+  private _$state = signal<{ key: any; shownCount: number; loading: boolean }>({ key: undefined, shownCount: 0, loading: true });
   private _ticket = 0;
   constructor(
     private _all: () => T[],
@@ -28,28 +28,28 @@ export class AtInfinite<T> {
     effect(() => {
       const key = this._key();
       const ticket = ++this._ticket;
-      this._$state.set({ key: key, n: 0, loading: true });
+      this._$state.set({ key: key, shownCount: 0, loading: true });
       setTimeout(() => {
         if (this._ticket === ticket) {
-          this._$state.set({ key: key, n: Math.min(this._page, this._all().length), loading: false });
+          this._$state.set({ key: key, shownCount: Math.min(this._page, this._all().length), loading: false });
         }
       }, 320);
     });
   }
-  public readonly $items = computed(() => this._all().slice(0, this._$state().n));
+  public readonly $items = computed(() => this._all().slice(0, this._$state().shownCount));
   public readonly $total = computed(() => this._all().length);
   public readonly $loading = computed(() => this._$state().loading);
-  public readonly $more = computed(() => this._$state().n < this._all().length);
+  public readonly $more = computed(() => this._$state().shownCount < this._all().length);
   public loadMore(): void {
     const state = this._$state();
-    if (state.loading || state.n >= this._all().length) {
+    if (state.loading || state.shownCount >= this._all().length) {
       return;
     }
     const ticket = this._ticket;
     this._$state.set({ ...state, loading: true });
     setTimeout(() => {
       if (this._ticket === ticket) {
-        this._$state.set({ ...state, n: Math.min(state.n + this._page, this._all().length), loading: false });
+        this._$state.set({ ...state, shownCount: Math.min(state.shownCount + this._page, this._all().length), loading: false });
       }
     }, 450);
   }

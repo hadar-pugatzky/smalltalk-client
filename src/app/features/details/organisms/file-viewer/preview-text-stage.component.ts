@@ -55,6 +55,6 @@ export class PreviewTextStageComponent {
           `[${previewFormat(index * 11)}] ${index % 2 ? 'דובר ב׳' : 'דובר א׳'}: ${Array.isArray(translation) ? translation[0] : translation}`,
       );
     }
-    return texts.para.concat(texts.para.slice(0, 3));
+    return texts.paragraphs.concat(texts.paragraphs.slice(0, 3));
   });
 }

@@ -1,15 +1,15 @@
 @let state = store.$state();
 @let paneWidths = store.$paneWidths();
-@let cxOn = store.$complexSearchOn();
-@let usrOpen = store.$userOpen();
+@let isComplexSearchOn = store.$complexSearchOn();
+@let isUsersOpen = store.$userOpen();
 @let chatOpen = store.$chatOpen();
-@let resOpen = store.$resultsOpen();
-@let filOpen = store.$filtersOpen();
-@let layout = $lay();
+@let isResultsOpen = store.$resultsOpen();
+@let isFiltersOpen = store.$filtersOpen();
+@let layout = $layout();
 <div class="app app-row">
   <app-navigation-drawer
     [mini]="store.$navigationMini()"
-    [width]="paneWidths.nav"
+    [width]="paneWidths.navigation"
   />
   <app-pane-divider
     side="nav"
@@ -17,7 +17,7 @@
     [always]="true"
     [minWidth]="62"
     [maxWidth]="360"
-    (resized)="store.setPaneWidths('nav', $event)"
+    (resized)="store.setPaneWidths('navigation', $event)"
     (closed)="store.setNavigationMini(true)"
     (opened)="store.setNavigationMini(false)"
   />
@@ -38,58 +38,59 @@
           <div
             [class]="
               'pane-zone ' +
-              (cxOn
-                ? 'complex-layout' + (resOpen && filOpen ? ' both' : !resOpen && !filOpen ? ' none' : '')
-                : 'plain users' + (usrOpen ? ' wide' : ''))
+              (isComplexSearchOn
+                ? 'complex-layout' + (isResultsOpen && isFiltersOpen ? ' both' : !isResultsOpen && !isFiltersOpen ? ' none' : '')
+                : 'plain users' + (isUsersOpen ? ' wide' : ''))
             "
-            [style.flex]="layout.isUsrFill ? '1 1 auto' : (cxOn ? '0 0 ' : '0 1 ') + layout.zoneW + 'px'"
-            [style.width]="layout.isUsrFill ? 'auto' : layout.zoneW + 'px'"
+            [style.flex]="layout.isUsersFill ? '1 1 auto' : (isComplexSearchOn ? '0 0 ' : '0 1 ') + layout.zoneWidth + 'px'"
+            [style.width]="layout.isUsersFill ? 'auto' : layout.zoneWidth + 'px'"
+            [style.min-width.px]="isComplexSearchOn ? null : layout.zoneWidth"
           >
-            @if (!cxOn) {
+            @if (!isComplexSearchOn) {
               <div
                 class="pane-slot"
-                [style.flex]="'0 0 ' + layout.usrW + 'px'"
-                [style.width.px]="layout.usrW"
+                [style.flex]="'0 0 ' + layout.usersWidth + 'px'"
+                [style.width.px]="layout.usersWidth"
               >
                 <app-pane-rail
-                  kind="usr"
+                  kind="users"
                   icon="user"
                   label="משתמשים"
-                  [hidden]="usrOpen"
+                  [hidden]="isUsersOpen"
                   [count]="0"
                   (pick)="store.$userOpen.set(true)"
                 />
                 <div
                   class="pane"
-                  [class.pane-closed]="!usrOpen"
-                  [style.min-width.px]="paneMin(usrOpen, 'usr', layout.usrW)"
+                  [class.pane-closed]="!isUsersOpen"
+                  [style.min-width.px]="paneMin(isUsersOpen, 'users', layout.usersWidth)"
                 >
                   <app-subject-list />
                 </div>
               </div>
-              @if (usrOpen) {
+              @if (isUsersOpen) {
                 <app-pane-divider
-                  side="usr"
+                  side="users"
                   [open]="true"
                   (closed)="store.$userOpen.set(false)"
-                  (resized)="store.setPaneWidths('usr', $event)"
+                  (resized)="store.setPaneWidths('users', $event)"
                 />
               }
             }
             <div
               class="pane-slot"
-              [class.is-rail]="!cxOn && !chatOpen"
-              [style.flex]="cxOn ? '0 0 ' + layout.resW + 'px' : !chatOpen ? '0 0 42px' : '0 1 ' + layout.chatW + 'px'"
-              [style.width.px]="cxOn ? layout.resW : !chatOpen ? 42 : layout.chatW"
-              [style.min-width.px]="cxOn ? null : 0"
+              [class.is-rail]="!isComplexSearchOn && !chatOpen"
+              [style.flex]="isComplexSearchOn ? '0 0 ' + layout.resultsWidth + 'px' : !chatOpen ? '0 0 42px' : '0 1 ' + layout.chatWidth + 'px'"
+              [style.width.px]="isComplexSearchOn ? layout.resultsWidth : !chatOpen ? 42 : layout.chatWidth"
+              [style.min-width.px]="isComplexSearchOn ? null : 0"
             >
-              @if (cxOn) {
+              @if (isComplexSearchOn) {
                 <app-pane-rail
-                  kind="res"
+                  kind="results"
                   icon="msgmatch"
                   label="תוצאות"
-                  [hidden]="resOpen"
-                  [count]="state.cxRan?.results.length || 0"
+                  [hidden]="isResultsOpen"
+                  [count]="state.complexSearchRun?.results.length || 0"
                   (pick)="store.$resultsOpen.set(true)"
                 />
               } @else {
@@ -104,9 +105,9 @@
               }
               <div
                 class="pane"
-                [class.pane-closed]="!(cxOn ? resOpen : chatOpen)"
+                [class.pane-closed]="!(isComplexSearchOn ? isResultsOpen : chatOpen)"
                 [style.min-width.px]="
-                  cxOn ? paneMin(resOpen, 'res', layout.resW) : paneMin(chatOpen, 'chat', layout.chatW)
+                  isComplexSearchOn ? paneMin(isResultsOpen, 'results', layout.resultsWidth) : paneMin(chatOpen, 'chat', layout.chatWidth)
                 "
               >
                 @for (reloadKey of [store.$reload()]; track reloadKey) {
@@ -114,7 +115,7 @@
                 }
               </div>
             </div>
-            @if (!cxOn && chatOpen) {
+            @if (!isComplexSearchOn && chatOpen) {
               <app-pane-divider
                 side="chat"
                 [open]="true"
@@ -122,42 +123,42 @@
                 (resized)="store.setPaneWidths('chat', $event)"
               />
             }
-            @if (cxOn) {
-              @if (resOpen) {
+            @if (isComplexSearchOn) {
+              @if (isResultsOpen) {
                 <app-pane-divider
-                  side="res"
+                  side="results"
                   [open]="true"
                   (closed)="store.$resultsOpen.set(false)"
-                  (resized)="store.setPaneWidths('res', $event)"
+                  (resized)="store.setPaneWidths('results', $event)"
                 />
               }
               <div
                 class="pane-slot"
-                [style.flex]="'0 0 ' + layout.filW + 'px'"
-                [style.width.px]="layout.filW"
+                [style.flex]="'0 0 ' + layout.filtersWidth + 'px'"
+                [style.width.px]="layout.filtersWidth"
               >
                 <app-pane-rail
-                  kind="fil"
+                  kind="filters"
                   icon="filter"
                   label="סינון"
                   [count]="0"
-                  [hidden]="filOpen"
+                  [hidden]="isFiltersOpen"
                   (pick)="store.setPanes(false, true)"
                 />
                 <div
                   class="pane"
-                  [class.pane-closed]="!filOpen"
-                  [style.min-width.px]="paneMin(filOpen, 'fil', layout.filW)"
+                  [class.pane-closed]="!isFiltersOpen"
+                  [style.min-width.px]="paneMin(isFiltersOpen, 'filters', layout.filtersWidth)"
                 >
                   <app-facet-sidebar (apply)="store.applyDraft()" />
                 </div>
               </div>
-              @if (filOpen) {
+              @if (isFiltersOpen) {
                 <app-pane-divider
-                  side="fil"
+                  side="filters"
                   [open]="true"
                   (closed)="store.revertDraft(); store.$filtersOpen.set(false)"
-                  (resized)="store.setPaneWidths('fil', $event)"
+                  (resized)="store.setPaneWidths('filters', $event)"
                 />
               }
             }
@@ -165,14 +166,14 @@
           @if (store.$activeChat(); as ac) {
             <app-conversation
               [chat]="ac"
-              (messageContext)="openMessageMenu($event.e, $event.m)"
+              (messageContext)="openMessageMenu($event.event, $event.message)"
             />
             <app-details-slot
               [open]="state.detailsOpen"
               [wide]="state.detailsWide"
               ><app-details-pane
                 [chat]="ac"
-                (fileContext)="openFileMenu($event.e, $event.g)"
+                (fileContext)="openFileMenu($event.event, $event.galleryItem)"
             /></app-details-slot>
           } @else {
             <div class="pane-conversation">
@@ -200,28 +201,28 @@
     </div>
   </div>
 
-  @if (state.cxOpen) {
-    @for (searchKey of [state.cxKey]; track searchKey) {
+  @if (state.complexSearchOpen) {
+    @for (searchKey of [state.complexSearchKey]; track searchKey) {
       <app-complex-search />
     }
   }
   @if (state.viewer) {
     <app-file-viewer />
   }
-  @if (context.$menu(); as m) {
+  @if (context.$menu(); as menu) {
     <app-context-menu
-      [x]="m.x"
-      [y]="m.y"
-      [items]="m.items"
-      [head]="m.head"
+      [x]="menu.x"
+      [y]="menu.y"
+      [items]="menu.items"
+      [head]="menu.head"
       (closed)="context.close()"
     />
   }
-  @if ($nicknameEdit(); as ne) {
-    @for (editKey of [ne.id + ne.t]; track editKey) {
+  @if ($nicknameEdit(); as nicknameEdit) {
+    @for (editKey of [nicknameEdit.id + nicknameEdit.openedAt]; track editKey) {
       <app-nickname-editor
-        [personId]="ne.id"
-        [rect]="ne.rect"
+        [personId]="nicknameEdit.id"
+        [rect]="nicknameEdit.rect"
         (closed)="$nicknameEdit.set(null)"
       />
     }

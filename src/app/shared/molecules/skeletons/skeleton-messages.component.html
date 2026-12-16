@@ -18,10 +18,10 @@
         ></span>
       </div>
     }
-    <div [class]="'message-row ' + bubble(index).dir">
+    <div [class]="'message-row ' + bubble(index).direction">
       <div
         class="skeleton-bubble"
-        [style.width.px]="bubble(index).w"
+        [style.width.px]="bubble(index).width"
         style="max-width: 100%"
       >
         @for (width of bubble(index).lines; track $index) {

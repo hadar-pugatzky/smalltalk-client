@@ -44,26 +44,26 @@ export const HISTORY_LINES_OUT = [
 ];
 
 // oldest-first pool of messages inside the CURRENT date range
-export const HISTORY_FOREIGN: Record<string, { text: string; tr: string }[]> = {
+export const HISTORY_FOREIGN: Record<string, { text: string; translation: string }[]> = {
   ar: [
-    { text: 'صباح الخير، هل وصلت الفاتورة إلى مكتبك؟', tr: 'בוקר טוב, האם החשבונית הגיעה למשרד שלך?' },
-    { text: 'سأرسل لك التفاصيل بعد الظهر إن شاء الله.', tr: 'אשלח לך את הפרטים אחר הצהריים.' },
-    { text: 'الشحنة تأخرت يومين بسبب الحدود.', tr: 'המשלוח התעכב ביומיים בגלל הגבול.' },
-    { text: 'شكرا جزيلا على المتابعة، أنت دائما سريع.', tr: 'תודה רבה על המעקב, אתה תמיד מהיר.' },
+    { text: 'صباح الخير، هل وصلت الفاتورة إلى مكتبك؟', translation: 'בוקר טוב, האם החשבונית הגיעה למשרד שלך?' },
+    { text: 'سأرسل لك التفاصيل بعد الظهر إن شاء الله.', translation: 'אשלח לך את הפרטים אחר הצהריים.' },
+    { text: 'الشحنة تأخرت يومين بسبب الحدود.', translation: 'המשלוח התעכב ביומיים בגלל הגבול.' },
+    { text: 'شكرا جزيلا على المتابعة، أنت دائما سريع.', translation: 'תודה רבה על המעקב, אתה תמיד מהיר.' },
   ],
   ru: [
-    { text: 'Добрый день, счёт я отправил вчера вечером.', tr: 'צהריים טובים, את החשבונית שלחתי אתמול בערב.' },
-    { text: 'Партия будет готова к отправке в среду.', tr: 'המשלוח יהיה מוכן לשליחה ביום רביעי.' },
-    { text: 'Нужен номер заказа, иначе склад не отпустит.', tr: 'צריך מספר הזמנה, אחרת המחסן לא ישחרר.' },
-    { text: 'Хорошо, договорились. До связи.', tr: 'בסדר, סגרנו. נהיה בקשר.' },
+    { text: 'Добрый день, счёт я отправил вчера вечером.', translation: 'צהריים טובים, את החשבונית שלחתי אתמול בערב.' },
+    { text: 'Партия будет готова к отправке в среду.', translation: 'המשלוח יהיה מוכן לשליחה ביום רביעי.' },
+    { text: 'Нужен номер заказа, иначе склад не отпустит.', translation: 'צריך מספר הזמנה, אחרת המחסן לא ישחרר.' },
+    { text: 'Хорошо, договорились. До связи.', translation: 'בסדר, סגרנו. נהיה בקשר.' },
   ],
   en: [
-    { text: 'Morning — could you confirm the delivery window?', tr: 'בוקר טוב — תוכל לאשר את חלון המשלוח?' },
+    { text: 'Morning — could you confirm the delivery window?', translation: 'בוקר טוב — תוכל לאשר את חלון המשלוח?' },
     {
       text: 'The revised quote is attached, prices held for 30 days.',
-      tr: 'הצעת המחיר המעודכנת מצורפת, המחירים תקפים ל-30 יום.',
+      translation: 'הצעת המחיר המעודכנת מצורפת, המחירים תקפים ל-30 יום.',
     },
-    { text: 'We are still waiting on the engineer sign-off.', tr: 'אנחנו עוד מחכים לאישור המהנדס.' },
-    { text: 'Thanks, that works on our side too.', tr: 'תודה, זה מתאים גם לנו.' },
+    { text: 'We are still waiting on the engineer sign-off.', translation: 'אנחנו עוד מחכים לאישור המהנדס.' },
+    { text: 'Thanks, that works on our side too.', translation: 'תודה, זה מתאים גם לנו.' },
   ],
 };

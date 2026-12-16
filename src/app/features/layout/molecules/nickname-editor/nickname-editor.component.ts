@@ -38,7 +38,7 @@ export class NicknameEditorComponent implements OnInit, AfterViewInit {
   public readonly max = NICKNAME_MAX;
   public readonly group = Nickname.group;
   public readonly teamMembers = Nickname.group.members.filter((member) => member.id !== Nickname.me.id);
-  public record = null as ReturnType<typeof Nickname.rec>;
+  public record = null as ReturnType<typeof Nickname.record>;
   public original = '';
   public readonly $draft = signal('');
   public readonly $position = signal({ left: -9999, top: -9999 });
@@ -46,18 +46,18 @@ export class NicknameEditorComponent implements OnInit, AfterViewInit {
   public readonly $over = computed(() => this.$trimmed().length > NICKNAME_MAX);
   public readonly $same = computed(() => !!this.record && this.$trimmed() === this.record.nickname);
   public readonly $duplicateId = computed(() =>
-    this.$trimmed() && !this.$over() && !this.$same() ? Nickname.dup(this.$personId(), this.$trimmed()) : null,
+    this.$trimmed() && !this.$over() && !this.$same() ? Nickname.isTaken(this.$personId(), this.$trimmed()) : null,
   );
   public readonly $other = computed(
     () => !!this.record && this.record.setBy !== Nickname.me.id && !this.$same() && !this.$over(),
   );
   public member = (analystId: string) => Nickname.member(analystId).name;
   public when = (timestamp: number) => Nickname.when(timestamp);
-  public originalOf = (id: string) => Nickname.orig(id);
+  public originalOf = (id: string) => Nickname.originalName(id);
 
   public ngOnInit(): void {
-    this.record = Nickname.rec(this.$personId());
-    this.original = Nickname.orig(this.$personId());
+    this.record = Nickname.record(this.$personId());
+    this.original = Nickname.originalName(this.$personId());
     this.$draft.set(this.record ? this.record.nickname : '');
   }
   public ngAfterViewInit(): void {

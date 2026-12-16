@@ -4,17 +4,17 @@
   (scroll)="onScroll($event)"
 >
   @if ($loading()) {
-    <ng-container *ngTemplateOutlet="skeleton; context: { n: $dense() ? 8 : 4 }" />
+    <ng-container *ngTemplateOutlet="skeleton; context: { rowCount: $dense() ? 8 : 4 }" />
   } @else if ($groups().length) {
     <div class="queue-virtual-list">
       @for (group of infinite.$shown(); track keyOf(group)) {
-        <div [attr.data-vk]="keyOf(group)">
+        <div [attr.data-virtual-key]="keyOf(group)">
           <ng-container *ngTemplateOutlet="$card(); context: { $implicit: group }" />
         </div>
       }
     </div>
     @if (infinite.$busy()) {
-      <ng-container *ngTemplateOutlet="skeleton; context: { n: 2 }" /><app-skeleton-note text="טוען עוד…" />
+      <ng-container *ngTemplateOutlet="skeleton; context: { rowCount: 2 }" /><app-skeleton-note text="טוען עוד…" />
     }
   } @else {
     <div class="queue-empty">
@@ -29,10 +29,10 @@
 </div>
 <ng-template
   #skeleton
-  let-n="n"
+  let-rowCount="rowCount"
 >
   <div class="queue-virtual-list">
-    @for (index of range(n); track index) {
+    @for (index of range(rowCount); track index) {
       @if ($dense()) {
         <div class="queue-dense-card skeleton-queue-dense-card">
           <div class="skeleton-line">

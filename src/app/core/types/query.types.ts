@@ -4,16 +4,16 @@ export type QueryCondition = {
   id: string;
   type: 'cond';
   field: string;
-  op: string;
+  operator: string;
   words: string[];
   values: string[];
   from: string;
   to: string;
   kind: string;
-  fk?: string;
+  fieldKey?: string;
 };
 
-export type QueryGroup = { id: string; type: 'group'; op: 'AND' | 'OR'; children: QueryNode[] };
+export type QueryGroup = { id: string; type: 'group'; operator: 'AND' | 'OR'; children: QueryNode[] };
 
 export type QueryNode = QueryCondition | QueryGroup;
 
@@ -24,45 +24,45 @@ export type Query = {
   tree: QueryGroup;
   name: string;
   plain?: string;
-  _ui?: any;
+  viewState?: any;
 };
 
-export type MatchRecord = { chat: Chat; day: ChatDay; msg: Message; before: Message | null; after: Message | null };
+export type MatchRecord = { chat: Chat; day: ChatDay; message: Message; before: Message | null; after: Message | null };
 
-export type RanQuery = { results: MatchRecord[]; terms: string[]; caps: string[]; at: number };
+export type RanQuery = { results: MatchRecord[]; terms: string[]; capsules: string[]; at: number };
 
 /* ---------- expression string ---------- */
-export type ExpressionToken = { t: string; cls: string };
+export type ExpressionToken = { text: string; className: string };
 
 /* ---------- multi-term highlight segments (one color per term) ---------- */
-export type HighlightSegment = { t: string; term?: number };
+export type HighlightSegment = { text: string; term?: number };
 
 export type NaturalLanguageTerm = {
-  w: string;
-  fk?: string;
+  word: string;
+  fieldKey?: string;
   from?: string;
-  cap?: string;
-  conn: string | null;
-  neg: boolean;
-  miss: boolean;
+  capsule?: string;
+  connector: string | null;
+  isNegated: boolean;
+  isMissing: boolean;
 };
 
 export type NaturalLanguageParse = {
-  tokens: { t: string; kind: string }[];
+  tokens: { text: string; kind: string }[];
   terms: NaturalLanguageTerm[];
   groups: NaturalLanguageTerm[][];
-  pos: string[];
-  neg: string[];
-  caps: string[];
+  positive: string[];
+  negative: string[];
+  capsules: string[];
   from: string[];
-  miss: boolean;
-  op: 'AND' | 'OR' | null;
-  ops: string[];
+  isMissing: boolean;
+  operator: 'AND' | 'OR' | null;
+  operators: string[];
   fields: NaturalLanguageTerm[];
-  srcs: string[] | null;
-  has: boolean;
+  sources: string[] | null;
+  isStructured: boolean;
 };
 
-export type ChatGroup = { chat: Chat; rows: MatchRecord[]; n: number; first: MatchRecord; last: MatchRecord };
+export type ChatGroup = { chat: Chat; rows: MatchRecord[]; count: number; first: MatchRecord; last: MatchRecord };
 
 export type MessageMatchSource = { text: string; icon?: string; label?: string; kind?: boolean };

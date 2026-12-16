@@ -107,16 +107,16 @@ export const Reads = {
   version: signal(0),
   ANALYSTS,
   byId,
-  forMsg: forMessage,
-  msgState: messageState,
+  forMessage: forMessage,
+  messageState: messageState,
   chatReaders,
   chatState,
-  chatMsgIds: chatMessageIds,
+  chatMessageIds: chatMessageIds,
   toggleMine,
   markSeen,
   markChat,
   readTime,
-  sub(callback: () => void) {
+  subscribe(callback: () => void) {
     listeners.add(callback);
     return () => listeners.delete(callback);
   },

@@ -20,11 +20,11 @@
         </li>
       }
     </ul>
-  } @else if (!$sum().sents.length) {
+  } @else if (!$sum().sentences.length) {
     <div class="smart-summary-empty">אין פעילות ב{{ $days() > 2 ? '־' : '' }}{{ $span() }}</div>
   } @else {
     <ul class="smart-summary-list">
-      @for (sentence of $sum().sents; track $index; let index = $index) {
+      @for (sentence of $sum().sentences; track $index; let index = $index) {
         <!-- pointer-only hit area: keyboard users activate the inner .ss-s control (role=button, Enter) -->
         <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <li
@@ -37,11 +37,11 @@
             tabindex="0"
             [title]="'מעבר להודעות שעליהן מבוסס המשפט (' + sentence.ids.length + ')'"
             (keydown.enter)="go(index)"
-            >{{ sentence.s }}</a
+            >{{ sentence.text }}</a
           >
         </li>
       }
     </ul>
-    <div class="smart-summary-footer">{{ $sum().msgs }} מקורות · {{ $span() }}</div>
+    <div class="smart-summary-footer">{{ $sum().messageCount }} מקורות · {{ $span() }}</div>
   }
 </div>

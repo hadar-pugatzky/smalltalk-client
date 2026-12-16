@@ -1,9 +1,9 @@
 export const SKELETON_BUBBLE = [
-  { dir: 'in', lines: ['62%', '88%'], w: 250 },
-  { dir: 'out', lines: ['70%'], w: 190 },
-  { dir: 'in', lines: ['80%', '55%', '90%'], w: 320 },
-  { dir: 'out', lines: ['75%', '60%'], w: 240 },
-  { dir: 'in', lines: ['58%'], w: 165 },
-  { dir: 'out', lines: ['85%', '72%'], w: 290 },
-  { dir: 'in', lines: ['66%', '90%'], w: 260 },
+  { direction: 'in', lines: ['62%', '88%'], width: 250 },
+  { direction: 'out', lines: ['70%'], width: 190 },
+  { direction: 'in', lines: ['80%', '55%', '90%'], width: 320 },
+  { direction: 'out', lines: ['75%', '60%'], width: 240 },
+  { direction: 'in', lines: ['58%'], width: 165 },
+  { direction: 'out', lines: ['85%', '72%'], width: 290 },
+  { direction: 'in', lines: ['66%', '90%'], width: 260 },
 ];

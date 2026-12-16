@@ -5,13 +5,13 @@
   [attr.dir]="$direction()"
 >
   @for (block of page.blocks; track $index) {
-    @switch (block.t) {
+    @switch (block.type) {
       @case ('head') {
         <div class="preview-document-header">
           <div class="preview-document-logo">{{ $any(block).logo }}</div>
           <div>
-            <div class="preview-document-organization">{{ $any(block).org }}</div>
-            <div class="preview-document-small">{{ $any(block).ref }}</div>
+            <div class="preview-document-organization">{{ $any(block).organization }}</div>
+            <div class="preview-document-small">{{ $any(block).reference }}</div>
           </div>
         </div>
       }
@@ -21,18 +21,18 @@
       @case ('small') {
         <div
           class="preview-document-small"
-          [style.margin-bottom.px]="$any(block).mb"
+          [style.margin-bottom.px]="$any(block).marginBottom"
         >
           {{ $any(block).text }}
         </div>
       }
-      @case ('h2') {
+      @case ('heading') {
         <h2 class="preview-document-heading">{{ $any(block).text }}</h2>
       }
-      @case ('p') {
+      @case ('paragraph') {
         <p>
-          @if ($any(block).n) {
-            <b>{{ $any(block).n }}</b>
+          @if ($any(block).number) {
+            <b>{{ $any(block).number }}</b>
           }
           {{ $any(block).text }}
         </p>
@@ -41,10 +41,10 @@
         <table class="preview-document-table">
           <thead>
             <tr>
-              <th>{{ page.L.item }}</th>
-              <th>{{ page.L.qty }}</th>
-              <th>{{ page.L.price }}</th>
-              <th>{{ page.L.sum }}</th>
+              <th>{{ page.labels.item }}</th>
+              <th>{{ page.labels.quantity }}</th>
+              <th>{{ page.labels.price }}</th>
+              <th>{{ page.labels.sum }}</th>
             </tr>
           </thead>
           <tbody>
@@ -59,16 +59,16 @@
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="3">{{ page.L.sub }}</td>
-              <td>{{ $any(block).sub.toLocaleString() }}</td>
+              <td colspan="3">{{ page.labels.subtotal }}</td>
+              <td>{{ $any(block).subtotal.toLocaleString() }}</td>
             </tr>
             <tr>
-              <td colspan="3">{{ page.L.vat }}</td>
-              <td>{{ round($any(block).sub * 0.17).toLocaleString() }}</td>
+              <td colspan="3">{{ page.labels.vat }}</td>
+              <td>{{ round($any(block).subtotal * 0.17).toLocaleString() }}</td>
             </tr>
             <tr class="total">
-              <td colspan="3">{{ page.L.total }}</td>
-              <td>{{ round($any(block).sub * 1.17).toLocaleString() }}</td>
+              <td colspan="3">{{ page.labels.total }}</td>
+              <td>{{ round($any(block).subtotal * 1.17).toLocaleString() }}</td>
             </tr>
           </tfoot>
         </table>
@@ -77,9 +77,9 @@
   }
   @if (page.sign) {
     <div class="preview-document-signature">
-      <div><span></span>{{ page.L.sign }}</div>
-      <div><span></span>{{ page.L.sign }}</div>
+      <div><span></span>{{ page.labels.sign }}</div>
+      <div><span></span>{{ page.labels.sign }}</div>
     </div>
   }
-  <div class="preview-document-footer">{{ page.foot }}</div>
+  <div class="preview-document-footer">{{ page.footer }}</div>
 </div>

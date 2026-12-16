@@ -27,11 +27,11 @@ export class LinkPanelComponent {
     this.left = Math.max(8, Math.min(this.rect.left, innerWidth - Math.min(380, innerWidth - 16) - 8));
     const appState = this._store.$state(),
       rows: string[][] = [];
-    if (appState.cxRan) {
+    if (appState.complexSearchRun) {
       rows.push([
         'filter',
         'חיפוש מורכב / כללי',
-        appState.gsearch || (appState.cx && (appState.cx as any).name) || 'שאילתה פעילה',
+        appState.globalSearch || (appState.complexQuery && (appState.complexQuery as any).name) || 'שאילתה פעילה',
       ]);
     }
     if (appState.appId && appState.appId !== 'none') {
@@ -41,8 +41,8 @@ export class LinkPanelComponent {
         appState.appId === 'all' ? 'כל האפליקציות' : (corpus.appById[appState.appId] || ({} as any)).name,
       ]);
     }
-    if (appState.usrSearch) {
-      rows.push(['search', 'חיפוש משתמשים', appState.usrSearch]);
+    if (appState.usersSearch) {
+      rows.push(['search', 'חיפוש משתמשים', appState.usersSearch]);
     }
     if (appState.subjectId) {
       rows.push(['user', 'משתמש', (corpus.subjectById[appState.subjectId] || ({} as any)).name]);

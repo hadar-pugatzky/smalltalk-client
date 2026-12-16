@@ -32,10 +32,10 @@ export class MessageExtrasComponent {
       : (call.video ? 'שיחת וידאו' : 'שיחה קולית') + (isOut ? ' יוצאת' : ' נכנסת');
   });
   public readonly $pollTotal = computed(
-    () => this.$message().poll.opts.reduce((total: number, option: any) => total + option.n, 0) || 1,
+    () => this.$message().poll.options.reduce((total: number, option: any) => total + option.votes, 0) || 1,
   );
-  public readonly $pollMax = computed(() => Math.max(...this.$message().poll.opts.map((option: any) => option.n)));
-  public readonly $locationState = computed(() => this.$message().loc.state || 'present');
+  public readonly $pollMax = computed(() => Math.max(...this.$message().poll.options.map((option: any) => option.votes)));
+  public readonly $locationState = computed(() => this.$message().location.state || 'present');
   public readonly $contactLetter = computed(() => this.$message().contact.name.replace(/[^\p{L}]/gu, '')[0]);
   public readonly $contactColor = computed(
     () => '#' + (previewHash(this.$message().contact.name) % 0xffffff).toString(16).padStart(6, '8'),

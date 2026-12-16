@@ -10,54 +10,54 @@ import { DocumentBlock, DocumentPage, Slide } from '@features/details/types/docu
 export function documentPage(attachment: any, pageIndex: number, total: number, lang: string): DocumentPage {
   const texts = previewTexts(lang),
     random = previewRandom(previewHash(attachment.name + pageIndex)),
-    labels = texts.L;
+    labels = texts.labels;
   const isInvoice = PREVIEW_INVOICE.test(attachment.name);
-  const organization = texts.org[previewHash(attachment.name) % texts.org.length];
+  const organization = texts.organizations[previewHash(attachment.name) % texts.organizations.length];
   const blocks: DocumentBlock[] = [];
   const table = (rows: number) => {
-    const its = Array.from({ length: rows }, () => {
+    const tableRows = Array.from({ length: rows }, () => {
       const quantity = 1 + Math.floor(random() * 9),
         price = 40 + Math.floor(random() * 900);
       return [previewPick(random, texts.items), quantity, price, quantity * price];
     });
-    blocks.push({ t: 'table', rows: its, sub: its.reduce((total, row) => total + (row[3] as number), 0) });
+    blocks.push({ type: 'table', rows: tableRows, subtotal: tableRows.reduce((total, row) => total + (row[3] as number), 0) });
   };
   if (pageIndex === 0) {
     blocks.push({
-      t: 'head',
+      type: 'head',
       logo: organization.replace(/[^\p{L}]/gu, '')[0],
-      org: organization,
-      ref: `${labels.ref} ${1000 + (previewHash(attachment.name) % 9000)} · ${labels.date} 12.09.2024`,
+      organization,
+      reference: `${labels.reference} ${1000 + (previewHash(attachment.name) % 9000)} · ${labels.date} 12.09.2024`,
     });
-    blocks.push({ t: 'title', text: previewTitle(attachment.name) });
+    blocks.push({ type: 'title', text: previewTitle(attachment.name) });
     if (isInvoice) {
-      blocks.push({ t: 'small', text: `${labels.to}: ${previewPick(random, texts.people)}`, mb: 14 });
+      blocks.push({ type: 'small', text: `${labels.to}: ${previewPick(random, texts.people)}`, marginBottom: 14 });
       table(6 + Math.floor(random() * 4));
-      blocks.push({ t: 'p', text: previewPick(random, texts.para) });
+      blocks.push({ type: 'paragraph', text: previewPick(random, texts.paragraphs) });
     } else {
       range(3).forEach((index) => {
-        blocks.push({ t: 'p', text: previewPick(random, texts.para) });
+        blocks.push({ type: 'paragraph', text: previewPick(random, texts.paragraphs) });
       });
     }
   } else {
-    blocks.push({ t: 'h2', text: `${pageIndex}. ${texts.heads[pageIndex % texts.heads.length]}` });
+    blocks.push({ type: 'heading', text: `${pageIndex}. ${texts.headings[pageIndex % texts.headings.length]}` });
     range(2).forEach((index) => {
-      blocks.push({ t: 'p', n: `${pageIndex}.${index + 1}`, text: previewPick(random, texts.para) });
+      blocks.push({ type: 'paragraph', number: `${pageIndex}.${index + 1}`, text: previewPick(random, texts.paragraphs) });
     });
     if (pageIndex % 3 === 2) {
       table(4);
     } else {
-      blocks.push({ t: 'h2', text: `${pageIndex}.3 ${texts.heads[(pageIndex + 3) % texts.heads.length]}` });
+      blocks.push({ type: 'heading', text: `${pageIndex}.3 ${texts.headings[(pageIndex + 3) % texts.headings.length]}` });
     }
     range(pageIndex % 3 === 2 ? 1 : 3).forEach((index) => {
-      blocks.push({ t: 'p', text: previewPick(random, texts.para) });
+      blocks.push({ type: 'paragraph', text: previewPick(random, texts.paragraphs) });
     });
   }
   return {
     blocks,
-    L: labels,
+    labels,
     sign: pageIndex === total - 1 && total > 1,
-    foot: `${labels.page} ${pageIndex + 1} ${labels.of} ${total}`,
+    footer: `${labels.page} ${pageIndex + 1} ${labels.of} ${total}`,
   };
 }
 export function slideModel(attachment: any, index: number, lang: string): Slide {
@@ -67,14 +67,14 @@ export function slideModel(attachment: any, index: number, lang: string): Slide 
   if (index === 0) {
     return {
       title: true,
-      kicker: texts.org[previewHash(attachment.name) % texts.org.length],
-      big: previewTitle(attachment.name),
+      kicker: texts.organizations[previewHash(attachment.name) % texts.organizations.length],
+      bigText: previewTitle(attachment.name),
       hue,
-      num: 1,
+      number: 1,
     };
   }
   const variant = index % 3;
   const bullets = Array.from({ length: 3 + (index % 2) }, () => previewPick(random, texts.bullets));
   const chart = variant === 1 ? Array.from({ length: 6 }, () => 25 + random() * 70) : undefined;
-  return { title: false, h: texts.slides[index % texts.slides.length], bullets, variant, chart, hue, num: index + 1 };
+  return { title: false, heading: texts.slides[index % texts.slides.length], bullets, variant, chart, hue, number: index + 1 };
 }

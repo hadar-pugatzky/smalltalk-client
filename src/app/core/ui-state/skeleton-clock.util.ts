@@ -1,5 +1,5 @@
 import { DestroyRef, Signal, effect, inject, signal } from '@angular/core';
-import { DONE, MARKS, PEND, SIGNALS, SKELETON_MILLISECONDS } from '../consts/skeleton-clock.consts';
+import { DONE, MARKS, PENDING, SIGNALS, SKELETON_MILLISECONDS } from '../consts/skeleton-clock.consts';
 
 /**
  * Skeleton timing — one shared "loading phase" clock (prototype: useSkelOwner / useSkelFollow /
@@ -35,8 +35,8 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
   if (DONE[key]) {
     return false;
   }
-  if (on && !PEND[key]) {
-    PEND[key] = 1;
+  if (on && !PENDING[key]) {
+    PENDING[key] = 1;
     const hash = [...key].reduce((accumulator, char) => (accumulator * 31 + char.charCodeAt(0)) | 0, 0);
     setTimeout(
       () => {
@@ -51,16 +51,16 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
 
 /** search-term loader: every change to a non-empty term shows the skeleton for `ms` after the last keystroke.
  *  Call in an injection context. */
-export function searchSkeleton(term: () => string, duration = SKELETON_MILLISECONDS.q): Signal<boolean> {
+export function searchSkeleton(term: () => string, duration = SKELETON_MILLISECONDS.search): Signal<boolean> {
   const on = signal(false);
-  const state: { isFirst: boolean; h: any; last: string | null } = { isFirst: true, h: 0, last: null };
+  const state: { isFirst: boolean; timer: any; last: string | null } = { isFirst: true, timer: 0, last: null };
   effect(() => {
     const trimmed = (term() || '').trim();
     if (trimmed === state.last) {
       return;
     }
     state.last = trimmed;
-    clearTimeout(state.h);
+    clearTimeout(state.timer);
     if (state.isFirst) {
       state.isFirst = false;
       if (!trimmed) {
@@ -72,9 +72,9 @@ export function searchSkeleton(term: () => string, duration = SKELETON_MILLISECO
       return;
     }
     on.set(true);
-    state.h = setTimeout(() => on.set(false), duration);
+    state.timer = setTimeout(() => on.set(false), duration);
   });
-  inject(DestroyRef).onDestroy(() => clearTimeout(state.h));
+  inject(DestroyRef).onDestroy(() => clearTimeout(state.timer));
   return on;
 }
 

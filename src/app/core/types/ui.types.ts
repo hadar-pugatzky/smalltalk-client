@@ -4,7 +4,7 @@ export type MenuItem = {
   shortcut?: string;
   danger?: boolean;
   disabled?: boolean;
-  sep?: boolean;
+  isSeparator?: boolean;
   onClick?: () => void;
 };
 

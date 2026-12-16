@@ -41,7 +41,7 @@
     </button>
     <button
       class="button-run small"
-      (click)="store.dispatch({ type: 'OPEN_CX' })"
+      (click)="store.dispatch({ type: 'OPEN_COMPLEX_SEARCH' })"
     >
       <svg
         app-icon
@@ -65,7 +65,7 @@
     (scroll)="onScroll($event)"
   >
     @if (loading()) {
-      <ng-container *ngTemplateOutlet="skeleton; context: { n: 5 }" />
+      <ng-container *ngTemplateOutlet="skeleton; context: { rowCount: 5 }" />
     } @else if (!$rows().length) {
       <div class="profile-page-empty wide">
         <svg
@@ -83,7 +83,7 @@
     } @else {
       <div class="searches-virtual-inner">
         @for (search of infinite.$shown(); track search.id) {
-          <div [attr.data-vid]="search.id">
+          <div [attr.data-virtual-id]="search.id">
             <app-search-card
               [savedSearch]="search"
               [mine]="$scope() !== 'team'"
@@ -94,16 +94,16 @@
         }
       </div>
       @if (infinite.$busy()) {
-        <ng-container *ngTemplateOutlet="skeleton; context: { n: 2 }" /><app-skeleton-note text="טוען עוד חיפושים…" />
+        <ng-container *ngTemplateOutlet="skeleton; context: { rowCount: 2 }" /><app-skeleton-note text="טוען עוד חיפושים…" />
       }
     }
   </div>
 </div>
 <ng-template
   #skeleton
-  let-n="n"
+  let-rowCount="rowCount"
 >
-  @for (index of range(n); track index) {
+  @for (index of range(rowCount); track index) {
     <div class="search-card searches-skeleton">
       <div class="search-card-main">
         <span

@@ -65,7 +65,7 @@ export class PreviewInfoComponent {
       ['סוג', fileKindLabel(item.kind) + ' · .' + previewExtension(item.name)],
       ['גודל', item.size],
       ['MIME', mime],
-      ['שולח', corpus.P[item.sender]?.name],
+      ['שולח', corpus.people[item.sender]?.name],
       ['צ׳אט', chat?.title],
       ['אפליקציה', chat?.app?.name],
       ['נשלח', `${day || ''} · ${TIME_ZONE(item.time)}`],
