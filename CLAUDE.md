@@ -1,6 +1,6 @@
 # CLAUDE.md — Smalltalk client
 
-Angular 19 client for Smalltalk. The real server runs in a closed network; this repo is only the client. `src/mock-server/` simulates the backend in-process (an HTTP interceptor) so the client runs standalone.
+Angular 19 client for Smalltalk (`smalltalk-client`). Its API is the sibling repo `../smalltalk-server` (NestJS + local MongoDB, GitHub `hadar-pugatzky/smalltalk-server`); both are grouped in the GitHub Project "smalltalk". `ng serve` proxies `/api` to the server on http://localhost:3000 (`proxy.conf.json`). `src/mock-server/` now holds only the complex-search mock (`cx-search.api.ts`), which moves to the server in a later step.
 
 Conventions follow the team standard from the Buster repo (`dev` branch, `app/client/CLAUDE.md`).
 
@@ -11,7 +11,7 @@ Conventions follow the team standard from the Buster repo (`dev` branch, `app/cl
 
 ## Commands
 ```bash
-npm start        # Dev server (http://localhost:4200)
+npm start        # Dev server (http://localhost:4200); start MongoDB + ../smalltalk-server first
 npm run build    # Production build
 npm run watch    # Incremental dev build (watch mode)
 npm run format   # Prettier over src/
@@ -36,7 +36,7 @@ src/app/
 │       └── mapping/        # Feature-specific translation maps (*.label-map.ts)
 ├── shared/         # Only truly cross-feature items (used by 2+ features)
 │   ├── atoms/  molecules/  types/  consts/  mapping/  pipes/
-src/mock-server/    # In-process mock backend (types/ and consts/ the same way)
+src/mock-server/    # Complex-search mock only (cx-search.api.ts), until it moves to the server
 ```
 
 Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.

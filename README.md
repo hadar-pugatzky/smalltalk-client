@@ -1,6 +1,6 @@
-# Smalltalk (Angular port)
+# smalltalk-client
 
-An Angular 19 + ng-zorro-antd port of the Smalltalk prototype ([BiggieGrin/small](https://github.com/BiggieGrin/small)): an RTL, Hebrew-first workspace for chat search, files and saved-search queues. The real server runs in a closed network; here all data comes from a seeded mock backend (`src/mock-server/`) that runs in-process.
+An Angular 19 + ng-zorro-antd port of the Smalltalk prototype ([BiggieGrin/small](https://github.com/BiggieGrin/small)): an RTL, Hebrew-first workspace for chat search, files and saved-search queues. Data comes from [smalltalk-server](https://github.com/hadar-pugatzky/smalltalk-server) (NestJS + MongoDB); `ng serve` proxies `/api` to it on port 3000. Start MongoDB and the server first (see its README/CLAUDE.md).
 
 ## Run
 
@@ -40,7 +40,7 @@ src/app/
     molecules/       capsules, app picker, person name, infinite / virtual list …
     types/  consts/
   app.component.ts the shell (layout, panes, overlays, global shortcuts)
-src/mock-server/   in-process mock backend (HTTP interceptor, seeded corpus, search API)
+src/mock-server/   complex-search mock (cx-search.api.ts), until it moves to the server
 src/styles/        global only: fonts, tokens (CSS variables), ng-zorro bridge; component styles sit with each component,
                    app-wide rules in app.component.scss
 ```

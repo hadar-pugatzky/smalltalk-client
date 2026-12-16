@@ -92,7 +92,8 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "watch": true,
-            "liveReload": true
+            "liveReload": true,
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {
