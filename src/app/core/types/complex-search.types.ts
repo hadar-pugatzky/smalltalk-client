@@ -1,54 +1,27 @@
-import { MatchRecord, RanQuery } from './query.types';
-import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 import { Chat } from './corpus.types';
 
-export type ComplexSearchStage1Request = {
-  ranQuery: RanQuery;
-  filters: ComplexSearchFilters;
-  modes: ComplexSearchModes;
-  sort: string;
-  cursor?: number;
-  signal?: AbortSignal;
-};
-
-export type ComplexSearchStage1Results = {
-  total: number;
-  chats: number;
-  before: number;
-  items: { chatId: string; count: number }[];
-  next: number | null;
-};
-
+/** One chat row of the complex / general search results. */
 export type ComplexSearchRow = {
-  isError?: boolean;
-  chat?: Chat;
-  messageId?: string;
-  time?: string;
+  chat: Chat;
+  messageId: string;
+  time: string;
   source?: string;
-  snippet?: string;
-  hasAttachment?: boolean;
+  snippet: string;
+  hasAttachment: boolean;
 };
 
-export type ComplexSearchApi = {
-  stage1(request: ComplexSearchStage1Request): Promise<ComplexSearchStage1Results>;
-  stage2(request: ComplexSearchStage1Request & { chatIds: string[] }): Promise<Record<string, ComplexSearchRow>>;
-  stage3(request: {
-    ranQuery: RanQuery;
-    filters: ComplexSearchFilters;
-    modes: ComplexSearchModes;
-    chatId: string;
-    signal?: AbortSignal;
-  }): Promise<MatchRecord[]>;
-};
-
-export type ComplexSearchStagedState = {
-  phase: 's1' | 'ready' | 'error' | 'cancelled';
+/** The complex / general search results as the chats column shows them: one row per chat. */
+export type ComplexSearchResultsView = {
+  phase: 'loading' | 'ready' | 'error' | 'cancelled';
   items: { chatId: string; count: number }[];
   rows: Record<string, ComplexSearchRow>;
-  next: number | null;
-  more: boolean;
-  total?: number;
-  chats?: number;
-  before?: number;
-  stopped?: boolean;
+  /** more hits are on the server */
+  hasMore: boolean;
+  /** the next page is loading */
+  isLoadingMore: boolean;
+  /** matching messages: after the filters when any are applied, else the server's total */
+  total: number;
+  chats: number;
+  /** matching messages before the filters */
+  before: number;
 };

@@ -1,6 +1,6 @@
 # CLAUDE.md — Smalltalk client
 
-Angular 19 client for Smalltalk (`smalltalk-client`). Its API is the sibling repo `../smalltalk-server` (NestJS + local MongoDB, GitHub `hadar-pugatzky/smalltalk-server`); both are grouped in the GitHub Project "smalltalk". `ng serve` proxies `/api` to the server on http://localhost:3000 (`proxy.conf.json`). `src/mock-server/` now holds only the complex-search mock (`complex-search.api.ts`), which moves to the server in a later step.
+Angular 19 client for Smalltalk (`smalltalk-client`). Its API is the sibling repo `../smalltalk-server` (NestJS + local MongoDB, GitHub `hadar-pugatzky/smalltalk-server`); both are grouped in the GitHub Project "smalltalk". `ng serve` proxies `/api` to the server on http://localhost:3000 (`proxy.conf.json`). There is no mock server left: every search goes to `POST /api/v1/search`.
 
 Conventions follow the team standard from the Buster repo (`dev` branch, `app/client/CLAUDE.md`).
 
@@ -36,10 +36,9 @@ src/app/
 │       └── mapping/        # Feature-specific translation maps (*.label-map.ts)
 ├── shared/         # Only truly cross-feature items (used by 2+ features)
 │   ├── atoms/  molecules/  types/  consts/  mapping/  pipes/
-src/mock-server/    # Complex-search mock only (complex-search.api.ts), until it moves to the server
 ```
 
-Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
+Path aliases: `@core/*`, `@features/*`, `@shared/*`.
 
 ## Atomic Design (Component Architecture)
 - **Atoms** — Basic UI elements (buttons, inputs, icons); no logic, purely presentational
@@ -80,6 +79,16 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
 - **Always brace `if` statements**
 - Clickable elements use `<button>` (not divs/spans); navigation links use `<a>`
 - SOLID: single responsibility, dependency inversion, DRY
+
+## Search store
+`core/state/search.store.ts` (`@ngrx/signals` `signalStore`) holds the four searches, one slice each in `searchMapper: Record<SearchType, SearchSlice>`; a slice is `EntityState<SearchHit> & { query, callState, skip, limit, total }`:
+- `complexSearch`: the complex-search window; `generalSearch`: the top bar (they share the results list; running one clears the other)
+- `combinedSearchQuery`: the search under the "צ׳אטים" title, inside the picked contact's chats (needs a contact)
+- `chatSearch`: find in the open chat
+
+`dateRange` is shared and sent with every search; `SET_RANGE` re-runs the active ones. Requests go through `core/services/search.service.ts` (HttpClient in the constructor). Hits are message ids; `core/domain/search.util.ts` turns them back into the corpus `MatchRecord`s the views render (`AppStore.$complexSearchRun`). Typed searches are debounced; `AppStore` clears a typed search when its contact / chat is no longer selected. `LegacyBridge` still exposes `complexSearchRun`, `listSearch` and `chatSearch` on `window.STState` for the engines.
+
+**The URL is the shareable view.** One effect in `AppStore` rebuilds the hash from state on every change; `init()` reads every part back (`readHashParams`, `core/domain/url-state.util.ts`). Keys: `q` (complex query) or `gs` (general text), `rf` (results filters + modes), `sort`, `cw` (complex window open), `from` / `to` / `preset` (date range, when not the default), `page`, `app`, `u`, `us`, `ls`, `c`, `m`, `cs`. New view state that should survive a pasted link goes in both places; don't write `location.hash` anywhere else.
 
 ## Legacy layer
 `core/services/engines/keyboard.engine.ts` and `tour.engine.ts` are ported verbatim from the prototype (`// @ts-nocheck`). They drive the DOM by CSS class and talk to the app through `window.STState` / `STDispatch` / `STData` (set up by `LegacyBridge`). Renaming CSS classes or `AppState` keys breaks them silently.

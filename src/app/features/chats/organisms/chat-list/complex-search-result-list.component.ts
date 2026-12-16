@@ -5,34 +5,31 @@ import {
   ElementRef,
   OnDestroy,
   computed,
-  effect,
   inject,
   viewChild,
 } from '@angular/core';
 import { TIME_ZONE } from '@core/data/corpus.db';
 import { filtersActive } from '@core/domain/facets.util';
 import { copyText } from '@core/domain/query.engine';
-import { COMPLEX_SEARCH_API } from '@core/api/complex-search.api';
-import { ComplexSearchStaged } from '@core/api/complex-search-staged.state';
+import { complexSearchResultsView } from '@core/domain/search-results.util';
 import { AppStore } from '@core/state/app.store';
-import { skeletonWidth } from '@core/ui-state/skeleton-clock.util';
+import { SearchStore } from '@core/state/search.store';
+import { ComplexSearchResultsView } from '@core/types/complex-search.types';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
-import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { SkeletonNoteComponent } from '@shared/atoms/skeleton/skeleton-note.component';
 import { MultiHighlightComponent } from '@shared/atoms/highlight/multi-highlight.component';
 import { SkeletonChatRowsComponent } from '@shared/molecules/skeletons/skeleton-chat-rows.component';
 import { ChatReadTicksComponent } from '@shared/molecules/read-ticks/chat-read-ticks.component';
 import { COMPLEX_SEARCH_SORTS } from '@core/consts/facets.consts';
 
-/** Organism · complex-search results as chat rows (3-stage: ids → rows → matches) */
+/** Organism · complex / general search results as chat rows; scrolling to the end loads the next page */
 @Component({
   selector: 'app-complex-search-result-list',
   standalone: true,
   imports: [
     IconComponent,
     AvatarComponent,
-    SkeletonComponent,
     SkeletonNoteComponent,
     MultiHighlightComponent,
     SkeletonChatRowsComponent,
@@ -44,27 +41,61 @@ import { COMPLEX_SEARCH_SORTS } from '@core/consts/facets.consts';
 })
 export class ComplexSearchResultListComponent implements AfterViewChecked, OnDestroy {
   public readonly store = inject(AppStore);
-  public readonly staged = new ComplexSearchStaged(inject(COMPLEX_SEARCH_API));
+  private _searchStore = inject(SearchStore);
   private _$sent = viewChild<ElementRef<HTMLElement>>('sent');
   private _io: IntersectionObserver | null = null;
   private _observed: HTMLElement | null = null;
   public readonly sorts = COMPLEX_SEARCH_SORTS;
   public readonly TIME_ZONE = TIME_ZONE;
-  public readonly skeletonWidth = skeletonWidth;
   public readonly $state = computed<any>(() => this.store.$state());
-  public readonly $view = this.staged.$state;
-  public readonly $terms = computed(() => this.$state().complexSearchRun?.terms || []);
+  public readonly $view = computed<ComplexSearchResultsView | null>(() => {
+    const type = this._searchStore.activeResultsType(),
+      ranQuery = this.store.$complexSearchRun(),
+      appliedState = this.store.$appliedState();
+    if (!type || !ranQuery) {
+      return null;
+    }
+    return complexSearchResultsView(
+      this._searchStore.searchMapper()[type],
+      ranQuery,
+      appliedState.complexSearchFilters,
+      appliedState.complexSearchModes,
+      appliedState.complexSearchSort,
+      this._searchStore.resultsTotal(),
+    );
+  });
+  /** general (top bar) results show the typed text; complex results the saved query's name */
+  public readonly $isGeneral = computed(() => this._searchStore.activeResultsType() === 'generalSearch');
+  public readonly $generalText = computed(() => this._searchStore.searchMapper().generalSearch.query?.text ?? '');
+  public editQuery(): void {
+    const generalQuery = this._searchStore.searchMapper().generalSearch.query?.complexQuery;
+    this.store.dispatch({ type: 'OPEN_COMPLEX_SEARCH', complexQuery: this.$isGeneral() ? generalQuery : undefined });
+  }
+  public readonly $terms = computed(() => this.store.$complexSearchRun()?.terms || []);
   public readonly $activeFilterCount = computed(() => filtersActive(this.$state().complexSearchFilters));
-  public readonly $loading = computed(() => this.$view().phase === 's1');
-  constructor() {
-    effect(() => {
-      const state = this.$state();
-      this.staged.bind(state.complexSearchRun, state.complexSearchFilters, state.complexSearchModes, state.complexSearchSort);
-    });
+  public readonly $loading = computed(() => this.$view()?.phase === 'loading');
+  public loadMore(): void {
+    const type = this._searchStore.activeResultsType();
+    if (type) {
+      this._searchStore.loadMore(type);
+    }
+  }
+  public cancel(): void {
+    const type = this._searchStore.activeResultsType();
+    if (type) {
+      this._searchStore.cancel(type);
+    }
+  }
+  public retry(): void {
+    const type = this._searchStore.activeResultsType();
+    if (type) {
+      this._searchStore.retry(type);
+    }
   }
   public ngAfterViewChecked(): void {
     const element = this._$sent()?.nativeElement || null,
-      isCan = this.$view().phase === 'ready' && !this.$view().more && this.$view().next != null;
+      view = this.$view(),
+      isCan = !!view && view.phase === 'ready' && !view.isLoadingMore && view.hasMore;
     if (element === this._observed && !!this._io === isCan) {
       return;
     }
@@ -77,7 +108,7 @@ export class ComplexSearchResultListComponent implements AfterViewChecked, OnDes
     this._io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          this.staged.loadMore();
+          this.loadMore();
         }
       },
       { root: element.closest('.scroll'), rootMargin: '0px 0px 160px 0px' },
@@ -90,6 +121,5 @@ export class ComplexSearchResultListComponent implements AfterViewChecked, OnDes
   }
   public ngOnDestroy(): void {
     this._io?.disconnect();
-    this.staged.destroy();
   }
 }

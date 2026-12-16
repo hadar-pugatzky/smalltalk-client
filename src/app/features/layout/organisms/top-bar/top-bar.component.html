@@ -150,8 +150,8 @@
           name="branch"
           [size]="17"
         ></svg>
-        @if ($state().complexSearchRun) {
-          <span class="global-search-button-count accent">{{ $state().complexSearchRun!.results.length }}</span>
+        @if (store.$complexSearchRun()) {
+          <span class="global-search-button-count accent">{{ store.$complexSearchTotal() }}</span>
         }
       </button>
     </span>

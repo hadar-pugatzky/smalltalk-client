@@ -1,4 +1,4 @@
-@if ($state().complexSearchRun) {
+@if (store.$complexSearchRun()) {
   <app-complex-search-result-list />
 } @else {
   <ng-template
@@ -20,7 +20,9 @@
       tabindex="0"
       [attr.aria-expanded]="!$sectionShut()[sectionKey]"
       (click)="toggleSection(sectionKey, $any($event.currentTarget).previousElementSibling)"
-      (keydown.enter)="$event.preventDefault(); toggleSection(sectionKey, $any($event.currentTarget).previousElementSibling)"
+      (keydown.enter)="
+        $event.preventDefault(); toggleSection(sectionKey, $any($event.currentTarget).previousElementSibling)
+      "
     >
       <span class="section-chevron"
         ><svg
@@ -59,10 +61,10 @@
           ></svg>
           <input
             placeholder="חיפוש צ׳אט…"
-            [value]="$state().listSearch"
+            [value]="$listSearch()"
             (input)="setSearch($any($event.target).value)"
           />
-          @if ($state().listSearch) {
+          @if ($listSearch()) {
             <button
               class="filter-search-clear"
               (click)="setSearch('')"
@@ -394,7 +396,7 @@
                           type: 'OPEN_MESSAGE',
                           chatId: match.chat.id,
                           msgId: match.message.id,
-                          query: $state().listSearch,
+                          query: $listSearch(),
                         })
                       "
                     >
@@ -430,7 +432,7 @@
                         >
                           <app-highlight
                             [text]="match.text"
-                            [searchTerm]="$state().listSearch"
+                            [searchTerm]="$listSearch()"
                           />
                         </div>
                       </div>
@@ -442,7 +444,7 @@
                 }
               }
               @if ($searchTerm() && !$chatMatches().length && !$userMatches().length && !$messageMatches().length) {
-                <div class="empty-list">לא נמצאו תוצאות עבור “{{ $state().listSearch }}”</div>
+                <div class="empty-list">לא נמצאו תוצאות עבור “{{ $listSearch() }}”</div>
               }
             }
           }

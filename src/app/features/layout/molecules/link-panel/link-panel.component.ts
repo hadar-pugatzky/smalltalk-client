@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { corpus } from '@core/data/corpus.db';
 import { copyText } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
+import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 
@@ -18,6 +19,7 @@ export class LinkPanelComponent {
   public readonly $anchor = input.required<HTMLElement>({ alias: 'anchor' });
   public readonly closed = output<void>();
   private _store = inject(AppStore);
+  private _searchStore = inject(SearchStore);
   public rect!: DOMRect;
   public left = 8;
   public url = location.href;
@@ -26,8 +28,10 @@ export class LinkPanelComponent {
     this.rect = this.$anchor().getBoundingClientRect();
     this.left = Math.max(8, Math.min(this.rect.left, innerWidth - Math.min(380, innerWidth - 16) - 8));
     const appState = this._store.$state(),
+      listSearch = this._searchStore.combinedSearchText(),
+      chatSearch = this._searchStore.chatSearchText(),
       rows: string[][] = [];
-    if (appState.complexSearchRun) {
+    if (this._store.$complexSearchRun()) {
       rows.push([
         'filter',
         'חיפוש מורכב / כללי',
@@ -47,14 +51,14 @@ export class LinkPanelComponent {
     if (appState.subjectId) {
       rows.push(['user', 'משתמש', (corpus.subjectById[appState.subjectId] || ({} as any)).name]);
     }
-    if (appState.listSearch) {
-      rows.push(['search', 'חיפוש צ׳אטים', appState.listSearch]);
+    if (listSearch) {
+      rows.push(['search', 'חיפוש צ׳אטים', listSearch]);
     }
     if (appState.activeChat) {
       rows.push(['msgmatch', 'צ׳אט', (corpus.chatById[appState.activeChat] || ({} as any)).title]);
     }
-    if (appState.chatSearchOpen && appState.chatSearch) {
-      rows.push(['search', 'חיפוש בצ׳אט', appState.chatSearch]);
+    if (appState.chatSearchOpen && chatSearch) {
+      rows.push(['search', 'חיפוש בצ׳אט', chatSearch]);
     }
     this.rows = rows;
   }

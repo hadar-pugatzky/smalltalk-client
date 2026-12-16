@@ -1,6 +1,7 @@
 import { Injectable, NgZone, effect, inject } from '@angular/core';
 import { corpus, TIME_ZONE, appHas, chatInRange } from '@core/data/corpus.db';
 import { AppStore } from '@core/state/app.store';
+import { SearchStore } from '@core/state/search.store';
 import { startKeyboard } from './engines/keyboard.engine';
 import { startTour } from './engines/tour.engine';
 
@@ -12,6 +13,7 @@ import { startTour } from './engines/tour.engine';
 @Injectable({ providedIn: 'root' })
 export class LegacyBridge {
   private _store = inject(AppStore);
+  private _searchStore = inject(SearchStore);
   private _zone = inject(NgZone);
   private _isStarted = false;
   constructor() {
@@ -22,7 +24,13 @@ export class LegacyBridge {
     globalWindow.STChatInRange = chatInRange;
     globalWindow.STDispatch = (action: any) => this._zone.run(() => this._store.dispatch(action));
     effect(() => {
-      globalWindow.STState = this._store.$state();
+      /* the engines still read the searches under their old AppState keys */
+      globalWindow.STState = {
+        ...this._store.$state(),
+        complexSearchRun: this._store.$complexSearchRun(),
+        listSearch: this._searchStore.combinedSearchText(),
+        chatSearch: this._searchStore.chatSearchText(),
+      };
     });
   }
   /** panes API used by the tour helpers (set by the shell) */

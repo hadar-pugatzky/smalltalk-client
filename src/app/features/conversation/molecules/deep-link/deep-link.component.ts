@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { copyText } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
+import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { Chat } from '@core/types/corpus.types';
 
@@ -15,6 +16,7 @@ import { Chat } from '@core/types/corpus.types';
 })
 export class DeepLinkComponent {
   private _store = inject(AppStore);
+  private _searchStore = inject(SearchStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $state = computed(() => this._store.$state());
   public readonly $message = computed(() => this.$state().deepLinkMessageId || this.$chat().days[0].msgs[0].id);
@@ -23,8 +25,10 @@ export class DeepLinkComponent {
   );
   public readonly $parts = computed(() => {
     const appState = this.$state(),
+      listSearch = this._searchStore.combinedSearchText(),
+      chatSearch = this._searchStore.chatSearchText(),
       parts: any[] = [];
-    if (appState.complexSearchRun) {
+    if (this._store.$complexSearchRun()) {
       const match = /[#&]q=([^&]+)/.exec(location.hash || '');
       if (match) {
         parts.push(['q', match[1], true]);
@@ -36,11 +40,11 @@ export class DeepLinkComponent {
     if (appState.usersSearch) {
       parts.push(['us', appState.usersSearch]);
     }
-    if (appState.listSearch) {
-      parts.push(['ls', appState.listSearch]);
+    if (listSearch) {
+      parts.push(['ls', listSearch]);
     }
-    if (appState.chatSearchOpen && appState.chatSearch) {
-      parts.push(['cs', appState.chatSearch]);
+    if (appState.chatSearchOpen && chatSearch) {
+      parts.push(['cs', chatSearch]);
     }
     return parts;
   });

@@ -702,7 +702,7 @@ export function textQuery(text: string, appId: string): Query {
 export function defaultQuery(appId: string): Query {
   const group = newGroup('AND');
   group.children = [Object.assign(newCondition('content'), { operator: 'all', words: [] })];
-  return { appId: appId && appId !== 'all' ? appId : 'wm', contacts: [], rooms: [], tree: group, name: '' };
+  return { appId: appId && appId !== 'none' ? appId : 'all', contacts: [], rooms: [], tree: group, name: '' };
 }
 export function queryScope(query: Query): Chat[] {
   const appChats = corpus.chats.filter((chat) => appHas(query.appId || 'all', chat.appId));

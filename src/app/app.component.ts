@@ -16,8 +16,6 @@ import { corpus } from '@core/data/corpus.db';
 import { LIST_PANE_MIN_WIDTH } from '@core/consts/layout.consts';
 import { Nickname } from '@core/domain/nickname.util';
 import { stateLabel } from '@core/domain/file-kinds.util';
-import { emptyFilters, emptyModes } from '@core/domain/facets.util';
-import { readQueryHash, runQuery } from '@core/domain/query.engine';
 import { ContextMenuService } from '@core/services/context-menu.service';
 import { LegacyBridge } from '@core/services/legacy-bridge.service';
 import { AppStore, copyMessageDetails } from '@core/state/app.store';
@@ -147,7 +145,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this._unsubscribeNickname = Nickname.subscribe(() =>
       this._$nicknameVersion.update((version) => version + 1),
     ) as any;
-    this._runHashQuery();
   }
   public ngAfterViewInit(): void {
     this._resizeObserver = new ResizeObserver(() => {
@@ -170,28 +167,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public ngOnDestroy(): void {
     this._resizeObserver?.disconnect();
     this._unsubscribeNickname?.();
-  }
-
-  /** a shared query link (#q=…) runs on load */
-  private _runHashQuery(): void {
-    const query: any = readQueryHash();
-    if (!query) {
-      return;
-    }
-    const ranQuery = runQuery(query),
-      ui = query._ui || {};
-    this.store.$state.update((appState) => ({
-      ...appState,
-      page: 'chats',
-      complexQuery: query,
-      complexSearchRun: ranQuery,
-      complexSearchOpen: true,
-      complexSearchKey: appState.complexSearchKey + 1,
-      complexSearchFilters: { ...emptyFilters(), ...(ui.filters || {}) },
-      complexSearchModes: { ...emptyModes(), ...(ui.modes || {}) },
-      complexSearchSort: ui.sort || 'hits',
-    }));
-    this.store.push('החיפוש מהקישור הורץ · ' + ranQuery.results.length + ' הודעות תואמות', 'link');
   }
 
   /* ----- global keys ----- */

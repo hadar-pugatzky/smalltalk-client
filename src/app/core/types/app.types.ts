@@ -1,6 +1,6 @@
 import { DateRange, TimeZoneSetting } from './corpus.types';
 import { Alert, SavedSearch, Queue, SeenRecord } from './saved-searches.types';
-import { Query, RanQuery } from './query.types';
+import { Query } from './query.types';
 import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 
 export type Page = 'chats' | 'profile' | 'alerts' | 'queues';
@@ -34,7 +34,6 @@ export type AppState = {
   loadSearch: any;
   complexQuery: Query | null;
   complexSearchOpen: boolean;
-  complexSearchRun: RanQuery | null;
   complexSearchKey: number;
   complexSearchEditId: string | null;
   complexSearchFilters: ComplexSearchFilters;
@@ -42,14 +41,12 @@ export type AppState = {
   complexSearchSort: string;
   range: DateRange;
   globalSearch: string;
-  listSearch: string;
   usersSearch: string;
   activeChat: string | null;
   subjectId: string | null;
   detailsOpen: boolean;
   detailsWide: boolean;
   chatSearchOpen: boolean;
-  chatSearch: string;
   translationOn: boolean;
   translationTimerId: string | null;
   markedMessageId: string | null;

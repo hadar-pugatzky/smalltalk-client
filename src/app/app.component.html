@@ -39,10 +39,13 @@
             [class]="
               'pane-zone ' +
               (isComplexSearchOn
-                ? 'complex-layout' + (isResultsOpen && isFiltersOpen ? ' both' : !isResultsOpen && !isFiltersOpen ? ' none' : '')
+                ? 'complex-layout' +
+                  (isResultsOpen && isFiltersOpen ? ' both' : !isResultsOpen && !isFiltersOpen ? ' none' : '')
                 : 'plain users' + (isUsersOpen ? ' wide' : ''))
             "
-            [style.flex]="layout.isUsersFill ? '1 1 auto' : (isComplexSearchOn ? '0 0 ' : '0 1 ') + layout.zoneWidth + 'px'"
+            [style.flex]="
+              layout.isUsersFill ? '1 1 auto' : (isComplexSearchOn ? '0 0 ' : '0 1 ') + layout.zoneWidth + 'px'
+            "
             [style.width]="layout.isUsersFill ? 'auto' : layout.zoneWidth + 'px'"
             [style.min-width.px]="isComplexSearchOn ? null : layout.zoneWidth"
           >
@@ -80,7 +83,13 @@
             <div
               class="pane-slot"
               [class.is-rail]="!isComplexSearchOn && !chatOpen"
-              [style.flex]="isComplexSearchOn ? '0 0 ' + layout.resultsWidth + 'px' : !chatOpen ? '0 0 42px' : '0 1 ' + layout.chatWidth + 'px'"
+              [style.flex]="
+                isComplexSearchOn
+                  ? '0 0 ' + layout.resultsWidth + 'px'
+                  : !chatOpen
+                    ? '0 0 42px'
+                    : '0 1 ' + layout.chatWidth + 'px'
+              "
               [style.width.px]="isComplexSearchOn ? layout.resultsWidth : !chatOpen ? 42 : layout.chatWidth"
               [style.min-width.px]="isComplexSearchOn ? null : 0"
             >
@@ -90,7 +99,7 @@
                   icon="msgmatch"
                   label="תוצאות"
                   [hidden]="isResultsOpen"
-                  [count]="state.complexSearchRun?.results.length || 0"
+                  [count]="store.$complexSearchTotal()"
                   (pick)="store.$resultsOpen.set(true)"
                 />
               } @else {
@@ -107,7 +116,9 @@
                 class="pane"
                 [class.pane-closed]="!(isComplexSearchOn ? isResultsOpen : chatOpen)"
                 [style.min-width.px]="
-                  isComplexSearchOn ? paneMin(isResultsOpen, 'results', layout.resultsWidth) : paneMin(chatOpen, 'chat', layout.chatWidth)
+                  isComplexSearchOn
+                    ? paneMin(isResultsOpen, 'results', layout.resultsWidth)
+                    : paneMin(chatOpen, 'chat', layout.chatWidth)
                 "
               >
                 @for (reloadKey of [store.$reload()]; track reloadKey) {

@@ -15,6 +15,14 @@ import { corpus } from '@core/data/corpus.db';
 import { Nickname } from '@core/domain/nickname.util';
 import { messageMatchSource } from '@core/domain/list-search.util';
 import { AppStore } from '@core/state/app.store';
+import { SearchStore } from '@core/state/search.store';
+import {
+  hasGeneratedText,
+  isSearchLoading,
+  mergeMatchRecords,
+  sliceHits,
+  toMatchRecords,
+} from '@core/domain/search.util';
 import { searchSkeleton, skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -57,17 +65,23 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 })
 export class ChatListComponent implements OnDestroy {
   public readonly store = inject(AppStore);
+  private _searchStore = inject(SearchStore);
   private _$scrollRef = viewChild<ElementRef<HTMLElement>>('scroll');
 
   public readonly $state = computed(() => this.store.$state());
   public readonly $chats = computed(() => this.store.$visibleChats());
   public readonly $filter = signal<'all' | 'unread' | 'groups'>('all');
-  public readonly $searchTerm = computed(() => this.$state().listSearch.trim().toLowerCase());
+  /** the search under the "צ׳אטים" title (`combinedSearchQuery`) */
+  public readonly $listSearch = computed(() => this._searchStore.combinedSearchText());
+  public readonly $searchTerm = computed(() => this.$listSearch().trim().toLowerCase());
   public readonly $subject = computed<any>(() =>
     this.$state().subjectId ? corpus.subjectById[this.$state().subjectId!] : null,
   );
   public readonly $noApp = computed(() => this.$state().appId === 'none');
-  private _searchTermLoading = searchSkeleton(() => this.$state().listSearch);
+  private _searchTermLoading = searchSkeleton(() => this.$listSearch());
+  public readonly $messagesLoading = computed(() =>
+    isSearchLoading(this._searchStore.searchMapper().combinedSearchQuery),
+  );
   public readonly $loading = computed(
     () =>
       skeletonOwner(
@@ -80,7 +94,9 @@ export class ChatListComponent implements OnDestroy {
           '|' +
           JSON.stringify(this.$state().range || null),
         SKELETON_MILLISECONDS.chats,
-      ) || this._searchTermLoading(),
+      ) ||
+      this._searchTermLoading() ||
+      this.$messagesLoading(),
   );
   public readonly $pins = computed(() => this.$state().pinnedChatIds || []);
   public readonly nickname = Nickname;
@@ -110,30 +126,45 @@ export class ChatListComponent implements OnDestroy {
   public readonly $pinnedCount = computed(
     () => this.$chatMatches().filter((chat) => this.$pins().includes(chat.id)).length,
   );
+  /** the server's hits for the chats search, in the picked contact's visible chats */
   public readonly $messageMatches = computed(() => {
     const searchTerm = this.$searchTerm();
     if (!searchTerm) {
       return [];
     }
-    const out: any[] = [];
-    this.$chats().forEach((chat) =>
-      chat.days.forEach((chatDay) =>
-        chatDay.msgs.forEach((message) => {
-          const source = messageMatchSource(message, searchTerm);
-          if (source) {
-            out.push({
-              chat: chat,
-              message: message,
-              day: chatDay,
-              sender: corpus.people[message.sender],
-              text: source.text,
-              source: source,
-            });
-          }
-        }),
+    const chats = this.$chats();
+    const visibleChatIds = new Set(chats.map((chat) => chat.id));
+    const serverMatches = toMatchRecords(sliceHits(this._searchStore.searchMapper().combinedSearchQuery));
+    /* TEMPORARY: words only in browser-generated text (transcripts, file text) are not on the server */
+    const generatedMatches = chats.flatMap((chat) =>
+      chat.days.flatMap((day) =>
+        day.msgs
+          .map((message, index) => ({
+            chat,
+            day,
+            message,
+            before: day.msgs[index - 1] || null,
+            after: day.msgs[index + 1] || null,
+          }))
+          .filter(
+            (matchRecord) =>
+              hasGeneratedText(matchRecord.message) && !!messageMatchSource(matchRecord.message, searchTerm),
+          ),
       ),
     );
-    return out;
+    return mergeMatchRecords(serverMatches, generatedMatches)
+      .filter((matchRecord) => visibleChatIds.has(matchRecord.chat.id))
+      .map((matchRecord) => {
+        const source = messageMatchSource(matchRecord.message, searchTerm) || { text: matchRecord.message.text };
+        return {
+          chat: matchRecord.chat,
+          message: matchRecord.message,
+          day: matchRecord.day,
+          sender: corpus.people[matchRecord.message.sender],
+          text: source.text,
+          source,
+        };
+      });
   });
   public readonly $sectionShut = signal<Record<string, boolean>>({});
   public readonly $viewedSenderId = signal<string | null>(null);
@@ -249,7 +280,7 @@ export class ChatListComponent implements OnDestroy {
     effect(() => {
       this.$state().subjectId;
       this.$state().appId;
-      this.$state().listSearch;
+      this.$listSearch();
       untracked(() => {
         this.$savedSearchDirection.set('');
         this.$viewedSenderId.set(null);
@@ -332,7 +363,7 @@ export class ChatListComponent implements OnDestroy {
   }
 
   @HostListener('window:keydown', ['$event']) public onKey(event: KeyboardEvent): void {
-    if (this.$state().complexSearchRun) {
+    if (this.store.$complexSearchRun()) {
       return;
     }
     if (event.metaKey || event.ctrlKey || event.altKey) {
@@ -365,7 +396,7 @@ export class ChatListComponent implements OnDestroy {
     }
   }
   public setSearch(value: string): void {
-    this.store.dispatch({ type: 'SET', listSearch: value });
+    this.store.setListSearch(value);
   }
   public ngOnDestroy(): void {
     [this.chatInfinite, this.userInfinite, this.messageInfinite, this.savedSearchInfinite].forEach((infinite) =>

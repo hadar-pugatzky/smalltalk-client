@@ -19,8 +19,8 @@ import { nameTranslation } from '@core/domain/name-translate.util';
 import { hitTerms } from '@core/domain/query.engine';
 import { attachContent, attachTranscript } from '@core/domain/file-content.util';
 import { buildHistory, loadedAttachment, makeOlderDay } from '@core/domain/history.util';
-import { COMPLEX_SEARCH_API } from '@core/api/complex-search.api';
-import { ComplexSearchMatches } from '@core/api/complex-search-staged.state';
+import { SearchStore } from '@core/state/search.store';
+import { applyFacets } from '@core/domain/facets.util';
 import { AppStore } from '@core/state/app.store';
 import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -92,7 +92,9 @@ export class ConversationComponent implements OnDestroy {
   public readonly $translationOpen = signal(false);
   public readonly $olderDays = signal(0);
   public readonly $remaining = signal({ up: 47, down: 12 });
-  public readonly $loading = computed(() => skeletonOwner('conversation', this.$chat().id, SKELETON_MILLISECONDS.conversation));
+  public readonly $loading = computed(() =>
+    skeletonOwner('conversation', this.$chat().id, SKELETON_MILLISECONDS.conversation),
+  );
 
   /* ---- upward infinite scroll over the current date range ---- */
   public readonly $historyPool = computed(() => {
@@ -107,23 +109,35 @@ export class ConversationComponent implements OnDestroy {
   public readonly $historyLeft = computed(() => this.$historyPool().length - this.$historyLoaded());
   public readonly $showFab = signal(false);
 
-  public readonly $searchTerm = computed(() => (this.$state().chatSearchOpen ? this.$state().chatSearch.trim() : ''));
+  private _searchStore = inject(SearchStore);
+  /** find in this chat (`chatSearch`): the text as typed */
+  public readonly $chatSearchText = computed(() => {
+    const query = this._searchStore.searchMapper().chatSearch.query;
+    return query && query.chatId === this.$chat().id ? query.text : '';
+  });
+  public readonly $searchTerm = computed(() => (this.$state().chatSearchOpen ? this.$chatSearchText().trim() : ''));
+  /** the messages the server matched; only they count as matches (highlighting still marks each occurrence) */
+  private _$chatSearchHitIds = computed(() => new Set(this._searchStore.searchMapper().chatSearch.ids.map(String)));
+  public setChatSearch(text: string): void {
+    this.store.setChatSearch(text);
+  }
   private _countMatches = (message: any, query: string) => {
     if (!query) {
       return 0;
     }
+    const isServerHit = this._$chatSearchHitIds().has(message.id);
     if (!message.fileContent) {
       attachContent(message);
     }
     if (!message.voiceTranscript) {
       attachTranscript(message, this.$chat());
     }
-    return (
-      countMatches(message.text, query) +
+    /* TEMPORARY: transcripts, file text and stickers are generated in the browser, so only it can match them */
+    const generatedCount =
       countMatches(message.voiceTranscriptText, query) +
       countMatches(message.fileContent && message.fileContent.text, query) +
-      countMatches(message.stickerText, query)
-    );
+      countMatches(message.stickerText, query);
+    return isServerHit ? Math.max(1, countMatches(message.text, query) + generatedCount) : generatedCount;
   };
   public readonly $model = computed(() => {
     const chat = this.$chat(),
@@ -187,10 +201,29 @@ export class ConversationComponent implements OnDestroy {
   }
 
   /* ---- complex-search matches inside this chat ---- */
-  public readonly complexSearchMatches = new ComplexSearchMatches(inject(COMPLEX_SEARCH_API));
-  public readonly $complexSearchRows = computed(() => this.complexSearchMatches.$state().rows);
+  /** the active complex / general search's loaded matches in this chat, after the applied filters */
+  public readonly $complexSearchRows = computed(() => {
+    const ranQuery = this.store.$complexSearchRun(),
+      appliedState = this.store.$appliedState(),
+      chatId = this.$chat().id;
+    if (!ranQuery) {
+      return [];
+    }
+    return applyFacets(
+      ranQuery.results,
+      appliedState.complexSearchFilters,
+      appliedState.complexSearchModes,
+      ranQuery.terms || [],
+    ).filter((matchRecord) => matchRecord.chat.id === chatId);
+  });
+  /** the active complex / general search is loading its first page */
+  public readonly $complexSearchLoading = computed(() => {
+    const type = this._searchStore.activeResultsType();
+    const slice = type ? this._searchStore.searchMapper()[type] : null;
+    return !!slice && slice.callState === 'loading' && slice.ids.length === 0;
+  });
   public readonly $complexSearchTerms = computed(() =>
-    !this.$searchTerm() && this.$state().complexSearchRun ? this.$state().complexSearchRun!.terms : [],
+    !this.$searchTerm() && this.store.$complexSearchRun() ? this.store.$complexSearchRun()!.terms : [],
   );
   public readonly $complexSearchIndex = signal(0);
   public readonly $pillOff = signal(false);
@@ -212,7 +245,7 @@ export class ConversationComponent implements OnDestroy {
     this.$complexSearchShow()
       ? hitTerms(
           this.$complexSearchRows()[this.$complexSearchIndex()] || this.$complexSearchRows()[0],
-          this.$state().complexSearchRun!.terms,
+          this.store.$complexSearchRun()!.terms,
         )
       : [],
   );
@@ -284,6 +317,7 @@ export class ConversationComponent implements OnDestroy {
     effect(() => {
       this.$searchTerm();
       this.$chat().id;
+      this._$chatSearchHitIds();
       untracked(() => this.$activeMatchIndex.set(Math.max(0, this.$model().matches.length - 1)));
     });
     // navigate in-chat search matches
@@ -353,13 +387,9 @@ export class ConversationComponent implements OnDestroy {
         this._translationInterval = setInterval(() => this._scanVisible(), 300);
       });
     });
-    // complex-search matches for this chat
+    // complex-search matches for this chat: start at the marked message
     effect(() => {
-      const appState = this.$state();
-      this.complexSearchMatches.bind(appState.complexSearchRun, appState.complexSearchFilters, appState.complexSearchModes, this.$chat().id);
-    });
-    effect(() => {
-      this.complexSearchMatches.$state().key;
+      this.$complexSearchRows();
       untracked(() => {
         const index = this.$complexSearchRows().findIndex(
           (matchRecord) => matchRecord.message.id === this.$state().markedMessageId,
@@ -707,10 +737,9 @@ export class ConversationComponent implements OnDestroy {
     });
   }
   public termIndex(word: string): number {
-    return this.$state().complexSearchRun!.terms.indexOf(word) % 6;
+    return this.store.$complexSearchRun()!.terms.indexOf(word) % 6;
   }
   public ngOnDestroy(): void {
     clearInterval(this._translationInterval);
-    this.complexSearchMatches.destroy();
   }
 }

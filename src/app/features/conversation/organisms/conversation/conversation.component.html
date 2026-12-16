@@ -148,8 +148,8 @@
       <input
         autofocus
         placeholder="חיפוש בתוך הצ׳אט…"
-        [value]="$state().chatSearch"
-        (input)="store.dispatch({ type: 'SET', chatSearch: $any($event.target).value })"
+        [value]="$chatSearchText()"
+        (input)="setChatSearch($any($event.target).value)"
         (keydown)="searchKey($event)"
       />
       <span class="navigation-count">{{
@@ -309,7 +309,7 @@
     <app-smart-summary-pill [navigation]="$smartSummaryNavigation()" />
   }
 
-  @if (complexSearchMatches.$state().loading && !$pillOff() && !$searchTerm() && !$smartSummaryNavigation()) {
+  @if ($complexSearchLoading() && !$pillOff() && !$searchTerm() && !$smartSummaryNavigation()) {
     <div class="complex-match-pill"><app-skeleton-note text="מאתר התאמות…" /></div>
   }
   @if ($complexSearchShow()) {

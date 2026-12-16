@@ -17,7 +17,15 @@ export const SEED_ALERTS: Alert[] = [
     lastTriggered: '09:12',
     hitsLast24Hours: 7,
   },
-  { id: 'a2', name: 'עומס משלוחים', searchId: 's1', channels: ['app'], active: true, lastTriggered: '21:40', hitsLast24Hours: 2 },
+  {
+    id: 'a2',
+    name: 'עומס משלוחים',
+    searchId: 's1',
+    channels: ['app'],
+    active: true,
+    lastTriggered: '21:40',
+    hitsLast24Hours: 2,
+  },
   {
     id: 'a3',
     name: 'קבצים חדשים מספקים',
@@ -123,3 +131,15 @@ export const SEED_QUEUES: Queue[] = [
     words: ['הצטרפו'],
   },
 ];
+
+/** The prototype's app keys, used by the seed saved searches, by the name of the app they stand for. */
+export const PROTOTYPE_APP_NAMES: Record<string, string> = {
+  wm: 'WhatMesh',
+  tg: 'TeleNet',
+  sg: 'SignalX',
+  mz: 'Mezzo',
+  vc: 'Vextra',
+  lx: 'Lynx',
+  kc: 'KiteChat',
+  pl: 'Parley',
+};

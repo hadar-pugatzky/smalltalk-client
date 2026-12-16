@@ -8,19 +8,27 @@ import {
   isChatMember,
   ownerOf,
   readLocalStorage,
+  resolvePrototypeAppKey,
   timeZoneLabel,
   timeZoneState,
   writeLocalStorage,
 } from '../data/corpus.db';
 import { emptyFilters, emptyModes } from '../domain/facets.util';
-import { defaultQuery, readQueryHash, runQuery, textQuery, writeQueryHash } from '../domain/query.engine';
+import { decodeQuery, defaultQuery, encodeQuery, textQuery } from '../domain/query.engine';
+import { decodeUrlJson, encodeUrlJson, readHashParams } from '../domain/url-state.util';
+import { ComplexSearchFilters, ComplexSearchModes } from '../types/facets.types';
+import { DateRange } from '../types/corpus.types';
+import { toAppIds } from '../domain/search.util';
+import { SearchStore } from './search.store';
+import { Query } from '../types/query.types';
+import { ResultsSearchType } from '../types/search.types';
 import { QueueModel } from '../domain/queues.model';
 import { SEED_SEARCHES } from '../domain/saved-searches.model';
 import { ToastService } from '../services/toast.service';
 import { Chat, Notification, TimeZoneSetting } from '../types/corpus.types';
 import { QUEUE_COLORS, SEED_QUEUES, SEED_ALERTS } from '../consts/saved-searches.consts';
-import { Action, AppState, PaneWidths } from '../types/app.types';
-import { CLOSED_CHAT, FILTERS_VARIANT } from '../consts/app.consts';
+import { Action, AppState, Page, PaneWidths } from '../types/app.types';
+import { CLOSED_CHAT, FILTERS_VARIANT, URL_PAGES } from '../consts/app.consts';
 
 /**
  * Global application store — the prototype's `App` state + `dispatch`,
@@ -30,6 +38,7 @@ import { CLOSED_CHAT, FILTERS_VARIANT } from '../consts/app.consts';
 @Injectable({ providedIn: 'root' })
 export class AppStore {
   private _toast = inject(ToastService);
+  private _searchStore = inject(SearchStore);
 
   public readonly $state = signal<AppState>(null as any);
 
@@ -53,12 +62,18 @@ export class AppStore {
   public readonly $complexSearchApplied = signal<{ filters: any; modes: any } | null>(null);
 
   /* ----- derived ----- */
-  public readonly $complexSearchOn = computed(() => !!(this.$state()?.complexSearchRun && FILTERS_VARIANT === 'sidebar'));
+  /** the active complex / general search's results (from `SearchStore`), in the shape the result views use */
+  public readonly $complexSearchRun = computed(() => this._searchStore.ranQuery());
+  /** how many messages the active complex / general search matches in all (more than are loaded while paging) */
+  public readonly $complexSearchTotal = computed(() => this._searchStore.resultsTotal());
+  public readonly $complexSearchOn = computed(() => !!(this.$complexSearchRun() && FILTERS_VARIANT === 'sidebar'));
   /** state as seen by results/conversation: with the applied (not draft) filters */
   public readonly $appliedState = computed<AppState>(() => {
     const appState = this.$state(),
       applied = this.$complexSearchApplied();
-    return applied ? { ...appState, complexSearchFilters: applied.filters, complexSearchModes: applied.modes } : appState;
+    return applied
+      ? { ...appState, complexSearchFilters: applied.filters, complexSearchModes: applied.modes }
+      : appState;
   });
   /** visible chats: app + selected target (a target must be picked) */
   public readonly $visibleChats = computed<Chat[]>(() => {
@@ -68,7 +83,9 @@ export class AppStore {
     }
     return corpus.chats.filter(
       (chat) =>
-        appHas(appState.appId, chat.appId) && isChatMember(chat, appState.subjectId) && chatInRange(chat, appState.range),
+        appHas(appState.appId, chat.appId) &&
+        isChatMember(chat, appState.subjectId) &&
+        chatInRange(chat, appState.range),
     );
   });
   public readonly $searchChats = computed<Chat[]>(() => {
@@ -90,26 +107,18 @@ export class AppStore {
     const savedSubjectId = readLocalStorage<string | null>('st.subject', null);
     const savedPinnedChatIds = readLocalStorage<string[]>('st.pinnedChatIds', []);
     const savedPinnedUserIds = readLocalStorage<string[]>('st.pinnedUserIds', []);
-    const hashParams: Record<string, string> = {};
-    (location.hash || '')
-      .replace(/^#/, '')
-      .split('&')
-      .forEach((pair) => {
-        const separator = pair.indexOf('=');
-        if (separator > 0) {
-          try {
-            hashParams[pair.slice(0, separator)] = decodeURIComponent(pair.slice(separator + 1));
-          } catch {
-            /* bad uri */
-          }
-        }
-      });
+    const hashParams = readHashParams(location.hash || '');
+    const hashRange: DateRange =
+      hashParams['from'] || hashParams['to']
+        ? { from: hashParams['from'] || null, to: hashParams['to'] || null, preset: hashParams['preset'] || undefined }
+        : corpus.dateRange;
+    const hashPage = URL_PAGES.includes(hashParams['page'] as Page) ? (hashParams['page'] as Page) : 'chats';
     const hashParamChat = hashParams['c'] && corpus.chatById[hashParams['c']] ? hashParams['c'] : null;
     const hashParamSubject = hashParams['u'] && corpus.subjectById[hashParams['u']] ? hashParams['u'] : null;
     timeZoneState.offset = savedTimeZone.offset;
     this.$notifications.set(corpus.notifications);
     this.$state.set({
-      page: 'chats',
+      page: hashPage,
       appId:
         hashParams['app'] && (hashParams['app'] === 'all' || corpus.appById[hashParams['app']])
           ? hashParams['app']
@@ -120,7 +129,8 @@ export class AppStore {
       smartSummaryDays: readLocalStorage('st.smartSummaryDays', 2),
       smartSummaryNavigation: null,
       timeZone: savedTimeZone,
-      savedSearches: SEED_SEARCHES,
+      /* the seeds still use the prototype's app keys */
+      savedSearches: SEED_SEARCHES.map((search) => ({ ...search, appId: resolvePrototypeAppKey(search.appId) })),
       alerts: SEED_ALERTS,
       queues: SEED_QUEUES,
       queueSeen: QueueModel.seed(SEED_QUEUES),
@@ -130,22 +140,19 @@ export class AppStore {
       loadSearch: null,
       complexQuery: null,
       complexSearchOpen: false,
-      complexSearchRun: null,
       complexSearchKey: 0,
       complexSearchEditId: null,
       complexSearchFilters: emptyFilters(),
       complexSearchModes: emptyModes(),
       complexSearchSort: 'hits',
-      range: corpus.dateRange,
+      range: hashRange,
       globalSearch: '',
-      listSearch: hashParams['ls'] || '',
       usersSearch: hashParams['us'] || '',
       activeChat: hashParamChat,
       subjectId: hashParamSubject || (savedSubjectId && corpus.subjectById[savedSubjectId] ? savedSubjectId : null),
       detailsOpen: false,
       detailsWide: false,
       chatSearchOpen: !!(hashParamChat && hashParams['cs']),
-      chatSearch: hashParamChat ? hashParams['cs'] || '' : '',
       translationOn: false,
       translationTimerId: null,
       markedMessageId: null,
@@ -156,33 +163,72 @@ export class AppStore {
       pinnedChatIds: Array.isArray(savedPinnedChatIds) ? savedPinnedChatIds : [],
       pinnedUserIds: Array.isArray(savedPinnedUserIds) ? savedPinnedUserIds : [],
     });
-    this.$complexSearchApplied.set({ filters: this.$state().complexSearchFilters, modes: this.$state().complexSearchModes });
-
-    /* shareable link: a query in the URL runs immediately on load */
-    const query = readQueryHash();
-    if (query) {
-      const ranQuery = runQuery(query),
-        ui = query.viewState || {};
-      this.$state.update((appState) => ({
-        ...appState,
-        page: 'chats',
-        complexQuery: query,
-        complexSearchRun: ranQuery,
-        complexSearchOpen: true,
-        complexSearchKey: appState.complexSearchKey + 1,
-        complexSearchFilters: { ...emptyFilters(), ...(ui.filters || {}) },
-        complexSearchModes: { ...emptyModes(), ...(ui.modes || {}) },
-        complexSearchSort: ui.sort || 'hits',
-      }));
-      this.$complexSearchApplied.set({ filters: this.$state().complexSearchFilters, modes: this.$state().complexSearchModes });
-      this.$resultsOpen.set(true);
-      this.$filtersOpen.set(false);
-      this.push('החיפוש מהקישור הורץ · ' + ranQuery.results.length + ' הודעות תואמות', 'link');
+    this.$complexSearchApplied.set({
+      filters: this.$state().complexSearchFilters,
+      modes: this.$state().complexSearchModes,
+    });
+    this._searchStore.setDateRange(hashRange, false);
+    if (hashParams['ls']) {
+      this.setListSearch(hashParams['ls']);
     }
+    if (hashParamChat && hashParams['cs']) {
+      this.setChatSearch(hashParams['cs']);
+    }
+
+    this._restoreResultsFromHash(hashParams);
+  }
+
+  /** a shared link (`gs=` general text or `q=` complex query, with `rf=` filters and `sort=`) runs on load */
+  private _restoreResultsFromHash(hashParams: Record<string, string>): void {
+    const generalText = (hashParams['gs'] || '').trim();
+    const complexQuery = generalText ? null : hashParams['q'] ? decodeQuery(hashParams['q']) : null;
+    if (!generalText && !complexQuery) {
+      return;
+    }
+    /* older links kept the filters and sort inside q= */
+    const legacy = complexQuery?.viewState || {};
+    const resultsFilters = decodeUrlJson<{ filters: ComplexSearchFilters; modes: ComplexSearchModes }>(
+      hashParams['rf'],
+    );
+    const filters = { ...emptyFilters(), ...(resultsFilters?.filters || legacy.filters || {}) };
+    const modes = { ...emptyModes(), ...(resultsFilters?.modes || legacy.modes || {}) };
+    if (generalText) {
+      this._runResults(
+        'generalSearch',
+        textQuery(generalText, this.$state().appId),
+        (total) => 'החיפוש מהקישור הורץ · ' + total + ' הודעות תואמות',
+        'link',
+        generalText,
+      );
+    } else if (complexQuery) {
+      this._runResults(
+        'complexSearch',
+        complexQuery,
+        (total) => 'החיפוש מהקישור הורץ · ' + total + ' הודעות תואמות',
+        'link',
+      );
+    }
+    this.$state.update((appState) => ({
+      ...appState,
+      globalSearch: generalText,
+      complexQuery: complexQuery || appState.complexQuery,
+      complexSearchOpen: hashParams['cw'] === '1',
+      complexSearchKey: appState.complexSearchKey + 1,
+      complexSearchFilters: filters,
+      complexSearchModes: modes,
+      complexSearchSort: hashParams['sort'] || legacy.sort || 'hits',
+    }));
+    this.$complexSearchApplied.set({ filters, modes });
+    this.$resultsOpen.set(true);
+    this.$filtersOpen.set(false);
   }
 
   /** last values the constructor's effects reacted to */
-  private _last: { ranQuery: any; subjectId: any; appId: any } = { ranQuery: undefined, subjectId: undefined, appId: undefined };
+  private _last: { ranQuery: any; subjectId: any; appId: any } = {
+    ranQuery: undefined,
+    subjectId: undefined,
+    appId: undefined,
+  };
   constructor() {
     /* applied filters follow the draft while the filter pane is closed, and reset on every new run */
     effect(() => {
@@ -194,19 +240,29 @@ export class AppStore {
       appState.complexSearchFilters;
       appState.complexSearchModes;
       if (!isFiltersOpen) {
-        untracked(() => this.$complexSearchApplied.set({ filters: appState.complexSearchFilters, modes: appState.complexSearchModes }));
+        untracked(() =>
+          this.$complexSearchApplied.set({
+            filters: appState.complexSearchFilters,
+            modes: appState.complexSearchModes,
+          }),
+        );
       }
     });
     effect(() => {
       const appState = this.$state();
+      const activeType = this._searchStore.activeResultsType();
+      const runQuery = activeType ? this._searchStore.searchMapper()[activeType].query : null;
       if (!appState) {
         return;
       }
-      if (appState.complexSearchRun !== this._last.ranQuery) {
-        this._last.ranQuery = appState.complexSearchRun;
+      if (runQuery !== this._last.ranQuery) {
+        this._last.ranQuery = runQuery;
         untracked(() => {
-          this.$complexSearchApplied.set({ filters: appState.complexSearchFilters, modes: appState.complexSearchModes });
-          if (appState.complexSearchRun) {
+          this.$complexSearchApplied.set({
+            filters: appState.complexSearchFilters,
+            modes: appState.complexSearchModes,
+          });
+          if (runQuery) {
             this.$resultsOpen.set(true);
             this.$filtersOpen.set(false);
           }
@@ -227,36 +283,71 @@ export class AppStore {
         }
       }
     });
-    /* every search lives in the URL: complex/global (q=) + app, user, users-tab, chats-list, in-chat */
+    /* a typed search belongs to its contact / chat: picking another one (or none) clears it */
     effect(() => {
       const appState = this.$state();
+      const searchMapper = this._searchStore.searchMapper();
       if (!appState) {
         return;
       }
-      try {
-        const match = /[#&]q=([^&]+)/.exec(location.hash || '');
-        const parts: string[] = [];
-        if (match) {
-          parts.push('q=' + match[1]);
+      const combinedQuery = searchMapper.combinedSearchQuery.query;
+      const chatQuery = searchMapper.chatSearch.query;
+      untracked(() => {
+        if (combinedQuery && combinedQuery.contactId !== appState.subjectId) {
+          this._searchStore.clear('combinedSearchQuery');
         }
-        const add = (key: string, value: any) => {
-          if (value) {
-            parts.push(key + '=' + encodeURIComponent(value));
-          }
-        };
-        add('app', appState.appId !== 'none' ? appState.appId : '');
-        add('u', appState.subjectId);
-        add('us', appState.usersSearch);
-        add('ls', appState.listSearch);
-        add('c', appState.activeChat);
-        add('m', appState.activeChat ? appState.deepLinkMessageId : '');
-        add('cs', appState.chatSearchOpen ? appState.chatSearch : '');
-        const hash = parts.length ? '#' + parts.join('&') : '';
-        if (hash !== (location.hash || '')) {
-          history.replaceState(null, '', location.pathname + location.search + hash);
+        if (chatQuery && (chatQuery.chatId !== appState.activeChat || !appState.chatSearchOpen)) {
+          this._searchStore.clear('chatSearch');
         }
-      } catch {
-        /* ignore */
+      });
+    });
+    /* the URL holds everything needed to open the same view elsewhere: it is rebuilt from state on every change */
+    effect(() => {
+      const appState = this.$state();
+      const searchMapper = this._searchStore.searchMapper();
+      const activeType = this._searchStore.activeResultsType();
+      const listSearch = this._searchStore.combinedSearchText();
+      const chatSearch = this._searchStore.chatSearchText();
+      const applied = this.$complexSearchApplied();
+      if (!appState) {
+        return;
+      }
+      const parts: string[] = [];
+      const add = (key: string, value: string | null | undefined, isEncoded = false) => {
+        if (value) {
+          parts.push(key + '=' + (isEncoded ? value : encodeURIComponent(value)));
+        }
+      };
+      const complexQuery = activeType === 'complexSearch' ? searchMapper.complexSearch.query?.complexQuery : null;
+      add('q', complexQuery ? encodeQuery(complexQuery) : '', true);
+      add('gs', activeType === 'generalSearch' ? searchMapper.generalSearch.query?.text : '');
+      if (activeType) {
+        const filters = applied?.filters || emptyFilters();
+        const modes = applied?.modes || emptyModes();
+        const isFiltered =
+          JSON.stringify(filters) !== JSON.stringify(emptyFilters()) ||
+          JSON.stringify(modes) !== JSON.stringify(emptyModes());
+        add('rf', isFiltered ? encodeUrlJson({ filters, modes }) : '', true);
+        add('sort', appState.complexSearchSort !== 'hits' ? appState.complexSearchSort : '');
+      }
+      add('cw', appState.complexSearchOpen ? '1' : '');
+      const isDefaultRange = appState.range.from === corpus.dateRange.from && appState.range.to === corpus.dateRange.to;
+      if (!isDefaultRange) {
+        add('from', appState.range.from);
+        add('to', appState.range.to);
+        add('preset', appState.range.preset);
+      }
+      add('page', appState.page !== 'chats' ? appState.page : '');
+      add('app', appState.appId !== 'none' ? appState.appId : '');
+      add('u', appState.subjectId);
+      add('us', appState.usersSearch);
+      add('ls', listSearch);
+      add('c', appState.activeChat);
+      add('m', appState.activeChat ? appState.deepLinkMessageId : '');
+      add('cs', appState.chatSearchOpen ? chatSearch : '');
+      const hash = parts.length ? '#' + parts.join('&') : '';
+      if (hash !== (location.hash || '')) {
+        history.replaceState(null, '', location.pathname + location.search + hash);
       }
     });
     /* if the active chat is not in the visible app, drop it */
@@ -289,6 +380,45 @@ export class AppStore {
   }
 
   /* ---------- helpers ---------- */
+  /** the search under the "צ׳אטים" title: inside the picked contact's chats, in the picked apps */
+  public setListSearch(text: string): void {
+    const appState = this.$state();
+    if (!appState.subjectId) {
+      this._searchStore.clear('combinedSearchQuery');
+      return;
+    }
+    this._searchStore.searchTyped('combinedSearchQuery', {
+      text,
+      contactId: appState.subjectId,
+      appIds: toAppIds(appState.appId),
+    });
+  }
+  /** find in the open chat */
+  public setChatSearch(text: string): void {
+    const chatId = this.$state().activeChat;
+    if (!chatId) {
+      this._searchStore.clear('chatSearch');
+      return;
+    }
+    this._searchStore.searchTyped('chatSearch', { text, chatId });
+  }
+  /** drops the complex / general search results */
+  private _clearResults(): void {
+    this._searchStore.clear('complexSearch');
+    this._searchStore.clear('generalSearch');
+  }
+  /** runs a complex / general search; `toast` turns the total into the message shown when the first page arrives */
+  private _runResults(
+    type: ResultsSearchType,
+    query: Query,
+    toast: (total: number) => string,
+    icon: string,
+    text = '',
+  ): void {
+    this._searchStore
+      .search(type, { text, complexQuery: query, appIds: toAppIds(query.appId) })
+      .then((page) => this.push(page ? toast(page.total) : 'החיפוש נכשל', page ? icon : 'info'));
+  }
   public push(text: string, icon = 'check', action?: { label: string; onClick: () => void }): void {
     this._toast.push(text, icon, action);
   }
@@ -354,10 +484,9 @@ export class AppStore {
           break;
         }
         writeLocalStorage('st.subject', null);
-        writeQueryHash(null);
+        this._clearResults();
         this.$state.update((appState) => ({
           ...appState,
-          complexSearchRun: null,
           complexQuery: defaultQuery(action['appId']),
           complexSearchKey: appState.complexSearchKey + 1,
           complexSearchEditId: null,
@@ -367,18 +496,20 @@ export class AppStore {
           complexSearchModes: emptyModes(),
           complexSearchSort: 'hits',
         }));
-        this.set({ ...CLOSED_CHAT, appId: action['appId'], subjectId: null, listSearch: '' });
+        this.set({ ...CLOSED_CHAT, appId: action['appId'], subjectId: null });
         break;
       case 'SET_RANGE':
         this.$state.update((appState) => {
           const isInRange = (chat: Chat) => chatInRange(chat, action['range']) && appHas(appState.appId, chat.appId);
           const isSubjectOk =
-            appState.subjectId && corpus.chats.some((chat) => isChatMember(chat, appState.subjectId) && isInRange(chat));
+            appState.subjectId &&
+            corpus.chats.some((chat) => isChatMember(chat, appState.subjectId) && isInRange(chat));
           if (!isSubjectOk && appState.subjectId) {
             writeLocalStorage('st.subject', null);
           }
           return { ...appState, ...CLOSED_CHAT, range: action['range'], ...(isSubjectOk ? {} : { subjectId: null }) };
         });
+        this._searchStore.setDateRange(action['range']);
         this.push('התאריכים עודכנו · נטענים רק משתמשים וצ׳אטים עם הודעות בטווח', 'calendar');
         break;
       case 'OPEN_CHAT':
@@ -391,27 +522,28 @@ export class AppStore {
         }
         this.set({
           activeChat: action['chatId'],
-          chatSearch: '',
           chatSearchOpen: false,
           markedMessageId: null,
           translationOn: false,
           detailsWide: false,
           pendingScroll: null,
-          smartSummaryNavigation: snapshot.smartSummaryNavigation && snapshot.smartSummaryNavigation.chatId === action['chatId'] ? snapshot.smartSummaryNavigation : null,
+          smartSummaryNavigation:
+            snapshot.smartSummaryNavigation && snapshot.smartSummaryNavigation.chatId === action['chatId']
+              ? snapshot.smartSummaryNavigation
+              : null,
         });
         break;
       case 'OPEN_MESSAGE':
         if (action['fromGlobal']) {
-          writeQueryHash(null);
+          this._clearResults();
+          this._searchStore.clear('combinedSearchQuery');
           this.set({
             page: 'chats',
-            complexSearchRun: null,
             complexSearchEditId: null,
             smartSummaryNavigation: null,
             complexSearchFilters: emptyFilters(),
             complexSearchModes: emptyModes(),
             complexSearchSort: 'hits',
-            listSearch: '',
             detailsWide: false,
           });
         }
@@ -420,10 +552,12 @@ export class AppStore {
           subjectId: ownerOf(action['chatId']),
           pendingScroll: action['msgId'],
           globalSearch: '',
-          chatSearch: action['query'] || '',
           chatSearchOpen: !!action['query'],
           markedMessageId: action['msgId'],
         });
+        if (action['query']) {
+          this.setChatSearch(action['query']);
+        }
         break;
       case 'OPEN_NOTIFICATION':
         this.$notifications.update((notifications) =>
@@ -437,7 +571,6 @@ export class AppStore {
           pendingScroll: action['notification'].targetMessageId,
           markedMessageId: action['notification'].targetMessageId,
           chatSearchOpen: false,
-          chatSearch: '',
         });
         this.push('נפתח מתוך התראה · ההודעה מסומנת', 'bell');
         break;
@@ -461,7 +594,6 @@ export class AppStore {
           smartSummaryNavigation: { ...action['navigation'], index: Math.max(0, action['index']), tick: Date.now() },
           pendingScroll: appState.activeChat === action['navigation'].chatId ? appState.pendingScroll : item.id,
           chatSearchOpen: false,
-          chatSearch: '',
           detailsWide: false,
           translationOn: appState.activeChat === action['navigation'].chatId ? appState.translationOn : false,
         }));
@@ -474,7 +606,8 @@ export class AppStore {
             return appState;
           }
           const nextIndex =
-            (summaryNavigation.index + action['step'] + summaryNavigation.items.length) % summaryNavigation.items.length;
+            (summaryNavigation.index + action['step'] + summaryNavigation.items.length) %
+            summaryNavigation.items.length;
           return { ...appState, smartSummaryNavigation: { ...summaryNavigation, index: nextIndex, tick: Date.now() } };
         });
         break;
@@ -636,7 +769,7 @@ export class AppStore {
         }
         if (action['toggle'] && snapshot.subjectId === action['id']) {
           writeLocalStorage('st.subject', null);
-          this.set({ ...CLOSED_CHAT, subjectId: null, listSearch: '' });
+          this.set({ ...CLOSED_CHAT, subjectId: null });
           this.push('הבחירה במשתמש ' + subject.name + ' בוטלה', 'user');
           break;
         }
@@ -644,7 +777,7 @@ export class AppStore {
         if (snapshot.usersAutoCollapse) {
           this.$userOpen.set(false);
         }
-        this.set({ ...CLOSED_CHAT, subjectId: action['id'], listSearch: '' });
+        this.set({ ...CLOSED_CHAT, subjectId: action['id'] });
         const count = subject.chatIds.filter((id) => {
           const chat = corpus.chatById[id];
           return chat && appHas(snapshot.appId, chat.appId) && chatInRange(chat, snapshot.range);
@@ -654,7 +787,7 @@ export class AppStore {
       }
       case 'RESET_ALL':
         writeLocalStorage('st.subject', null);
-        writeQueryHash(null);
+        this._clearResults();
         this.set({
           ...CLOSED_CHAT,
           page: 'chats',
@@ -663,18 +796,19 @@ export class AppStore {
           smartSummaryNavigation: null,
           complexQuery: null,
           complexSearchOpen: false,
-          complexSearchRun: null,
           complexSearchKey: snapshot.complexSearchKey + 1,
           complexSearchEditId: null,
           complexSearchFilters: emptyFilters(),
           complexSearchModes: emptyModes(),
           complexSearchSort: 'hits',
           globalSearch: '',
-          listSearch: '',
           usersSearch: '',
           deepLinkMessageId: null,
         });
-        this.$complexSearchApplied.set({ filters: this.$state().complexSearchFilters, modes: this.$state().complexSearchModes });
+        this.$complexSearchApplied.set({
+          filters: this.$state().complexSearchFilters,
+          modes: this.$state().complexSearchModes,
+        });
         // a full reset starts over: the users and chats columns open again, as on startup
         this.$userOpen.set(true);
         this.$chatOpen.set(true);
@@ -684,7 +818,6 @@ export class AppStore {
         this.set({
           subjectId: null,
           activeChat: null,
-          listSearch: '',
           detailsOpen: false,
           markedMessageId: null,
           pendingScroll: null,
@@ -696,7 +829,8 @@ export class AppStore {
           ...appState,
           page: 'chats',
           complexSearchOpen: true,
-          complexQuery: appState.complexQuery || defaultQuery(appState.appId),
+          /* "edit query" on general-search results opens that query in the window */
+          complexQuery: action['complexQuery'] || appState.complexQuery || defaultQuery(appState.appId),
           complexSearchKey: appState.complexSearchKey + 1,
         }));
         break;
@@ -705,26 +839,26 @@ export class AppStore {
         break;
       case 'RUN_COMPLEX_SEARCH': {
         const query = action['complexQuery'] || snapshot.complexQuery || defaultQuery(snapshot.appId);
-        const ranQuery = runQuery(query);
-        writeQueryHash(query, { filters: null, modes: null, sort: 'hits' });
         const isSwitched = query.appId && query.appId !== snapshot.appId;
-        this.set({
-          complexQuery: query,
-          complexSearchRun: ranQuery,
-          page: 'chats',
-          complexSearchFilters: emptyFilters(),
-          complexSearchModes: emptyModes(),
-          complexSearchSort: 'hits',
-          ...(isSwitched ? { appId: query.appId } : {}),
-        });
-        this.push(
-          ranQuery.results.length +
+        this._runResults(
+          'complexSearch',
+          query,
+          (total) =>
+            total +
             ' הודעות תואמות · התוצאות מוצגות ברשימת הצ׳אטים' +
             (isSwitched
               ? ' · עברנו ל' + (corpus.appById[query.appId] ? corpus.appById[query.appId].name : query.appId)
               : ''),
           'filter',
         );
+        this.set({
+          complexQuery: query,
+          page: 'chats',
+          complexSearchFilters: emptyFilters(),
+          complexSearchModes: emptyModes(),
+          complexSearchSort: 'hits',
+          ...(isSwitched ? { appId: query.appId } : {}),
+        });
         break;
       }
       case 'TOGGLE_COMPLEX_SEARCH_FILTER':
@@ -734,43 +868,28 @@ export class AppStore {
             ? current.filter((value) => value !== action['value'])
             : [...current, action['value']];
           const filters = { ...(appState.complexSearchFilters || emptyFilters()), [action['category']]: next };
-          if (appState.complexQuery) {
-            writeQueryHash(appState.complexQuery, { filters, modes: appState.complexSearchModes, sort: appState.complexSearchSort });
-          }
           return { ...appState, complexSearchFilters: filters };
         });
         break;
       case 'SET_COMPLEX_SEARCH_PERIOD':
         this.$state.update((appState) => {
           const filters = { ...emptyFilters(), ...(appState.complexSearchFilters || {}), period: action['period'] };
-          if (appState.complexQuery) {
-            writeQueryHash(appState.complexQuery, { filters, modes: appState.complexSearchModes, sort: appState.complexSearchSort });
-          }
           return { ...appState, complexSearchFilters: filters };
         });
         break;
       case 'SET_COMPLEX_SEARCH_MODE':
         this.$state.update((appState) => {
           const modes = { ...(appState.complexSearchModes || emptyModes()), [action['category']]: action['mode'] };
-          if (appState.complexQuery) {
-            writeQueryHash(appState.complexQuery, { filters: appState.complexSearchFilters, modes, sort: appState.complexSearchSort });
-          }
           return { ...appState, complexSearchModes: modes };
         });
         break;
       case 'SET_COMPLEX_SEARCH_SORT':
         this.$state.update((appState) => {
-          if (appState.complexQuery) {
-            writeQueryHash(appState.complexQuery, { filters: appState.complexSearchFilters, modes: appState.complexSearchModes, sort: action['sort'] });
-          }
           return { ...appState, complexSearchSort: action['sort'] };
         });
         break;
       case 'CLEAR_COMPLEX_SEARCH_FILTERS':
         this.$state.update((appState) => {
-          if (appState.complexQuery) {
-            writeQueryHash(appState.complexQuery, { filters: null, modes: null, sort: appState.complexSearchSort });
-          }
           return { ...appState, complexSearchFilters: emptyFilters(), complexSearchModes: emptyModes() };
         });
         break;
@@ -779,19 +898,21 @@ export class AppStore {
         if (!text) {
           break;
         }
-        const query = textQuery(text, snapshot.appId),
-          ranQuery = runQuery(query);
-        writeQueryHash(query, { filters: null, modes: null, sort: 'hits' });
+        const query = textQuery(text, snapshot.appId);
+        this._runResults(
+          'generalSearch',
+          query,
+          (total) => total + ' הודעות תואמות “' + text + '” · התוצאות ברשימת הצ׳אטים',
+          'search',
+          text,
+        );
         this.set({
-          complexQuery: query,
-          complexSearchRun: ranQuery,
           page: 'chats',
           globalSearch: text,
           complexSearchFilters: emptyFilters(),
           complexSearchModes: emptyModes(),
           complexSearchSort: 'hits',
         });
-        this.push(ranQuery.results.length + ' הודעות תואמות “' + text + '” · התוצאות ברשימת הצ׳אטים', 'search');
         break;
       }
       case 'OPEN_COMPLEX_SEARCH_MESSAGE': {
@@ -799,12 +920,15 @@ export class AppStore {
         if (!text) {
           break;
         }
-        const query = textQuery(text, snapshot.appId),
-          ranQuery = runQuery(query);
-        writeQueryHash(query, { filters: null, modes: null, sort: 'hits' });
+        const query = textQuery(text, snapshot.appId);
+        this._runResults(
+          'generalSearch',
+          query,
+          (total) => total + ' הודעות תואמות “' + text + '” · נווט בין ההתאמות בצ׳אט',
+          'filter',
+          text,
+        );
         this.set({
-          complexQuery: query,
-          complexSearchRun: ranQuery,
           page: 'chats',
           globalSearch: text,
           complexSearchFilters: emptyFilters(),
@@ -815,10 +939,8 @@ export class AppStore {
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
-          chatSearch: '',
           detailsWide: false,
         });
-        this.push(ranQuery.results.length + ' הודעות תואמות “' + text + '” · נווט בין ההתאמות בצ׳אט', 'filter');
         break;
       }
       case 'DETACH_SEARCH':
@@ -826,13 +948,12 @@ export class AppStore {
         this.push('העריכה נותקה — התנאים נשארו כחיפוש לא שמור', 'filter');
         break;
       case 'NEW_COMPLEX_SEARCH':
-        writeQueryHash(null);
+        this._clearResults();
         this.$state.update((appState) => ({
           ...appState,
           page: 'chats',
           complexSearchOpen: true,
           complexSearchEditId: null,
-          complexSearchRun: null,
           complexQuery: defaultQuery(appState.appId),
           complexSearchFilters: emptyFilters(),
           complexSearchModes: emptyModes(),
@@ -841,8 +962,8 @@ export class AppStore {
         this.push('חיפוש חדש — הכל נוקה', 'reset');
         break;
       case 'CLEAR_COMPLEX_SEARCH':
-        writeQueryHash(null);
-        this.set({ complexSearchRun: null, complexSearchFilters: emptyFilters(), complexSearchModes: emptyModes() });
+        this._clearResults();
+        this.set({ complexSearchFilters: emptyFilters(), complexSearchModes: emptyModes() });
         break;
       case 'OPEN_COMPLEX_SEARCH_CHAT':
         this.set({
@@ -852,7 +973,6 @@ export class AppStore {
           pendingScroll: action['msgId'],
           markedMessageId: null,
           chatSearchOpen: false,
-          chatSearch: '',
           detailsWide: false,
           globalSearch: '',
         });
@@ -865,13 +985,16 @@ export class AppStore {
           tree: action['search'].tree,
           name: action['search'].name,
         };
-        const ranQuery = runQuery(query);
-        writeQueryHash(query, { filters: null, modes: null, sort: 'hits' });
+        this._runResults(
+          'complexSearch',
+          query,
+          (total) => 'נטען החיפוש “' + action['search'].name + '” · ' + total + ' הודעות',
+          'filter',
+        );
         this.$state.update((appState) => ({
           ...appState,
           page: 'chats',
           complexQuery: query,
-          complexSearchRun: ranQuery,
           complexSearchOpen: appState.complexSearchAutoOpen ? true : appState.complexSearchOpen,
           complexSearchKey: appState.complexSearchKey + 1,
           complexSearchEditId: appState.savedSearches.some((savedSearch) => savedSearch.id === action['search'].id)
@@ -881,7 +1004,6 @@ export class AppStore {
           complexSearchModes: emptyModes(),
           complexSearchSort: 'hits',
         }));
-        this.push('נטען החיפוש “' + action['search'].name + '” · ' + ranQuery.results.length + ' הודעות', 'filter');
         break;
       }
       case 'ADD_ALERT':
@@ -934,11 +1056,12 @@ export class AppStore {
       case 'TOGGLE_CHAT_SEARCH':
         this.set({
           chatSearchOpen: !snapshot.chatSearchOpen,
-          chatSearch: snapshot.chatSearchOpen ? '' : snapshot.chatSearch,
         });
         break;
       case 'OPEN_VIEWER':
-        this.set({ viewer: { chatId: action['chatId'], fileId: action['fileId'], attachment: action['attachment'] || null } });
+        this.set({
+          viewer: { chatId: action['chatId'], fileId: action['fileId'], attachment: action['attachment'] || null },
+        });
         break;
       case 'CLOSE_VIEWER':
         this.set({ viewer: null });
@@ -959,7 +1082,6 @@ export class AppStore {
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
-          chatSearch: '',
         });
         this.push('נפתח מתוך חיפוש מורכב · ההודעה מסומנת', 'filter');
         break;
@@ -998,7 +1120,10 @@ export class AppStore {
         this.push('הפריט הוחזר לתור', 'queue');
         break;
       case 'OPEN_QUEUE':
-        this.set({ page: 'queues', queueFocus: action['queueId'] ? { queueId: action['queueId'], time: Date.now() } : null });
+        this.set({
+          page: 'queues',
+          queueFocus: action['queueId'] ? { queueId: action['queueId'], time: Date.now() } : null,
+        });
         break;
       case 'OPEN_QUEUE_MESSAGE':
         this.set({
@@ -1008,7 +1133,6 @@ export class AppStore {
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
-          chatSearch: '',
         });
         this.push('נפתח מתוך תור · ההודעה מסומנת', 'queue');
         break;

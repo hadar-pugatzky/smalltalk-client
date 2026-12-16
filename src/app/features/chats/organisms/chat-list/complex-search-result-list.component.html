@@ -6,8 +6,17 @@
         name="filter"
         [size]="16"
       ></svg>
-      תוצאות חיפוש מורכב
-      @if ($state().complexQuery?.name) {
+      @if ($isGeneral()) {
+        תוצאות חיפוש
+        <span
+          class="complex-results-name"
+          [title]="$generalText()"
+          >· “{{ $generalText() }}”</span
+        >
+      } @else {
+        תוצאות חיפוש מורכב
+      }
+      @if (!$isGeneral() && $state().complexQuery?.name) {
         <span
           class="complex-results-name"
           [title]="$state().complexQuery.name"
@@ -30,7 +39,7 @@
         <button
           class="complex-results-button"
           title="ערוך שאילתה"
-          (click)="store.dispatch({ type: 'OPEN_COMPLEX_SEARCH' })"
+          (click)="editQuery()"
         >
           <svg
             app-icon
@@ -59,7 +68,7 @@
           ><span class="spinner"></span>{{ $activeFilterCount() > 0 ? 'מסנן תוצאות…' : 'מחפש…'
           }}<button
             class="complex-results-cancel"
-            (click)="staged.cancel()"
+            (click)="cancel()"
           >
             <svg
               app-icon
@@ -69,17 +78,18 @@
             בטל חיפוש
           </button></span
         >
-      } @else if ($view().total != null) {
+      } @else if ($view()) {
+        @let summary = $view()!;
         <span
-          ><b>{{ $view().total }}</b> {{ $view().total === 1 ? 'הודעה תואמת' : 'הודעות תואמות' }}
-          @if ($view().chats === 1) {
+          ><b>{{ summary.total }}</b> {{ summary.total === 1 ? 'הודעה תואמת' : 'הודעות תואמות' }}
+          @if (summary.chats === 1) {
             בצ׳אט אחד
           } @else {
-            ב־<b>{{ $view().chats }}</b> צ׳אטים
+            ב־<b>{{ summary.chats }}</b> צ׳אטים
           }
         </span>
         @if ($activeFilterCount() > 0) {
-          <span class="complex-results-total">מתוך {{ $view().before }} לפני סינון</span>
+          <span class="complex-results-total">מתוך {{ summary.before }} לפני סינון</span>
         }
       }
     </div>
@@ -109,11 +119,11 @@
         badge
       />
     }
-    @if ($view().phase === 'cancelled') {
+    @if ($view()?.phase === 'cancelled') {
       <div class="empty-list complex-results-message">
         החיפוש בוטל.<button
           class="complex-results-button"
-          (click)="staged.start()"
+          (click)="retry()"
         >
           <svg
             app-icon
@@ -124,11 +134,11 @@
         </button>
       </div>
     }
-    @if ($view().phase === 'error') {
+    @if ($view()?.phase === 'error') {
       <div class="empty-list complex-results-message">
         החיפוש נכשל.<button
           class="complex-results-button"
-          (click)="staged.start()"
+          (click)="retry()"
         >
           <svg
             app-icon
@@ -139,7 +149,7 @@
         </button>
       </div>
     }
-    @if ($view().phase === 'ready' && !$view().items.length) {
+    @if ($view()?.phase === 'ready' && !$view()!.items.length) {
       <div class="empty-list">
         {{
           $activeFilterCount() > 0
@@ -148,79 +158,12 @@
         }}
       </div>
     }
-    @if ($view().phase === 'ready') {
-      @for (item of $view().items; track item.chatId) {
-        @let row = $view().rows[item.chatId];
-        @if (!row) {
-          <div class="chat-row complex-result-row skeleton-row complex-result-skeleton">
-            <span
-              app-skeleton
-              [width]="49"
-              [height]="49"
-              circle
-            ></span>
-            <div class="skeleton-lines">
-              <div class="skeleton-line">
-                <span
-                  app-skeleton
-                  [width]="skeletonWidth(item.count, ['52%', '40%', '62%'])"
-                  [height]="13"
-                ></span
-                ><span class="grow"></span
-                ><span
-                  app-skeleton
-                  [width]="34"
-                  [height]="10"
-                ></span>
-              </div>
-              <div class="skeleton-line">
-                <span
-                  app-skeleton
-                  [width]="16"
-                  [height]="16"
-                  [radius]="4"
-                ></span
-                ><span
-                  app-skeleton
-                  [width]="skeletonWidth(item.count, ['70%', '58%', '80%'])"
-                  [height]="11"
-                ></span
-                ><span class="grow"></span><span class="badge">{{ item.count }}</span>
-              </div>
-            </div>
-          </div>
-        } @else if (row.isError) {
-          <div class="chat-row complex-result-row complex-results-error">
-            <span class="complex-results-error-icon"
-              ><svg
-                app-icon
-                name="info"
-                [size]="20"
-              ></svg
-            ></span>
-            <div class="meta">
-              <div class="first-line"><span class="title">לא ניתן לטעון את התוצאה</span></div>
-              <div class="second-line">
-                <button
-                  class="complex-results-button"
-                  (click)="staged.retryRow(item.chatId)"
-                >
-                  <svg
-                    app-icon
-                    name="reset"
-                    [size]="13"
-                  ></svg>
-                  נסה שוב</button
-                ><span
-                  class="grow"
-                  style="flex: 1"
-                ></span
-                ><span class="badge">{{ item.count }}</span>
-              </div>
-            </div>
-          </div>
-        } @else {
-          @let chat = row.chat!;
+    @if ($view()?.phase === 'ready') {
+      @let view = $view()!;
+      @for (item of view.items; track item.chatId) {
+        @let row = view.rows[item.chatId];
+        @if (row) {
+          @let chat = row.chat;
           <div
             role="button"
             tabindex="0"
@@ -306,12 +249,12 @@
           </div>
         }
       }
-      @if ($view().next != null) {
+      @if (view.hasMore) {
         <div
           #sent
           class="infinite-sentinel"
         >
-          @if ($view().more) {
+          @if (view.isLoadingMore) {
             <app-skeleton-chat-rows
               [rowCount]="2"
               badge

@@ -11,6 +11,7 @@ import {
   writeQueryHash,
 } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
+import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
@@ -47,6 +48,7 @@ function complexSearchWindowAnchor() {
   templateUrl: './complex-search.component.html',
 })
 export class ComplexSearchComponent {
+  private _searchStore = inject(SearchStore);
   public readonly store = inject(AppStore);
   /** the top-bar star/branch buttons toggle the window themselves, so they don't count as "outside" */
   public readonly toggles = document.querySelector('.global-search-inline');
@@ -62,8 +64,8 @@ export class ComplexSearchComponent {
   });
   public readonly $scopeChats = computed(() => corpus.chats.filter((chat) => appHas(this.$appId(), chat.appId)));
   public readonly $hits = computed(() => {
-    const ranQuery = this.store.$state().complexSearchRun;
-    return ranQuery ? ranQuery.results.length : null;
+    const slice = this._searchStore.searchMapper().complexSearch;
+    return slice.query ? slice.total : null;
   });
   public readonly $conditionCount = computed(() => countConditions(this.$tree()));
   public readonly savedInfinite = new Infinite<any>(
