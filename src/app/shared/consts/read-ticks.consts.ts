@@ -1,1 +1,1 @@
-export const SEEN_MS = 100;
+export const SEEN_MILLISECONDS = 100;

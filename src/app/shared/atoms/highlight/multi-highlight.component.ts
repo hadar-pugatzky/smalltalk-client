@@ -3,7 +3,7 @@ import { multiHighlight } from '@core/domain/query.engine';
 
 /** Atom · highlights several search terms, one colour per term (`.hl.term-N`). */
 @Component({
-  selector: 'app-mhl',
+  selector: 'app-multi-highlight',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './multi-highlight.component.html',
@@ -12,5 +12,5 @@ import { multiHighlight } from '@core/domain/query.engine';
 export class MultiHighlightComponent {
   public readonly $text = input<string>('', { alias: 'text' });
   public readonly $terms = input<string[]>([], { alias: 'terms' });
-  public readonly $segs = computed(() => multiHighlight(this.$text() || '', this.$terms() || []));
+  public readonly $segments = computed(() => multiHighlight(this.$text() || '', this.$terms() || []));
 }

@@ -1,6 +1,6 @@
-import { MatchRec } from './query.types';
+import { MatchRecord } from './query.types';
 
-export type AttKind = { id: string; label: string; icon: string };
+export type AttachmentKind = { id: string; label: string; icon: string };
 
 export type Facet = {
   id: string;
@@ -8,7 +8,7 @@ export type Facet = {
   icon: string;
   ui: 'people' | 'terms' | 'tiles' | 'range';
   multi?: boolean;
-  values: (r: MatchRec, terms?: string[]) => string[];
+  values: (matchRecord: MatchRecord, terms?: string[]) => string[];
   label_for: (id: string) => string;
   sub_for?: (id: string) => string;
   color_for?: (id: string) => string;
@@ -18,25 +18,25 @@ export type Facet = {
 
 export type Period = { from: string; to: string };
 
-export type CxFilters = {
+export type ComplexSearchFilters = {
   sender: string[];
   chat: string[];
   term: string[];
   attach: string[];
   period: Period;
-  [k: string]: any;
+  [key: string]: any;
 };
 
-export type CxModes = Record<string, 'or' | 'and'>;
+export type ComplexSearchModes = Record<string, 'or' | 'and'>;
 
 export type FacetEntry = { id: string; n: number };
 
 export type FacetCounts = { [cat: string]: any; period: { min: string; max: string; n: number; days: number } };
 
 /** derived facet context shared by every filter layout (the prototype's useFacetCtx) */
-export type FacetCtx = {
-  filters: CxFilters;
-  modes: CxModes;
+export type FacetContext = {
+  filters: ComplexSearchFilters;
+  modes: ComplexSearchModes;
   counts: FacetCounts;
   nShown: number;
   nActive: number;

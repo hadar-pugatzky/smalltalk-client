@@ -1,6 +1,6 @@
-export type QGroupRow = { q: string; c: string; items: any[] };
+export type QueueGroupRow = { q: string; c: string; items: any[] };
 
-export type QCfg = {
+export type QueueConfig = {
   order: string[];
   col: Record<string, boolean>;
   hideEmpty: boolean;

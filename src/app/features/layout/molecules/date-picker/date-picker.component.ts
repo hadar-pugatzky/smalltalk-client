@@ -4,8 +4,8 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { DateFieldComponent } from './date-field.component';
 import { DateRange } from '@core/types/corpus.types';
 import { DATE_PRESETS } from '@features/layout/consts/date-picker.consts';
-const fmt = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const format = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 /** Molecule · date-range dropdown (presets + two calendars) */
 @Component({
@@ -22,38 +22,38 @@ export class DatePickerComponent {
   public readonly apply = output<DateRange>();
   public readonly closed = output<void>();
   public readonly presets = DATE_PRESETS;
-  public r!: DOMRect;
-  public vw = innerWidth;
+  public rect!: DOMRect;
+  public viewportWidth = innerWidth;
   public readonly $cal = signal<'from' | 'to' | null>(null);
   public readonly $preset = signal('custom');
   public readonly $from = signal<string | null>(null);
   public readonly $to = signal<string | null>(null);
   public ngOnInit(): void {
-    this.r = this.$anchor().getBoundingClientRect();
-    const rg: any = this.$range();
-    this.$preset.set(rg.preset === 'all' ? 'custom' : rg.preset);
-    this.$from.set(rg.from);
-    this.$to.set(rg.to);
+    this.rect = this.$anchor().getBoundingClientRect();
+    const range: any = this.$range();
+    this.$preset.set(range.preset === 'all' ? 'custom' : range.preset);
+    this.$from.set(range.from);
+    this.$to.set(range.to);
   }
-  public pick(p: string): void {
-    this.$preset.set(p);
+  public pick(preset: string): void {
+    this.$preset.set(preset);
     const today = new Date();
-    const back = (n: number) => {
-      const d = new Date(today);
-      d.setDate(d.getDate() - (n - 1));
-      return fmt(d);
+    const back = (days: number) => {
+      const date = new Date(today);
+      date.setDate(date.getDate() - (days - 1));
+      return format(date);
     };
-    if (p === '7d') {
+    if (preset === '7d') {
       this.$from.set(back(7));
-    } else if (p === '30d') {
+    } else if (preset === '30d') {
       this.$from.set(back(30));
-    } else if (p === '90d') {
+    } else if (preset === '90d') {
       this.$from.set(back(90));
-    } else if (p === 'year') {
+    } else if (preset === 'year') {
       this.$from.set(back(365));
     }
-    if (p !== 'custom') {
-      this.$to.set(fmt(today));
+    if (preset !== 'custom') {
+      this.$to.set(format(today));
     }
   }
 }

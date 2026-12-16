@@ -1,28 +1,29 @@
 import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
-const px = (v: number | string | undefined) => (v == null ? null : typeof v === 'number' ? v + 'px' : v);
+const toPixels = (value: number | string | undefined) =>
+  value == null ? null : typeof value === 'number' ? value + 'px' : value;
 
 /** Atom · a shimmering placeholder block. `<span app-skel [w]="49" [h]="49" circle>` */
 @Component({
-  selector: 'span[app-skel]',
+  selector: 'span[app-skeleton]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'sk',
     '[class.circle]': '$circle()',
     '[class.dark]': '$dark()',
-    '[style.width]': 'px($w())',
-    '[style.height]': 'px($h())',
-    '[style.border-radius]': 'px($r())',
+    '[style.width]': 'pixels($width())',
+    '[style.height]': 'pixels($height())',
+    '[style.border-radius]': 'pixels($radius())',
   },
   templateUrl: './skeleton.component.html',
   styleUrl: './skeleton.component.scss',
 })
-export class SkelComponent {
-  public readonly $w = input<number | string>(undefined, { alias: 'w' });
-  public readonly $h = input<number | string>(12, { alias: 'h' });
-  public readonly $r = input<number | string>(undefined, { alias: 'r' });
-  public readonly $circle = input(false, { alias: 'circle', transform: (v: any) => v === '' || !!v });
-  public readonly $dark = input(false, { alias: 'dark', transform: (v: any) => v === '' || !!v });
-  public readonly px = px;
+export class SkeletonComponent {
+  public readonly $width = input<number | string>(undefined, { alias: 'width' });
+  public readonly $height = input<number | string>(12, { alias: 'height' });
+  public readonly $radius = input<number | string>(undefined, { alias: 'radius' });
+  public readonly $circle = input(false, { alias: 'circle', transform: (value: any) => value === '' || !!value });
+  public readonly $dark = input(false, { alias: 'dark', transform: (value: any) => value === '' || !!value });
+  public readonly pixels = toPixels;
 }

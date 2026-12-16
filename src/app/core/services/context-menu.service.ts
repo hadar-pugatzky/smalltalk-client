@@ -5,8 +5,8 @@ import { ContextMenuState } from '../types/ui.types';
 @Injectable({ providedIn: 'root' })
 export class ContextMenuService {
   public readonly $menu = signal<ContextMenuState | null>(null);
-  public open(m: ContextMenuState): void {
-    this.$menu.set(m);
+  public open(contextMenuState: ContextMenuState): void {
+    this.$menu.set(contextMenuState);
   }
   public close(): void {
     this.$menu.set(null);

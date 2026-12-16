@@ -11,45 +11,45 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { AtInfView } from '@shared/types/virtual-list.types';
+import { AtInfiniteView } from '@shared/types/virtual-list.types';
 
 /**
  * Fake-latency paged list for @-mention / #capsule menus (prototype: useAtInfinite).
  * Usage: create once per component with `new AtInfinite(() => items, () => resetKey)`.
  */
 export class AtInfinite<T> {
-  private _$st = signal<{ key: any; n: number; loading: boolean }>({ key: undefined, n: 0, loading: true });
-  private _tk = 0;
+  private _$state = signal<{ key: any; n: number; loading: boolean }>({ key: undefined, n: 0, loading: true });
+  private _ticket = 0;
   constructor(
     private _all: () => T[],
     private _key: () => any,
     private _page = 12,
   ) {
     effect(() => {
-      const k = this._key();
-      const t = ++this._tk;
-      this._$st.set({ key: k, n: 0, loading: true });
+      const key = this._key();
+      const ticket = ++this._ticket;
+      this._$state.set({ key: key, n: 0, loading: true });
       setTimeout(() => {
-        if (this._tk === t) {
-          this._$st.set({ key: k, n: Math.min(this._page, this._all().length), loading: false });
+        if (this._ticket === ticket) {
+          this._$state.set({ key: key, n: Math.min(this._page, this._all().length), loading: false });
         }
       }, 320);
     });
   }
-  public readonly $items = computed(() => this._all().slice(0, this._$st().n));
+  public readonly $items = computed(() => this._all().slice(0, this._$state().n));
   public readonly $total = computed(() => this._all().length);
-  public readonly $loading = computed(() => this._$st().loading);
-  public readonly $more = computed(() => this._$st().n < this._all().length);
+  public readonly $loading = computed(() => this._$state().loading);
+  public readonly $more = computed(() => this._$state().n < this._all().length);
   public loadMore(): void {
-    const s = this._$st();
-    if (s.loading || s.n >= this._all().length) {
+    const state = this._$state();
+    if (state.loading || state.n >= this._all().length) {
       return;
     }
-    const t = this._tk;
-    this._$st.set({ ...s, loading: true });
+    const ticket = this._ticket;
+    this._$state.set({ ...state, loading: true });
     setTimeout(() => {
-      if (this._tk === t) {
-        this._$st.set({ ...s, n: Math.min(s.n + this._page, this._all().length), loading: false });
+      if (this._ticket === ticket) {
+        this._$state.set({ ...state, n: Math.min(state.n + this._page, this._all().length), loading: false });
       }
     }, 450);
   }
@@ -64,68 +64,78 @@ export class AtInfinite<T> {
   styleUrl: './virtual-list.component.scss',
   templateUrl: './virtual-list.component.html',
 })
-export class AtVListComponent {
-  public readonly $inf = input.required<AtInfView<any>>({ alias: 'inf' });
-  public readonly $rowH = input(42, { alias: 'rowH' });
+export class AtVirtualListComponent {
+  public readonly $infinite = input.required<AtInfiniteView<any>>({ alias: 'infinite' });
+  public readonly $rowHeight = input(42, { alias: 'rowHeight' });
   public readonly $maxRows = input(8, { alias: 'maxRows' });
   public readonly $active = input<number | null>(null, { alias: 'active' });
   public readonly $empty = input('', { alias: 'empty' });
   public readonly $row = input.required<TemplateRef<any>>({ alias: 'row' });
-  private _$sc = viewChild<ElementRef<HTMLElement>>('sc');
-  public readonly $st = signal(0);
+  private _$scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+  public readonly $scrollTop = signal(0);
 
-  public readonly $n = computed(() => this.$inf().items.length);
-  public readonly $sk = computed(() => {
-    const f = this.$inf(),
-      n = this.$n();
-    return f.loading ? (n ? Math.min(3, f.total - n) : Math.min(6, Math.max(3, f.total))) : f.more ? 2 : 0;
+  public readonly $itemCount = computed(() => this.$infinite().items.length);
+  public readonly $skeleton = computed(() => {
+    const infiniteView = this.$infinite(),
+      count = this.$itemCount();
+    return infiniteView.loading
+      ? count
+        ? Math.min(3, infiniteView.total - count)
+        : Math.min(6, Math.max(3, infiniteView.total))
+      : infiniteView.more
+        ? 2
+        : 0;
   });
-  public readonly $rows = computed(() => this.$n() + this.$sk());
-  public readonly $h = computed(() => Math.max(1, Math.min(this.$rows(), this.$maxRows())) * this.$rowH());
-  public readonly $win = computed(() => {
-    const rh = this.$rowH(),
-      s = Math.max(0, Math.floor(this.$st() / rh) - 4),
-      e = Math.min(this.$rows(), Math.ceil((this.$st() + this.$h()) / rh) + 4);
+  public readonly $rows = computed(() => this.$itemCount() + this.$skeleton());
+  public readonly $height = computed(() => Math.max(1, Math.min(this.$rows(), this.$maxRows())) * this.$rowHeight());
+  public readonly $window = computed(() => {
+    const rowHeight = this.$rowHeight(),
+      start = Math.max(0, Math.floor(this.$scrollTop() / rowHeight) - 4),
+      end = Math.min(this.$rows(), Math.ceil((this.$scrollTop() + this.$height()) / rowHeight) + 4);
     const out: number[] = [];
-    range(s, e).forEach((i) => {
-      out.push(i);
+    range(start, end).forEach((index) => {
+      out.push(index);
     });
     return out;
   });
 
   constructor() {
     effect(() => {
-      const f = this.$inf();
-      if (!f.loading && f.more && this.$st() + this.$h() >= this.$n() * this.$rowH() - this.$rowH() * 2) {
-        queueMicrotask(() => f.loadMore());
+      const infiniteView = this.$infinite();
+      if (
+        !infiniteView.loading &&
+        infiniteView.more &&
+        this.$scrollTop() + this.$height() >= this.$itemCount() * this.$rowHeight() - this.$rowHeight() * 2
+      ) {
+        queueMicrotask(() => infiniteView.loadMore());
       }
     });
     effect(() => {
-      const f = this.$inf();
-      if (!f.loading && !this.$n()) {
-        const el = this._$sc()?.nativeElement;
-        if (el) {
-          el.scrollTop = 0;
+      const infiniteView = this.$infinite();
+      if (!infiniteView.loading && !this.$itemCount()) {
+        const element = this._$scroller()?.nativeElement;
+        if (element) {
+          element.scrollTop = 0;
         }
-        queueMicrotask(() => this.$st.set(0));
+        queueMicrotask(() => this.$scrollTop.set(0));
       }
     });
     effect(() => {
-      const a = this.$active(),
-        el = this._$sc()?.nativeElement,
-        rh = this.$rowH();
-      if (!el || a == null || a < 0) {
+      const active = this.$active(),
+        element = this._$scroller()?.nativeElement,
+        rowHeight = this.$rowHeight();
+      if (!element || active == null || active < 0) {
         return;
       }
-      const y = a * rh;
-      if (y < el.scrollTop) {
-        el.scrollTop = y;
-      } else if (y + rh > el.scrollTop + el.clientHeight) {
-        el.scrollTop = y + rh - el.clientHeight;
+      const offset = active * rowHeight;
+      if (offset < element.scrollTop) {
+        element.scrollTop = offset;
+      } else if (offset + rowHeight > element.scrollTop + element.clientHeight) {
+        element.scrollTop = offset + rowHeight - element.clientHeight;
       }
     });
   }
-  public onScroll(e: Event): void {
-    this.$st.set((e.currentTarget as HTMLElement).scrollTop);
+  public onScroll(event: Event): void {
+    this.$scrollTop.set((event.currentTarget as HTMLElement).scrollTop);
   }
 }

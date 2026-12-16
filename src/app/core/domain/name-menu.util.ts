@@ -1,22 +1,22 @@
-import { Nick } from './nickname.util';
+import { Nickname } from './nickname.util';
 
 /** right-click on a person's name → the shell's name menu (nickname actions) */
-export function stNameMenu(e: MouseEvent, id: string, extra?: any): boolean {
-  if (!Nick.inGroup) {
+export function openNameMenu(event: MouseEvent, id: string, extra?: any): boolean {
+  if (!Nickname.inGroup) {
     return false;
   }
-  e.preventDefault();
-  e.stopPropagation();
-  const el = e.currentTarget as HTMLElement;
+  event.preventDefault();
+  event.stopPropagation();
+  const element = event.currentTarget as HTMLElement;
   window.dispatchEvent(
     new CustomEvent('st-namemenu', {
-      detail: { id, x: e.clientX, y: e.clientY, rect: el.getBoundingClientRect(), extra },
+      detail: { id, x: event.clientX, y: event.clientY, rect: element.getBoundingClientRect(), extra },
     }),
   );
   return true;
 }
-export function stEditNick(id: string, el: Element): void {
+export function openNicknameEditor(id: string, element: Element): void {
   window.dispatchEvent(
-    new CustomEvent('st-nickedit', { detail: { id, rect: el.getBoundingClientRect(), t: Date.now() } }),
+    new CustomEvent('st-nickedit', { detail: { id, rect: element.getBoundingClientRect(), t: Date.now() } }),
   );
 }

@@ -1,5 +1,5 @@
-@let s = $sv();
-@let app = D.appById[s.appId];
+@let search = $savedSearch();
+@let app = corpus.appById[search.appId];
 <article class="sr">
   <div class="sr-main">
     <button
@@ -22,7 +22,7 @@
             (submit)="$event.preventDefault(); doRename()"
           >
             <input
-              #ri
+              #renameInput
               [ngModel]="$nameDraft()"
               (ngModelChange)="$nameDraft.set($event)"
               name="nm"
@@ -44,20 +44,20 @@
             title="לחץ לשינוי שם"
             (click)="startRename()"
           >
-            <span>{{ s.name }}</span><svg
+            <span>{{ search.name }}</span><svg
               app-icon
               name="edit"
               [size]="13"
             ></svg>
           </button>
         } @else {
-          <span class="sc-name">{{ s.name }}</span>
+          <span class="sc-name">{{ search.name }}</span>
         }
         <span
           [title]="app?.name"
           style="display: inline-flex"
           ><app-app-stack
-            [id]="s.appId"
+            [id]="search.appId"
             [size]="16"
         /></span>
         @if ($any(app)?.multi) {
@@ -67,15 +67,15 @@
           @if ($owner(); as o) {
             <span class="sc-own">{{ o.name }}</span><span class="sc-dot"></span>
           }
-          <span>{{ s.hits }} תוצאות</span><span class="sc-dot"></span><span>הורץ {{ s.lastRun }}</span>
+          <span>{{ search.hits }} תוצאות</span><span class="sc-dot"></span><span>הורץ {{ search.lastRun }}</span>
         </span>
       </div>
-      <app-search-chips [s]="s" />
+      <app-search-chips [search]="search" />
     </div>
     <div class="sr-acts">
       <button
         class="btn-run sm"
-        (click)="store.dispatch({ type: 'LOAD_SEARCH', search: s })"
+        (click)="store.dispatch({ type: 'LOAD_SEARCH', search: search })"
       >
         <svg
           app-icon
@@ -87,7 +87,7 @@
       <button
         class="arow-b"
         title="ערוך"
-        (click)="store.dispatch({ type: 'EDIT_SEARCH', search: s })"
+        (click)="store.dispatch({ type: 'EDIT_SEARCH', search: search })"
       >
         <svg
           app-icon
@@ -99,7 +99,7 @@
         <button
           class="arow-b"
           title="שכפל"
-          (click)="store.dispatch({ type: 'DUP_SEARCH', id: s.id })"
+          (click)="store.dispatch({ type: 'DUP_SEARCH', id: search.id })"
         >
           <svg
             app-icon
@@ -110,7 +110,7 @@
         <button
           class="arow-b danger"
           title="מחק חיפוש"
-          (click)="store.dispatch({ type: 'DELETE_SEARCH', id: s.id })"
+          (click)="store.dispatch({ type: 'DELETE_SEARCH', id: search.id })"
         >
           <svg
             app-icon
@@ -138,13 +138,13 @@
       @if (q.active) {
         <app-switch
           [on]="true"
-          (change)="toggleQ()"
+          (change)="toggleQueue()"
         /><svg
           app-icon
           name="queue"
           [size]="14"
         ></svg
-        ><span class="srq-t">תור פעיל</span><span>{{ $nPend() }} ממתינים</span>
+        ><span class="srq-t">תור פעיל</span><span>{{ $pendingCount() }} ממתינים</span>
         <div style="flex: 1"></div>
         <button
           class="srq-go"
@@ -155,7 +155,7 @@
       } @else {
         <button
           class="sr-add"
-          (click)="toggleQ()"
+          (click)="toggleQueue()"
         >
           <svg
             app-icon
@@ -168,7 +168,7 @@
     } @else {
       <button
         class="sr-add"
-        (click)="toggleQ()"
+        (click)="toggleQueue()"
       >
         <svg
           app-icon

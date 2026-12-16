@@ -1,0 +1,272 @@
+@if ($chat() && $queue()) {
+  @let chat = $chat();
+  @let queue = $queue();
+  @let isGrp = chat.type === 'group';
+  <div class="qp-pn">
+    <div class="qp-pn-h">
+      <div
+        app-avatar
+        [name]="chat.title"
+        [letter]="chat.letter"
+        [color]="chat.color"
+        [size]="40"
+        [square]="isGrp"
+      ></div>
+      <div class="qp-pn-t">
+        <b>{{ chat.title }}</b><span
+          >{{ corpus.appById[chat.appId]?.name || '' }} ·
+          {{ isGrp ? 'קבוצה · ' + chat.participants.length + ' משתתפים' : 'שיחה פרטית' }}</span
+        >
+      </div>
+      <button
+        class="qp-ib"
+        title="סגור"
+        (click)="store.dispatch({ type: 'SET', qPanel: null })"
+      >
+        <svg
+          app-icon
+          name="close"
+          [size]="18"
+        ></svg>
+      </button>
+    </div>
+    <div class="qp-pn-tb">
+      <span class="qp-qtag"><i [style.background]="queue.col"></i>{{ queue.name }}</span>
+      <span class="qp-mut">{{ $pend().length ? $pend().length + ' בתור' : 'הכול נצפה' }}</span>
+      <div style="flex: 1"></div>
+      @if ($foreign()) {
+        <div
+          style="position: relative"
+          (appOutside)="$translationOpen.set(false)"
+        >
+          <button
+            class="qp-ib"
+            title="תרגום"
+            (click)="$translationOpen.set(!$translationOpen())"
+            [style.color]="$translation() ? 'var(--c-accent)' : null"
+            [style.background]="$translation() ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
+          >
+            <svg
+              app-icon
+              name="translate"
+              [size]="20"
+            ></svg>
+          </button>
+          @if ($translationOpen()) {
+            <div
+              class="dd"
+              style="position: absolute; top: 36px; inset-inline-end: 0; width: 240px; padding: 7px; z-index: 20"
+            >
+              <div style="padding: 6px 10px 8px; font-size: 12px; color: var(--c-text-2); font-weight: 600">
+                בחר מתרגם
+              </div>
+              @for (translator of corpus.translators; track translator.id) {
+                <button
+                  type="button"
+                  class="dd-app-item btn-reset btn-fill"
+                  [class.on]="$translation() === translator.id"
+                  (click)="$translation.set(translator.id); $translationOpen.set(false)"
+                >
+                  <span style="color: var(--c-accent)"
+                    ><svg
+                      app-icon
+                      name="translate"
+                      [size]="16"
+                    ></svg></span
+                  ><span
+                    class="nm"
+                    style="font-size: 13.5px"
+                    >{{ translator.name }}</span
+                  >
+                </button>
+              }
+              <div style="height: 1px; background: var(--c-border); margin: 6px 4px"></div>
+              <button
+                type="button"
+                class="dd-app-item btn-reset btn-fill"
+                [class.on]="!$translation()"
+                (click)="$translation.set(null); $translationOpen.set(false)"
+              >
+                <span style="color: var(--c-text-2)"
+                  ><svg
+                    app-icon
+                    name="chat"
+                    [size]="16"
+                  ></svg></span
+                ><span
+                  class="nm"
+                  style="font-size: 13.5px"
+                  >טקסט מקור</span
+                >
+              </button>
+            </div>
+          }
+        </div>
+      }
+      <button
+        class="qp-btn"
+        (click)="openInChat()"
+      >
+        <svg
+          app-icon
+          name="goto"
+          [size]="14"
+        ></svg
+        >פתח בשיחה
+      </button>
+      @if ($pend().length) {
+        <button
+          class="qp-btn pri qp-seenall"
+          (click)="store.dispatch({ type: 'Q_SEEN', ids: $pendIds() })"
+        >
+          <svg
+            app-icon
+            name="check"
+            [size]="14"
+          ></svg
+          >{{ $pend().length > 1 ? 'סמן צ׳אט כנראה (' + $pend().length + ')' : 'סמן כנראה' }}
+        </button>
+      }
+    </div>
+    <div
+      class="qp-pn-b scroll"
+      #body
+    >
+      @for (row of $rows(); track row.k) {
+        @switch (row.t) {
+          @case ('more-b') {
+            <button
+              class="qp-more"
+              (click)="update('b')"
+            >
+              <svg
+                app-icon
+                name="chevup"
+                [size]="14"
+              ></svg
+              >עוד {{ row.n }} הודעות קודמות
+            </button>
+          }
+          @case ('more-a') {
+            <button
+              class="qp-more"
+              (click)="update('a')"
+            >
+              <svg
+                app-icon
+                name="chevdown"
+                [size]="14"
+              ></svg
+              >עוד {{ row.n }} הודעות מאוחרות
+            </button>
+          }
+          @case ('gap') {
+            <button
+              class="qp-gap"
+              (click)="openGap(row.s0)"
+            >
+              <span>{{ row.n }} הודעות ביניים · הצג</span>
+            </button>
+          }
+          @case ('day') {
+            <div class="qp-day">{{ row.day }}</div>
+          }
+          @default {
+            @let message = row.m;
+            @let item = $byMessage()[message.id];
+            @let seen = item ? $seen()[item.id] : null;
+            <div
+              class="qp-pm"
+              [class.out]="message.dir === 'out'"
+              [class.hit]="!!item"
+              [class.done]="!!seen"
+            >
+              <div class="qp-bub">
+                @if (isGrp && message.dir !== 'out') {
+                  <div class="qp-who">
+                    <app-person-name
+                      [id]="message.sender"
+                      [noMenu]="true"
+                    />
+                  </div>
+                }
+                <div
+                  class="qp-txt"
+                  dir="auto"
+                >
+                  @if (message.attach && !message.text) {
+                    <svg
+                      app-icon
+                      name="file"
+                      [size]="13"
+                    ></svg>
+                  }
+                  @if (item) {
+                    <app-queue-panel-mark
+                      [text]="messageText(message)"
+                      [width]="item.hit"
+                    />
+                  } @else {
+                    {{ messageText(message) }}
+                  }
+                </div>
+                @if ($translation() && message.tr) {
+                  <div class="qp-trl">{{ message.tr }}</div>
+                }
+                <div class="qp-tm">{{ TIME_ZONE(message.t) }}</div>
+              </div>
+              @if (item) {
+                @if (seen) {
+                  <div class="qp-hb dn">
+                    <svg
+                      app-icon
+                      name="check"
+                      [size]="13"
+                    ></svg
+                    ><span>סומן {{ byName(seen.by) }} · {{ seen.at }}</span
+                    ><button
+                      class="qp-lnk"
+                      (click)="store.dispatch({ type: 'Q_UNSEEN', id: item.id })"
+                    >
+                      החזר לתור
+                    </button>
+                  </div>
+                } @else {
+                  <div class="qp-hb">
+                    <span
+                      class="qp-ent"
+                      [title]="entryFull(item)"
+                      ><svg
+                        app-icon
+                        name="queue"
+                        [size]="12"
+                      ></svg
+                      >נכנס לתור {{ entry(item) }}</span
+                    ><button
+                      class="qp-ok"
+                      (click)="store.dispatch({ type: 'Q_SEEN', ids: [item.id] })"
+                    >
+                      <svg
+                        app-icon
+                        name="check"
+                        [size]="13"
+                      ></svg
+                      >נראה
+                    </button>
+                  </div>
+                }
+              }
+              @if ($others()[message.id]; as oth) {
+                <div class="qp-oth">
+                  @for (otherItem of oth; track otherItem.id) {
+                    <span><i [style.background]="otherItem.col"></i>גם בתור {{ otherItem.name }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+      }
+    </div>
+  </div>
+}

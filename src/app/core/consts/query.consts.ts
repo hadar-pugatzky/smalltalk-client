@@ -5,7 +5,7 @@ export const FIELDS: Record<string, { label: string; icon: string; ops: string[]
   attachment: { label: 'קובץ מצורף', icon: 'file', ops: ['hasAny', 'hasNone', 'kindIs'] },
 };
 
-export const OPS: Record<string, string> = {
+export const OPERATORS: Record<string, string> = {
   all: 'מכיל את כל המילים',
   any: 'מכיל לפחות אחת',
   none: 'לא מכיל אף אחת',
@@ -20,7 +20,7 @@ export const OPS: Record<string, string> = {
   between: 'בין',
 };
 
-export const OP_TONE: Record<string, string> = {
+export const OPERATOR_TONE: Record<string, string> = {
   all: 'must',
   phrase: 'must',
   any: 'opt',
@@ -50,19 +50,22 @@ export const KINDS: Record<string, string> = {
   music: 'מוזיקה',
 };
 
-export const LANGS: Record<string, string> = { he: 'עברית', ar: 'ערבית', en: 'אנגלית', ru: 'רוסית' };
+export const LANGUAGES: Record<string, string> = { he: 'עברית', ar: 'ערבית', en: 'אנגלית', ru: 'רוסית' };
 
 /* ---------- natural-language boolean parsing (“משלוח או סופר”) ---------- */
-export const NL_OR = ['או', 'or'];
+export const NATURAL_LANGUAGE_OR = ['או', 'or'];
 
-export const NL_AND = ['וגם', 'and'];
+export const NATURAL_LANGUAGE_AND = ['וגם', 'and'];
 
-export const NL_NOT = ['בלי', 'לא', 'ולא', 'not'];
+export const NATURAL_LANGUAGE_NOT = ['בלי', 'לא', 'ולא', 'not'];
 
-export const NL_LABEL: Record<string, string> = { or: 'או', and: 'וגם', not: 'בלי' };
+export const NATURAL_LANGUAGE_LABEL: Record<string, string> = { or: 'או', and: 'וגם', not: 'בלי' };
 
 /* שדה:ערך — explicit field scoping in the free-text box (_ in the value = space) */
-export const NL_FIELDS: Record<string, { label: string; tok: string; icon: string; hint: string; a: string[] }> = {
+export const NATURAL_LANGUAGE_FIELDS: Record<
+  string,
+  { label: string; tok: string; icon: string; hint: string; a: string[] }
+> = {
   text: {
     label: 'הודעה',
     tok: 'הודעה',
@@ -96,7 +99,7 @@ export const NL_FIELDS: Record<string, { label: string; tok: string; icon: strin
 };
 
 /* where a chat-list search hit landed — plain text gets no badge; anything else is labelled */
-export const MM_ATT: Record<string, string[]> = {
+export const MESSAGE_MATCH_ATTACHMENT: Record<string, string[]> = {
   audio: ['music', 'שם קובץ שמע'],
   image: ['image', 'שם תמונה'],
   video: ['video', 'שם וידאו'],

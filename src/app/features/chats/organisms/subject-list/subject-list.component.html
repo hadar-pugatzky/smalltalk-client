@@ -9,7 +9,7 @@
         ></svg>
         בחירת משתמש
         <div class="su-acts">
-          @if ($sel()) {
+          @if ($selection()) {
             <button
               class="cxr-b"
               title="נקה בחירה"
@@ -32,14 +32,14 @@
           [size]="14"
         ></svg>
         <input
-          [value]="$q()"
-          (input)="setQ($any($event.target).value)"
+          [value]="$query()"
+          (input)="setQuery($any($event.target).value)"
           placeholder="חיפוש שם או מספר…"
         />
-        @if ($q()) {
+        @if ($query()) {
           <button
             class="fr-sx"
-            (click)="setQ('')"
+            (click)="setQuery('')"
           >
             <svg
               app-icon
@@ -57,12 +57,12 @@
         ></svg
         ><span class="fr-cl">מיון</span>
         <div class="fr-seg">
-          @for (x of sorts; track x.id) {
+          @for (sort of sorts; track sort.id) {
             <button
-              [class.on]="$sort() === x.id"
-              (click)="$sort.set(x.id)"
+              [class.on]="$sort() === sort.id"
+              (click)="$sort.set(sort.id)"
             >
-              {{ x.label }}
+              {{ sort.label }}
             </button>
           }
         </div>
@@ -71,7 +71,7 @@
   }
   <div class="list-scroll scroll">
     @if ($loading() && !$noApp()) {
-      <app-skel-subject-rows [n]="7" />
+      <app-skeleton-subject-rows [rowCount]="7" />
     }
     @if ($noApp()) {
       <div class="su-noapp">
@@ -84,14 +84,16 @@
       </div>
     }
     @if (!$loading() && !$noApp() && !$rows().length) {
-      <div class="empty-list">{{ $q() ? 'אין יעד שתואם ל״' + $q() + '״' : 'אין יעדים נאספים באפליקציה הזו' }}</div>
+      <div class="empty-list">
+        {{ $query() ? 'אין יעד שתואם ל״' + $query() + '״' : 'אין יעדים נאספים באפליקציה הזו' }}
+      </div>
     }
     @if (!$loading()) {
-      @for (x of inf.$shown(); track x.id; let i = $index) {
-        @let on = $s().subjectId === x.id;
-        @let pin = $pins().includes(x.id);
-        @let np = $nPin();
-        @if (np > 0 && i === 0) {
+      @for (subject of infinite.$shown(); track subject.id; let index = $index) {
+        @let isActive = $state().subjectId === subject.id;
+        @let isPinned = $pins().includes(subject.id);
+        @let pinnedCount = $pinnedCount();
+        @if (pinnedCount > 0 && index === 0) {
           <div class="section-label pinlbl">
             <svg
               app-icon
@@ -101,29 +103,29 @@
             מוצמדים
           </div>
         }
-        @if (np > 0 && i === np && !$multi()) {
+        @if (pinnedCount > 0 && index === pinnedCount && !$multi()) {
           <div class="section-label">כל המשתמשים</div>
         }
-        @if (grpHead(i); as g) {
+        @if (groupHead(index); as g) {
           <div class="section-label su-appsec">
             <i
               class="apb"
               [style.background]="g.color"
-              >{{ g.letter }}</i>{{ g.name }}<span>{{ grpN(g.id) }} משתמשים</span>
+              >{{ g.letter }}</i>{{ g.name }}<span>{{ groupCount(g.id) }} משתמשים</span>
           </div>
         }
         <button
           class="su-p"
-          [class.on]="on"
-          [class.pinned]="pin"
-          (click)="store.dispatch({ type: 'PICK_SUBJECT', id: x.id, toggle: true })"
-          (contextmenu)="menu($event, x.id, pin)"
+          [class.on]="isActive"
+          [class.pinned]="isPinned"
+          (click)="store.dispatch({ type: 'PICK_SUBJECT', id: subject.id, toggle: true })"
+          (contextmenu)="menu($event, subject.id, isPinned)"
         >
           <span
             class="su-dot"
-            [class.on]="on"
+            [class.on]="isActive"
           >
-            @if (on) {
+            @if (isActive) {
               <svg
                 app-icon
                 name="check"
@@ -133,50 +135,50 @@
           </span>
           <div
             app-avatar
-            [name]="x.name"
-            [letter]="x.letter"
-            [color]="x.color"
+            [name]="subject.name"
+            [letter]="subject.letter"
+            [color]="subject.color"
             [size]="34"
           ></div>
           <span class="su-b">
             <span class="su-n"
-              ><app-pname
-                [id]="x.id"
-                [text]="x.baseName || x.name"
+              ><app-person-name
+                [id]="subject.id"
+                [text]="subject.baseName || subject.name"
                 className="su-nm"
                 noMenu
               />
-              @if (x.baseName) {
+              @if (subject.baseName) {
                 <bdi
                   class="su-id"
                   dir="ltr"
-                  >({{ x.id }})</bdi
+                  >({{ subject.id }})</bdi
                 >
               }
             </span>
             <span class="su-s">
-              @if (origHit(x)) {
+              @if (originalHit(subject)) {
                 מקור:
-                <app-hl
-                  [text]="x.origBase"
-                  [query]="$q().trim()"
+                <app-highlight
+                  [text]="subject.origBase"
+                  [query]="$query().trim()"
                 />
-                · {{ x.phone }}
+                · {{ subject.phone }}
               } @else {
-                {{ x.phone }}
+                {{ subject.phone }}
               }
             </span>
-            <span class="su-bar"><i [style.width]="barW(x) + '%'"></i></span>
+            <span class="su-bar"><i [style.width]="barWidth(subject) + '%'"></i></span>
           </span>
           <span class="su-r">
-            <span class="su-cn">{{ nChatsIn(x) }}<small>צ׳אטים</small></span>
+            <span class="su-cn">{{ chatCountIn(subject) }}<small>צ׳אטים</small></span>
             @if ($multi()) {
               <span class="su-apps">
-                @for (a of x.appIds; track a) {
+                @for (appId of subject.appIds; track appId) {
                   <i
-                    [style.background]="app(a).color"
-                    [title]="app(a).name"
-                    >{{ app(a).letter }}</i
+                    [style.background]="app(appId).color"
+                    [title]="app(appId).name"
+                    >{{ app(appId).letter }}</i
                   >
                 }
               </span>
@@ -185,9 +187,9 @@
           <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pin inside the row button: a nested button is invalid HTML -->
           <span
             class="pin-btn su-pin"
-            [class.on]="pin"
-            [title]="pin ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
-            (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: x.id })"
+            [class.on]="isPinned"
+            [title]="isPinned ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: subject.id })"
             ><svg
               app-icon
               name="pin"
@@ -197,7 +199,9 @@
         </button>
       }
       @if (!$noApp()) {
-        <app-inf-sentinel [inf]="inf"><app-skel-subject-rows [n]="2" /></app-inf-sentinel>
+        <app-infinite-sentinel [infinite]="infinite"
+          ><app-skeleton-subject-rows [rowCount]="2"
+        /></app-infinite-sentinel>
       }
     }
     <div style="height: 12px"></div>

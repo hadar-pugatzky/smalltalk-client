@@ -1,3 +1,3 @@
-export const QP_N = 5;
+export const QUEUE_PANEL_CONTEXT_LINES = 5;
 
-export const QP_LS = 'st.qboard';
+export const QUEUE_PANEL_LOCAL_STORAGE = 'st.qboard';

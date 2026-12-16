@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
-import { exprTokens } from '@core/domain/query.engine';
+import { expressionTokens } from '@core/domain/query.engine';
 
 /** Atom · query expression chips */
 @Component({
@@ -10,6 +10,6 @@ import { exprTokens } from '@core/domain/query.engine';
   templateUrl: './search-chips.component.html',
 })
 export class SearchChipsComponent {
-  public readonly $s = input.required<any>({ alias: 's' });
-  public readonly $toks = computed(() => exprTokens(this.$s().tree));
+  public readonly $search = input.required<any>({ alias: 'search' });
+  public readonly $tokens = computed(() => expressionTokens(this.$search().tree));
 }

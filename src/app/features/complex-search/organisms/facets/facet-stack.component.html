@@ -1,8 +1,8 @@
-@for (c of $ctx().cats; track c.id) {
-  <app-facet-cat
-    [cat]="c"
-    [ctx]="$ctx()"
+@for (category of $context().cats; track category.id) {
+  <app-facet-category
+    [category]="category"
+    [context]="$context()"
     [terms]="$terms()"
   />
 }
-<app-period-cat [ctx]="$ctx()" />
+<app-period-category [context]="$context()" />

@@ -1,4 +1,4 @@
-@let c = $chat();
+@let chat = $chat();
 <div
   class="pane-details"
   [class.wide]="$wide()"
@@ -38,58 +38,61 @@
       <div class="det-hero">
         <div
           app-avatar
-          [name]="c.title"
-          [letter]="c.letter"
-          [color]="c.color"
+          [name]="chat.title"
+          [letter]="chat.letter"
+          [color]="chat.color"
           [size]="104"
           [fontSize]="42"
         ></div>
         @if ($peer(); as pe) {
           <div class="name">
-            <app-pname
+            <app-person-name
               [id]="pe"
-              [text]="peerNk() ? D.P[pe].baseName : c.title"
+              [text]="peerNickname() ? corpus.P[pe].baseName : chat.title"
               [tagSize]="15"
             />
           </div>
-          <div class="users">{{ peerNk() ? N.orig(pe) + ' · ' : '' }}{{ D.P[pe]?.phone }}</div>
+          <div class="users">{{ peerNickname() ? nickname.orig(pe) + ' · ' : '' }}{{ corpus.P[pe]?.phone }}</div>
         } @else {
-          <div class="name">{{ c.title }}</div>
-          <div class="users">קבוצה · {{ c.participants.length }} משתתפים</div>
+          <div class="name">{{ chat.title }}</div>
+          <div class="users">קבוצה · {{ chat.participants.length }} משתתפים</div>
         }
         <div
           style="display: flex; gap: 8px; margin-top: 4px; align-items: center; color: var(--c-text-2); font-size: 13px"
         >
           <div
             app-avatar
-            [letter]="c.app.letter"
-            [color]="c.app.color"
+            [letter]="chat.app.letter"
+            [color]="chat.app.color"
             [size]="20"
             square
             [fontSize]="11"
           ></div>
-          {{ c.app.name }}
+          {{ chat.app.name }}
         </div>
       </div>
     }
 
-    @if (!$wide() && $peer() && N.inGroup) {
+    @if (!$wide() && $peer() && nickname.inGroup) {
       <div class="det-block nk-fld">
         <span class="l">כינוי</span>
-        @if (rec(); as r) {
+        @if (record(); as r) {
           <div class="v">
-            <bdi>{{ r.nickname }}</bdi><button (click)="editNick($any($event.currentTarget).parentNode)">ערוך</button>
+            <bdi>{{ r.nickname }}</bdi><button (click)="editNickname($any($event.currentTarget).parentNode)">
+              ערוך
+            </button>
           </div>
           <span class="m"
-            >ניתן {{ r.setBy === N.me.id ? 'על ידך' : 'ע״י ' + N.member(r.setBy).name }} · {{ N.when(r.setAt) }}</span
+            >ניתן {{ r.setBy === nickname.me.id ? 'על ידך' : 'ע״י ' + nickname.member(r.setBy).name }} ·
+            {{ nickname.when(r.setAt) }}</span
           >
         } @else {
           <button
             class="add"
-            (click)="editNick($any($event.currentTarget))"
+            (click)="editNickname($any($event.currentTarget))"
           >
             + הוסף כינוי</button
-          ><span class="m">משותף ל״{{ N.group.name }}״ ({{ N.group.members.length }})</span>
+          ><span class="m">משותף ל״{{ nickname.group.name }}״ ({{ nickname.group.members.length }})</span>
         }
       </div>
     }
@@ -128,24 +131,24 @@
         </button>
       </div>
       <div class="gal-stf">
-        @for (x of STF; track x[0]) {
+        @for (stateFilter of STATE_FILTER; track stateFilter[0]) {
           <button
-            [class.on]="$stf() === x[0]"
-            (click)="$stf.set(x[0])"
+            [class.on]="$stateFilter() === stateFilter[0]"
+            (click)="$stateFilter.set(stateFilter[0])"
           >
-            {{ x[1] }} <b>{{ cnt(x[0]) }}</b>
+            {{ stateFilter[1] }} <b>{{ count(stateFilter[0]) }}</b>
           </button>
         }
       </div>
 
       @if ($tab() !== 'files') {
         <div class="gal-grid">
-          @for (g of $mediaShown(); track g.id) {
+          @for (item of $mediaShown(); track item.id) {
             <app-gallery-cell
-              [item]="g"
-              (pick)="g.state === 'present' && openFile(g)"
-              (request)="reqFile(g)"
-              (ctx)="fileContext.emit({ e: $event, g: g })"
+              [item]="item"
+              (pick)="item.state === 'present' && openFile(item)"
+              (request)="requestFile(item)"
+              (context)="fileContext.emit({ e: $event, g: item })"
             />
           }
           @if (!$media().length) {
@@ -153,52 +156,53 @@
               class="muted"
               style="grid-column: 1/-1; padding: 16px; text-align: center"
             >
-              {{ $emptyMsg() }}
+              {{ $emptyMessage() }}
             </div>
           }
         </div>
       } @else {
         <div class="gal-files">
-          @for (g of $files(); track g.id) {
+          @for (file of $files(); track file.id) {
             <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
             <div
-              [class]="'gal-file st-' + g.state"
-              (contextmenu)="g.kind !== 'location' && fileContext.emit({ e: $event, g: g })"
-              (click)="openFile(g)"
+              [class]="'gal-file st-' + file.state"
+              (contextmenu)="file.kind !== 'location' && fileContext.emit({ e: $event, g: file })"
+              (click)="openFile(file)"
             >
               <div
                 class="fi"
-                [style.background]="fColor(g)"
+                [style.background]="fileColor(file)"
               >
                 <svg
                   app-icon
-                  [name]="fIcon(g)"
+                  [name]="fileIcon(file)"
                   [size]="18"
                 ></svg>
               </div>
               <div class="fm">
                 <div class="fn">
-                  <bdi>{{ g.name }}</bdi>
+                  <bdi>{{ file.name }}</bdi>
                 </div>
                 <div class="fs">
-                  <bdi>{{ g.kind === 'location' ? 'מיקום · ' + g.size : g.size }}</bdi> · {{ firstName(g.sender) }} ·
-                  {{ TZ(g.time) }}
+                  <bdi>{{ file.kind === 'location' ? 'מיקום · ' + file.size : file.size }}</bdi> ·
+                  {{ firstName(file.sender) }} ·
+                  {{ TIME_ZONE(file.time) }}
                 </div>
               </div>
-              @if (g.state === 'requestable') {
+              @if (file.state === 'requestable') {
                 <button
                   class="rq-ic gf-req"
-                  [attr.data-tip]="g.kind === 'location' ? 'בקש מיקום' : 'בקש קובץ'"
-                  (click)="$event.stopPropagation(); reqFile(g)"
+                  [attr.data-tip]="file.kind === 'location' ? 'בקש מיקום' : 'בקש קובץ'"
+                  (click)="$event.stopPropagation(); requestFile(file)"
                 >
                   <svg
                     app-icon
-                    [name]="REQ"
+                    [name]="REQUEST"
                     [size]="18"
                   ></svg>
                 </button>
               }
-              @if (g.state === 'unavailable') {
+              @if (file.state === 'unavailable') {
                 <span class="gf-tip">לא ניתן לבקש את קובץ זה</span>
               }
             </div>
@@ -208,7 +212,7 @@
               class="muted"
               style="padding: 16px; text-align: center"
             >
-              {{ $emptyMsg() }}
+              {{ $emptyMessage() }}
             </div>
           }
         </div>
@@ -217,19 +221,19 @@
 
     @if (!$wide()) {
       <div class="det-block">
-        <h4>{{ c.type === 'group' ? 'משתתפים · ' + $allParts().length : 'אנשי קשר' }}</h4>
-        @for (p of $allParts(); track p.id) {
+        <h4>{{ chat.type === 'group' ? 'משתתפים · ' + $allParts().length : 'אנשי קשר' }}</h4>
+        @for (person of $allParts(); track person.id) {
           <div class="part-row">
             <div
               app-avatar
-              [name]="p.name"
-              [letter]="p.letter"
-              [color]="p.color"
+              [name]="person.name"
+              [letter]="person.letter"
+              [color]="person.color"
               [size]="44"
             ></div>
             <div class="pm">
-              <div class="pn"><app-pname [id]="p.id" /></div>
-              <div class="ph2">{{ partOrig(p.id) }}{{ p.phone }}</div>
+              <div class="pn"><app-person-name [id]="person.id" /></div>
+              <div class="ph2">{{ partOriginal(person.id) }}{{ person.phone }}</div>
             </div>
           </div>
         }

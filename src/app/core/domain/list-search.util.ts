@@ -1,72 +1,90 @@
-import { MM_ATT } from '../consts/query.consts';
-import { MmSource } from '../types/query.types';
+import { MESSAGE_MATCH_ATTACHMENT } from '../consts/query.consts';
+import { MessageMatchSource } from '../types/query.types';
 
-function mmWin(p: any, unit: string, q: string) {
-  const t = p.text,
-    i = t.toLowerCase().indexOf(q),
-    st = Math.max(0, i - 24);
-  return (unit ? unit + ' ' + p.n + ' · ' : '') + (st > 0 ? '…' : '') + t.slice(st);
+function messageMatchWindow(part: any, unit: string, query: string) {
+  const text = part.text,
+    found = text.toLowerCase().indexOf(query),
+    start = Math.max(0, found - 24);
+  return (unit ? unit + ' ' + part.n + ' · ' : '') + (start > 0 ? '…' : '') + text.slice(start);
 }
 
-export function mmSource(m: any, q: string): MmSource | null {
-  const has = (s: any) => !!s && String(s).toLowerCase().includes(q);
+export function messageMatchSource(message: any, query: string): MessageMatchSource | null {
+  const has = (value: any) => !!value && String(value).toLowerCase().includes(query);
   const kindOf = () =>
-    m.vt || (m.attach && m.attach.voice)
+    message.vt || (message.attach && message.attach.voice)
       ? ['mic', 'הודעה קולית']
-      : m.attach
-        ? (MM_ATT[m.attach.kind] || ['file', 'קובץ']).map((x, i) => (i ? x.replace('שם ', '') : x))
-        : m.link
+      : message.attach
+        ? (MESSAGE_MATCH_ATTACHMENT[message.attach.kind] || ['file', 'קובץ']).map((label, index) =>
+            index ? label.replace('שם ', '') : label,
+          )
+        : message.link
           ? ['link', 'קישור']
-          : m.loc
+          : message.loc
             ? ['location', 'מיקום']
-            : m.poll
+            : message.poll
               ? ['poll', 'סקר']
-              : m.contact
+              : message.contact
                 ? ['user', 'איש קשר']
                 : null;
-  if (has(m.text)) {
-    const k = kindOf();
-    return { text: m.text, icon: k ? k[0] : undefined, label: k ? 'כיתוב · ' + k[1] : undefined, kind: true };
-  }
-  if (has(m.vtText)) {
-    return { text: m.vtText, icon: 'mic', label: 'התאמה בתמלול' };
-  }
-  if (m.fc && has(m.fc.text)) {
+  if (has(message.text)) {
+    const kind = kindOf();
     return {
-      text: mmWin(
-        m.fc.pages.find((p: any) => has(p.text)),
-        m.fc.unit,
-        q,
-      ),
-      icon: (MM_ATT[m.attach.kind] || ['file'])[0],
-      label: 'התאמה ב' + m.fc.label,
+      text: message.text,
+      icon: kind ? kind[0] : undefined,
+      label: kind ? 'כיתוב · ' + kind[1] : undefined,
+      kind: true,
     };
   }
-  if (has(m.stkText)) {
-    return { text: m.sticker + ' ' + m.stkText, icon: 'image', label: 'התאמה בטקסט המדבקה' };
+  if (has(message.vtText)) {
+    return { text: message.vtText, icon: 'mic', label: 'התאמה בתמלול' };
   }
-  if (m.attach && has(m.attach.name)) {
-    const a = MM_ATT[m.attach.kind] || ['file', 'שם קובץ'];
-    return { text: m.attach.name, icon: a[0], label: 'התאמה ב' + a[1] };
-  }
-  if (m.link && (has(m.link.title) || has(m.link.desc) || has(m.link.url))) {
+  if (message.fc && has(message.fc.text)) {
     return {
-      text: has(m.link.title) ? m.link.title : has(m.link.desc) ? m.link.desc : m.link.url,
+      text: messageMatchWindow(
+        message.fc.pages.find((page: any) => has(page.text)),
+        message.fc.unit,
+        query,
+      ),
+      icon: (MESSAGE_MATCH_ATTACHMENT[message.attach.kind] || ['file'])[0],
+      label: 'התאמה ב' + message.fc.label,
+    };
+  }
+  if (has(message.stkText)) {
+    return { text: message.sticker + ' ' + message.stkText, icon: 'image', label: 'התאמה בטקסט המדבקה' };
+  }
+  if (message.attach && has(message.attach.name)) {
+    const labels = MESSAGE_MATCH_ATTACHMENT[message.attach.kind] || ['file', 'שם קובץ'];
+    return { text: message.attach.name, icon: labels[0], label: 'התאמה ב' + labels[1] };
+  }
+  if (message.link && (has(message.link.title) || has(message.link.desc) || has(message.link.url))) {
+    return {
+      text: has(message.link.title)
+        ? message.link.title
+        : has(message.link.desc)
+          ? message.link.desc
+          : message.link.url,
       icon: 'link',
       label: 'התאמה בקישור',
     };
   }
-  if (m.loc && (has(m.loc.name) || has(m.loc.addr))) {
-    return { text: has(m.loc.name) ? m.loc.name : m.loc.addr, icon: 'location', label: 'התאמה במיקום' };
+  if (message.loc && (has(message.loc.name) || has(message.loc.addr))) {
+    return {
+      text: has(message.loc.name) ? message.loc.name : message.loc.addr,
+      icon: 'location',
+      label: 'התאמה במיקום',
+    };
   }
   if (
-    m.poll &&
-    (has(m.poll.q) || (m.poll.opts || m.poll.options || []).some((o: any) => has(o && (o.t || o.text || o))))
+    message.poll &&
+    (has(message.poll.q) ||
+      (message.poll.opts || message.poll.options || []).some((option: any) =>
+        has(option && (option.t || option.text || option)),
+      ))
   ) {
-    return { text: m.poll.q, icon: 'poll', label: 'התאמה בסקר' };
+    return { text: message.poll.q, icon: 'poll', label: 'התאמה בסקר' };
   }
-  if (m.contact && (has(m.contact.name) || has(m.contact.phone))) {
-    return { text: m.contact.name + ' · ' + m.contact.phone, icon: 'user', label: 'התאמה באיש קשר' };
+  if (message.contact && (has(message.contact.name) || has(message.contact.phone))) {
+    return { text: message.contact.name + ' · ' + message.contact.phone, icon: 'user', label: 'התאמה באיש קשר' };
   }
   return null;
 }

@@ -4,14 +4,14 @@ import { MultiHighlightComponent } from './multi-highlight.component';
 
 /** Atom · in-chat search highlight when searching, else the complex-search terms, else plain text */
 @Component({
-  selector: 'app-hl-or',
+  selector: 'app-highlight-or',
   standalone: true,
   imports: [HighlightComponent, MultiHighlightComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './highlight-or.component.scss',
   templateUrl: './highlight-or.component.html',
 })
-export class HlOrComponent {
+export class HighlightOrComponent {
   public readonly $text = input('', { alias: 'text' });
   public readonly $search = input('', { alias: 'search' });
   public readonly $current = input(-1, { alias: 'current' });

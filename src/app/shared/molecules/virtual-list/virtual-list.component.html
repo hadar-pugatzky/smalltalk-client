@@ -1,26 +1,26 @@
-@if (!$inf().loading && !$inf().items.length) {
+@if (!$infinite().loading && !$infinite().items.length) {
   <div class="capsug-list scroll">
     <div class="capsug-empty">{{ $empty() }}</div>
   </div>
 } @else {
   <div
-    #sc
+    #scroller
     class="capsug-list scroll vl"
-    [style.height.px]="$h()"
+    [style.height.px]="$height()"
     (scroll)="onScroll($event)"
   >
     <div
       class="vl-in"
-      [style.height.px]="$rows() * $rowH()"
+      [style.height.px]="$rows() * $rowHeight()"
     >
-      @for (i of $win(); track i < $n() ? 'r' + i : 's' + i) {
+      @for (index of $window(); track index < $itemCount() ? 'r' + index : 's' + index) {
         <div
           class="vl-row"
-          [style.top.px]="i * $rowH()"
-          [style.height.px]="$rowH()"
+          [style.top.px]="index * $rowHeight()"
+          [style.height.px]="$rowHeight()"
         >
-          @if (i < $n()) {
-            <ng-container *ngTemplateOutlet="$row(); context: { $implicit: $inf().items[i], i: i }" />
+          @if (index < $itemCount()) {
+            <ng-container *ngTemplateOutlet="$row(); context: { $implicit: $infinite().items[index], i: index }" />
           } @else {
             <div class="vl-sk">
               <span
@@ -29,7 +29,7 @@
               ></span
               ><span
                 class="sk"
-                [style.width]="38 + ((i * 17) % 34) + '%'"
+                [style.width]="38 + ((index * 17) % 34) + '%'"
                 style="height: 10px"
               ></span
               ><span

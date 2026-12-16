@@ -1,19 +1,19 @@
 <div
   class="dd dd-date"
-  [style.top.px]="r.bottom + 6"
-  [style.right.px]="vw - r.right"
+  [style.top.px]="rect.bottom + 6"
+  [style.right.px]="viewportWidth - rect.right"
   (appOutside)="closed.emit()"
 >
   <h5>טווח תאריכים</h5>
   <div class="preset-grid">
-    @for (p of presets; track p.id) {
+    @for (preset of presets; track preset.id) {
       <button
         class="preset"
-        [class.on]="$preset() === p.id"
-        [style.grid-column]="p.id === 'custom' ? '1 / -1' : null"
-        (click)="pick(p.id)"
+        [class.on]="$preset() === preset.id"
+        [style.grid-column]="preset.id === 'custom' ? '1 / -1' : null"
+        (click)="pick(preset.id)"
       >
-        {{ p.label }}
+        {{ preset.label }}
       </button>
     }
   </div>

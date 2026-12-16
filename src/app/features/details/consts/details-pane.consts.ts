@@ -1,4 +1,4 @@
-export const STF: [string, string][] = [
+export const STATE_FILTER: [string, string][] = [
   ['all', 'הכל'],
   ['present', 'קיימים'],
   ['requestable', 'ניתן לבקש'],

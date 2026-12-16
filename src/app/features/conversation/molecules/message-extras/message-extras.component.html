@@ -1,0 +1,128 @@
+@let message = $message();
+@if (message.call) {
+  <div class="call-att">
+    <span
+      class="cico"
+      [class.missed]="message.call.missed"
+      ><svg
+        app-icon
+        [name]="message.call.video ? 'video' : 'phone'"
+        [size]="20"
+      ></svg
+    ></span>
+    <div>
+      <div class="ct">{{ $callLabel() }}</div>
+      <div class="cs">{{ message.call.missed ? 'לא נענתה' : message.call.dur }}</div>
+    </div>
+  </div>
+} @else if (message.poll) {
+  <div class="poll-att">
+    <div class="pq">
+      <svg
+        app-icon
+        name="poll"
+        [size]="16"
+      ></svg>
+      <span dir="auto">{{ translate(message.poll.q) }}</span>
+    </div>
+    @for (option of message.poll.opts; track $index) {
+      <div
+        class="po"
+        [class.top]="option.n === $pollMax()"
+      >
+        <div class="pl">
+          <span dir="auto">{{ translate(option.t) }}</span><b>{{ option.n }}</b>
+        </div>
+        <div class="pb"><i [style.width]="(option.n / $pollTotal()) * 100 + '%'"></i></div>
+      </div>
+    }
+    <div class="pf">{{ $pollTotal() }} הצבעות · סקר</div>
+  </div>
+} @else if (message.loc) {
+  <div [class]="'loc-att' + ($locationState() !== 'present' ? ' off rq-' + $locationState() : '')">
+    <div class="lmap">
+      <span class="lpin"
+        ><svg
+          app-icon
+          name="location"
+          [size]="30"
+        ></svg
+      ></span>
+      @if (message.loc.live) {
+        <span class="llive">מיקום חי · 15 דק׳</span>
+      }
+      @if ($locationState() !== 'present') {
+        <app-request-center
+          [state]="$locationState()"
+          what="מיקום"
+          (request)="request.emit({ kind: 'location', name: message.loc.name })"
+        />
+      }
+    </div>
+    <div class="lmeta">
+      <div
+        class="ln"
+        dir="auto"
+      >
+        {{ translate(message.loc.name) }}
+      </div>
+      <div
+        class="la"
+        dir="auto"
+      >
+        {{ translate(message.loc.addr) }}
+      </div>
+    </div>
+  </div>
+} @else if (message.contact) {
+  <div class="ct-att">
+    <div class="ctr">
+      <div
+        app-avatar
+        [name]="message.contact.name"
+        [letter]="$contactLetter()"
+        [color]="$contactColor()"
+        [size]="42"
+      ></div>
+      <div>
+        <div
+          class="cn"
+          dir="auto"
+        >
+          {{ message.contact.name }}
+        </div>
+        <div class="cp">{{ message.contact.phone }}</div>
+      </div>
+    </div>
+    <div class="cta">כרטיס איש קשר</div>
+  </div>
+} @else if (message.link) {
+  <a
+    class="link-att"
+    href="#"
+    (click)="$event.preventDefault()"
+    ><div class="lthumb">
+      <svg
+        app-icon
+        name="link"
+        [size]="22"
+      ></svg>
+    </div>
+    <div class="lm">
+      <div class="ls">{{ message.link.site }}</div>
+      <div
+        class="lt"
+        dir="auto"
+      >
+        {{ message.link.title }}
+      </div>
+      <div
+        class="ld"
+        dir="auto"
+      >
+        {{ message.link.desc }}
+      </div>
+      <div class="lu">{{ message.link.url }}</div>
+    </div></a
+  >
+}

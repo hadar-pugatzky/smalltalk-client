@@ -1,79 +1,87 @@
 import { range } from '@core/domain/array.util';
-import { D } from '../data/corpus.db';
+import { corpus } from '../data/corpus.db';
 import { Chat } from '../types/corpus.types';
-import { ATT_L, SS_AUTH } from '../consts/smart-summary.consts';
-import { SsSummary } from '../types/smart-summary.types';
+import { ATTACHMENT_LABELS, SMART_SUMMARY_AUTHOR } from '../consts/smart-summary.consts';
+import { SmartSummary } from '../types/smart-summary.types';
 
 /* smart summary: per-chat digest sentences, each grounded in source messages */
-export const ssSpan = (n: number) => (n === 1 ? 'היממה האחרונה' : n === 2 ? 'היומיים האחרונים' : n + ' הימים האחרונים');
-export const ssAge = (date: string) => (date === 'היום' ? 0 : date === 'אתמול' ? 1 : /^יום /.test(date) ? 2 : 99);
+export const smartSummarySpan = (days: number) =>
+  days === 1 ? 'היממה האחרונה' : days === 2 ? 'היומיים האחרונים' : days + ' הימים האחרונים';
+export const smartSummaryAge = (date: string) =>
+  date === 'היום' ? 0 : date === 'אתמול' ? 1 : /^יום /.test(date) ? 2 : 99;
 
 /* fallback for the generated corpus: one sentence per short exchange */
-function ssClean(s: string) {
-  return (s || '')
+function smartSummaryClean(text: string) {
+  return (text || '')
     .replace(/[🌀-🫿☀-➿️]/gu, '')
     .replace(/^(בוקר טוב|ערב טוב|שלום|היי|אחי|חבר׳ה)[,!. ]*/, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
-function ssTopic(t: string) {
-  const w = t.replace(/[?.!…]+$/, '').split(' ');
-  return w.slice(0, 9).join(' ') + (w.length > 9 ? '…' : '');
+function smartSummaryTopic(text: string) {
+  const words = text.replace(/[?.!…]+$/, '').split(' ');
+  return words.slice(0, 9).join(' ') + (words.length > 9 ? '…' : '');
 }
-function ssAuto(chat: Chat, dayIdx: number) {
-  const d = chat.days[dayIdx];
-  const first = (id: string) => (((D.P[id] || {}) as any).name || '').split(' ')[0];
-  const attL = (att: any) => ATT_L[att.attach.kind] || 'קובץ';
+function smartSummaryAuto(chat: Chat, dayIndex: number) {
+  const chatDay = chat.days[dayIndex];
+  const first = (id: string) => (((corpus.P[id] || {}) as any).name || '').split(' ')[0];
+  const attachmentLabel = (attachment: any) => ATTACHMENT_LABELS[attachment.attach.kind] || 'קובץ';
   /* messages are summarised in chunks of 3; a chunk with no text and no attachment is skipped */
-  return range(Math.ceil(d.msgs.length / 3))
-    .map((c) => c * 3)
-    .flatMap((i) => {
-      const chunk: any[] = d.msgs.slice(i, i + 3);
-      const lead = chunk.find((m) => ssClean(m.tr || m.text).length >= 8);
-      const att = chunk.find((m) => m.attach);
-      if (!lead && !att) {
+  return range(Math.ceil(chatDay.msgs.length / 3))
+    .map((chunkIndex) => chunkIndex * 3)
+    .flatMap((start) => {
+      const chunk: any[] = chatDay.msgs.slice(start, start + 3);
+      const lead = chunk.find((message) => smartSummaryClean(message.tr || message.text).length >= 8);
+      const attachment = chunk.find((message) => message.attach);
+      if (!lead && !attachment) {
         return [];
       }
-      const r = chunk.map((_, k) => dayIdx + '.' + (i + k));
+      const refs = chunk.map((_, index) => dayIndex + '.' + (start + index));
       if (!lead) {
-        return [{ r, s: first(att.sender) + ' שיתף/ה ' + attL(att) + '.' }];
+        return [{ r: refs, s: first(attachment.sender) + ' שיתף/ה ' + attachmentLabel(attachment) + '.' }];
       }
-      const t = ssClean(lead.tr || lead.text),
-        A = first(lead.sender);
-      const reply = chunk.find((m) => m !== lead && m.sender !== lead.sender);
-      const s = /\?\s*$/.test(t)
-        ? A + ' ביקש/ה לברר: ' + ssTopic(t) + (reply ? '; ' + first(reply.sender) + ' השיב/ה' : '')
-        : A + ' עדכן/ה — ' + ssTopic(t);
-      return [{ r, s: s + (att ? ' (צורף/ה ' + attL(att) + ')' : '') + '.' }];
+      const text = smartSummaryClean(lead.tr || lead.text),
+        author = first(lead.sender);
+      const reply = chunk.find((message) => message !== lead && message.sender !== lead.sender);
+      const sentence = /\?\s*$/.test(text)
+        ? author + ' ביקש/ה לברר: ' + smartSummaryTopic(text) + (reply ? '; ' + first(reply.sender) + ' השיב/ה' : '')
+        : author + ' עדכן/ה — ' + smartSummaryTopic(text);
+      return [{ r: refs, s: sentence + (attachment ? ' (צורף/ה ' + attachmentLabel(attachment) + ')' : '') + '.' }];
     });
 }
-export function ssBuild(chat: Chat, n: number): SsSummary {
-  const auth = SS_AUTH[chat.id];
-  const raw = auth || chat.days.flatMap((d, i) => (ssAge(d.date) < n ? ssAuto(chat, i) : []));
+export function smartSummaryBuild(chat: Chat, days: number): SmartSummary {
+  const author = SMART_SUMMARY_AUTHOR[chat.id];
+  const raw =
+    author ||
+    chat.days.flatMap((chatDay, index) => (smartSummaryAge(chatDay.date) < days ? smartSummaryAuto(chat, index) : []));
   const ids = new Set<string>(),
-    ppl = new Set<string>();
+    people = new Set<string>();
   const sents = raw
-    .map((x) => {
-      const msgs = x.r
-        .map((k) => {
-          const [di, mi] = k.split('.').map(Number);
-          const day = chat.days[di];
-          return day && day.msgs[mi] ? { m: day.msgs[mi], date: day.date } : null;
+    .map((entry) => {
+      const messages = entry.r
+        .map((ref) => {
+          const [dayIndex, messageIndex] = ref.split('.').map(Number);
+          const day = chat.days[dayIndex];
+          return day && day.msgs[messageIndex] ? { m: day.msgs[messageIndex], date: day.date } : null;
         })
         .filter(Boolean) as { m: any; date: string }[];
-      return { s: x.s, msgs };
+      return { s: entry.s, msgs: messages };
     })
-    .filter((x) => x.msgs.length && x.msgs.some((o) => ssAge(o.date) < n));
-  sents.forEach((x) =>
-    x.msgs.forEach((o) => {
-      ids.add(o.m.id);
-      ppl.add(o.m.sender);
+    .filter((entry) => entry.msgs.length && entry.msgs.some((message) => smartSummaryAge(message.date) < days));
+  sents.forEach((sentence) =>
+    sentence.msgs.forEach((message) => {
+      ids.add(message.m.id);
+      people.add(message.m.sender);
     }),
   );
-  return { sents: sents.map((x) => ({ s: x.s, ids: x.msgs.map((o) => o.m.id) })), msgs: ids.size, ppl: ppl.size };
+  return {
+    sents: sents.map((sentence) => ({ s: sentence.s, ids: sentence.msgs.map((message) => message.m.id) })),
+    msgs: ids.size,
+    ppl: people.size,
+  };
 }
-export function ssNavOf(chat: Chat, sum: SsSummary, days: number) {
+export function smartSummaryNavigationOf(chat: Chat, sum: SmartSummary, days: number) {
   const items: { id: string; s: number }[] = [];
-  sum.sents.forEach((x, si) => x.ids.forEach((id) => items.push({ id, s: si })));
-  return { chatId: chat.id, title: chat.title, days, sents: sum.sents.map((x) => x.s), items };
+  sum.sents.forEach((sentence, index) => sentence.ids.forEach((id) => items.push({ id, s: index })));
+  return { chatId: chat.id, title: chat.title, days, sents: sum.sents.map((sentence) => sentence.s), items };
 }

@@ -1,24 +1,24 @@
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Capsule } from '../types/capsules.types';
-import { CAP_PREFIX } from '../consts/capsules.consts';
+import { CAPSULE_PREFIX } from '../consts/capsules.consts';
 
 /**
  * Capsules (כמוסות) — named OR-sets of words, served by a separate API.
  * `search(q)` goes to the server (cached per query); `get/hit/hitWords` are
  * synchronous over the full list loaded at startup.
  */
-export const isCapTok = (w: any): boolean => typeof w === 'string' && w.startsWith(CAP_PREFIX);
-export const capTokId = (w: string): string => w.slice(CAP_PREFIX.length);
+export const isCapsuleToken = (word: any): boolean => typeof word === 'string' && word.startsWith(CAPSULE_PREFIX);
+export const capsuleTokenId = (word: string): string => word.slice(CAPSULE_PREFIX.length);
 
-const norm = (s: string) =>
-  String(s || '')
+const norm = (text: string) =>
+  String(text || '')
     .replace(/[_\s]+/g, ' ')
     .trim()
     .toLowerCase();
 
 /* capsule index, filled by init() */
-const st: {
+const state: {
   http: HttpClient | null;
   caps: Capsule[];
   byId: Record<string, Capsule>;
@@ -27,67 +27,70 @@ const st: {
 const cache = new Map<string, Capsule[]>();
 
 const index = (list: { id: string; name: string; words: string[] }[]) => {
-  st.caps = list.map((c) => ({ ...c, lower: c.words.map((w) => w.toLowerCase()) }));
-  st.byId = Object.fromEntries(st.caps.map((c) => [c.id, c]));
-  st.byNameIdx = Object.fromEntries(st.caps.map((c) => [norm(c.name), c]));
+  state.caps = list.map((capsule) => ({ ...capsule, lower: capsule.words.map((word) => word.toLowerCase()) }));
+  state.byId = Object.fromEntries(state.caps.map((capsule) => [capsule.id, capsule]));
+  state.byNameIdx = Object.fromEntries(state.caps.map((capsule) => [norm(capsule.name), capsule]));
 };
 
-export const Caps = {
+export const Capsules = {
   get all() {
-    return st.caps;
+    return state.caps;
   },
   async init(client: HttpClient) {
-    st.http = client;
+    state.http = client;
     index(await firstValueFrom(client.get<any[]>('/api/capsules')));
   },
-  get: (id: string): Capsule | null => st.byId[id] || null,
-  byName: (n: string): Capsule | null => st.byNameIdx[norm(n)] || null,
-  tokenName: (c: { name: string }) => c.name.replace(/\s+/g, '_'),
-  searchSync(q: string): Capsule[] {
-    const s = norm(q);
-    if (!s) {
-      return st.caps.slice();
+  get: (id: string): Capsule | null => state.byId[id] || null,
+  byName: (name: string): Capsule | null => state.byNameIdx[norm(name)] || null,
+  tokenName: (capsule: { name: string }) => capsule.name.replace(/\s+/g, '_'),
+  searchSync(query: string): Capsule[] {
+    const normalized = norm(query);
+    if (!normalized) {
+      return state.caps.slice();
     }
-    const a: Capsule[] = [],
-      b: Capsule[] = [];
-    st.caps.forEach((c) => {
-      const n = norm(c.name);
-      if (n.startsWith(s) || n.split(' ').some((p) => p.startsWith(s))) {
-        a.push(c);
-      } else if (n.includes(s)) {
-        b.push(c);
+    const prefixMatches: Capsule[] = [],
+      wordMatches: Capsule[] = [];
+    state.caps.forEach((capsule) => {
+      const normalizedName = norm(capsule.name);
+      if (
+        normalizedName.startsWith(normalized) ||
+        normalizedName.split(' ').some((part) => part.startsWith(normalized))
+      ) {
+        prefixMatches.push(capsule);
+      } else if (normalizedName.includes(normalized)) {
+        wordMatches.push(capsule);
       }
     });
-    return [...a, ...b];
+    return [...prefixMatches, ...wordMatches];
   },
-  async search(q: string): Promise<Capsule[]> {
-    const k = norm(q);
-    if (cache.has(k)) {
-      return cache.get(k)!;
+  async search(query: string): Promise<Capsule[]> {
+    const key = norm(query);
+    if (cache.has(key)) {
+      return cache.get(key)!;
     }
-    const r = st.http
-      ? (await firstValueFrom(st.http.get<any[]>('/api/capsules', { params: { q } })))
-          .map((c) => st.byId[c.id])
+    const capsules = state.http
+      ? (await firstValueFrom(state.http.get<any[]>('/api/capsules', { params: { q: query } })))
+          .map((item) => state.byId[item.id])
           .filter(Boolean)
-      : Caps.searchSync(q);
-    cache.set(k, r);
-    return r;
+      : Capsules.searchSync(query);
+    cache.set(key, capsules);
+    return capsules;
   },
-  cached: (q: string) => cache.get(norm(q)),
-  hit(id: string, hay: string): boolean {
-    const c = st.byId[id];
-    if (!c) {
+  cached: (query: string) => cache.get(norm(query)),
+  hit(id: string, rawHaystack: string): boolean {
+    const capsule = state.byId[id];
+    if (!capsule) {
       return false;
     }
-    const h = (hay || '').toLowerCase();
-    return c.lower.some((w) => h.includes(w));
+    const haystack = (rawHaystack || '').toLowerCase();
+    return capsule.lower.some((word) => haystack.includes(word));
   },
-  hitWords(id: string, hay: string): string[] {
-    const c = st.byId[id];
-    if (!c) {
+  hitWords(id: string, rawHaystack: string): string[] {
+    const capsule = state.byId[id];
+    if (!capsule) {
       return [];
     }
-    const h = (hay || '').toLowerCase();
-    return c.words.filter((w, i) => h.includes(c.lower[i]));
+    const haystack = (rawHaystack || '').toLowerCase();
+    return capsule.words.filter((word, index) => haystack.includes(capsule.lower[index]));
   },
 };

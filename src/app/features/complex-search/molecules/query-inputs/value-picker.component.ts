@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input, output, signal, computed } f
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { FormsModule } from '@angular/forms';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
-import { PickOpt } from '@features/complex-search/types/query-builder.types';
+import { PickOption } from '@features/complex-search/types/query-builder.types';
 
 /** Molecule · multi-select value picker (senders / chats / languages) */
 @Component({
@@ -14,19 +14,19 @@ import { PickOpt } from '@features/complex-search/types/query-builder.types';
   templateUrl: './value-picker.component.html',
 })
 export class ValuePickerComponent {
-  public readonly $options = input<PickOpt[]>([], { alias: 'options' });
+  public readonly $options = input<PickOption[]>([], { alias: 'options' });
   public readonly $value = input<string[]>([], { alias: 'value' });
   public readonly $placeholder = input('', { alias: 'placeholder' });
   public readonly change = output<string[]>();
   public readonly $open = signal(false);
-  public readonly $q = signal('');
-  public readonly $sel = computed(() => this.$options().filter((o) => this.$value().includes(o.id)));
+  public readonly $query = signal('');
+  public readonly $selection = computed(() => this.$options().filter((option) => this.$value().includes(option.id)));
   public readonly $list = computed(() => {
-    const q = this.$q().toLowerCase();
-    return this.$options().filter((o) => o.label.toLowerCase().includes(q));
+    const query = this.$query().toLowerCase();
+    return this.$options().filter((option) => option.label.toLowerCase().includes(query));
   });
   public toggle(id: string): void {
-    const v = this.$value();
-    this.change.emit(v.includes(id) ? v.filter((x) => x !== id) : [...v, id]);
+    const value = this.$value();
+    this.change.emit(value.includes(id) ? value.filter((item) => item !== id) : [...value, id]);
   }
 }

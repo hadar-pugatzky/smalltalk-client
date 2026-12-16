@@ -1,6 +1,6 @@
 <div
   class="dd dd-link"
-  [style.top.px]="r.bottom + 6"
+  [style.top.px]="rect.bottom + 6"
   [style.left.px]="left"
   (appOutside)="closed.emit()"
 >
@@ -23,15 +23,15 @@
   </div>
   @if (rows.length) {
     <div class="lk-rows">
-      @for (x of rows; track $index) {
+      @for (row of rows; track $index) {
         <div class="lk-row">
           <svg
             app-icon
-            [name]="x[0]"
+            [name]="row[0]"
             [size]="13"
           ></svg
-          ><span class="lk-k">{{ x[1] }}</span
-          ><bdi class="lk-v">{{ x[2] }}</bdi>
+          ><span class="lk-k">{{ row[1] }}</span
+          ><bdi class="lk-v">{{ row[2] }}</bdi>
         </div>
       }
     </div>

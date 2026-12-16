@@ -1,0 +1,62 @@
+<div
+  [class]="'capsug capsug-preview ' + $classes()"
+  (mousedown)="$event.preventDefault()"
+>
+  <div class="capsug-h">
+    <span class="capsug-hash"
+      ><svg
+        app-icon
+        name="potion"
+        [size]="14"
+      ></svg></span
+    >כמוסות
+    @if ($query()) {
+      · “{{ $queryShown() }}”
+    }
+    @if ($view().loading) {
+      <span class="sk-spin capsug-spin"></span>
+    }
+    <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+  </div>
+  <app-at-vlist
+    [infinite]="$view()"
+    [rowHeight]="42"
+    [active]="$active()"
+    empty="אין כמוסה בשם הזה"
+    [row]="rowT"
+  />
+  <ng-template
+    #rowT
+    let-c
+    let-i="i"
+  >
+    <div
+      role="button"
+      tabindex="0"
+      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+      (keydown.space)="
+        $event.target === $event.currentTarget && $event.preventDefault();
+        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+      "
+      class="capsug-it"
+      [class.on]="i === $active()"
+      (mousemove)="i !== $active() && activeChange.emit(i)"
+      (click)="pick.emit(c)"
+    >
+      <span class="capsug-ic"
+        ><svg
+          app-icon
+          name="potion"
+          [size]="16"
+        ></svg
+      ></span>
+      <span class="capsug-body"
+        ><span class="capsug-nm"
+          ><app-capsule-mark
+            [query]="$query()"
+            [name]="c.name" /></span
+      ></span>
+      <span class="capsug-n">{{ c.words.length }} מילים</span>
+    </div>
+  </ng-template>
+</div>

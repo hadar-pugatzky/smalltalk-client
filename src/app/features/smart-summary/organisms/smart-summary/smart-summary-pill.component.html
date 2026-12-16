@@ -1,0 +1,50 @@
+<div class="ss-pill">
+  <div class="ssp-nav">
+    <button
+      title="הודעה קודמת"
+      [disabled]="$navigation().items.length < 2"
+      (click)="store.dispatch({ type: 'SS_STEP', d: -1 })"
+    >
+      <svg
+        app-icon
+        name="chevright"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="ssp-n">{{ $navigation().i + 1 }} / {{ $navigation().items.length }}</span>
+    <button
+      title="הודעה הבאה"
+      [disabled]="$navigation().items.length < 2"
+      (click)="store.dispatch({ type: 'SS_STEP', d: 1 })"
+    >
+      <svg
+        app-icon
+        name="chevleft"
+        [size]="18"
+      ></svg>
+    </button>
+  </div>
+  <div class="ssp-b">
+    <div class="ssp-h">
+      <svg
+        app-icon
+        name="spark"
+        [size]="12"
+      ></svg>
+      משפט {{ $item().s + 1 }} מתוך {{ $navigation().sents.length
+      }}<span>· מקור {{ $itemIndex() + 1 }}/{{ $sameSentenceItems().length }}</span>
+    </div>
+    <div class="ssp-s">{{ $navigation().sents[$item().s] }}</div>
+  </div>
+  <button
+    class="ssp-x"
+    title="סגור ניווט סיכום"
+    (click)="store.dispatch({ type: 'SS_CLOSE' })"
+  >
+    <svg
+      app-icon
+      name="close"
+      [size]="15"
+    ></svg>
+  </button>
+</div>

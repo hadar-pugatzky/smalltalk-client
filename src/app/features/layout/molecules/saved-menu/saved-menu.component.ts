@@ -18,7 +18,7 @@ import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { SavedSearch } from '@core/types/saved-searches.types';
-import { SV_PAGE, SV_RH } from '@features/layout/consts/saved-menu.consts';
+import { SAVED_SEARCH_PAGE, SAVED_SEARCH_ROW_HEIGHT } from '@features/layout/consts/saved-menu.consts';
 
 /** Molecule · saved-searches quick menu (mine / team), virtualized with paged loading */
 @Component({
@@ -33,121 +33,131 @@ export class SavedMenuComponent implements OnDestroy {
   public readonly $anchor = input.required<HTMLElement>({ alias: 'anchor' });
   public readonly closed = output<void>();
   public readonly store = inject(AppStore);
-  private _$listEl = viewChild<ElementRef<HTMLElement>>('list');
-  public readonly RH = SV_RH;
-  public r!: DOMRect;
+  private _$listElement = viewChild<ElementRef<HTMLElement>>('list');
+  public readonly ROW_HEIGHT = SAVED_SEARCH_ROW_HEIGHT;
+  public rect!: DOMRect;
   public right = 8;
   public readonly $tab = signal<'mine' | 'team'>('mine');
-  public readonly $q = signal('');
-  public readonly $lim = signal(SV_PAGE);
+  public readonly $query = signal('');
+  public readonly $limit = signal(SAVED_SEARCH_PAGE);
   public readonly $loading = signal(false);
   public readonly $top = signal(0);
-  public readonly $tPins = signal<string[]>([]);
+  public readonly $teamPins = signal<string[]>([]);
   private _pinSnap = new Set<string>();
-  private _tmr: any = 0;
+  private _timer: any = 0;
 
-  public readonly $qq = computed(() => this.$q().trim().toLowerCase());
-  private _match = (l: SavedSearch[]) => {
-    const q = this.$qq();
-    return q ? l.filter((s) => (s.name || '').toLowerCase().includes(q)) : l;
+  public readonly $normalizedQuery = computed(() => this.$query().trim().toLowerCase());
+  private _match = (savedSearches: SavedSearch[]) => {
+    const query = this.$normalizedQuery();
+    return query
+      ? savedSearches.filter((savedSearch) => (savedSearch.name || '').toLowerCase().includes(query))
+      : savedSearches;
   };
-  public readonly $fMine = computed(() => this._match(this.store.$st().savedSearches));
-  public readonly $fTeam = computed(() => this._match(TEAM_SEARCHES));
+  public readonly $filteredMine = computed(() => this._match(this.store.$state().savedSearches));
+  public readonly $filteredTeam = computed(() => this._match(TEAM_SEARCHES));
   public readonly $all = computed(() => {
     this.$tab();
-    const l = this.$tab() === 'mine' ? this.$fMine() : this.$fTeam();
-    const p = (s: SavedSearch) => (this._pinSnap.has(s.id) ? 1 : 0);
-    return l
-      .map((s, i) => [s, i] as const)
-      .sort((a, b) => p(b[0]) - p(a[0]) || a[1] - b[1])
-      .map((x) => x[0]);
+    const savedSearches = this.$tab() === 'mine' ? this.$filteredMine() : this.$filteredTeam();
+    const pinRank = (savedSearch: SavedSearch) => (this._pinSnap.has(savedSearch.id) ? 1 : 0);
+    return savedSearches
+      .map((savedSearch, index) => [savedSearch, index] as const)
+      .sort((first, second) => pinRank(second[0]) - pinRank(first[0]) || first[1] - second[1])
+      .map((entry) => entry[0]);
   });
-  public readonly $shown = computed(() => Math.min(this.$lim(), this.$all().length));
+  public readonly $shown = computed(() => Math.min(this.$limit(), this.$all().length));
   public readonly $more = computed(() => this.$shown() < this.$all().length);
   public readonly $total = computed(() => this.$shown() + (this.$more() ? 3 : 0));
-  public readonly $VH = computed(() => Math.min(SV_RH * 9, Math.max(SV_RH * 3, this.$total() * SV_RH)));
-  public readonly $win = computed(() => {
-    const t = this.$top(),
-      i0 = Math.max(0, Math.floor(t / SV_RH) - 4),
-      i1 = Math.min(this.$total(), Math.ceil((t + this.$VH()) / SV_RH) + 4);
-    const o: number[] = [];
-    range(i0, i1).forEach((i) => {
-      o.push(i);
+  public readonly $viewHeight = computed(() =>
+    Math.min(
+      SAVED_SEARCH_ROW_HEIGHT * 9,
+      Math.max(SAVED_SEARCH_ROW_HEIGHT * 3, this.$total() * SAVED_SEARCH_ROW_HEIGHT),
+    ),
+  );
+  public readonly $window = computed(() => {
+    const scrollTop = this.$top(),
+      firstIndex = Math.max(0, Math.floor(scrollTop / SAVED_SEARCH_ROW_HEIGHT) - 4),
+      lastIndex = Math.min(this.$total(), Math.ceil((scrollTop + this.$viewHeight()) / SAVED_SEARCH_ROW_HEIGHT) + 4);
+    const indexes: number[] = [];
+    range(firstIndex, lastIndex).forEach((index) => {
+      indexes.push(index);
     });
-    return o;
+    return indexes;
   });
 
   public ngOnInit(): void {
-    this.r = this.$anchor().getBoundingClientRect();
-    this.right = Math.min(Math.max(8, innerWidth - this.r.right), Math.max(8, innerWidth - 338));
+    this.rect = this.$anchor().getBoundingClientRect();
+    this.right = Math.min(Math.max(8, innerWidth - this.rect.right), Math.max(8, innerWidth - 338));
     this._snap();
   }
   private _snap(): void {
     this._pinSnap = new Set(
       this.$tab() === 'mine'
         ? this.store
-            .$st()
-            .savedSearches.filter((s) => s.pinned)
-            .map((s) => s.id)
-        : this.$tPins(),
+            .$state()
+            .savedSearches.filter((savedSearch) => savedSearch.pinned)
+            .map((savedSearch) => savedSearch.id)
+        : this.$teamPins(),
     );
   }
   private _reset(): void {
-    clearTimeout(this._tmr);
+    clearTimeout(this._timer);
     this.$loading.set(false);
-    this.$lim.set(SV_PAGE);
+    this.$limit.set(SAVED_SEARCH_PAGE);
     this.$top.set(0);
-    const el = this._$listEl()?.nativeElement;
-    if (el) {
-      el.scrollTop = 0;
+    const element = this._$listElement()?.nativeElement;
+    if (element) {
+      element.scrollTop = 0;
     }
   }
-  public setTab(t: 'mine' | 'team'): void {
-    this.$tab.set(t);
+  public setTab(tab: 'mine' | 'team'): void {
+    this.$tab.set(tab);
     this._snap();
     this._reset();
   }
-  public setQ(v: string): void {
-    this.$q.set(v);
+  public setQuery(value: string): void {
+    this.$query.set(value);
     this._reset();
   }
-  public isPin = (s: SavedSearch) => (this.$tab() === 'mine' ? !!s.pinned : this.$tPins().includes(s.id));
-  public togglePin(s: SavedSearch): void {
+  public isPin = (savedSearch: SavedSearch) =>
+    this.$tab() === 'mine' ? !!savedSearch.pinned : this.$teamPins().includes(savedSearch.id);
+  public togglePin(savedSearch: SavedSearch): void {
     if (this.$tab() === 'mine') {
-      this.store.dispatch({ type: 'PIN_SEARCH', id: s.id });
+      this.store.dispatch({ type: 'PIN_SEARCH', id: savedSearch.id });
     } else {
-      this.$tPins.update((p) => (p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id]));
+      this.$teamPins.update((pins) =>
+        pins.includes(savedSearch.id) ? pins.filter((pinId) => pinId !== savedSearch.id) : [...pins, savedSearch.id],
+      );
     }
   }
-  public hl(name: string): [string, string, string] | null {
-    const q = this.$qq();
-    if (!q) {
+  public highlight(name: string): [string, string, string] | null {
+    const query = this.$normalizedQuery();
+    if (!query) {
       return null;
     }
-    const i = name.toLowerCase().indexOf(q);
-    if (i < 0) {
+    const found = name.toLowerCase().indexOf(query);
+    if (found < 0) {
       return null;
     }
-    return [name.slice(0, i), name.slice(i, i + q.length), name.slice(i + q.length)];
+    return [name.slice(0, found), name.slice(found, found + query.length), name.slice(found + query.length)];
   }
   private _loadMore(): void {
     if (!this.$more() || this.$loading()) {
       return;
     }
     this.$loading.set(true);
-    this._tmr = setTimeout(() => {
-      this.$lim.update((l) => l + SV_PAGE);
+    this._timer = setTimeout(() => {
+      this.$limit.update((limit) => limit + SAVED_SEARCH_PAGE);
       this.$loading.set(false);
     }, 450);
   }
-  public onScroll(e: Event): void {
-    const t = (e.currentTarget as HTMLElement).scrollTop;
-    this.$top.set(t);
-    if (t + this.$VH() > this.$shown() * SV_RH - SV_RH * 4) {
+  public onScroll(event: Event): void {
+    const scrollTop = (event.currentTarget as HTMLElement).scrollTop;
+    this.$top.set(scrollTop);
+    if (scrollTop + this.$viewHeight() > this.$shown() * SAVED_SEARCH_ROW_HEIGHT - SAVED_SEARCH_ROW_HEIGHT * 4) {
       this._loadMore();
     }
   }
   public ngOnDestroy(): void {
-    clearTimeout(this._tmr);
+    clearTimeout(this._timer);
   }
 }

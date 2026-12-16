@@ -1,12 +1,12 @@
-@if ($chat() && $cur(); as cur) {
-  @let c = $chat();
-  @let sender = D.P[cur.sender];
+@if ($chat() && $current(); as cur) {
+  @let chat = $chat();
+  @let sender = corpus.P[cur.sender];
   @let missing = cur.state && cur.state !== 'present';
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
   <div
     class="viewer pv"
     (mousedown)="down = $event.target"
-    (click)="bgClick($event)"
+    (click)="backgroundClick($event)"
   >
     <div
       appStopClick
@@ -24,8 +24,8 @@
           <bdi>{{ cur.name }}</bdi>
         </div>
         <div class="vsub">
-          {{ sender?.name }} · {{ $day() ? $day() + ' · ' : '' }}{{ TZ(cur.time) }} · {{ cur.size }} ·
-          {{ $ix() + 1 }} מתוך
+          {{ sender?.name }} · {{ $day() ? $day() + ' · ' : '' }}{{ TIME_ZONE(cur.time) }} · {{ cur.size }} ·
+          {{ $clampedIndex() + 1 }} מתוך
           {{ $items().length }}
         </div>
       </div>
@@ -45,7 +45,7 @@
         <button
           class="vbtn"
           title="עבור להודעה בצ׳אט"
-          (click)="gotoMsg(cur)"
+          (click)="gotoMessage(cur)"
         >
           <svg
             app-icon
@@ -80,62 +80,62 @@
     </div>
     <div class="pv-body">
       <div class="pv-main">
-        @for (k of [cur]; track k.id) {
+        @for (currentKey of [cur]; track currentKey.id) {
           @if (missing) {
-            <app-pv-missing-stage
-              [item]="k"
-              (request)="store.dispatch({ type: 'REQUEST_FILE', name: k.name })"
+            <app-preview-missing-stage
+              [item]="currentKey"
+              (request)="store.dispatch({ type: 'REQUEST_FILE', name: currentKey.name })"
             />
           } @else {
-            @switch (k.kind) {
+            @switch (currentKey.kind) {
               @case ('pdf') {
-                <app-pv-doc-stage [att]="k" />
+                <app-preview-document-stage [attachment]="currentKey" />
               }
               @case ('doc') {
-                <app-pv-doc-stage [att]="k" />
+                <app-preview-document-stage [attachment]="currentKey" />
               }
               @case ('xls') {
-                <app-pv-sheet-stage [att]="k" />
+                <app-preview-sheet-stage [attachment]="currentKey" />
               }
               @case ('csv') {
-                <app-pv-sheet-stage [att]="k" />
+                <app-preview-sheet-stage [attachment]="currentKey" />
               }
               @case ('ppt') {
-                <app-pv-slides-stage [att]="k" />
+                <app-preview-slides-stage [attachment]="currentKey" />
               }
               @case ('txt') {
-                <app-pv-text-stage [att]="k" />
+                <app-preview-text-stage [attachment]="currentKey" />
               }
               @case ('zip') {
-                <app-pv-zip-stage [att]="k" />
+                <app-preview-zip-stage [attachment]="currentKey" />
               }
               @case ('audio') {
-                <app-pv-audio-stage
-                  [item]="k"
-                  [chat]="c"
-                  [tr]="$tr()"
+                <app-preview-audio-stage
+                  [item]="currentKey"
+                  [chat]="chat"
+                  [translation]="$translation()"
                 />
               }
               @case ('music') {
-                <app-pv-audio-stage
-                  [item]="k"
-                  [chat]="c"
-                  [tr]="$tr()"
+                <app-preview-audio-stage
+                  [item]="currentKey"
+                  [chat]="chat"
+                  [translation]="$translation()"
                 />
               }
               @case ('video') {
-                <app-pv-video-stage [item]="k" />
+                <app-preview-video-stage [item]="currentKey" />
               }
               @default {
-                <app-pv-image-stage [item]="k" />
+                <app-preview-image-stage [item]="currentKey" />
               }
             }
           }
         }
-        @if ($items().length > 1 && $ix() > 0) {
+        @if ($items().length > 1 && $clampedIndex() > 0) {
           <button
             class="viewer-nav prev"
-            (click)="$event.stopPropagation(); setIdx($ix() - 1)"
+            (click)="$event.stopPropagation(); setIndex($clampedIndex() - 1)"
           >
             <svg
               app-icon
@@ -144,10 +144,10 @@
             ></svg>
           </button>
         }
-        @if ($items().length > 1 && $ix() < $items().length - 1) {
+        @if ($items().length > 1 && $clampedIndex() < $items().length - 1) {
           <button
             class="viewer-nav next"
-            (click)="$event.stopPropagation(); setIdx($ix() + 1)"
+            (click)="$event.stopPropagation(); setIndex($clampedIndex() + 1)"
           >
             <svg
               app-icon
@@ -158,12 +158,12 @@
         }
       </div>
       @if ($info()) {
-        <app-pv-info
+        <app-preview-info
           [item]="cur"
-          [chat]="c"
+          [chat]="chat"
           [day]="$day()"
-          [tr]="$tr()"
-          (toggleTr)="onTr()"
+          [translation]="$translation()"
+          (toggleTranslation)="onTranslation()"
         />
       }
     </div>
@@ -171,37 +171,40 @@
       appStopClick
       class="viewer-strip scroll"
     >
-      @for (g of $items(); track g.id; let i = $index) {
+      @for (item of $items(); track item.id; let index = $index) {
         <button
           type="button"
           class="btn-reset"
           [class]="
-            'vthumb pvk' + (i === $ix() ? ' on' : '') + (g.state && g.state !== 'present' ? ' st-' + g.state : '')
+            'vthumb pvk' +
+            (index === $clampedIndex() ? ' on' : '') +
+            (item.state && item.state !== 'present' ? ' st-' + item.state : '')
           "
-          (click)="setIdx(i)"
+          (click)="setIndex(index)"
           [title]="
-            g.name + (g.state === 'requestable' ? ' · ניתן לבקש' : g.state === 'unavailable' ? ' · לא ניתן לבקש' : '')
+            item.name +
+            (item.state === 'requestable' ? ' · ניתן לבקש' : item.state === 'unavailable' ? ' · לא ניתן לבקש' : '')
           "
         >
           <div
             class="ph"
-            [style.background]="isMedia(g.kind) ? null : kColor(g.kind)"
-            [style.color]="isMedia(g.kind) ? null : '#fff'"
+            [style.background]="isMedia(item.kind) ? null : kindColor(item.kind)"
+            [style.color]="isMedia(item.kind) ? null : '#fff'"
           >
             <svg
               app-icon
-              [name]="kIcon(g.kind)"
+              [name]="kindIcon(item.kind)"
               [size]="20"
             ></svg>
           </div>
-          @if (!isMedia(g.kind)) {
-            <span class="ext">{{ ext(g.name).slice(0, 4) }}</span>
+          @if (!isMedia(item.kind)) {
+            <span class="ext">{{ extension(item.name).slice(0, 4) }}</span>
           }
-          @if (g.state === 'requestable') {
+          @if (item.state === 'requestable') {
             <span class="vt-st"
               ><svg
                 app-icon
-                [name]="REQ"
+                [name]="REQUEST"
                 [size]="12"
               ></svg
             ></span>

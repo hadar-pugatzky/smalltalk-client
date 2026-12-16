@@ -1,96 +1,98 @@
 import { range } from '@core/domain/array.util';
 import { signal } from '@angular/core';
-import { HIST_FOREIGN, HIST_LINES_IN, HIST_LINES_OUT, HIST_MONTHS } from '../consts/history.consts';
+import { HISTORY_FOREIGN, HISTORY_LINES_IN, HISTORY_LINES_OUT, HISTORY_MONTHS } from '../consts/history.consts';
 
 /* synthetic chat history (infinite scroll upward) + the attachments currently loaded in the open chat */
 
 /** attachments of the messages rendered in the open conversation (details pane gallery / viewer read it) */
-export const loadedAtt = signal<{ chatId: string; items: any[] } | null>(null);
-export function histDateLabel(daysAgo: number): string {
-  const d = new Date(2026, 8, 15);
-  d.setDate(d.getDate() - daysAgo);
-  return `${d.getDate()} ב${HIST_MONTHS[d.getMonth()]}`;
+export const loadedAttachment = signal<{ chatId: string; items: any[] } | null>(null);
+export function historyDateLabel(daysAgo: number): string {
+  const date = new Date(2026, 8, 15);
+  date.setDate(date.getDate() - daysAgo);
+  return `${date.getDate()} ב${HISTORY_MONTHS[date.getMonth()]}`;
 }
 export function chatLangOf(chat: any): string | null {
-  const m = chat.days.flatMap((d: any) => d.msgs).find((x: any) => x.lang);
-  return m ? m.lang : null;
+  const sample = chat.days.flatMap((day: any) => day.msgs).find((message: any) => message.lang);
+  return sample ? sample.lang : null;
 }
 export function buildHistory(chat: any, total: number): { m: any; day: string }[] {
   const me = chat.owner || 'noam';
-  const others = chat.participants.filter((p: string) => p !== me);
+  const others = chat.participants.filter((participant: string) => participant !== me);
   const lang = chatLangOf(chat);
   const foreignEvery = lang ? (chat.type === 'group' ? 4 : 2) : 0;
   const perDay = 14;
   const out: { m: any; day: string }[] = [];
   const extras: Record<number, any> = {};
   (chat.gallery || [])
-    .filter((g: any) => !g.msgId || g._hist)
-    .forEach((g: any, k: number) => {
-      const i = 6 + k * 11;
-      if (i < total) {
-        extras[i] = g;
-        g.msgId = `${chat.id}-h-${i}`;
-        g._hist = true;
+    .filter((item: any) => !item.msgId || item._hist)
+    .forEach((item: any, index: number) => {
+      const position = 6 + index * 11;
+      if (position < total) {
+        extras[position] = item;
+        item.msgId = `${chat.id}-h-${position}`;
+        item._hist = true;
       }
     });
-  range(total).forEach((i) => {
+  range(total).forEach((index) => {
     // i = 0 is the newest history message
-    const dayIdx = Math.floor(i / perDay) + 1;
-    const inDay = i % perDay;
-    const isOutgoing = i % 3 === 1;
+    const dayIndex = Math.floor(index / perDay) + 1;
+    const inDay = index % perDay;
+    const isOutgoing = index % 3 === 1;
     const hour = 21 - inDay;
-    const min = (i * 7) % 60;
-    const m: any = {
-      id: `${chat.id}-h-${i}`,
-      sender: isOutgoing ? me : others[i % Math.max(1, others.length)] || me,
+    const min = (index * 7) % 60;
+    const message: any = {
+      id: `${chat.id}-h-${index}`,
+      sender: isOutgoing ? me : others[index % Math.max(1, others.length)] || me,
       dir: isOutgoing ? 'out' : 'in',
       t: `${String(Math.max(8, hour)).padStart(2, '0')}:${String(min).padStart(2, '0')}`,
-      text: isOutgoing ? HIST_LINES_OUT[i % HIST_LINES_OUT.length] : HIST_LINES_IN[i % HIST_LINES_IN.length],
+      text: isOutgoing
+        ? HISTORY_LINES_OUT[index % HISTORY_LINES_OUT.length]
+        : HISTORY_LINES_IN[index % HISTORY_LINES_IN.length],
     };
-    if (!isOutgoing && foreignEvery && i % foreignEvery === 0) {
-      const f = HIST_FOREIGN[lang][i % HIST_FOREIGN[lang].length];
-      m.lang = lang;
-      m.text = f.text;
-      m.tr = f.tr;
+    if (!isOutgoing && foreignEvery && index % foreignEvery === 0) {
+      const foreign = HISTORY_FOREIGN[lang][index % HISTORY_FOREIGN[lang].length];
+      message.lang = lang;
+      message.text = foreign.text;
+      message.tr = foreign.tr;
     }
-    if (i % 17 === 5) {
-      m.attach = {
+    if (index % 17 === 5) {
+      message.attach = {
         kind: 'pdf',
-        name: `סיכום_${dayIdx}.pdf`,
+        name: `סיכום_${dayIndex}.pdf`,
         size: '180 KB',
-        state: ['present', 'requestable', 'present', 'unavailable', 'present'][Math.floor(i / 17) % 5],
+        state: ['present', 'requestable', 'present', 'unavailable', 'present'][Math.floor(index / 17) % 5],
       };
     }
-    const ex = extras[i];
-    if (ex) {
-      const { id: _gid, msgId: _mid, _hist, time: _t, sender: _s, ...att } = ex;
-      m.attach = { ...att, _extra: true };
-      if (ex.sender) {
-        m.sender = ex.sender;
-        m.dir = ex.sender === me ? 'out' : 'in';
+    const extra = extras[index];
+    if (extra) {
+      const { id: _groupId, msgId: _messageId, _hist: _history, time: _time, sender: _sender, ...attachment } = extra;
+      message.attach = { ...attachment, _extra: true };
+      if (extra.sender) {
+        message.sender = extra.sender;
+        message.dir = extra.sender === me ? 'out' : 'in';
       }
     }
-    out.push({ m, day: histDateLabel(dayIdx) });
+    out.push({ m: message, day: historyDateLabel(dayIndex) });
   });
   return out.reverse();
 }
 
 // synthetic older messages when expanding the range
-export function makeOlderDay(chat: any, i: number) {
+export function makeOlderDay(chat: any, index: number) {
   const me = chat.owner || 'noam';
-  const others = chat.participants.filter((p: string) => p !== me);
-  const s1 = others[i % others.length] || me;
+  const others = chat.participants.filter((participant: string) => participant !== me);
+  const sender = others[index % others.length] || me;
   return {
-    date: histDateLabel(28 + i * 30),
+    date: historyDateLabel(28 + index * 30),
     msgs: [
       {
-        id: `${chat.id}-old-${i}-1`,
-        sender: s1,
+        id: `${chat.id}-old-${index}-1`,
+        sender: sender,
         dir: 'in',
-        t: '13:0' + i,
+        t: '13:0' + index,
         text: 'שלחתי לך את הפרטים שביקשת, תעבור כשתספיק.',
       },
-      { id: `${chat.id}-old-${i}-2`, sender: me, dir: 'out', t: '13:1' + i, text: 'קיבלתי, תודה. נמשיך מכאן.' },
+      { id: `${chat.id}-old-${index}-2`, sender: me, dir: 'out', t: '13:1' + index, text: 'קיבלתי, תודה. נמשיך מכאן.' },
     ],
   };
 }

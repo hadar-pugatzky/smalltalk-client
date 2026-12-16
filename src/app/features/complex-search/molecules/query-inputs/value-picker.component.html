@@ -7,19 +7,19 @@
     class="vpick-field"
     (click)="$open.set(!$open())"
   >
-    @if (!$sel().length) {
+    @if (!$selection().length) {
       <span class="vph">{{ $placeholder() }}</span>
     }
-    @for (o of $sel(); track o.id) {
+    @for (option of $selection(); track option.id) {
       <span class="wchip">
-        @if (o.color) {
+        @if (option.color) {
           <i
             class="vdot"
-            [style.background]="o.color"
+            [style.background]="option.color"
           ></i>
         }
-        {{ o.label
-        }}<button (click)="$event.stopPropagation(); toggle(o.id)">
+        {{ option.label
+        }}<button (click)="$event.stopPropagation(); toggle(option.id)">
           <svg
             app-icon
             name="close"
@@ -37,22 +37,22 @@
   @if ($open()) {
     <div class="vpick-menu scroll">
       <input
-        #s
+        #searchInput
         class="vpick-srch"
-        [ngModel]="$q()"
-        (ngModelChange)="$q.set($event)"
+        [ngModel]="$query()"
+        (ngModelChange)="$query.set($event)"
         placeholder="סינון…"
         [attr.autofocus]="true"
       />
-      @for (o of $list(); track o.id) {
+      @for (option of $list(); track option.id) {
         <button
           type="button"
           class="vpick-item btn-reset btn-fill"
-          [class.on]="$value().includes(o.id)"
-          (click)="toggle(o.id)"
+          [class.on]="$value().includes(option.id)"
+          (click)="toggle(option.id)"
         >
           <span class="vchk">
-            @if ($value().includes(o.id)) {
+            @if ($value().includes(option.id)) {
               <svg
                 app-icon
                 name="check"
@@ -60,15 +60,15 @@
               ></svg>
             }
           </span>
-          @if (o.color) {
+          @if (option.color) {
             <i
               class="vdot"
-              [style.background]="o.color"
+              [style.background]="option.color"
             ></i>
           }
-          <span class="vlbl">{{ o.label }}</span>
-          @if (o.sub) {
-            <span class="vsub">{{ o.sub }}</span>
+          <span class="vlbl">{{ option.label }}</span>
+          @if (option.sub) {
+            <span class="vsub">{{ option.sub }}</span>
           }
         </button>
       }

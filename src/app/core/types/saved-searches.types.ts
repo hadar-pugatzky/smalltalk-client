@@ -1,4 +1,4 @@
-import { QGroup } from './query.types';
+import { QueryGroup } from './query.types';
 
 export type SearchQueueMeta = {
   state: 'running' | 'queued' | 'pending' | 'idle';
@@ -19,7 +19,7 @@ export type SavedSearch = {
   hits: number;
   pinned?: boolean;
   queue?: SearchQueueMeta;
-  tree: QGroup;
+  tree: QueryGroup;
   owner?: string;
   shared?: boolean;
   subs?: number;
@@ -61,6 +61,6 @@ export type QueueItem = {
   key: string;
 };
 
-export type SeenRec = { by: string; at: string };
+export type SeenRecord = { by: string; at: string };
 
-export type QueueStateLike = { queues: Queue[]; qSeen: Record<string, SeenRec> };
+export type QueueStateLike = { queues: Queue[]; qSeen: Record<string, SeenRecord> };

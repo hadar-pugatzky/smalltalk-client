@@ -11,145 +11,155 @@ import {
 } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
-import { PvInfoComponent } from './pv-info.component';
+import { PreviewInfoComponent } from './preview-info.component';
 import { VIEWER_STAGES } from './viewer-stages.util';
 import { AppStore } from '@core/state/app.store';
-import { D, TZ } from '@core/data/corpus.db';
-import { ST_REQ_ICON } from '@shared/consts/attachment.consts';
+import { corpus, TIME_ZONE } from '@core/data/corpus.db';
+import { REQUEST_SEND_ICON } from '@shared/consts/attachment.consts';
 import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kinds.util';
-import { pvExt } from '@core/domain/file-content.util';
-import { loadedAtt } from '@core/domain/history.util';
+import { previewExtension } from '@core/domain/file-content.util';
+import { loadedAttachment } from '@core/domain/history.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- the viewer shell ---------- */
 @Component({
   selector: 'app-file-viewer',
   standalone: true,
-  imports: [StopClickDirective, IconComponent, AvatarComponent, PvInfoComponent, ...VIEWER_STAGES],
+  imports: [StopClickDirective, IconComponent, AvatarComponent, PreviewInfoComponent, ...VIEWER_STAGES],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './file-viewer.component.scss',
   templateUrl: './file-viewer.component.html',
 })
 export class FileViewerComponent implements OnDestroy {
   public readonly store = inject(AppStore);
-  public readonly D = D;
-  public readonly TZ = TZ;
-  public readonly REQ = ST_REQ_ICON;
+  public readonly corpus = corpus;
+  public readonly TIME_ZONE = TIME_ZONE;
+  public readonly REQUEST = REQUEST_SEND_ICON;
   public isMedia = isMediaKind;
-  public kColor = fileKindColor;
-  public kIcon = fileKindIcon;
-  public ext = pvExt;
+  public kindColor = fileKindColor;
+  public kindIcon = fileKindIcon;
+  public extension = previewExtension;
   public down: EventTarget | null = null;
 
-  public readonly $v = computed(() => this.store.$st().viewer);
+  public readonly $viewer = computed(() => this.store.$state().viewer);
   public readonly $chat = computed<any>(() => {
-    const v = this.$v();
-    return v ? D.chats.find((c) => c.id === v.chatId) : null;
+    const view = this.$viewer();
+    return view ? corpus.chats.find((chat) => chat.id === view.chatId) : null;
   });
   public readonly $items = computed<any[]>(() => {
-    const v = this.$v(),
+    const view = this.$viewer(),
       chat = this.$chat();
-    if (!v) {
+    if (!view) {
       return [];
     }
-    const L = untracked(loadedAtt);
-    const loaded = L && chat && L.chatId === chat.id ? L.items : chat ? chat.gallery.filter((g: any) => g.msgId) : [];
-    const list = [...loaded].reverse().filter((g: any) => g.kind !== 'location');
-    const a = v.att;
-    if (a && !list.some((g: any) => g.id === v.fileId)) {
-      list.unshift({ id: v.fileId, ...a, sender: a.sender || chat?.participants[1], time: a.time || '' });
+    const loadedState = untracked(loadedAttachment);
+    const loaded =
+      loadedState && chat && loadedState.chatId === chat.id
+        ? loadedState.items
+        : chat
+          ? chat.gallery.filter((item: any) => item.msgId)
+          : [];
+    const list = [...loaded].reverse().filter((item: any) => item.kind !== 'location');
+    const attachment = view.att;
+    if (attachment && !list.some((item: any) => item.id === view.fileId)) {
+      list.unshift({
+        id: view.fileId,
+        ...attachment,
+        sender: attachment.sender || chat?.participants[1],
+        time: attachment.time || '',
+      });
     }
     return list;
   });
-  public readonly $idx = signal(0);
-  public readonly $ix = computed(() => Math.min(this.$idx(), Math.max(0, this.$items().length - 1)));
-  public readonly $cur = computed<any>(() => this.$items()[this.$ix()] || null);
+  public readonly $index = signal(0);
+  public readonly $clampedIndex = computed(() => Math.min(this.$index(), Math.max(0, this.$items().length - 1)));
+  public readonly $current = computed<any>(() => this.$items()[this.$clampedIndex()] || null);
   public readonly $day = computed(() => {
-    const cur = this.$cur(),
+    const current = this.$current(),
       chat = this.$chat();
-    if (!cur || !chat) {
+    if (!current || !chat) {
       return '';
     }
-    if (cur.day) {
-      return cur.day;
+    if (current.day) {
+      return current.day;
     }
-    const day = chat.days.find((d: any) => d.msgs.some((m: any) => m.id === cur.msgId));
+    const day = chat.days.find((day: any) => day.msgs.some((message: any) => message.id === current.msgId));
     return day ? day.date : '';
   });
   public readonly $info = signal(window.innerWidth > 1150);
-  public readonly $tr = signal<'off' | 'loading' | 'on'>('off');
-  private _trT: any = 0;
+  public readonly $translation = signal<'off' | 'loading' | 'on'>('off');
+  private _translationTimer: any = 0;
 
   constructor() {
     effect(() => {
-      const v = this.$v(),
+      const view = this.$viewer(),
         items = this.$items();
-      if (!v) {
+      if (!view) {
         return;
       }
       untracked(() =>
-        this.$idx.set(
+        this.$index.set(
           Math.max(
             0,
-            items.findIndex((g) => g.id === v.fileId),
+            items.findIndex((item) => item.id === view.fileId),
           ),
         ),
       );
     });
     effect(() => {
-      this.$ix();
-      this.$v();
+      this.$clampedIndex();
+      this.$viewer();
       untracked(() => {
-        clearTimeout(this._trT);
-        this.$tr.set('off');
+        clearTimeout(this._translationTimer);
+        this.$translation.set('off');
       });
     });
   }
 
-  public setIdx(i: number): void {
-    this.$idx.set(Math.max(0, Math.min(this.$items().length - 1, i)));
+  public setIndex(index: number): void {
+    this.$index.set(Math.max(0, Math.min(this.$items().length - 1, index)));
   }
-  public onTr(): void {
-    if (this.$tr() === 'on') {
-      this.$tr.set('off');
+  public onTranslation(): void {
+    if (this.$translation() === 'on') {
+      this.$translation.set('off');
       return;
     }
-    this.$tr.set('loading');
-    this._trT = setTimeout(() => this.$tr.set('on'), 900);
+    this.$translation.set('loading');
+    this._translationTimer = setTimeout(() => this.$translation.set('on'), 900);
   }
   public close(): void {
     this.store.dispatch({ type: 'CLOSE_VIEWER' });
   }
-  public gotoMsg(cur: any): void {
+  public gotoMessage(current: any): void {
     const id = this.$chat().id;
     this.close();
-    this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: id, msgId: cur.msgId });
+    this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: id, msgId: current.msgId });
   }
-  public bgClick(e: MouseEvent): void {
-    const s = window.getSelection();
-    if (this.down !== e.target || (s && !s.isCollapsed)) {
+  public backgroundClick(event: MouseEvent): void {
+    const selection = window.getSelection();
+    if (this.down !== event.target || (selection && !selection.isCollapsed)) {
       return;
     }
     this.close();
   }
 
   @HostListener('window:keydown', ['$event'])
-  public onKey(e: KeyboardEvent): void {
-    if (!this.$v()) {
+  public onKey(event: KeyboardEvent): void {
+    if (!this.$viewer()) {
       return;
     }
-    if (/INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName) && e.key !== 'Escape') {
+    if (/INPUT|TEXTAREA/.test((event.target as HTMLElement).tagName) && event.key !== 'Escape') {
       return;
     }
-    if (e.key === 'Escape') {
+    if (event.key === 'Escape') {
       this.close();
-    } else if (e.key === 'ArrowLeft') {
-      this.setIdx(this.$ix() + 1);
-    } else if (e.key === 'ArrowRight') {
-      this.setIdx(this.$ix() - 1);
+    } else if (event.key === 'ArrowLeft') {
+      this.setIndex(this.$clampedIndex() + 1);
+    } else if (event.key === 'ArrowRight') {
+      this.setIndex(this.$clampedIndex() - 1);
     }
   }
   public ngOnDestroy(): void {
-    clearTimeout(this._trT);
+    clearTimeout(this._translationTimer);
   }
 }

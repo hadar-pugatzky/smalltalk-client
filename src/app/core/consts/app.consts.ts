@@ -1,5 +1,5 @@
 /** Filter-results layout variant (the prototype shipped "sidebar"). */
-export const FR_VARIANT: 'sidebar' | 'chips' | 'window' = 'sidebar';
+export const FILTERS_VARIANT: 'sidebar' | 'chips' | 'window' = 'sidebar';
 
 /** Fields reset whenever the open chat context is dropped. */
 export const CLOSED_CHAT = {

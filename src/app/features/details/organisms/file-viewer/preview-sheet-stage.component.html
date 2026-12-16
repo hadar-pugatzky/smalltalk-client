@@ -1,0 +1,66 @@
+<div
+  appStopClick
+  class="pv-sheet"
+>
+  <div class="pv-tools">
+    <span class="pvt-ref">{{ letters[$selection()[1]] }}{{ $selection()[0] + 1 }}</span
+    ><span class="pvt-fx">fx</span
+    ><span
+      class="pvt-val"
+      dir="auto"
+      >{{ $value() }}</span
+    >
+    <span
+      class="pvt-kind"
+      [style.background]="$color()"
+      >{{ $csv() ? 'CSV' : 'XLSX' }}</span
+    >
+  </div>
+  <div
+    class="pv-grid scroll"
+    [attr.dir]="$direction()"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th class="rn"></th>
+          @for (header of $data()[0]; track $index; let columnIndex = $index) {
+            <th [class.on]="$selection()[1] === columnIndex">{{ letters[columnIndex] }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of $data(); track $index; let rowIndex = $index) {
+          <tr [class.hdr]="rowIndex === 0">
+            <td
+              class="rn"
+              [class.on]="$selection()[0] === rowIndex"
+            >
+              {{ rowIndex + 1 }}
+            </td>
+            @for (cell of row; track $index; let columnIndex = $index) {
+              <td
+                dir="auto"
+                [class.sel]="$selection()[0] === rowIndex && $selection()[1] === columnIndex"
+                [class.num]="isNumber(cell)"
+                (click)="$selection.set([rowIndex, columnIndex])"
+              >
+                {{ cell }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pv-tabs">
+    @for (tab of $tabs(); track tab; let index = $index) {
+      <button
+        [class.on]="index === $tab()"
+        (click)="$tab.set(index)"
+      >
+        {{ tab }}
+      </button>
+    }
+  </div>
+</div>

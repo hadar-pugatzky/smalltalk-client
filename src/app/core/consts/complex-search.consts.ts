@@ -1,0 +1,1 @@
+export const COMPLEX_SEARCHES_PAGE = 20;

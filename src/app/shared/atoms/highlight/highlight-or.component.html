@@ -1,12 +1,12 @@
 @if ($search()) {
-  <app-hl
+  <app-highlight
     [text]="$text()"
     [query]="$search()"
     [current]="$current()"
     [base]="$base()"
   />
 } @else if ($terms()?.length) {
-  <app-mhl
+  <app-multi-highlight
     [text]="$text()"
     [terms]="$terms()"
   />

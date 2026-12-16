@@ -1,10 +1,10 @@
 <span
-  [class]="'pname' + ($cls() ? ' ' + $cls() : '')"
+  [class]="'pname' + ($classes() ? ' ' + $classes() : '')"
   (mouseenter)="enter($event)"
   (mouseleave)="leave()"
   (contextmenu)="menu($event)"
 >
-  <bdi>{{ label() }}</bdi><app-nick-tag
+  <bdi>{{ label() }}</bdi><app-nickname-tag
     [id]="$id()"
     [size]="$tagSize()"
   />
@@ -14,8 +14,8 @@
     appPortal
     class="nk-tip"
     #tipEl
-    [style.left.px]="$pos().left"
-    [style.top.px]="$pos().top"
+    [style.left.px]="$position().left"
+    [style.top.px]="$position().top"
   >
     @if (show()) {
       <span class="h"
@@ -28,7 +28,7 @@
       <span
         >שם מקורי:
         <b
-          ><bdi>{{ orig() }}</bdi></b
+          ><bdi>{{ original() }}</bdi></b
         ></span
       >
     } @else {
@@ -42,7 +42,7 @@
       <span
         >כינוי:
         <b
-          ><bdi>{{ rec()?.nickname }}</bdi></b
+          ><bdi>{{ record()?.nickname }}</bdi></b
         ></span
       >
     }

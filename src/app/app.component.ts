@@ -12,19 +12,19 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { D } from '@core/data/corpus.db';
-import { Nick } from '@core/domain/nickname.util';
+import { corpus } from '@core/data/corpus.db';
+import { Nickname } from '@core/domain/nickname.util';
 import { stateLabel } from '@core/domain/file-kinds.util';
 import { emptyFilters, emptyModes } from '@core/domain/facets.util';
 import { readQueryHash, runQuery } from '@core/domain/query.engine';
 import { ContextMenuService } from '@core/services/context-menu.service';
 import { LegacyBridge } from '@core/services/legacy-bridge.service';
-import { AppStore, copyMsgDetails } from '@core/state/app.store';
+import { AppStore, copyMessageDetails } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { ContextMenuComponent } from '@features/layout/molecules/context-menu/context-menu.component';
-import { NickEditorComponent } from '@features/layout/molecules/nick-editor/nick-editor.component';
+import { NicknameEditorComponent } from '@features/layout/molecules/nickname-editor/nickname-editor.component';
 import { ToastsComponent } from '@features/layout/molecules/toasts/toasts.component';
-import { NavDrawerComponent } from '@features/layout/organisms/nav-drawer/nav-drawer.component';
+import { NavigationDrawerComponent } from '@features/layout/organisms/navigation-drawer/navigation-drawer.component';
 import { TopBarComponent } from '@features/layout/organisms/top-bar/top-bar.component';
 import { SubjectListComponent } from '@features/chats/organisms/subject-list/subject-list.component';
 import { ChatListComponent } from '@features/chats/organisms/chat-list/chat-list.component';
@@ -47,9 +47,9 @@ import { MenuItem } from '@core/types/ui.types';
   imports: [
     IconComponent,
     ContextMenuComponent,
-    NickEditorComponent,
+    NicknameEditorComponent,
     ToastsComponent,
-    NavDrawerComponent,
+    NavigationDrawerComponent,
     TopBarComponent,
     SubjectListComponent,
     ChatListComponent,
@@ -73,79 +73,92 @@ import { MenuItem } from '@core/types/ui.types';
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly store = inject(AppStore);
-  public readonly ctx = inject(ContextMenuService);
+  public readonly context = inject(ContextMenuService);
   private _bridge = inject(LegacyBridge);
-  private _$mainEl = viewChild<ElementRef<HTMLElement>>('main');
-  public readonly $nkEdit = signal<{ id: string; rect: DOMRect; t: number } | null>(null);
-  public readonly $mainW = signal(0);
-  private _ro: ResizeObserver | null = null;
-  private _lastW: Record<string, number> = {};
-  private _$nkV = signal(0);
-  private _unsubNick: (() => void) | null = null;
+  private _$mainElement = viewChild<ElementRef<HTMLElement>>('main');
+  public readonly $nicknameEdit = signal<{ id: string; rect: DOMRect; t: number } | null>(null);
+  public readonly $mainWidth = signal(0);
+  private _resizeObserver: ResizeObserver | null = null;
+  private _lastWidths: Record<string, number> = {};
+  private _$nicknameVersion = signal(0);
+  private _unsubscribeNickname: (() => void) | null = null;
 
   public readonly $onProfile = computed(() => {
-    const p = this.store.$st().page;
-    return p === 'profile' || p === 'alerts';
+    const page = this.store.$state().page;
+    return page === 'profile' || page === 'alerts';
   });
   /** pane widths; on narrow screens users+chats share at most 52% of the main area */
   public readonly $lay = computed(() => {
-    const pw = this.store.$pw(),
-      isCxOn = this.store.$cxOn(),
-      isUo = this.store.$usrOpen(),
-      isCo = this.store.$chatOpen(),
-      isRo = this.store.$resOpen(),
-      isFo = this.store.$filOpen(),
-      mainW = this.$mainW();
-    const resW = isRo ? pw.res : 42,
-      filW = isFo ? pw.fil : 42;
-    const cap = !isCxOn && mainW && window.innerWidth <= 1240 ? Math.round(mainW * 0.52) : Infinity;
-    const avail = cap - (isUo ? 14 : 42) - (isCo ? 14 : 42),
-      want = (isUo ? pw.usr : 0) + (isCo ? pw.chat : 0);
+    const paneWidths = this.store.$paneWidths(),
+      isComplexSearchOn = this.store.$complexSearchOn(),
+      isUserOpen = this.store.$userOpen(),
+      isChatOpen = this.store.$chatOpen(),
+      isResultsOpen = this.store.$resultsOpen(),
+      isFiltersOpen = this.store.$filtersOpen(),
+      mainWidth = this.$mainWidth();
+    const resultsWidth = isResultsOpen ? paneWidths.res : 42,
+      filtersWidth = isFiltersOpen ? paneWidths.fil : 42;
+    const capsule =
+      !isComplexSearchOn && mainWidth && window.innerWidth <= 1240 ? Math.round(mainWidth * 0.52) : Infinity;
+    const avail = capsule - (isUserOpen ? 14 : 42) - (isChatOpen ? 14 : 42),
+      want = (isUserOpen ? paneWidths.usr : 0) + (isChatOpen ? paneWidths.chat : 0);
     const fit = want > 0 && avail < want ? Math.max(0, avail) / want : 1;
-    const usrW = isUo ? Math.round(pw.usr * fit) : 42,
-      chatW = isCo ? Math.round(pw.chat * fit) : 42;
-    const L = this._lastW;
-    if (isUo) {
-      L['usr'] = usrW;
+    const userWidth = isUserOpen ? Math.round(paneWidths.usr * fit) : 42,
+      chatWidth = isChatOpen ? Math.round(paneWidths.chat * fit) : 42;
+    const lastWidths = this._lastWidths;
+    if (isUserOpen) {
+      lastWidths['usr'] = userWidth;
     }
-    if (isCo) {
-      L['chat'] = chatW;
+    if (isChatOpen) {
+      lastWidths['chat'] = chatWidth;
     }
-    if (isRo) {
-      L['res'] = resW;
+    if (isResultsOpen) {
+      lastWidths['res'] = resultsWidth;
     }
-    if (isFo) {
-      L['fil'] = filW;
+    if (isFiltersOpen) {
+      lastWidths['fil'] = filtersWidth;
     }
-    const zoneW = isCxOn
-      ? resW + filW + (isRo ? 14 : 0) + (isFo ? 14 : 0)
-      : usrW + (isUo ? 14 : 0) + chatW + (isCo ? 14 : 0);
+    const zoneWidth = isComplexSearchOn
+      ? resultsWidth + filtersWidth + (isResultsOpen ? 14 : 0) + (isFiltersOpen ? 14 : 0)
+      : userWidth + (isUserOpen ? 14 : 0) + chatWidth + (isChatOpen ? 14 : 0);
     // narrow screen, users pane open and a chat open: the users zone takes the free room
-    const isUsrFill = !isCxOn && isUo && !!this.store.$activeChat() && window.innerWidth <= 1240;
-    return { resW, filW, usrW, chatW, zoneW, isUsrFill };
+    const isUserFill = !isComplexSearchOn && isUserOpen && !!this.store.$activeChat() && window.innerWidth <= 1240;
+    return {
+      resW: resultsWidth,
+      filW: filtersWidth,
+      usrW: userWidth,
+      chatW: chatWidth,
+      zoneW: zoneWidth,
+      isUsrFill: isUserFill,
+    };
   });
-  public paneMin(open: boolean, k: string, w: number): number {
-    return open ? w : this._lastW[k] || (this.store.$pw() as any)[k];
+  public paneMin(open: boolean, pane: string, width: number): number {
+    return open ? width : this._lastWidths[pane] || (this.store.$paneWidths() as any)[pane];
   }
 
   public ngOnInit(): void {
-    this._bridge.setPanes({ usr: (v) => this.store.$usrOpen.set(v), chat: (v) => this.store.$chatOpen.set(v) });
+    this._bridge.setPanes({
+      usr: (isOpen) => this.store.$userOpen.set(isOpen),
+      chat: (isOpen) => this.store.$chatOpen.set(isOpen),
+    });
     (window as any).STCollapsePanes = () => this.store.collapsePanes();
-    this._unsubNick = Nick.subscribe(() => this._$nkV.update((v) => v + 1)) as any;
+    this._unsubscribeNickname = Nickname.subscribe(() =>
+      this._$nicknameVersion.update((version) => version + 1),
+    ) as any;
     this._runHashQuery();
   }
   public ngAfterViewInit(): void {
-    this._ro = new ResizeObserver(() => {
-      const el = this._$mainEl()?.nativeElement;
-      if (el) {
-        this.$mainW.set(Math.round(el.getBoundingClientRect().width));
+    this._resizeObserver = new ResizeObserver(() => {
+      const element = this._$mainElement()?.nativeElement;
+      if (element) {
+        this.$mainWidth.set(Math.round(element.getBoundingClientRect().width));
       }
     });
     const watch = () => {
-      const el = this._$mainEl()?.nativeElement;
-      this._ro?.disconnect();
-      if (el) {
-        this._ro?.observe(el);
+      const element = this._$mainElement()?.nativeElement;
+      this._resizeObserver?.disconnect();
+      if (element) {
+        this._resizeObserver?.observe(element);
       }
     };
     watch();
@@ -153,84 +166,90 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this._bridge.start();
   }
   public ngOnDestroy(): void {
-    this._ro?.disconnect();
-    this._unsubNick?.();
+    this._resizeObserver?.disconnect();
+    this._unsubscribeNickname?.();
   }
 
   /** a shared query link (#q=…) runs on load */
   private _runHashQuery(): void {
-    const q: any = readQueryHash();
-    if (!q) {
+    const query: any = readQueryHash();
+    if (!query) {
       return;
     }
-    const ran = runQuery(q),
-      ui = q._ui || {};
-    this.store.$st.update((s) => ({
-      ...s,
+    const ranQuery = runQuery(query),
+      ui = query._ui || {};
+    this.store.$state.update((appState) => ({
+      ...appState,
       page: 'chats',
-      cx: q,
-      cxRan: ran,
+      cx: query,
+      cxRan: ranQuery,
       cxOpen: true,
-      cxKey: s.cxKey + 1,
+      cxKey: appState.cxKey + 1,
       cxFilters: { ...emptyFilters(), ...(ui.filters || {}) },
       cxModes: { ...emptyModes(), ...(ui.modes || {}) },
       cxSort: ui.sort || 'hits',
     }));
-    this.store.push('החיפוש מהקישור הורץ · ' + ran.results.length + ' הודעות תואמות', 'link');
+    this.store.push('החיפוש מהקישור הורץ · ' + ranQuery.results.length + ' הודעות תואמות', 'link');
   }
 
   /* ----- global keys ----- */
   @HostListener('window:keydown', ['$event'])
-  public onKey(e: KeyboardEvent): void {
-    const s = this.store.$st();
-    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyI' && Nick.inGroup) {
-      e.preventDefault();
-      Nick.setShow(!Nick.show);
-      this.store.push(Nick.show ? 'הכינויים מוצגים' : 'מוצגים שמות מקוריים');
+  public onKey(event: KeyboardEvent): void {
+    const appState = this.store.$state();
+    if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyI' && Nickname.inGroup) {
+      event.preventDefault();
+      Nickname.setShow(!Nickname.show);
+      this.store.push(Nickname.show ? 'הכינויים מוצגים' : 'מוצגים שמות מקוריים');
       return;
     }
-    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === 'KeyU' || e.code === 'KeyC')) {
-      e.preventDefault();
-      (e.code === 'KeyU' ? this.store.$usrOpen : this.store.$chatOpen).update((v) => !v);
+    if (
+      event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      (event.code === 'KeyU' || event.code === 'KeyC')
+    ) {
+      event.preventDefault();
+      (event.code === 'KeyU' ? this.store.$userOpen : this.store.$chatOpen).update((isOpen) => !isOpen);
       return;
     }
-    if (e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-      if (e.code === 'KeyR') {
-        e.preventDefault();
-        this.store.$resOpen.update((v) => !v);
-      } else if (e.code === 'KeyF') {
-        e.preventDefault();
-        const isV = this.store.$filOpen();
-        if (!isV) {
-          this.store.$resOpen.set(false);
+    if (event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      if (event.code === 'KeyR') {
+        event.preventDefault();
+        this.store.$resultsOpen.update((isOpen) => !isOpen);
+      } else if (event.code === 'KeyF') {
+        event.preventDefault();
+        const isFiltersVisible = this.store.$filtersOpen();
+        if (!isFiltersVisible) {
+          this.store.$resultsOpen.set(false);
         } else {
           this.store.revertDraft();
         }
-        this.store.$filOpen.set(!isV);
+        this.store.$filtersOpen.set(!isFiltersVisible);
       }
       return;
     }
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyF') {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.code === 'KeyF') {
       if (document.querySelector('.viewer')) {
         return;
       }
-      e.preventDefault();
-      if ((s.page === 'chats' || !s.page) && s.activeChat) {
-        if (!s.chatSearchOpen) {
+      event.preventDefault();
+      if ((appState.page === 'chats' || !appState.page) && appState.activeChat) {
+        if (!appState.chatSearchOpen) {
           this.store.set({ chatSearchOpen: true });
         }
         requestAnimationFrame(() => {
-          const i = document.querySelector<HTMLInputElement>('.chat-srch input');
-          if (i) {
-            i.focus();
-            i.select();
+          const input = document.querySelector<HTMLInputElement>('.chat-srch input');
+          if (input) {
+            input.focus();
+            input.select();
           }
         });
       } else {
-        const i = document.querySelector<HTMLInputElement>('.gsearch input');
-        if (i) {
-          i.focus();
-          i.select();
+        const input = document.querySelector<HTMLInputElement>('.gsearch input');
+        if (input) {
+          input.focus();
+          input.select();
         }
       }
     }
@@ -238,30 +257,33 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /* ----- name menu (person names everywhere) ----- */
   @HostListener('window:st-namemenu', ['$event'])
-  public onNameMenu(e: CustomEvent): void {
-    const N = Nick,
-      { id, x, y, rect, extra } = e.detail,
-      r = N.rec(id),
-      p: any = D.P[id] || D.subjectById[id];
-    const clip = (t: string, msg: string) => {
-      navigator.clipboard?.writeText(t);
-      this.store.push(msg);
+  public onNameMenu(event: CustomEvent): void {
+    const nickname = Nickname,
+      { id, x, y, rect, extra } = event.detail,
+      record = nickname.rec(id),
+      person: any = corpus.P[id] || corpus.subjectById[id];
+    const clip = (text: string, message: string) => {
+      navigator.clipboard?.writeText(text);
+      this.store.push(message);
     };
     const items: MenuItem[] = [
       {
         icon: 'tag',
-        label: r ? 'ערוך כינוי…' : 'תן כינוי…',
-        onClick: () => this.$nkEdit.set({ id, rect, t: Date.now() }),
+        label: record ? 'ערוך כינוי…' : 'תן כינוי…',
+        onClick: () => this.$nicknameEdit.set({ id, rect, t: Date.now() }),
       },
     ];
-    if (r) {
+    if (record) {
       items.push({
         icon: 'trash',
         label: 'הסר כינוי',
         danger: true,
         onClick: () => {
-          const prev = N.remove(id);
-          this.store.push('הכינוי הוסר', 'check', { label: 'בטל', onClick: () => N.restore(id, prev) });
+          const nicknameRecord = nickname.remove(id);
+          this.store.push('הכינוי הוסר', 'check', {
+            label: 'בטל',
+            onClick: () => nickname.restore(id, nicknameRecord),
+          });
         },
       });
     }
@@ -269,58 +291,68 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       items.push({ sep: true }, ...extra);
     }
     items.push({ sep: true });
-    if (r) {
-      items.push({ icon: 'copy', label: 'העתק כינוי', onClick: () => clip(r.nickname, 'הכינוי הועתק') });
+    if (record) {
+      items.push({ icon: 'copy', label: 'העתק כינוי', onClick: () => clip(record.nickname, 'הכינוי הועתק') });
     }
-    items.push({ icon: 'copy', label: r ? 'העתק שם מקורי' : 'העתק שם', onClick: () => clip(N.orig(id), 'השם הועתק') });
-    if (p && p.phone) {
-      items.push({ icon: 'phone', label: 'העתק מספר', onClick: () => clip(p.phone, 'המספר הועתק') });
+    items.push({
+      icon: 'copy',
+      label: record ? 'העתק שם מקורי' : 'העתק שם',
+      onClick: () => clip(nickname.orig(id), 'השם הועתק'),
+    });
+    if (person && person.phone) {
+      items.push({ icon: 'phone', label: 'העתק מספר', onClick: () => clip(person.phone, 'המספר הועתק') });
     }
-    this.ctx.open({
+    this.context.open({
       x,
       y,
       items,
-      head: r ? r.nickname + ' · מקור: ' + N.orig(id) : N.orig(id) + (p && p.phone ? ' · ' + p.phone : ''),
+      head: record
+        ? record.nickname + ' · מקור: ' + nickname.orig(id)
+        : nickname.orig(id) + (person && person.phone ? ' · ' + person.phone : ''),
     });
   }
   @HostListener('window:st-nickedit', ['$event'])
-  public onNickEdit(e: CustomEvent): void {
-    this.$nkEdit.set({ ...e.detail, t: e.detail.t || Date.now() });
+  public onNicknameEdit(event: CustomEvent): void {
+    this.$nicknameEdit.set({ ...event.detail, t: event.detail.t || Date.now() });
   }
 
   /* ----- context menus ----- */
-  public openMsgMenu(e: MouseEvent, m: any): void {
-    e.preventDefault();
-    e.stopPropagation();
-    const s = this.store.$st(),
+  public openMessageMenu(event: MouseEvent, message: any): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const appState = this.store.$state(),
       chat = this.store.$activeChat()!,
-      att = m.attach;
+      attachment = message.attach;
     const items: MenuItem[] = [
       {
         icon: 'pin',
-        label: s.markedMsg === m.id ? 'בטל סימון' : 'סמן הודעה',
+        label: appState.markedMsg === message.id ? 'בטל סימון' : 'סמן הודעה',
         shortcut: 'Alt+M',
-        onClick: () => this.store.dispatch({ type: 'MARK_MSG', msgId: m.id }),
+        onClick: () => this.store.dispatch({ type: 'MARK_MSG', msgId: message.id }),
       },
       {
         icon: 'copy',
         label: 'העתק פרטי הודעה',
         shortcut: 'Alt+⇧C',
         onClick: () => {
-          copyMsgDetails(m, chat);
+          copyMessageDetails(message, chat);
           this.store.push('פרטי ההודעה הועתקו');
         },
       },
     ];
-    if (att) {
+    if (attachment) {
       items.push({ sep: true });
-      if (att.state === 'present') {
-        items.push({ icon: 'download', label: 'הורד קובץ', onClick: () => this.store.push('מוריד את ' + att.name) });
-      } else if (att.state === 'requestable') {
+      if (attachment.state === 'present') {
+        items.push({
+          icon: 'download',
+          label: 'הורד קובץ',
+          onClick: () => this.store.push('מוריד את ' + attachment.name),
+        });
+      } else if (attachment.state === 'requestable') {
         items.push({
           icon: 'request',
           label: 'בקש קובץ',
-          onClick: () => this.store.dispatch({ type: 'REQUEST_FILE', name: att.name }),
+          onClick: () => this.store.dispatch({ type: 'REQUEST_FILE', name: attachment.name }),
         });
       } else {
         items.push({ icon: 'close', label: 'הקובץ אינו זמין', disabled: true });
@@ -332,41 +364,41 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       label: 'העתק קישור להודעה',
       shortcut: 'Alt+L',
       onClick: () => {
-        navigator.clipboard?.writeText(`smalltalk://${chat.app.id}/${chat.id}/${m.id}`);
+        navigator.clipboard?.writeText(`smalltalk://${chat.app.id}/${chat.id}/${message.id}`);
         this.store.push('הקישור הועתק');
       },
     });
-    this.ctx.open({ x: e.clientX, y: e.clientY, items });
+    this.context.open({ x: event.clientX, y: event.clientY, items });
   }
-  public openFileMenu(e: MouseEvent, g: any): void {
-    e.preventDefault();
-    e.stopPropagation();
+  public openFileMenu(event: MouseEvent, item: any): void {
+    event.preventDefault();
+    event.stopPropagation();
     const chat = this.store.$activeChat()!;
     const items: MenuItem[] = [
       {
         icon: 'goto',
         label: 'מעבר להודעה בצ׳אט',
-        onClick: () => this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: chat.id, msgId: g.msgId }),
+        onClick: () => this.store.dispatch({ type: 'SCROLL_TO_MSG', chatId: chat.id, msgId: item.msgId }),
       },
     ];
-    if (g.state === 'requestable') {
+    if (item.state === 'requestable') {
       items.push({
         icon: 'request',
         label: 'בקש קובץ',
-        onClick: () => this.store.dispatch({ type: 'REQUEST_FILE', name: g.name }),
+        onClick: () => this.store.dispatch({ type: 'REQUEST_FILE', name: item.name }),
       });
-    } else if (g.state === 'present') {
-      items.push({ icon: 'download', label: 'הורד קובץ', onClick: () => this.store.push('מוריד את ' + g.name) });
+    } else if (item.state === 'present') {
+      items.push({ icon: 'download', label: 'הורד קובץ', onClick: () => this.store.push('מוריד את ' + item.name) });
     }
     items.push({ sep: true });
     items.push({
       icon: 'copy',
       label: 'העתק פרטי קובץ',
       onClick: () => {
-        navigator.clipboard?.writeText(`${g.name} · ${g.size} · ${stateLabel(g.state)}`);
+        navigator.clipboard?.writeText(`${item.name} · ${item.size} · ${stateLabel(item.state)}`);
         this.store.push('פרטי הקובץ הועתקו');
       },
     });
-    this.ctx.open({ x: e.clientX, y: e.clientY, items });
+    this.context.open({ x: event.clientX, y: event.clientY, items });
   }
 }

@@ -1,4 +1,4 @@
-export const SK_BUB = [
+export const SKELETON_BUBBLE = [
   { dir: 'in', lines: ['62%', '88%'], w: 250 },
   { dir: 'out', lines: ['70%'], w: 190 },
   { dir: 'in', lines: ['80%', '55%', '90%'], w: 320 },

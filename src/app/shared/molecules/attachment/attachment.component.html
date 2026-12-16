@@ -1,4 +1,4 @@
-@let a = $att();
+@let attachment = $attachment();
 @if ($media()) {
   <div
     role="button"
@@ -8,21 +8,26 @@
       $event.target === $event.currentTarget && $event.preventDefault();
       $event.target === $event.currentTarget && $any($event.currentTarget).click()
     "
-    [class]="'att ' + a.kind + (a.state === 'unavailable' ? ' locked' : '') + ($present() ? '' : ' rq-' + a.state)"
+    [class]="
+      'att ' +
+      attachment.kind +
+      (attachment.state === 'unavailable' ? ' locked' : '') +
+      ($present() ? '' : ' rq-' + attachment.state)
+    "
     (click)="$present() && open.emit()"
-    (contextmenu)="ctx.emit($event)"
+    (contextmenu)="context.emit($event)"
     [style.cursor]="$present() ? 'pointer' : 'default'"
   >
     <div class="ph">
       <span class="ph-ico"
         ><svg
           app-icon
-          [name]="a.kind === 'video' ? 'video' : 'image'"
+          [name]="attachment.kind === 'video' ? 'video' : 'image'"
           [size]="40"
         ></svg
       ></span>
     </div>
-    @if (a.kind === 'video' && $present()) {
+    @if (attachment.kind === 'video' && $present()) {
       <div class="play">
         <span
           ><svg
@@ -33,46 +38,46 @@
         ></span>
       </div>
     }
-    @if (a.kind === 'gif') {
+    @if (attachment.kind === 'gif') {
       <span class="gif-badge">GIF</span>
     }
-    @if (a.dur && a.kind === 'video') {
-      <span class="dur">{{ a.dur }}</span>
+    @if (attachment.dur && attachment.kind === 'video') {
+      <span class="dur">{{ attachment.dur }}</span>
     }
-    @if (!$present() && a.kind !== 'gif') {
+    @if (!$present() && attachment.kind !== 'gif') {
       <span class="rq-kind"
         ><svg
           app-icon
-          [name]="a.kind === 'video' ? 'video' : 'image'"
+          [name]="attachment.kind === 'video' ? 'video' : 'image'"
           [size]="14"
         ></svg
-        >{{ a.kind === 'video' ? 'סרטון' : 'תמונה' }}</span
+        >{{ attachment.kind === 'video' ? 'סרטון' : 'תמונה' }}</span
       >
     }
     @if (!$present()) {
-      <app-req-center
-        [state]="a.state"
+      <app-request-center
+        [state]="attachment.state"
         (request)="request.emit()"
       />
     }
   </div>
-} @else if (a.kind === 'audio' || a.kind === 'music') {
-  <app-audio-att
-    [att]="a"
+} @else if (attachment.kind === 'audio' || attachment.kind === 'music') {
+  <app-audio-attachment
+    [attachment]="attachment"
     (open)="open.emit()"
     (request)="request.emit()"
-    (ctx)="ctx.emit($event)"
+    (context)="context.emit($event)"
   />
 } @else {
   <div
-    [class]="'doc-att' + ($present() ? '' : ' off rq-' + a.state)"
-    (contextmenu)="ctx.emit($event)"
+    [class]="'doc-att' + ($present() ? '' : ' off rq-' + attachment.state)"
+    (contextmenu)="context.emit($event)"
   >
-    @if (a.kind === 'pdf' || a.kind === 'doc' || a.kind === 'ppt') {
+    @if (attachment.kind === 'pdf' || attachment.kind === 'doc' || attachment.kind === 'ppt') {
       <button
         type="button"
         class="btn-reset btn-fill"
-        [class]="'doc-peek k-' + a.kind"
+        [class]="'doc-peek k-' + attachment.kind"
         (click)="$present() && open.emit()"
       >
         <div class="pk-sheet">
@@ -108,11 +113,11 @@
       </div>
       <div class="fmeta">
         <div class="fname">
-          <bdi>{{ a.name }}</bdi>
+          <bdi>{{ attachment.name }}</bdi>
         </div>
-        <div class="fsub">{{ $sub() }}</div>
+        <div class="fsub">{{ $subtitle() }}</div>
       </div>
-      @if (a.state === 'unavailable') {
+      @if (attachment.state === 'unavailable') {
         <span class="rq-tip">לא ניתן לבקש את קובץ זה</span>
       } @else {
         <button
@@ -124,7 +129,7 @@
         >
           <svg
             app-icon
-            [name]="$present() ? 'eye' : REQ"
+            [name]="$present() ? 'eye' : REQUEST"
             [size]="20"
           ></svg>
         </button>

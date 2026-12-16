@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { hydrateCorpus } from '../data/corpus.db';
-import { Caps } from '../domain/capsules.util';
-import { Nick } from '../domain/nickname.util';
+import { Capsules } from '../domain/capsules.util';
+import { Nickname } from '../domain/nickname.util';
 import { enrichCorpus } from '../domain/file-content.util';
 import { AppStore } from '../state/app.store';
 import { CorpusDto } from '../types/corpus.types';
@@ -17,10 +17,10 @@ export class CorpusService {
   public async boot(): Promise<void> {
     const [dto] = await Promise.all([
       firstValueFrom(this._http.get<CorpusDto>('/api/bootstrap')),
-      Caps.init(this._http),
+      Capsules.init(this._http),
     ]);
     hydrateCorpus(dto);
-    Nick.init();
+    Nickname.init();
     enrichCorpus();
     this._store.init();
   }

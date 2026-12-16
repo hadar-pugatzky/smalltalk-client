@@ -1,4 +1,4 @@
-@let c = $ctx();
+@let context = $context();
 <aside class="frs">
   <div class="frs-h">
     <svg
@@ -7,22 +7,22 @@
       [size]="15"
     ></svg
     ><span class="frs-t">סינון תוצאות</span>
-    @if (c.nActive > 0) {
-      <span class="fr-n">{{ c.nActive }}</span>
+    @if (context.nActive > 0) {
+      <span class="fr-n">{{ context.nActive }}</span>
     }
     <div style="flex: 1"></div>
   </div>
   <div class="frs-sum">
     @if (loading()) {
       <span
-        app-skel
-        [w]="140"
-        [h]="11"
+        app-skeleton
+        [width]="140"
+        [height]="11"
       ></span>
     } @else {
-      <b>{{ c.nShown }}</b> מתוך {{ $results().length }} הודעות
+      <b>{{ context.nShown }}</b> מתוך {{ $results().length }} הודעות
     }
-    @if (c.nActive > 0) {
+    @if (context.nActive > 0) {
       <button
         class="fr-clear"
         (click)="store.dispatch({ type: 'CLEAR_CXF' })"
@@ -38,10 +38,10 @@
   </div>
   <div class="frs-body scroll">
     @if (loading()) {
-      <app-skel-facets />
+      <app-skeleton-facets />
     } @else {
       <app-facet-stack
-        [ctx]="c"
+        [context]="context"
         [terms]="$terms()"
       />
     }
@@ -60,7 +60,7 @@
           name="filter"
           [size]="13"
         ></svg>
-        הפעל סינון · {{ c.nShown }} תוצאות
+        הפעל סינון · {{ context.nShown }} תוצאות
       }
     </button>
   </div>

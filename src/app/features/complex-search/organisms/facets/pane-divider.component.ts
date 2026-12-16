@@ -1,11 +1,13 @@
 import { Component, ChangeDetectionStrategy, input, output, computed, inject, ElementRef } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { PDV_TITLES } from '@features/complex-search/consts/facets.consts';
+import { PANE_DIVIDER_TITLES } from '@features/complex-search/consts/facets.consts';
 
 /** Atom · edge strip per pane: click toggles, drag toward the pane collapses, drag away resizes */
 /** a `display: contents` wrapper has no box of its own: descend to its last child until one does */
-function innerPane(el: HTMLElement | null): HTMLElement | null {
-  return el && getComputedStyle(el).display === 'contents' ? innerPane(el.lastElementChild as HTMLElement | null) : el;
+function innerPane(element: HTMLElement | null): HTMLElement | null {
+  return element && getComputedStyle(element).display === 'contents'
+    ? innerPane(element.lastElementChild as HTMLElement | null)
+    : element;
 }
 
 @Component({
@@ -21,14 +23,14 @@ export class PaneDividerComponent {
   public readonly $side = input('res', { alias: 'side' });
   public readonly $open = input(false, { alias: 'open' });
   public readonly $always = input(false, { alias: 'always' });
-  public readonly $minW = input(42, { alias: 'minW' });
-  public readonly $maxW = input(560, { alias: 'maxW' });
+  public readonly $minWidth = input(42, { alias: 'minWidth' });
+  public readonly $maxWidth = input(560, { alias: 'maxWidth' });
   public readonly closed = output<void>();
   public readonly opened = output<void>();
   public readonly resized = output<number>();
-  public readonly titles = PDV_TITLES;
+  public readonly titles = PANE_DIVIDER_TITLES;
   public readonly $on = computed(() => this.$open() || this.$always());
-  private _d: any = null;
+  private _drag: any = null;
   private _host = inject(ElementRef);
   public toggle(): void {
     if (this.$open()) {
@@ -37,87 +39,87 @@ export class PaneDividerComponent {
       this.opened.emit();
     }
   }
-  private _setW(el: HTMLElement, w: number) {
-    el.style.flexBasis = w + 'px';
-    el.style.width = w + 'px';
+  private _setWidth(element: HTMLElement, width: number) {
+    element.style.flexBasis = width + 'px';
+    element.style.width = width + 'px';
   }
-  public down(e: PointerEvent): void {
-    if (e.button !== 0) {
+  public down(event: PointerEvent): void {
+    if (event.button !== 0) {
       return;
     }
-    const btn = e.currentTarget as HTMLElement;
+    const button = event.currentTarget as HTMLElement;
     // the pane is the previous element sibling of the divider (host uses display:contents)
-    const tgt =
-      (btn.previousElementSibling as HTMLElement | null) ||
+    const target =
+      (button.previousElementSibling as HTMLElement | null) ||
       innerPane((this._host.nativeElement as HTMLElement).previousElementSibling as HTMLElement | null);
-    if (!tgt) {
+    if (!target) {
       return;
     }
-    const par = (this._host.nativeElement as HTMLElement).parentElement,
-      zone = par && par.classList.contains('fr-zone') ? par : null;
-    const tr = tgt.getBoundingClientRect(),
-      br = btn.getBoundingClientRect();
-    this._d = {
-      x: e.clientX,
+    const parent = (this._host.nativeElement as HTMLElement).parentElement,
+      zone = parent && parent.classList.contains('fr-zone') ? parent : null;
+    const targetRect = target.getBoundingClientRect(),
+      buttonRect = button.getBoundingClientRect();
+    this._drag = {
+      x: event.clientX,
       moved: false,
-      btn,
-      tgt,
+      btn: button,
+      tgt: target,
       zone,
-      w0: tr.width,
+      w0: targetRect.width,
       z0: zone ? zone.getBoundingClientRect().width : 0,
-      sign: tr.left + tr.width / 2 > br.left + br.width / 2 ? 1 : -1,
-      sv: [tgt.style.cssText, zone ? zone.style.cssText : ''],
-      w: tr.width,
+      sign: targetRect.left + targetRect.width / 2 > buttonRect.left + buttonRect.width / 2 ? 1 : -1,
+      sv: [target.style.cssText, zone ? zone.style.cssText : ''],
+      w: targetRect.width,
       arm: false,
     };
-    btn.setPointerCapture(e.pointerId);
+    button.setPointerCapture(event.pointerId);
   }
-  public move(e: PointerEvent): void {
-    const d = this._d;
-    if (!d) {
+  public move(event: PointerEvent): void {
+    const drag = this._drag;
+    if (!drag) {
       return;
     }
-    const dx = (e.clientX - d.x) * d.sign;
-    if (!d.moved) {
-      if (Math.abs(dx) < 4) {
+    const deltaX = (event.clientX - drag.x) * drag.sign;
+    if (!drag.moved) {
+      if (Math.abs(deltaX) < 4) {
         return;
       }
-      d.moved = true;
+      drag.moved = true;
       document.body.classList.add('pdv-dragging');
     }
-    const w = Math.max(this.$minW(), Math.min(this.$maxW(), d.w0 - dx));
-    d.w = w;
-    this._setW(d.tgt, w);
-    if (d.zone) {
-      this._setW(d.zone, d.z0 - (d.w0 - w));
+    const width = Math.max(this.$minWidth(), Math.min(this.$maxWidth(), drag.w0 - deltaX));
+    drag.w = width;
+    this._setWidth(drag.tgt, width);
+    if (drag.zone) {
+      this._setWidth(drag.zone, drag.z0 - (drag.w0 - width));
     }
-    const cut = this.$minW() + 110,
-      isArm = this.$open() ? w < cut : w >= cut;
-    d.btn.classList.toggle('arm', isArm);
-    d.arm = isArm;
+    const cut = this.$minWidth() + 110,
+      isArm = this.$open() ? width < cut : width >= cut;
+    drag.btn.classList.toggle('arm', isArm);
+    drag.arm = isArm;
   }
   public up(): void {
-    const d = this._d;
-    this._d = null;
-    if (!d) {
+    const drag = this._drag;
+    this._drag = null;
+    if (!drag) {
       return;
     }
-    d.btn.classList.remove('arm');
-    if (!d.moved) {
+    drag.btn.classList.remove('arm');
+    if (!drag.moved) {
       this.toggle();
       return;
     }
     const isOpen = this.$open(),
-      keep = isOpen ? !d.arm : d.arm;
+      keep = isOpen ? !drag.arm : drag.arm;
     if (!keep) {
       document.body.classList.remove('pdv-dragging');
     }
-    d.tgt.style.cssText = d.sv[0];
-    if (d.zone) {
-      d.zone.style.cssText = d.sv[1];
+    drag.tgt.style.cssText = drag.sv[0];
+    if (drag.zone) {
+      drag.zone.style.cssText = drag.sv[1];
     }
     if (keep) {
-      this.resized.emit(Math.round(d.w));
+      this.resized.emit(Math.round(drag.w));
       if (!isOpen) {
         this.toggle();
       }

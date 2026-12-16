@@ -1,0 +1,101 @@
+<div
+  appStopClick
+  class="pv-slides"
+>
+  <div class="pv-tools">
+    <button
+      class="pvt"
+      [disabled]="$current() === 0"
+      (click)="$current.set($current() - 1)"
+    >
+      <svg
+        app-icon
+        name="chevright"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-num">שקף {{ $current() + 1 }} / {{ $total() }}</span>
+    <button
+      class="pvt"
+      [disabled]="$current() >= $total() - 1"
+      (click)="$current.set($current() + 1)"
+    >
+      <svg
+        app-icon
+        name="chevleft"
+        [size]="18"
+      ></svg>
+    </button>
+    <span
+      class="pvt-kind"
+      [style.background]="pptColor"
+      >PPTX</span
+    >
+  </div>
+  <div class="pv-doc-body">
+    <div
+      appStopClick
+      class="pv-thumbs scroll"
+    >
+      @for (slide of $slides(); track slide) {
+        <div
+          role="button"
+          tabindex="0"
+          (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+          (keydown.space)="
+            $event.target === $event.currentTarget && $event.preventDefault();
+            $event.target === $event.currentTarget && $any($event.currentTarget).click()
+          "
+          class="pv-thumb"
+          [class.on]="slide === $current()"
+          (click)="$current.set(slide)"
+        >
+          <div
+            class="pv-thumb-in"
+            style="width: 128px; height: 72px"
+          >
+            <div
+              style="
+                transform: scale(0.16);
+                transform-origin: top left;
+                width: 800px;
+                height: 450px;
+                position: absolute;
+                top: 0;
+                left: 0;
+              "
+            >
+              <app-preview-slide
+                [attachment]="$attachment()"
+                [index]="slide"
+                [lang]="$lang()"
+              />
+            </div>
+          </div>
+          <span>{{ slide + 1 }}</span>
+        </div>
+      }
+    </div>
+    <div
+      class="pv-slide-main"
+      #main
+    >
+      <div
+        class="pv-slide-fit"
+        [style.width.px]="800 * $scroller()"
+        [style.height.px]="450 * $scroller()"
+      >
+        <div
+          style="transform-origin: top left; position: absolute; top: 0; left: 0"
+          [style.transform]="'scale(' + $scroller() + ')'"
+        >
+          <app-preview-slide
+            [attachment]="$attachment()"
+            [index]="$current()"
+            [lang]="$lang()"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

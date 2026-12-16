@@ -1,12 +1,18 @@
-import { DateRange, TzSetting } from './corpus.types';
-import { Alert, SavedSearch, Queue, SeenRec } from './saved-searches.types';
+import { DateRange, TimeZoneSetting } from './corpus.types';
+import { Alert, SavedSearch, Queue, SeenRecord } from './saved-searches.types';
 import { Query, RanQuery } from './query.types';
-import { CxFilters, CxModes } from './facets.types';
+import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 
 export type Page = 'chats' | 'profile' | 'alerts' | 'queues';
 
 /** Smart-summary navigator over the source messages of one summary sentence. */
-export type SsNav = { chatId: string; items: { id: string }[]; i: number; tick: number; [k: string]: any };
+export type SmartSummaryNavigation = {
+  chatId: string;
+  items: { id: string }[];
+  i: number;
+  tick: number;
+  [key: string]: any;
+};
 
 export type AppState = {
   page: Page;
@@ -15,12 +21,12 @@ export type AppState = {
   cxAutoOpen: boolean;
   usrAutoCollapse: boolean;
   smartSum: number;
-  ssNav: SsNav | null;
-  tz: TzSetting;
+  ssNav: SmartSummaryNavigation | null;
+  tz: TimeZoneSetting;
   savedSearches: SavedSearch[];
   alerts: Alert[];
   queues: Queue[];
-  qSeen: Record<string, SeenRec>;
+  qSeen: Record<string, SeenRecord>;
   /** queue board: open context panel (queue id + chat id) */
   qPanel: { q: string; c: string } | null;
   qFocus: { q: string; t: number } | null;
@@ -31,8 +37,8 @@ export type AppState = {
   cxRan: RanQuery | null;
   cxKey: number;
   cxEditId: string | null;
-  cxFilters: CxFilters;
-  cxModes: CxModes;
+  cxFilters: ComplexSearchFilters;
+  cxModes: ComplexSearchModes;
   cxSort: string;
   range: DateRange;
   gsearch: string;
@@ -55,6 +61,6 @@ export type AppState = {
   pinUsers: string[];
 };
 
-export type Action = { type: string; [k: string]: any };
+export type Action = { type: string; [key: string]: any };
 
 export type PaneWidths = { usr: number; chat: number; res: number; fil: number; nav: number };

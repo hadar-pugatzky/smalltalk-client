@@ -26,7 +26,7 @@ export type Person = {
   nick?: string | null;
   origName?: string;
   origBase?: string;
-  [k: string]: any;
+  [key: string]: any;
 };
 
 export type Attachment = {
@@ -38,7 +38,7 @@ export type Attachment = {
   voice?: boolean;
   caption?: string;
   pages?: number;
-  [k: string]: any;
+  [key: string]: any;
 };
 
 export type Message = {
@@ -61,10 +61,10 @@ export type Message = {
   reply?: any;
   fwd?: any;
   vtText?: string;
-  fc?: { text: string; [k: string]: any };
+  fc?: { text: string; [key: string]: any };
   stkText?: string;
   transcript?: string;
-  [k: string]: any;
+  [key: string]: any;
 };
 
 export type ChatDay = {
@@ -99,7 +99,7 @@ export type Chat = {
   preview: string;
   lastSender: Person;
   gallery: GalleryItem[];
-  [k: string]: any;
+  [key: string]: any;
 };
 
 export type Subject = Person & {
@@ -133,7 +133,7 @@ export type Zone = { id: string; label: string; city: string; utc: number };
 
 export type DateRange = { from: string | null; to: string | null; preset?: string };
 
-export type TzSetting = { mode: 'zone' | 'utc'; zone?: string; offset: number };
+export type TimeZoneSetting = { mode: 'zone' | 'utc'; zone?: string; offset: number };
 
 export type CorpusDto = {
   apps: AppSource[];

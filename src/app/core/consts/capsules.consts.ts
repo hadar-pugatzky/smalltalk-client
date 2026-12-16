@@ -1,1 +1,1 @@
-export const CAP_PREFIX = '#cap:';
+export const CAPSULE_PREFIX = '#cap:';

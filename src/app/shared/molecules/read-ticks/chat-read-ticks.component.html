@@ -1,15 +1,15 @@
-@if ($ld()) {
+@if ($loading()) {
   <span
     class="rt rt-sk"
     title="טוען סטטוס קריאה…"
     ><span
-      app-skel
-      [w]="15"
-      [h]="9"
-      [r]="4"
+      app-skeleton
+      [width]="15"
+      [height]="9"
+      [radius]="4"
     ></span
   ></span>
-} @else if ($st() === 'none') {
+} @else if ($status() === 'none') {
   <span
     class="rt rt-none"
     [title]="$label()"
@@ -17,23 +17,23 @@
   ></span>
 } @else {
   <button
-    [class]="'rt rt-' + $st()"
+    [class]="'rt rt-' + $status()"
     [title]="$label()"
     [attr.aria-label]="$label()"
     (click)="$event.stopPropagation(); $rect.set($any($event.currentTarget).getBoundingClientRect())"
   >
     <svg
       app-tick
-      dbl
+      double
     ></svg>
   </button>
   @if ($rect(); as r) {
-    <app-read-pop
+    <app-read-popover
       [rect]="r"
       (closed)="$rect.set(null)"
       [loadKey]="'c:' + $chat().id"
       [title]="'נקרא על ידי ' + $ids().length"
-      [sub]="'כל ' + $n() + ' ההודעות בטווח התאריכים'"
+      [subtitle]="'כל ' + $messageCount() + ' ההודעות בטווח התאריכים'"
       [rows]="$rows()"
     />
   }

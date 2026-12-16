@@ -74,21 +74,21 @@ export const SEED_TRIGGERS = [
   { id: 't5', alertId: 'a2', chatId: 'c_ali', sender: 'ali', time: '17:03', text: 'משלוח נוסף יוצא ביום ראשון.' },
 ];
 
-export const QSTATE: Record<string, { l: string; c: string }> = {
+export const QUEUE_STATES: Record<string, { l: string; c: string }> = {
   running: { l: 'רץ כעת', c: 'run' },
   queued: { l: 'ממתין בתור', c: 'que' },
   pending: { l: 'תוצאות ממתינות', c: 'pen' },
   idle: { l: 'ללא תור', c: 'idle' },
 };
 
-export const Q_COLORS = ['#2a9d8f', '#d58a3a', '#a35bd5', '#5b7bd5', '#8a8f3a', '#c75b8a', '#3a8fb5'];
+export const QUEUE_COLORS = ['#2a9d8f', '#d58a3a', '#a35bd5', '#5b7bd5', '#8a8f3a', '#c75b8a', '#3a8fb5'];
 
 export const SEED_QUEUES: Queue[] = [
   {
     id: 'q1',
     searchId: 's1',
     name: 'משלוחים ומספרי מעקב',
-    col: Q_COLORS[0],
+    col: QUEUE_COLORS[0],
     mine: true,
     active: true,
     words: ['משלוח', 'מעקב', 'tracking', 'الشحنة', 'التتبع', 'packing'],
@@ -97,7 +97,7 @@ export const SEED_QUEUES: Queue[] = [
     id: 'q2',
     searchId: 's2',
     name: 'תשלומים במזומן',
-    col: Q_COLORS[1],
+    col: QUEUE_COLORS[1],
     mine: true,
     active: true,
     words: ['מזומן', 'כסף', 'הועבר', 'תשלום', 'העברתי'],
@@ -106,7 +106,7 @@ export const SEED_QUEUES: Queue[] = [
     id: 'q3',
     searchId: 's3',
     name: 'חלקי חילוף — מקור רוסי',
-    col: Q_COLORS[2],
+    col: QUEUE_COLORS[2],
     mine: true,
     active: true,
     words: ['детали', 'запчасти', 'доставк', 'склад', 'груз'],
@@ -115,7 +115,7 @@ export const SEED_QUEUES: Queue[] = [
     id: 'q4',
     searchId: 'ts1',
     name: 'העברות בנקאיות מחו״ל',
-    col: Q_COLORS[3],
+    col: QUEUE_COLORS[3],
     owner: 'a_ro',
     active: true,
     words: ['wire transfer', 'בחו״ל', 'iban', 'تحويل', 'حوالة', 'swift'],
@@ -124,7 +124,7 @@ export const SEED_QUEUES: Queue[] = [
     id: 'q5',
     searchId: 'ts2',
     name: 'גיוס בקבוצות טלגרם',
-    col: Q_COLORS[4],
+    col: QUEUE_COLORS[4],
     owner: 'a_ta',
     active: true,
     words: ['הצטרפו'],

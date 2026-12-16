@@ -11,18 +11,18 @@ import {
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { FormsModule } from '@angular/forms';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
-import { CapChipComponent } from '@shared/molecules/capsules/cap-chip.component';
-import { CapSuggestComponent } from '@shared/molecules/capsules/cap-suggest.component';
-import { CapSearch } from '@shared/molecules/capsules/capsules.util';
+import { CapsuleChipComponent } from '@shared/molecules/capsules/capsule-chip.component';
+import { CapsuleSuggestComponent } from '@shared/molecules/capsules/capsule-suggest.component';
+import { CapsuleSearch } from '@shared/molecules/capsules/capsules.util';
 import { Capsule } from '@core/types/capsules.types';
-import { Caps, isCapTok, capTokId } from '@core/domain/capsules.util';
-import { CAP_PREFIX } from '@core/consts/capsules.consts';
+import { Capsules, isCapsuleToken, capsuleTokenId } from '@core/domain/capsules.util';
+import { CAPSULE_PREFIX } from '@core/consts/capsules.consts';
 
 /** Molecule · chip input for word lists ("#" opens the capsule picker) */
 @Component({
   selector: 'app-word-chips',
   standalone: true,
-  imports: [IconComponent, FormsModule, PortalDirective, CapChipComponent, CapSuggestComponent],
+  imports: [IconComponent, FormsModule, PortalDirective, CapsuleChipComponent, CapsuleSuggestComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './word-chips.component.scss',
   templateUrl: './word-chips.component.html',
@@ -33,78 +33,80 @@ export class WordChipsComponent {
   public readonly $placeholder = input('', { alias: 'placeholder' });
   public readonly change = output<string[]>();
   private _$box = viewChild<ElementRef<HTMLElement>>('box');
-  private _$inp = viewChild<ElementRef<HTMLInputElement>>('inp');
+  private _$input = viewChild<ElementRef<HTMLInputElement>>('wordInput');
   public readonly $draft = signal('');
   public readonly $focus = signal(false);
-  public readonly $act = signal(0);
+  public readonly $active = signal(0);
   public readonly $off = signal(false);
-  public readonly $capQ = computed(() => (this.$draft().startsWith('#') ? this.$draft().slice(1) : null));
-  public readonly $capOn = computed(() => this.$focus() && this.$capQ() !== null && !this.$off());
-  public readonly sug = new CapSearch(
-    () => this.$capQ() || '',
-    () => this.$capOn(),
+  public readonly $capsuleQuery = computed(() => (this.$draft().startsWith('#') ? this.$draft().slice(1) : null));
+  public readonly $capsuleOn = computed(() => this.$focus() && this.$capsuleQuery() !== null && !this.$off());
+  public readonly suggest = new CapsuleSearch(
+    () => this.$capsuleQuery() || '',
+    () => this.$capsuleOn(),
   );
   public readonly $items = computed<Capsule[]>(() => {
-    if (!this.$capOn()) {
+    if (!this.$capsuleOn()) {
       return [];
     }
-    const s = this.sug.$st(),
-      q = this.$capQ()!;
-    return s.q === q ? s.items : Caps.cached(q) || s.items;
+    const state = this.suggest.$state(),
+      query = this.$capsuleQuery()!;
+    return state.q === query ? state.items : Capsules.cached(query) || state.items;
   });
-  public readonly $actIx = computed(() => Math.min(this.$act(), Math.max(0, this.$items().length - 1)));
-  public isCap = isCapTok;
-  public capId = capTokId;
-  public innerW = () => window.innerWidth;
-  public sugW = (r: DOMRect) => Math.max(300, Math.min(r.width, 380));
+  public readonly $activeIndex = computed(() => Math.min(this.$active(), Math.max(0, this.$items().length - 1)));
+  public isCapsule = isCapsuleToken;
+  public capsuleId = capsuleTokenId;
+  public windowWidth = () => window.innerWidth;
+  public suggestWidth = (rect: DOMRect) => Math.max(300, Math.min(rect.width, 380));
   public rect(): DOMRect | null {
     return this._$box()?.nativeElement.getBoundingClientRect() || null;
   }
   public focusInput(): void {
-    this._$inp()?.nativeElement.focus();
+    this._$input()?.nativeElement.focus();
   }
-  public removeW(w: string): void {
-    this.change.emit(this.$value().filter((x) => x !== w));
+  public removeWord(word: string): void {
+    this.change.emit(this.$value().filter((item) => item !== word));
   }
   public commit(): void {
-    const w = this.$draft().trim();
-    if (w && w !== '#' && !this.$value().includes(w)) {
-      this.change.emit([...this.$value(), w]);
+    const word = this.$draft().trim();
+    if (word && word !== '#' && !this.$value().includes(word)) {
+      this.change.emit([...this.$value(), word]);
     }
     this.$draft.set('');
   }
-  public pickCap(c: Capsule): void {
-    const t = CAP_PREFIX + c.id;
-    if (!this.$value().includes(t)) {
-      this.change.emit([...this.$value(), t]);
+  public pickCapsule(capsule: Capsule): void {
+    const token = CAPSULE_PREFIX + capsule.id;
+    if (!this.$value().includes(token)) {
+      this.change.emit([...this.$value(), token]);
     }
     this.$draft.set('');
-    this.$act.set(0);
+    this.$active.set(0);
   }
-  public onKey(e: KeyboardEvent): void {
+  public onKey(event: KeyboardEvent): void {
     const its = this.$items(),
-      isOn = this.$capOn();
-    if (isOn && its.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      const n = its.length;
-      this.$act.update((a) => (e.key === 'ArrowDown' ? Math.min(a + 1, n - 1) : Math.max(a - 1, 0)));
-    } else if (isOn && its.length && (e.key === 'Enter' || e.key === 'Tab')) {
-      e.preventDefault();
-      this.pickCap(its[this.$actIx()]);
-    } else if (isOn && e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
+      isOn = this.$capsuleOn();
+    if (isOn && its.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const count = its.length;
+      this.$active.update((active) =>
+        event.key === 'ArrowDown' ? Math.min(active + 1, count - 1) : Math.max(active - 1, 0),
+      );
+    } else if (isOn && its.length && (event.key === 'Enter' || event.key === 'Tab')) {
+      event.preventDefault();
+      this.pickCapsule(its[this.$activeIndex()]);
+    } else if (isOn && event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
       this.$off.set(true);
-    } else if (e.key === 'Enter' || e.key === ',') {
-      e.preventDefault();
+    } else if (event.key === 'Enter' || event.key === ',') {
+      event.preventDefault();
       this.commit();
-    } else if (e.key === 'Backspace' && !this.$draft() && this.$value().length) {
+    } else if (event.key === 'Backspace' && !this.$draft() && this.$value().length) {
       this.change.emit(this.$value().slice(0, -1));
     }
   }
   public onBlur(): void {
     this.$focus.set(false);
-    if (this.$capQ() === null) {
+    if (this.$capsuleQuery() === null) {
       this.commit();
     }
   }

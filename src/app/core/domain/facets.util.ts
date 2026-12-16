@@ -1,46 +1,57 @@
-import { D } from '../data/corpus.db';
+import { corpus } from '../data/corpus.db';
 import { hitTerms } from './query.engine';
-import { MatchRec } from '../types/query.types';
-import { ATT_KINDS, WD } from '../consts/facets.consts';
-import { AttKind, CxFilters, CxModes, Facet, FacetCounts, FacetCtx, FacetEntry, Period } from '../types/facets.types';
+import { MatchRecord } from '../types/query.types';
+import { ATTACHMENT_KINDS, WEEKDAY_INDEX } from '../consts/facets.consts';
+import {
+  AttachmentKind,
+  ComplexSearchFilters,
+  ComplexSearchModes,
+  Facet,
+  FacetCounts,
+  FacetContext,
+  FacetEntry,
+  Period,
+} from '../types/facets.types';
 
 /* ============================================================
    Post-search facets — filter categories over complex-search results
    ============================================================ */
 
-export const corpusToday = () => D.today || '2024-09-12';
-export const dISO = (d: Date) => d.toISOString().slice(0, 10);
+export const corpusToday = () => corpus.today || '2024-09-12';
+export const dateToIso = (date: Date) => date.toISOString().slice(0, 10);
 export function dayDate(label: string): string {
-  const t = new Date(corpusToday() + 'T00:00:00Z');
+  const date = new Date(corpusToday() + 'T00:00:00Z');
   if (label === 'היום') {
-    return dISO(t);
+    return dateToIso(date);
   }
   if (label === 'אתמול') {
-    t.setUTCDate(t.getUTCDate() - 1);
-    return dISO(t);
+    date.setUTCDate(date.getUTCDate() - 1);
+    return dateToIso(date);
   }
-  const dm = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(label || '');
-  if (dm) {
-    return `${dm[3]}-${dm[2]}-${dm[1]}`;
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(label || '');
+  if (match) {
+    return `${match[3]}-${match[2]}-${match[1]}`;
   }
-  const wd = WD[label];
-  if (wd === undefined) {
-    return dISO(t);
+  const weekday = WEEKDAY_INDEX[label];
+  if (weekday === undefined) {
+    return dateToIso(date);
   }
   /* the same weekday as today means a week back, not today */
-  const back = (t.getUTCDay() - wd + 7) % 7 || 7;
-  t.setUTCDate(t.getUTCDate() - back);
-  return dISO(t);
+  const back = (date.getUTCDay() - weekday + 7) % 7 || 7;
+  date.setUTCDate(date.getUTCDate() - back);
+  return dateToIso(date);
 }
-export const fmtD = (iso: string) => {
+export const formatDate = (iso: string) => {
   if (!iso) {
     return '';
   }
-  const [y, m, d] = iso.split('-');
-  return `${d}.${m}.${y.slice(2)}`;
+  const [year, month, day] = iso.split('-');
+  return `${day}.${month}.${year.slice(2)}`;
 };
-export const recDate = (r: MatchRec) => r.day.iso || dayDate(r.day.date);
-export const ATT_BY: Record<string, AttKind> = Object.fromEntries(ATT_KINDS.map((k) => [k.id, k]));
+export const recordDate = (matchRecord: MatchRecord) => matchRecord.day.iso || dayDate(matchRecord.day.date);
+export const ATTACHMENT_BY: Record<string, AttachmentKind> = Object.fromEntries(
+  ATTACHMENT_KINDS.map((attachmentKind) => [attachmentKind.id, attachmentKind]),
+);
 
 /* every facet: values(rec) -> array of ids present on that record */
 export const FACETS: Facet[] = [
@@ -49,27 +60,27 @@ export const FACETS: Facet[] = [
     label: 'שולח',
     icon: 'user',
     ui: 'people',
-    values: (r) => [r.msg.sender],
-    label_for: (id) => (D.P[id] || ({} as any)).name || id,
-    sub_for: (id) => (D.P[id] || ({} as any)).phone,
-    color_for: (id) => (D.P[id] || ({} as any)).color,
+    values: (matchRecord) => [matchRecord.msg.sender],
+    label_for: (id) => (corpus.P[id] || ({} as any)).name || id,
+    sub_for: (id) => (corpus.P[id] || ({} as any)).phone,
+    color_for: (id) => (corpus.P[id] || ({} as any)).color,
   },
   {
     id: 'chat',
     label: 'צ׳אט / קבוצה',
     icon: 'users',
     ui: 'people',
-    values: (r) => [r.chat.id],
+    values: (matchRecord) => [matchRecord.chat.id],
     label_for: (id) => {
-      const c = D.chatById[id];
-      return c ? c.title : id;
+      const chat = corpus.chatById[id];
+      return chat ? chat.title : id;
     },
     sub_for: (id) => {
-      const c = D.chatById[id];
-      return c ? (c.type === 'group' ? c.participants.length + ' משתתפים' : 'שיחה אישית') : '';
+      const chat = corpus.chatById[id];
+      return chat ? (chat.type === 'group' ? chat.participants.length + ' משתתפים' : 'שיחה אישית') : '';
     },
-    letter_for: (id) => D.chatById[id]?.letter,
-    color_for: (id) => D.chatById[id]?.color,
+    letter_for: (id) => corpus.chatById[id]?.letter,
+    color_for: (id) => corpus.chatById[id]?.color,
   },
   {
     id: 'term',
@@ -77,7 +88,7 @@ export const FACETS: Facet[] = [
     icon: 'search',
     ui: 'terms',
     multi: true,
-    values: (r, terms) => hitTerms(r, terms || []),
+    values: (matchRecord, terms) => hitTerms(matchRecord, terms || []),
     label_for: (id) => id,
   },
   {
@@ -85,127 +96,158 @@ export const FACETS: Facet[] = [
     label: 'קובץ מצורף',
     icon: 'file',
     ui: 'tiles',
-    values: (r) => [r.msg.attach ? r.msg.attach.kind : 'none'],
-    label_for: (id) => (ATT_BY[id] || ({} as any)).label || id,
-    order: ATT_KINDS.map((k) => k.id),
+    values: (matchRecord) => [matchRecord.msg.attach ? matchRecord.msg.attach.kind : 'none'],
+    label_for: (id) => (ATTACHMENT_BY[id] || ({} as any)).label || id,
+    order: ATTACHMENT_KINDS.map((attachmentKind) => attachmentKind.id),
   },
   {
     id: 'period',
     label: 'תקופה',
     icon: 'calendar',
     ui: 'range',
-    values: (r) => [recDate(r)],
-    label_for: (id) => fmtD(id),
+    values: (matchRecord) => [recordDate(matchRecord)],
+    label_for: (id) => formatDate(id),
   },
 ];
-export const FACET_BY: Record<string, Facet> = Object.fromEntries(FACETS.map((f) => [f.id, f]));
-export const LIST_FACETS = FACETS.filter((f) => f.ui !== 'range');
+export const FACET_BY: Record<string, Facet> = Object.fromEntries(FACETS.map((facet) => [facet.id, facet]));
+export const LIST_FACETS = FACETS.filter((facet) => facet.ui !== 'range');
 
-export const emptyFilters = (): CxFilters => ({
+export const emptyFilters = (): ComplexSearchFilters => ({
   sender: [],
   chat: [],
   term: [],
   attach: [],
   period: { from: '', to: '' },
 });
-export const emptyModes = (): CxModes => ({ sender: 'or', chat: 'or', term: 'or', attach: 'or' });
-export const periodActive = (p: Period | null | undefined) => !!(p && (p.from || p.to));
-export const filtersActive = (f: CxFilters | null | undefined) =>
-  LIST_FACETS.reduce((n, x) => n + ((f && f[x.id]) || []).length, 0) + (periodActive(f && f.period) ? 1 : 0);
+export const emptyModes = (): ComplexSearchModes => ({ sender: 'or', chat: 'or', term: 'or', attach: 'or' });
+export const periodActive = (period: Period | null | undefined) => !!(period && (period.from || period.to));
+export const filtersActive = (filters: ComplexSearchFilters | null | undefined) =>
+  LIST_FACETS.reduce((total, facet) => total + ((filters && filters[facet.id]) || []).length, 0) +
+  (periodActive(filters && filters.period) ? 1 : 0);
 
-function passOne(rec: MatchRec, fid: string, picked: string[], terms: string[]) {
+function passOne(matchRecord: MatchRecord, facetId: string, picked: string[], terms: string[]) {
   if (!picked || !picked.length) {
     return true;
   }
-  return FACET_BY[fid].values(rec, terms).some((v) => picked.includes(v));
+  return FACET_BY[facetId].values(matchRecord, terms).some((value) => picked.includes(value));
 }
-function passPeriod(rec: MatchRec, p: Period) {
-  if (!periodActive(p)) {
+function passPeriod(matchRecord: MatchRecord, period: Period) {
+  if (!periodActive(period)) {
     return true;
   }
-  const d = recDate(rec);
-  if (p.from && d < p.from) {
+  const date = recordDate(matchRecord);
+  if (period.from && date < period.from) {
     return false;
   }
-  if (p.to && d > p.to) {
+  if (period.to && date > period.to) {
     return false;
   }
   return true;
 }
-function chatCovers(rows: MatchRec[], fid: string, picked: string[], terms: string[]) {
+function chatCovers(rows: MatchRecord[], facetId: string, picked: string[], terms: string[]) {
   const seen = new Set<string>();
-  rows.forEach((r) => FACET_BY[fid].values(r, terms).forEach((v) => seen.add(v)));
-  return picked.every((v) => seen.has(v));
+  rows.forEach((matchRecord) => FACET_BY[facetId].values(matchRecord, terms).forEach((value) => seen.add(value)));
+  return picked.every((value) => seen.has(value));
 }
 
 export function applyFacets(
-  results: MatchRec[],
-  filters: Partial<CxFilters> | null,
-  modes: CxModes | null,
+  results: MatchRecord[],
+  filters: Partial<ComplexSearchFilters> | null,
+  modes: ComplexSearchModes | null,
   terms: string[],
-): MatchRec[] {
-  const f: CxFilters = { ...emptyFilters(), ...(filters || {}) };
+): MatchRecord[] {
+  const allFilters: ComplexSearchFilters = { ...emptyFilters(), ...(filters || {}) };
   const out = results.filter(
-    (r) => passPeriod(r, f.period) && LIST_FACETS.every((x) => passOne(r, x.id, f[x.id], terms)),
+    (matchRecord) =>
+      passPeriod(matchRecord, allFilters.period) &&
+      LIST_FACETS.every((facet) => passOne(matchRecord, facet.id, allFilters[facet.id], terms)),
   );
-  const andCats = LIST_FACETS.filter((x) => (f[x.id] || []).length > 1 && (modes || {})[x.id] === 'and');
-  if (andCats.length) {
-    const byChat = new Map<string, MatchRec[]>();
-    out.forEach((r) => {
-      if (!byChat.has(r.chat.id)) {
-        byChat.set(r.chat.id, []);
+  const andCategories = LIST_FACETS.filter(
+    (facet) => (allFilters[facet.id] || []).length > 1 && (modes || {})[facet.id] === 'and',
+  );
+  if (andCategories.length) {
+    const byChat = new Map<string, MatchRecord[]>();
+    out.forEach((matchRecord) => {
+      if (!byChat.has(matchRecord.chat.id)) {
+        byChat.set(matchRecord.chat.id, []);
       }
-      byChat.get(r.chat.id)!.push(r);
+      byChat.get(matchRecord.chat.id)!.push(matchRecord);
     });
-    const ok = new Set<string>();
+    const allowed = new Set<string>();
     byChat.forEach((rows, id) => {
-      if (andCats.every((c) => chatCovers(rows, c.id, f[c.id], terms))) {
-        ok.add(id);
+      if (andCategories.every((facet) => chatCovers(rows, facet.id, allFilters[facet.id], terms))) {
+        allowed.add(id);
       }
     });
-    return out.filter((r) => ok.has(r.chat.id));
+    return out.filter((matchRecord) => allowed.has(matchRecord.chat.id));
   }
   return out;
 }
 /** counts for one category = results filtered by every OTHER category */
-export function facetCounts(results: MatchRec[], filters: CxFilters, modes: CxModes, terms: string[]): FacetCounts {
-  const f: CxFilters = { ...emptyFilters(), ...(filters || {}) };
+export function facetCounts(
+  results: MatchRecord[],
+  filters: ComplexSearchFilters,
+  modes: ComplexSearchModes,
+  terms: string[],
+): FacetCounts {
+  const allFilters: ComplexSearchFilters = { ...emptyFilters(), ...(filters || {}) };
   const out: any = {};
-  LIST_FACETS.forEach((cat) => {
-    const base = applyFacets(results, { ...f, [cat.id]: [] }, modes, terms);
-    const m = new Map<string, number>();
-    base.forEach((r) => cat.values(r, terms).forEach((v) => m.set(v, (m.get(v) || 0) + 1)));
-    const entries: FacetEntry[] = [...m.entries()].map(([id, n]) => ({ id, n }));
-    if (cat.order) {
-      entries.sort((a, b) => cat.order!.indexOf(a.id) - cat.order!.indexOf(b.id));
+  LIST_FACETS.forEach((category) => {
+    const base = applyFacets(results, { ...allFilters, [category.id]: [] }, modes, terms);
+    const counts = new Map<string, number>();
+    base.forEach((matchRecord) =>
+      category.values(matchRecord, terms).forEach((value) => counts.set(value, (counts.get(value) || 0) + 1)),
+    );
+    const entries: FacetEntry[] = [...counts.entries()].map(([id, count]) => ({ id, n: count }));
+    if (category.order) {
+      entries.sort(
+        (firstFacetEntry, secondFacetEntry) =>
+          category.order!.indexOf(firstFacetEntry.id) - category.order!.indexOf(secondFacetEntry.id),
+      );
     } else {
-      entries.sort((a, b) => b.n - a.n);
+      entries.sort((firstFacetEntry, secondFacetEntry) => secondFacetEntry.n - firstFacetEntry.n);
     }
-    (f[cat.id] || []).forEach((id: string) => {
-      if (!entries.some((e) => e.id === id)) {
+    (allFilters[category.id] || []).forEach((id: string) => {
+      if (!entries.some((facetEntry) => facetEntry.id === id)) {
         entries.push({ id, n: 0 });
       }
     });
-    out[cat.id] = entries;
+    out[category.id] = entries;
   });
   /* period: the span actually available, ignoring the period filter itself */
-  const base = applyFacets(results, { ...f, period: { from: '', to: '' } }, modes, terms);
-  const dates = [...new Set(base.map(recDate))].sort();
+  const base = applyFacets(results, { ...allFilters, period: { from: '', to: '' } }, modes, terms);
+  const dates = [...new Set(base.map(recordDate))].sort();
   out.period = { min: dates[0] || '', max: dates[dates.length - 1] || '', n: base.length, days: dates.length };
   return out;
 }
-export function facetCtx(results: MatchRec[], cxFilters: CxFilters, cxModes: CxModes, terms: string[]): FacetCtx {
-  const filters = { ...emptyFilters(), ...(cxFilters || {}) };
-  const modes = cxModes || emptyModes();
+export function facetContext(
+  results: MatchRecord[],
+  complexSearchFilters: ComplexSearchFilters,
+  complexSearchModes: ComplexSearchModes,
+  terms: string[],
+): FacetContext {
+  const filters = { ...emptyFilters(), ...(complexSearchFilters || {}) };
+  const modes = complexSearchModes || emptyModes();
   const counts = facetCounts(results, filters, modes, terms);
-  const nShown = applyFacets(results, filters, modes, terms).length;
-  const nActive = filtersActive(filters);
-  const cats = LIST_FACETS.filter((c) => (counts[c.id] || []).length > 1 || (filters[c.id] || []).length);
-  return { filters, modes, counts, nShown, nActive, cats, per: filters.period, pc: counts.period };
+  const shownCount = applyFacets(results, filters, modes, terms).length;
+  const activeCount = filtersActive(filters);
+  const categories = LIST_FACETS.filter(
+    (facet) => (counts[facet.id] || []).length > 1 || (filters[facet.id] || []).length,
+  );
+  return {
+    filters,
+    modes,
+    counts,
+    nShown: shownCount,
+    nActive: activeCount,
+    cats: categories,
+    per: filters.period,
+    pc: counts.period,
+  };
 }
-export function presetPeriod(n: number): Period {
-  const t = new Date(corpusToday() + 'T00:00:00Z');
-  const to = dISO(t);
-  t.setUTCDate(t.getUTCDate() - (n - 1));
-  return { from: dISO(t), to };
+export function presetPeriod(days: number): Period {
+  const date = new Date(corpusToday() + 'T00:00:00Z');
+  const to = dateToIso(date);
+  date.setUTCDate(date.getUTCDate() - (days - 1));
+  return { from: dateToIso(date), to };
 }

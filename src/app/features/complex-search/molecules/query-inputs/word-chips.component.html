@@ -4,17 +4,17 @@
   [class]="'wchips tone-' + $tone()"
   (click)="focusInput()"
 >
-  @for (w of $value(); track w) {
-    @if (isCap(w)) {
-      <app-cap-chip
-        [id]="capId(w)"
+  @for (word of $value(); track word) {
+    @if (isCapsule(word)) {
+      <app-capsule-chip
+        [id]="capsuleId(word)"
         [removable]="true"
-        (remove)="removeW(w)"
+        (remove)="removeWord(word)"
       />
     } @else {
       <span class="wchip"
-        >{{ w
-        }}<button (click)="$event.stopPropagation(); removeW(w)">
+        >{{ word
+        }}<button (click)="$event.stopPropagation(); removeWord(word)">
           <svg
             app-icon
             name="close"
@@ -24,28 +24,28 @@
     }
   }
   <input
-    #inp
+    #wordInput
     [ngModel]="$draft()"
-    (ngModelChange)="$draft.set($event); $act.set(0); $off.set(false); $focus.set(true)"
+    (ngModelChange)="$draft.set($event); $active.set(0); $off.set(false); $focus.set(true)"
     [placeholder]="$value().length ? '' : $placeholder()"
     (focus)="$focus.set(true)"
     (keydown)="onKey($event)"
     (blur)="onBlur()"
   />
-  @if ($capOn() && rect(); as r) {
+  @if ($capsuleOn() && rect(); as r) {
     <div appPortal>
-      <app-cap-suggest
-        [q]="$capQ() || ''"
+      <app-capsule-suggest
+        [query]="$capsuleQuery() || ''"
         [items]="$items()"
-        [loading]="sug.$st().loading"
-        [active]="$actIx()"
-        (activeChange)="$act.set($event)"
-        (pick)="pickCap($event)"
+        [loading]="suggest.$state().loading"
+        [active]="$activeIndex()"
+        (activeChange)="$active.set($event)"
+        (pick)="pickCapsule($event)"
         className="capsug-float"
         [style.position]="'fixed'"
         [style.top.px]="r.bottom + 4"
-        [style.right.px]="innerW() - r.right"
-        [style.width.px]="sugW(r)"
+        [style.right.px]="windowWidth() - r.right"
+        [style.width.px]="suggestWidth(r)"
       />
     </div>
   }

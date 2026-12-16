@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { D, appHas } from '@core/data/corpus.db';
+import { corpus, appHas } from '@core/data/corpus.db';
 import {
-  countConds,
+  countConditions,
   defaultQuery,
-  stCopy,
+  copyText,
   treeAdd,
   treeRemove,
   treeUpdate,
@@ -13,28 +13,35 @@ import {
 import { AppStore } from '@core/state/app.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
-import { SkelComponent } from '@shared/atoms/skeleton/skeleton.component';
-import { Infinite, InfSentinelComponent } from '@shared/molecules/infinite/infinite-scroll.component';
+import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
+import { Infinite, InfiniteSentinelComponent } from '@shared/molecules/infinite/infinite-scroll.component';
 import { BracketGroupComponent } from '@features/complex-search/organisms/query-builder/bracket-group.component';
-import { QGroup, Query } from '@core/types/query.types';
-import { TreeOp } from '@features/complex-search/types/query-builder.types';
+import { QueryGroup, Query } from '@core/types/query.types';
+import { TreeOperator } from '@features/complex-search/types/query-builder.types';
 
-function cxwAnchor() {
-  const g = document.querySelector('.gs-inline');
-  const el = g && g.parentElement;
-  if (!el) {
+function complexSearchWindowAnchor() {
+  const inlineSearch = document.querySelector('.gs-inline');
+  const parent = inlineSearch && inlineSearch.parentElement;
+  if (!parent) {
     return { x: 24, y: 70, w: 640 };
   }
-  const r = el.getBoundingClientRect();
-  const w = Math.max(r.width, Math.min(560, window.innerWidth - 16));
-  return { x: Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)), y: r.bottom + 6, w };
+  const rect = parent.getBoundingClientRect();
+  const width = Math.max(rect.width, Math.min(560, window.innerWidth - 16));
+  return { x: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)), y: rect.bottom + 6, w: width };
 }
 
 /** Organism · the floating complex-search window (bracket tree builder + saved searches) */
 @Component({
   selector: 'app-complex-search',
   standalone: true,
-  imports: [IconComponent, FormsModule, SkelComponent, InfSentinelComponent, BracketGroupComponent, OutsideDirective],
+  imports: [
+    IconComponent,
+    FormsModule,
+    SkeletonComponent,
+    InfiniteSentinelComponent,
+    BracketGroupComponent,
+    OutsideDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './complex-search.component.scss',
   templateUrl: './complex-search.component.html',
@@ -43,40 +50,40 @@ export class ComplexSearchComponent {
   public readonly store = inject(AppStore);
   /** the top-bar star/branch buttons toggle the window themselves, so they don't count as "outside" */
   public readonly toggles = document.querySelector('.gs-inline');
-  private _src: Query = this.store.$st().cx || defaultQuery(this.store.$st().appId);
-  public readonly $tree = signal<QGroup>(this._src.tree);
-  public readonly $box = signal(cxwAnchor());
+  private _source: Query = this.store.$state().cx || defaultQuery(this.store.$state().appId);
+  public readonly $tree = signal<QueryGroup>(this._source.tree);
+  public readonly $box = signal(complexSearchWindowAnchor());
   public readonly $savePanel = signal<'save' | 'list' | null>(null);
-  public readonly $name = signal(this._src.name || '');
-  public readonly $appId = computed(() => this.store.$st().appId);
+  public readonly $name = signal(this._source.name || '');
+  public readonly $appId = computed(() => this.store.$state().appId);
   public readonly $editing = computed<any>(() => {
-    const s = this.store.$st();
-    return s.savedSearches.find((x: any) => x.id === s.cxEditId) || null;
+    const appState = this.store.$state();
+    return appState.savedSearches.find((search: any) => search.id === appState.cxEditId) || null;
   });
-  public readonly $scopeChats = computed(() => D.chats.filter((c) => appHas(this.$appId(), c.appId)));
+  public readonly $scopeChats = computed(() => corpus.chats.filter((chat) => appHas(this.$appId(), chat.appId)));
   public readonly $hits = computed(() => {
-    const r = this.store.$st().cxRan;
-    return r ? r.results.length : null;
+    const ranQuery = this.store.$state().cxRan;
+    return ranQuery ? ranQuery.results.length : null;
   });
-  public readonly $nConds = computed(() => countConds(this.$tree()));
-  public readonly savedInf = new Infinite<any>(
-    () => this.store.$st().savedSearches,
+  public readonly $conditionCount = computed(() => countConditions(this.$tree()));
+  public readonly savedInfinite = new Infinite<any>(
+    () => this.store.$state().savedSearches,
     () => this.$savePanel(),
     10,
     8,
   );
 
   private _query(): Query {
-    return { appId: this.$appId(), contacts: [], rooms: [], tree: this.$tree(), name: this._src.name || '' };
+    return { appId: this.$appId(), contacts: [], rooms: [], tree: this.$tree(), name: this._source.name || '' };
   }
-  public apply(o: TreeOp): void {
+  public apply(treeOperator: TreeOperator): void {
     this.$tree.update(
-      (t) =>
-        (o.k === 'upd'
-          ? treeUpdate(t, o.id, o.patch)
-          : o.k === 'rm'
-            ? treeRemove(t, o.id)
-            : treeAdd(t, o.groupId, o.child)) as QGroup,
+      (group) =>
+        (treeOperator.k === 'upd'
+          ? treeUpdate(group, treeOperator.id, treeOperator.patch)
+          : treeOperator.k === 'rm'
+            ? treeRemove(group, treeOperator.id)
+            : treeAdd(group, treeOperator.groupId, treeOperator.child)) as QueryGroup,
     );
   }
   public close(): void {
@@ -87,37 +94,40 @@ export class ComplexSearchComponent {
     this.close();
   }
   public saveNew(): void {
-    const n = this.$name().trim();
-    if (!n) {
+    const name = this.$name().trim();
+    if (!name) {
       return;
     }
     this.store.dispatch({
       type: 'SAVE_SEARCH',
-      search: { name: n, appId: this.$appId(), tree: this.$tree(), note: '', hits: this.$hits() || 0 },
+      search: { name: name, appId: this.$appId(), tree: this.$tree(), note: '', hits: this.$hits() || 0 },
     });
     this.$savePanel.set(null);
   }
   public update(): void {
-    const ed = this.$editing();
-    if (!ed) {
+    const editing = this.$editing();
+    if (!editing) {
       return;
     }
     this.store.dispatch({
       type: 'UPDATE_SEARCH',
-      id: ed.id,
-      patch: { name: this.$name().trim() || ed.name, appId: this.$appId(), tree: this.$tree(), lastRun: 'עכשיו' },
+      id: editing.id,
+      patch: { name: this.$name().trim() || editing.name, appId: this.$appId(), tree: this.$tree(), lastRun: 'עכשיו' },
     });
     this.$savePanel.set(null);
   }
-  public load(s: any): void {
+  public load(search: any): void {
     this.$savePanel.set(null);
-    this.store.dispatch({ type: 'LOAD_SEARCH', search: s });
+    this.store.dispatch({ type: 'LOAD_SEARCH', search: search });
     this.close();
   }
-  public editS(s: any): void {
-    const ed = this.$editing();
+  public editSearch(search: any): void {
+    const editing = this.$editing();
     this.$savePanel.set(null);
-    this.store.dispatch({ type: ed && ed.id === s.id ? 'DETACH_SEARCH' : 'EDIT_SEARCH', search: s });
+    this.store.dispatch({
+      type: editing && editing.id === search.id ? 'DETACH_SEARCH' : 'EDIT_SEARCH',
+      search: search,
+    });
   }
   public reset(): void {
     this.$name.set('');
@@ -127,15 +137,15 @@ export class ComplexSearchComponent {
   }
   public copyLink(): void {
     writeQueryHash(this._query());
-    stCopy(location.href);
+    copyText(location.href);
     this.store.dispatch({ type: 'TOAST', text: 'הקישור לחיפוש הועתק', icon: 'link' });
   }
-  @HostListener('window:keydown', ['$event']) public onKey(e: KeyboardEvent): void {
-    if (e.key === 'Escape') {
+  @HostListener('window:keydown', ['$event']) public onKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
       this.close();
     }
   }
   @HostListener('window:resize') public onResize(): void {
-    this.$box.set(cxwAnchor());
+    this.$box.set(complexSearchWindowAnchor());
   }
 }

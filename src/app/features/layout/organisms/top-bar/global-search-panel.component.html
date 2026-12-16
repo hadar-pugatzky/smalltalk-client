@@ -30,53 +30,55 @@
           [size]="13"
         ></svg
         ><span>זוהה חיפוש מורכב:</span>
-        @for (t of $parsed().terms; track $index; let i = $index) {
-          @if (i > 0) {
-            @if (t.miss) {
+        @for (term of $parsed().terms; track $index; let index = $index) {
+          @if (index > 0) {
+            @if (term.miss) {
               <b
                 class="gs-t gs-miss"
                 title="חסר תנאי — הקלד או / וגם / בלי כדי לחבר את השולח לשאר החיפוש"
                 >?</b
               >
             } @else {
-              <b [class]="'gs-t gs-' + (t.conn === 'or' ? 'or' : 'and')">{{ t.conn === 'or' ? L.or : L.and }}</b>
+              <b [class]="'gs-t gs-' + (term.conn === 'or' ? 'or' : 'and')">{{
+                term.conn === 'or' ? labels.or : labels.and
+              }}</b>
             }
           }
-          @if (t.neg) {
-            <b class="gs-t gs-not">{{ L.not }}</b>
+          @if (term.neg) {
+            <b class="gs-t gs-not">{{ labels.not }}</b>
           }
-          @if (t.cap) {
-            <app-cap-chip
-              [id]="t.cap"
+          @if (term.cap) {
+            <app-capsule-chip
+              [id]="term.cap"
               size="sm"
             />
-          } @else if (t.fk) {
+          } @else if (term.fk) {
             <span
               class="gs-nlterm gs-nlfield"
-              [class.neg]="t.neg"
-              ><i class="gs-fk">{{ F[t.fk].label }}:</i>{{ t.w }}</span
+              [class.neg]="term.neg"
+              ><i class="gs-fk">{{ fields[term.fk].label }}:</i>{{ term.w }}</span
             >
-          } @else if (t.from) {
+          } @else if (term.from) {
             <span
               class="gs-nlterm gs-nlfrom"
-              [class.neg]="t.neg"
-              [class.miss]="t.miss"
+              [class.neg]="term.neg"
+              [class.miss]="term.miss"
               ><div
                 app-avatar
-                [name]="P[t.from].name"
-                [letter]="P[t.from].letter"
-                [color]="P[t.from].color"
+                [name]="people[term.from].name"
+                [letter]="people[term.from].letter"
+                [color]="people[term.from].color"
                 [size]="16"
                 [fontSize]="9"
               ></div>
-              {{ P[t.from].name }}</span
+              {{ people[term.from].name }}</span
             >
           } @else {
             <span
               class="gs-nlterm"
-              [class.neg]="t.neg"
-              [class.miss]="t.miss"
-              >{{ t.w }}</span
+              [class.neg]="term.neg"
+              [class.miss]="term.miss"
+              >{{ term.w }}</span
             >
           }
         }
@@ -86,18 +88,18 @@
       </div>
     }
     <div
-      #res
+      #results
       class="gs-results scroll"
       style="position: relative"
     >
       @if (loading()) {
-        <app-skel-gs-rows [n]="6" />
+        <app-skeleton-global-search-rows [rowCount]="6" />
       }
       @if (!loading() && !$results().length) {
         <div class="gs-empty">לא נמצאו הודעות התואמות “{{ $query() }}”</div>
       }
       @if (!loading()) {
-        @for (r of inf.$shown(); track r.msg.id; let i = $index) {
+        @for (result of infinite.$shown(); track result.msg.id; let index = $index) {
           <div
             role="button"
             tabindex="0"
@@ -107,35 +109,35 @@
               $event.target === $event.currentTarget && $any($event.currentTarget).click()
             "
             class="gs-res"
-            [class.gs-on]="i === $kbdIndex()"
-            (click)="pick.emit(r)"
-            (mousemove)="i !== $kbdIndex() && hover.emit(i)"
+            [class.gs-on]="index === $keyboardIndex()"
+            (click)="pick.emit(result)"
+            (mousemove)="index !== $keyboardIndex() && hover.emit(index)"
           >
             <div
               app-avatar
-              [name]="r.chat.title"
-              [letter]="r.chat.letter"
-              [color]="r.chat.color"
+              [name]="result.chat.title"
+              [letter]="result.chat.letter"
+              [color]="result.chat.color"
               [size]="42"
             ></div>
             <div class="gr-body">
               <div class="gr-top">
                 <span class="gr-chat"
-                  ><app-mhl
-                    [text]="r.chat.title"
+                  ><app-multi-highlight
+                    [text]="result.chat.title"
                     [terms]="$chatTerms()"
                 /></span>
-                <span class="gr-app">{{ r.chat.app?.name }}</span>
-                <span class="gr-time">{{ r.day.date }} · {{ TZ(r.msg.t) }}</span>
+                <span class="gr-app">{{ result.chat.app?.name }}</span>
+                <span class="gr-time">{{ result.day.date }} · {{ TIME_ZONE(result.msg.t) }}</span>
               </div>
               <div class="gr-text">
                 <span class="gr-sender"
-                  ><app-mhl
-                    [text]="r.sender?.name?.split(' ')[0]"
+                  ><app-multi-highlight
+                    [text]="result.sender?.name?.split(' ')[0]"
                     [terms]="$senderTerms()"
                   />:
                 </span>
-                @if (SRC[r.src]; as s) {
+                @if (SOURCE[result.src]; as s) {
                   <span
                     class="gs-srcmark"
                     [title]="'ההתאמה נמצאה ' + s.t"
@@ -147,35 +149,35 @@
                     >{{ s.l }}</span
                   >
                 }
-                @if (r.msg.attach && $fileField()) {
+                @if (result.msg.attach && $fileField()) {
                   <span
                     class="gs-file"
-                    [title]="K[r.msg.attach.kind] || r.msg.attach.kind"
+                    [title]="kinds[result.msg.attach.kind] || result.msg.attach.kind"
                     ><svg
                       app-icon
-                      [name]="FI[r.msg.attach.kind] || 'file'"
+                      [name]="FILE_ICONS[result.msg.attach.kind] || 'file'"
                       [size]="12"
                     ></svg
                     ><span
                       class="gs-file-nm"
                       dir="auto"
-                      ><app-mhl
-                        [text]="r.msg.attach.name || K[r.msg.attach.kind] || r.msg.attach.kind"
-                        [terms]="$fnameTerms()" /></span
+                      ><app-multi-highlight
+                        [text]="result.msg.attach.name || kinds[result.msg.attach.kind] || result.msg.attach.kind"
+                        [terms]="$fileNameTerms()" /></span
                   ></span>
                 }
                 @if ($parsed().caps.length) {
-                  <app-cap-tags
+                  <app-capsule-tags
                     [ids]="$parsed().caps"
-                    [hay]="hay(r.msg)"
+                    [haystack]="haystack(result.msg)"
                   />
                 }
-                @if (!(r.msg.attach && r.text === r.msg.attach.name && $fileField())) {
+                @if (!(result.msg.attach && result.text === result.msg.attach.name && $fileField())) {
                   <span
                     class="gr-snip"
                     dir="auto"
-                    ><app-mhl
-                      [text]="r.text"
+                    ><app-multi-highlight
+                      [text]="result.text"
                       [terms]="$parsed().pos"
                   /></span>
                 }
@@ -183,7 +185,9 @@
             </div>
           </div>
         }
-        <app-inf-sentinel [inf]="inf"><app-skel-gs-rows [n]="2" /></app-inf-sentinel>
+        <app-infinite-sentinel [infinite]="infinite"
+          ><app-skeleton-global-search-rows [rowCount]="2"
+        /></app-infinite-sentinel>
       }
     </div>
   </div>

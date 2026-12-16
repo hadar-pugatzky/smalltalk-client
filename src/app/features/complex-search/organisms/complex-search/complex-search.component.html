@@ -1,4 +1,4 @@
-@let ed = $editing();
+@let editing = $editing();
 <div
   class="cxw2 dd"
   [style.left.px]="$box().x"
@@ -15,16 +15,16 @@
         name="filter"
         [size]="16"
       ></svg>
-      {{ ed ? 'עריכת חיפוש שמור' : 'חיפוש מורכב' }}
+      {{ editing ? 'עריכת חיפוש שמור' : 'חיפוש מורכב' }}
     </div>
-    @if (ed) {
+    @if (editing) {
       <span class="cxw-edit"
         ><svg
           app-icon
           name="star"
           [size]="12"
         ></svg>
-        {{ ed.name }}
+        {{ editing.name }}
         <button
           class="cxw-edit-x"
           title="בטל בחירה — הפסק לערוך את החיפוש השמור"
@@ -72,7 +72,7 @@
         [node]="$tree()"
         [depth]="0"
         [scopeChats]="$scopeChats()"
-        (op)="apply($event)"
+        (operator)="apply($event)"
       />
     </div>
   </div>
@@ -85,7 +85,7 @@
           [name]="sp === 'list' ? 'star' : 'save'"
           [size]="15"
         ></svg>
-        {{ sp === 'list' ? 'טען חיפוש שמור' : ed ? 'עדכון או שמירה כחדש' : 'שמירת החיפוש' }}
+        {{ sp === 'list' ? 'טען חיפוש שמור' : editing ? 'עדכון או שמירה כחדש' : 'שמירת החיפוש' }}
         <div style="flex: 1"></div>
         <button
           class="cxw-b"
@@ -105,14 +105,14 @@
           (submit)="$event.preventDefault(); saveNew()"
         >
           <input
-            #ni
+            #nameInput
             [ngModel]="$name()"
             (ngModelChange)="$name.set($event)"
             name="nm"
             placeholder="שם לחיפוש הנוכחי…"
             autofocus
           />
-          @if (ed) {
+          @if (editing) {
             <button
               class="btn-run sm"
               type="button"
@@ -127,74 +127,74 @@
             </button>
           }
           <button
-            [class]="(ed ? 'btn-ghost' : 'btn-run') + ' sm'"
+            [class]="(editing ? 'btn-ghost' : 'btn-run') + ' sm'"
             type="submit"
             [disabled]="!$name().trim()"
           >
-            {{ ed ? 'שמור כחדש' : 'שמור' }}
+            {{ editing ? 'שמור כחדש' : 'שמור' }}
           </button>
         </form>
       } @else {
         <div class="cxs-list scroll">
-          @if (!store.$st().savedSearches.length) {
+          @if (!store.$state().savedSearches.length) {
             <div class="cxs-empty">אין עדיין חיפושים שמורים</div>
           }
-          @for (s of savedInf.$shown(); track s.id) {
+          @for (search of savedInfinite.$shown(); track search.id) {
             <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
             <div
               class="cxs-row"
-              [class.on]="ed && ed.id === s.id"
-              (click)="load(s)"
+              [class.on]="editing && editing.id === search.id"
+              (click)="load(search)"
               title="הרץ את החיפוש"
             >
               <svg
                 app-icon
-                [name]="s.pinned ? 'star' : 'filter'"
+                [name]="search.pinned ? 'star' : 'filter'"
                 [size]="14"
               ></svg>
-              <span class="cxs-nm">{{ s.name }}</span><span class="cxs-meta">{{ s.hits }} תוצאות</span>
+              <span class="cxs-nm">{{ search.name }}</span><span class="cxs-meta">{{ search.hits }} תוצאות</span>
               <button
                 class="cxw-b"
                 title="טען לעריכה בבונה"
-                (click)="$event.stopPropagation(); editS(s)"
+                (click)="$event.stopPropagation(); editSearch(search)"
               >
                 <svg
                   app-icon
-                  [name]="ed && ed.id === s.id ? 'close' : 'edit'"
+                  [name]="editing && editing.id === search.id ? 'close' : 'edit'"
                   [size]="14"
                 ></svg>
               </button>
             </div>
           }
-          <app-inf-sentinel [inf]="savedInf">
-            @for (i of [0, 1, 2]; track i) {
+          <app-infinite-sentinel [infinite]="savedInfinite">
+            @for (index of [0, 1, 2]; track index) {
               <div class="cxs-row cxs-sk">
                 <span
-                  app-skel
-                  [w]="14"
-                  [h]="14"
-                  [r]="4"
+                  app-skeleton
+                  [width]="14"
+                  [height]="14"
+                  [radius]="4"
                 ></span
                 ><span
-                  app-skel
-                  [w]="[150, 190, 120][i]"
-                  [h]="12"
+                  app-skeleton
+                  [width]="[150, 190, 120][index]"
+                  [height]="12"
                 ></span
                 ><span style="flex: 1"></span
                 ><span
-                  app-skel
-                  [w]="46"
-                  [h]="10"
+                  app-skeleton
+                  [width]="46"
+                  [height]="10"
                 ></span
                 ><span
-                  app-skel
-                  [w]="22"
-                  [h]="22"
-                  [r]="6"
+                  app-skeleton
+                  [width]="22"
+                  [height]="22"
+                  [radius]="6"
                 ></span>
               </div>
             }
-          </app-inf-sentinel>
+          </app-infinite-sentinel>
         </div>
       }
     </div>
@@ -216,14 +216,14 @@
       class="btn-ghost"
       [class.on]="$savePanel() === 'save'"
       (click)="$savePanel.set($savePanel() === 'save' ? null : 'save')"
-      [title]="ed ? 'עדכן את החיפוש השמור' : 'שמור את החיפוש הנוכחי'"
+      [title]="editing ? 'עדכן את החיפוש השמור' : 'שמור את החיפוש הנוכחי'"
     >
       <svg
         app-icon
         name="save"
         [size]="15"
       ></svg
-      ><span class="cxw-sl">{{ ed ? 'עדכן' : 'שמור' }}</span>
+      ><span class="cxw-sl">{{ editing ? 'עדכן' : 'שמור' }}</span>
     </button>
     <button
       class="btn-ghost"

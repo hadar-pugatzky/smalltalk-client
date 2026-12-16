@@ -1,49 +1,50 @@
-@let cfg = $c();
+@let config = $config();
 <div
   class="qp"
-  [class.dense]="cfg.dense"
+  [class.dense]="config.dense"
 >
-  @if ($qs().length) {
+  @if ($activeQueues().length) {
     <div
       class="qp-wrap"
-      [class.po]="!!$pnl()"
-      [class.one]="$cols().length === 1"
+      [class.po]="!!$panel()"
+      [class.one]="$columns().length === 1"
     >
       <div
         class="qp-board"
         #board
-        (dragover)="bdOver($event)"
-        (drop)="bdDrop($event)"
+        (dragover)="boardOver($event)"
+        (drop)="boardDrop($event)"
       >
-        @for (q of $cols(); track q.id) {
-          @let P = pendOf(q.id);
-          @let ins = $over() && $over()!.split(':')[0] === q.id ? ($over()!.endsWith(':s') ? ' ins-s' : ' ins-e') : '';
-          @let dg = $dragging() === q.id ? ' dgn' : '';
-          @if (cfg.col[q.id]) {
+        @for (queue of $columns(); track queue.id) {
+          @let pending = pendOf(queue.id);
+          @let insertSide =
+            $over() && $over()!.split(':')[0] === queue.id ? ($over()!.endsWith(':s') ? ' ins-s' : ' ins-e') : '';
+          @let draggingClass = $dragging() === queue.id ? ' dgn' : '';
+          @if (config.col[queue.id]) {
             <div
-              [attr.data-qcol]="q.id"
-              [class]="'qp-col cz' + ins + dg"
+              [attr.data-qcol]="queue.id"
+              [class]="'qp-col cz' + insertSide + draggingClass"
             >
               <button
                 class="qp-rail"
                 title="הרחב"
-                (click)="setCol(q.id, false)"
+                (click)="setColumn(queue.id, false)"
               >
-                <b>{{ P.length }}</b><i [style.background]="q.col"></i><span>{{ q.name }}</span>
+                <b>{{ pending.length }}</b><i [style.background]="queue.col"></i><span>{{ queue.name }}</span>
               </button>
             </div>
           } @else {
-            @let hist = !!(cfg.hist || {})[q.id];
-            @let s = cfg.sort[q.id] || 'new';
-            @let HS = histOf(q);
+            @let hist = !!(config.hist || {})[queue.id];
+            @let sort = config.sort[queue.id] || 'new';
+            @let history = historyOf(queue);
             <div
-              [attr.data-qcol]="q.id"
-              [class]="'qp-col' + ins + dg + ($pnl() && $pnl()!.q === q.id ? ' act' : '')"
+              [attr.data-qcol]="queue.id"
+              [class]="'qp-col' + insertSide + draggingClass + ($panel() && $panel()!.q === queue.id ? ' act' : '')"
             >
               <div
                 class="qp-ch"
                 draggable="true"
-                (dragstart)="dragStart($event, q.id)"
+                (dragstart)="dragStart($event, queue.id)"
                 (dragend)="dragEnd()"
               >
                 <span
@@ -57,14 +58,14 @@
                 ></span>
                 <i
                   class="qp-sq"
-                  [style.background]="q.col"
+                  [style.background]="queue.col"
                 ></i
-                ><b>{{ q.name }}</b
-                ><span class="qp-n">{{ P.length }}</span>
+                ><b>{{ queue.name }}</b
+                ><span class="qp-n">{{ pending.length }}</span>
                 <button
                   class="qp-ib sm"
                   title="כווץ"
-                  (click)="setCol(q.id, true)"
+                  (click)="setColumn(queue.id, true)"
                 >
                   <svg
                     app-icon
@@ -81,56 +82,56 @@
                   role="tab"
                   [attr.aria-selected]="!hist"
                   [class.on]="!hist"
-                  (click)="hist && setH(q.id, false)"
+                  (click)="hist && setHistory(queue.id, false)"
                 >
-                  בתור<b>{{ P.length }}</b>
+                  בתור<b>{{ pending.length }}</b>
                 </button>
                 <button
                   role="tab"
                   [attr.aria-selected]="hist"
                   class="qp-htab"
                   [class.on]="hist"
-                  (click)="!hist && setH(q.id, true)"
+                  (click)="!hist && setHistory(queue.id, true)"
                 >
                   <svg
                     app-icon
                     name="check"
                     [size]="12"
                   ></svg
-                  >נראו<b>{{ HS.length }}</b>
+                  >נראו<b>{{ history.length }}</b>
                 </button>
               </div>
-              @if (!cfg.dense) {
+              @if (!config.dense) {
                 <div class="qp-cm">
-                  <span>{{ owner(q) }}</span>
+                  <span>{{ owner(queue) }}</span>
                   <div style="flex: 1"></div>
-                  @if (!hist && P.length > 0) {
-                    <app-qsort
-                      [v]="s"
-                      [grouped]="cfg.grouped"
-                      (set)="$event !== s && setSort(q.id, $event)"
+                  @if (!hist && pending.length > 0) {
+                    <app-queue-sort
+                      [value]="sort"
+                      [grouped]="config.grouped"
+                      (set)="$event !== sort && setSort(queue.id, $event)"
                     />
                   }
                 </div>
               }
               @if (hist) {
-                <app-qcol-body
-                  [G]="HS"
+                <app-queue-column-body
+                  [groups]="history"
                   [card]="hcardT"
-                  [dense]="cfg.dense"
-                  [fade]="tabSwap === q.id"
-                  [loading]="qLoad()"
+                  [dense]="config.dense"
+                  [fade]="tabSwap === queue.id"
+                  [loading]="queryLoad()"
                   empty="עוד לא סומנו פריטים בתור הזה"
-                  [resetKey]="q.id + '|h|' + cfg.dense"
+                  [resetKey]="queue.id + '|h|' + config.dense"
                 />
               } @else {
-                <app-qcol-body
-                  [G]="groups(q.id)"
+                <app-queue-column-body
+                  [groups]="groups(queue.id)"
                   [card]="cardT"
-                  [dense]="cfg.dense"
-                  [fade]="tabSwap === q.id || $sortLoad()[q.id] === false"
-                  [loading]="qLoad() || !!$sortLoad()[q.id]"
-                  [resetKey]="q.id + '|' + s + '|' + cfg.grouped + '|' + cfg.dense"
+                  [dense]="config.dense"
+                  [fade]="tabSwap === queue.id || $sortLoad()[queue.id] === false"
+                  [loading]="queryLoad() || !!$sortLoad()[queue.id]"
+                  [resetKey]="queue.id + '|' + sort + '|' + config.grouped + '|' + config.dense"
                 />
               }
             </div>
@@ -147,36 +148,36 @@
             <button
               type="button"
               class="qp-tg qp-grp btn-reset-inline"
-              (click)="setCfg({ grouped: !cfg.grouped })"
+              (click)="setConfig({ grouped: !config.grouped })"
             >
               <span
                 class="qp-sw"
-                [class.on]="cfg.grouped"
+                [class.on]="config.grouped"
               ></span
               >קבץ לפי צ׳אט
             </button>
-            @if ($qs().length > 1) {
+            @if ($activeQueues().length > 1) {
               <button
                 type="button"
                 class="qp-tg btn-reset-inline"
-                (click)="setCfg({ hideEmpty: !cfg.hideEmpty })"
+                (click)="setConfig({ hideEmpty: !config.hideEmpty })"
               >
                 <span
                   class="qp-sw"
-                  [class.on]="cfg.hideEmpty"
+                  [class.on]="config.hideEmpty"
                 ></span
                 >הסתר תורים ריקים
               </button>
             }
             <div class="qp-seg">
               <button
-                [class.on]="!cfg.dense"
-                (click)="cfg.dense && setCfg({ dense: false })"
+                [class.on]="!config.dense"
+                (click)="config.dense && setConfig({ dense: false })"
               >
                 רגיל</button
               ><button
-                [class.on]="cfg.dense"
-                (click)="!cfg.dense && setCfg({ dense: true })"
+                [class.on]="config.dense"
+                (click)="!config.dense && setConfig({ dense: true })"
               >
                 צפוף
               </button>
@@ -197,9 +198,9 @@
           >תצוגה
         </button>
       </div>
-      @if ($pnl(); as p) {
-        <app-qp-panel
-          [qid]="p.q"
+      @if ($panel(); as p) {
+        <app-queue-panel
+          [queueId]="p.q"
           [chatId]="p.c"
         />
       }
@@ -244,7 +245,7 @@
       name="check"
       [size]="14"
     ></svg
-    >{{ $c().dense ? '' : g.items.length > 1 ? 'סמן הכול' : 'נראה' }}
+    >{{ $config().dense ? '' : g.items.length > 1 ? 'סמן הכול' : 'נראה' }}
   </button>
 </ng-template>
 <ng-template
@@ -252,23 +253,23 @@
   let-g
 >
   @if (cardModel(g); as v) {
-    @if ($c().dense) {
+    @if ($config().dense) {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
       <div
         [attr.data-k]="v.k"
         class="qp-dc"
-        [class.on]="isSel(g)"
+        [class.on]="isSelected(g)"
         (click)="open(g)"
       >
         <div class="qp-dc-t">
-          <b>{{ $c().grouped ? v.c.title : name(v.i.sender) }}</b>
+          <b>{{ $config().grouped ? v.c.title : name(v.i.sender) }}</b>
           @if (v.n > 1) {
             <span class="qp-dn">{{ v.n }}</span>
           }
           <div style="flex: 1"></div>
           <span
             class="qp-time"
-            [title]="entryFull(v.i) + ' · נשלחה ' + TZ(v.i.sent)"
+            [title]="entryFull(v.i) + ' · נשלחה ' + TIME_ZONE(v.i.sent)"
             ><svg
               app-icon
               name="queue"
@@ -292,9 +293,9 @@
           class="qp-dc-s"
           dir="auto"
         >
-          <app-qp-mark
-            [text]="msgText(v.m)"
-            [w]="v.i.hit"
+          <app-queue-panel-mark
+            [text]="messageText(v.m)"
+            [width]="v.i.hit"
           />
         </div>
       </div>
@@ -312,7 +313,7 @@
         <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
         <div
           class="qp-card"
-          [class.on]="isSel(g)"
+          [class.on]="isSelected(g)"
           (click)="open(g)"
         >
           <div class="qp-card-h">
@@ -325,7 +326,7 @@
             ></div>
             <div class="qp-hn">
               <b
-                ><app-pname
+                ><app-person-name
                   [id]="v.i.sender"
                   [noMenu]="true"
               /></b>
@@ -336,22 +337,22 @@
             <span
               class="qp-time"
               title="זמן שליחה"
-              >{{ TZ(v.i.sent) }}</span
+              >{{ TIME_ZONE(v.i.sent) }}</span
             >
           </div>
           <div
             class="qp-big"
             dir="auto"
           >
-            <app-qp-mark
-              [text]="msgText(v.m)"
-              [w]="v.i.hit"
+            <app-queue-panel-mark
+              [text]="messageText(v.m)"
+              [width]="v.i.hit"
             />
           </div>
           <div class="qp-card-f">
             <span
               class="qp-ent"
-              [title]="entryFull(v.i) + ' · נשלחה ' + TZ(v.i.sent)"
+              [title]="entryFull(v.i) + ' · נשלחה ' + TIME_ZONE(v.i.sent)"
               ><svg
                 app-icon
                 name="queue"
@@ -386,13 +387,13 @@
   let-g
 >
   @if (cardModel(g); as v) {
-    @let sn = $any($seenMap()[v.i.id] || {});
-    @if ($c().dense) {
+    @let seen = $any($seenMap()[v.i.id] || {});
+    @if ($config().dense) {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
       <div
         [attr.data-k]="'h' + v.k"
         class="qp-dc qp-hc"
-        [class.on]="isSel(g)"
+        [class.on]="isSelected(g)"
         (click)="open(g)"
       >
         <div class="qp-dc-t">
@@ -401,13 +402,13 @@
           <span class="qp-time"
             ><span
               class="qp-sb"
-              [title]="'סומן כנראה ע״י ' + byName(sn.by) + ' · ' + sn.at"
+              [title]="'סומן כנראה ע״י ' + byName(seen.by) + ' · ' + seen.at"
               ><svg
                 app-icon
                 name="check"
                 [size]="12"
               ></svg
-              ><span class="qp-ent-t">{{ byName(sn.by) }} · {{ sn.at }}</span></span
+              ><span class="qp-ent-t">{{ byName(seen.by) }} · {{ seen.at }}</span></span
             ></span
           >
           <button
@@ -426,9 +427,9 @@
           class="qp-dc-s"
           dir="auto"
         >
-          <app-qp-mark
-            [text]="msgText(v.m)"
-            [w]="v.i.hit"
+          <app-queue-panel-mark
+            [text]="messageText(v.m)"
+            [width]="v.i.hit"
           />
         </div>
       </div>
@@ -437,7 +438,7 @@
       <div
         [attr.data-k]="'h' + v.k"
         class="qp-card qp-hc"
-        [class.on]="isSel(g)"
+        [class.on]="isSelected(g)"
         (click)="open(g)"
       >
         <div class="qp-card-h">
@@ -450,7 +451,7 @@
           ></div>
           <div class="qp-hn">
             <b
-              ><app-pname
+              ><app-person-name
                 [id]="v.i.sender"
                 [noMenu]="true"
             /></b>
@@ -461,28 +462,28 @@
           <span
             class="qp-time"
             title="זמן שליחה"
-            >{{ TZ(v.i.sent) }}</span
+            >{{ TIME_ZONE(v.i.sent) }}</span
           >
         </div>
         <div
           class="qp-big"
           dir="auto"
         >
-          <app-qp-mark
-            [text]="msgText(v.m)"
-            [w]="v.i.hit"
+          <app-queue-panel-mark
+            [text]="messageText(v.m)"
+            [width]="v.i.hit"
           />
         </div>
         <div class="qp-card-f">
           <span
             class="qp-sb"
-            [title]="'סומן כנראה ע״י ' + byName(sn.by) + ' · ' + sn.at"
+            [title]="'סומן כנראה ע״י ' + byName(seen.by) + ' · ' + seen.at"
             ><svg
               app-icon
               name="check"
               [size]="12"
             ></svg
-            ><span class="qp-ent-t">{{ byName(sn.by) }} · {{ sn.at }}</span></span
+            ><span class="qp-ent-t">{{ byName(seen.by) }} · {{ seen.at }}</span></span
           >
           <div style="flex: 1"></div>
           <button

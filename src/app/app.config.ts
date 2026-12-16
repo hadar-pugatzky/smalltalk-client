@@ -6,8 +6,8 @@ import he from '@angular/common/locales/he';
 import { he_IL, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzConfig } from 'ng-zorro-antd/core/config';
 import { CorpusService } from './core/services/corpus.service';
-import { CX_API } from './core/api/cx.api';
-import { MockCxApi } from '../mock-server/cx-search.api';
+import { COMPLEX_SEARCH_API } from './core/api/complex-search.api';
+import { MockComplexSearchApi } from '../mock-server/complex-search.api';
 
 registerLocaleData(he);
 
@@ -18,7 +18,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideNzI18n(he_IL),
     provideNzConfig({ message: { nzTop: 70 }, notification: { nzPlacement: 'bottomLeft' } }),
-    { provide: CX_API, useClass: MockCxApi },
+    { provide: COMPLEX_SEARCH_API, useClass: MockComplexSearchApi },
     provideAppInitializer(() => inject(CorpusService).boot()),
   ],
 };

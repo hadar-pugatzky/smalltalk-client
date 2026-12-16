@@ -4,7 +4,7 @@ import { Directive, HostListener } from '@angular/core';
 @Directive({ selector: '[appStopClick]', standalone: true })
 export class StopClickDirective {
   @HostListener('click', ['$event'])
-  public onClick(e: MouseEvent): void {
-    e.stopPropagation();
+  public onClick(event: MouseEvent): void {
+    event.stopPropagation();
   }
 }

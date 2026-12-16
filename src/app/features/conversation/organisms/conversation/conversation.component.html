@@ -1,17 +1,17 @@
-@let c = $chat();
+@let chat = $chat();
 <div class="pane-convo">
   <div
     class="convo-wall"
-    [class.off]="!$s().wallpaper"
+    [class.off]="!$state().wallpaper"
   ></div>
 
   <!-- header -->
   <div class="convo-head">
     <div
       app-avatar
-      [name]="c.title"
-      [letter]="c.letter"
-      [color]="c.color"
+      [name]="chat.title"
+      [letter]="chat.letter"
+      [color]="chat.color"
       [size]="40"
     ></div>
     <div
@@ -27,19 +27,19 @@
     >
       <div class="ttl">
         @if ($peer()) {
-          <app-pname
+          <app-person-name
             [id]="$peer()!"
             [text]="peerText()"
           />
         } @else {
-          {{ c.title }}
+          {{ chat.title }}
         }
       </div>
       <div class="sub">
-        @if (c.type === 'group' && $onlineNames().length > 0) {
-          {{ c.participants.length }} משתתפים · <span class="on">{{ $onlineNames().length }} מחוברים</span>
+        @if (chat.type === 'group' && $onlineNames().length > 0) {
+          {{ chat.participants.length }} משתתפים · <span class="on">{{ $onlineNames().length }} מחוברים</span>
         } @else {
-          {{ $subText() }}
+          {{ $subtitleText() }}
         }
       </div>
     </div>
@@ -62,9 +62,9 @@
         <button
           class="icon-btn"
           title="תרגום"
-          (click)="$transOpen.set(!$transOpen())"
-          [style.color]="$s().transOn ? 'var(--c-accent)' : null"
-          [style.background]="$s().transOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
+          (click)="$translationOpen.set(!$translationOpen())"
+          [style.color]="$state().transOn ? 'var(--c-accent)' : null"
+          [style.background]="$state().transOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
         >
           <svg
             app-icon
@@ -72,7 +72,7 @@
             [size]="20"
           ></svg>
         </button>
-        @if ($transOpen()) {
+        @if ($translationOpen()) {
           <div
             class="dd"
             style="position: absolute; top: 44px; inset-inline-end: 0; width: 240px; padding: 7px"
@@ -80,12 +80,12 @@
             <div style="padding: 6px 10px 8px; font-size: 12px; color: var(--c-text-2); font-weight: 600">
               בחר מתרגם
             </div>
-            @for (t of D.translators; track t.id) {
+            @for (translator of corpus.translators; track translator.id) {
               <button
                 type="button"
                 class="dd-app-item btn-reset btn-fill"
-                [class.on]="$s().transOn && $s().transId === t.id"
-                (click)="pickTrans(t.id)"
+                [class.on]="$state().transOn && $state().transId === translator.id"
+                (click)="pickTranslation(translator.id)"
               >
                 <span style="color: var(--c-accent)"
                   ><svg
@@ -96,7 +96,7 @@
                 ><span
                   class="nm"
                   style="font-size: 13.5px"
-                  >{{ t.name }}</span
+                  >{{ translator.name }}</span
                 >
               </button>
             }
@@ -104,8 +104,8 @@
             <button
               type="button"
               class="dd-app-item btn-reset btn-fill"
-              [class.on]="!$s().transOn"
-              (click)="pickTrans(null)"
+              [class.on]="!$state().transOn"
+              (click)="pickTranslation(null)"
             >
               <span style="color: var(--c-text-2)"
                 ><svg
@@ -137,7 +137,7 @@
   </div>
 
   <!-- in-chat search -->
-  @if ($s().chatSearchOpen) {
+  @if ($state().chatSearchOpen) {
     <div class="chat-srch">
       <svg
         app-icon
@@ -148,12 +148,12 @@
       <input
         autofocus
         placeholder="חיפוש בתוך הצ׳אט…"
-        [value]="$s().chatSearch"
+        [value]="$state().chatSearch"
         (input)="store.dispatch({ type: 'SET', chatSearch: $any($event.target).value })"
         (keydown)="searchKey($event)"
       />
       <span class="nav-count">{{
-        $totalMatches() ? $curMatch() + 1 + ' / ' + $totalMatches() : $search() ? 'אין' : '0'
+        $totalMatches() ? $currentMatch() + 1 + ' / ' + $totalMatches() : $search() ? 'אין' : '0'
       }}</span>
       <div class="arrows">
         <button
@@ -194,7 +194,7 @@
   <!-- messages -->
   @if ($jumping()) {
     <div class="jump-veil">
-      <app-skel-messages [n]="7" />
+      <app-skeleton-messages [rowCount]="7" />
       <div class="jump-pill">
         <span class="hist-spin"></span>{{ $jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
       </div>
@@ -207,18 +207,18 @@
     (scroll)="onScroll()"
     (wheel)="stopLand()"
     (touchstart)="stopLand()"
-    [style.padding-top.px]="$s().chatSearchOpen ? 66 : null"
+    [style.padding-top.px]="$state().chatSearchOpen ? 66 : null"
   >
     @if ($loading()) {
-      <app-skel-messages [n]="7" />
+      <app-skeleton-messages [rowCount]="7" />
     } @else {
-      @if ($histLeft() > 0) {
+      @if ($historyLeft() > 0) {
         <button
           type="button"
           class="hist-bar btn-reset"
           (click)="loadOlder()"
         >
-          @if ($histBusy()) {
+          @if ($historyBusy()) {
             <span class="hist-spin"></span><span>טוען הודעות קודמות…</span>
           } @else {
             <svg
@@ -226,12 +226,12 @@
               name="chevup"
               [size]="16"
             ></svg
-            ><span>גלול למעלה לטעינת {{ $histLeft() < HIST_BATCH ? $histLeft() : HIST_BATCH }} הודעות</span>
+            ><span>גלול למעלה לטעינת {{ $historyLeft() < HISTORY_BATCH ? $historyLeft() : HISTORY_BATCH }} הודעות</span>
           }
-          <span class="pill">{{ $histLeft() }} נותרו בטווח</span>
+          <span class="pill">{{ $historyLeft() }} נותרו בטווח</span>
         </button>
       }
-      @if ($histLeft() === 0 && $remaining().up > 0) {
+      @if ($historyLeft() === 0 && $remaining().up > 0) {
         <button
           type="button"
           class="load-bar btn-reset"
@@ -245,26 +245,28 @@
           ><span>תחילת הטווח הנוכחי · הרחב חודש אחורה</span><span class="pill">{{ $remaining().up }} מעבר לטווח</span>
         </button>
       }
-      @for (d of $model().blocks; track $index) {
+      @for (block of $model().blocks; track $index) {
         <div class="day-sep">
-          <span>{{ d.date }}</span>
+          <span>{{ block.date }}</span>
         </div>
-        @for (x of d.msgs; track x.m.id) {
+        @for (item of block.msgs; track item.m.id) {
           <app-message
-            [m]="x.m"
-            [chat]="c"
+            [message]="item.m"
+            [chat]="chat"
             [search]="$search()"
-            [curMatch]="$curMatch()"
-            [matchBase]="x.base"
-            [cxTerms]="$cxTerms()"
-            [cxCur]="$cxShow() && $cxRows()[$cxi()]?.msg.id === x.m.id"
-            [ssMark]="ssMark(x.m.id)"
-            [transOn]="$s().transOn"
-            [trState]="trState(x.m.id)"
-            [marked]="$s().markedMsg === x.m.id"
-            [rowRegistry]="msgEls"
-            (ctx)="msgContext.emit({ e: $event, m: x.m })"
-            (openAtt)="openAtt(x.m, $event)"
+            [currentMatch]="$currentMatch()"
+            [matchBase]="item.base"
+            [complexSearchTerms]="$complexSearchTerms()"
+            [complexSearchCurrent]="
+              $complexSearchShow() && $complexSearchRows()[$complexSearchIndex()]?.msg.id === item.m.id
+            "
+            [smartSummaryMark]="smartSummaryMark(item.m.id)"
+            [translationOn]="$state().transOn"
+            [translationState]="translationState(item.m.id)"
+            [marked]="$state().markedMsg === item.m.id"
+            [rowRegistry]="messageElements"
+            (context)="messageContext.emit({ e: $event, m: item.m })"
+            (openAttachment)="openAttachment(item.m, $event)"
             (jump)="jumpTo($event)"
             (request)="store.dispatch({ type: 'REQUEST_FILE', name: $event?.name })"
           />
@@ -274,7 +276,7 @@
         <button
           type="button"
           class="load-bar btn-reset"
-          (click)="extendFwd()"
+          (click)="extendForwarded()"
         >
           <svg
             app-icon
@@ -298,24 +300,24 @@
       name="arrowup"
       [size]="19"
     ></svg>
-    @if ($histLeft() > 0) {
-      <span class="fab-badge">{{ $histLeft() }}</span>
+    @if ($historyLeft() > 0) {
+      <span class="fab-badge">{{ $historyLeft() }}</span>
     }
   </button>
 
-  @if ($ssNav() && !$search()) {
-    <app-ss-pill [nav]="$ssNav()" />
+  @if ($smartSummaryNavigation() && !$search()) {
+    <app-smart-summary-pill [navigation]="$smartSummaryNavigation()" />
   }
 
-  @if (cxM.$s().loading && !$pillOff() && !$search() && !$ssNav()) {
-    <div class="cx-pill"><app-skel-note text="מאתר התאמות…" /></div>
+  @if (complexSearchMatches.$state().loading && !$pillOff() && !$search() && !$smartSummaryNavigation()) {
+    <div class="cx-pill"><app-skeleton-note text="מאתר התאמות…" /></div>
   }
-  @if ($cxShow()) {
+  @if ($complexSearchShow()) {
     <div class="cx-pill">
       <button
         title="התאמה קודמת"
-        [disabled]="$cxRows().length < 2"
-        (click)="cxGo(-1)"
+        [disabled]="$complexSearchRows().length < 2"
+        (click)="complexSearchGo(-1)"
       >
         <svg
           app-icon
@@ -323,11 +325,11 @@
           [size]="18"
         ></svg>
       </button>
-      <span class="cxp-n">{{ $cxi() + 1 }} מתוך {{ $cxRows().length }}</span>
+      <span class="cxp-n">{{ $complexSearchIndex() + 1 }} מתוך {{ $complexSearchRows().length }}</span>
       <button
         title="התאמה הבאה"
-        [disabled]="$cxRows().length < 2"
-        (click)="cxGo(1)"
+        [disabled]="$complexSearchRows().length < 2"
+        (click)="complexSearchGo(1)"
       >
         <svg
           app-icon
@@ -337,9 +339,9 @@
       </button>
       <span class="cxp-sep"></span>
       <span class="cxp-w">
-        @if ($cxHit().length) {
-          @for (w of $cxHit(); track w) {
-            <mark [class]="'hl term-' + termIdx(w)">{{ w }}</mark>
+        @if ($complexSearchHit().length) {
+          @for (word of $complexSearchHit(); track word) {
+            <mark [class]="'hl term-' + termIndex(word)">{{ word }}</mark>
           }
         } @else {
           <i class="cxp-none">התאמה לפי שדה (ללא מילה)</i>
@@ -359,5 +361,5 @@
     </div>
   }
 
-  <app-deep-link [chat]="c" />
+  <app-deep-link [chat]="chat" />
 </div>

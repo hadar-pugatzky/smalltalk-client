@@ -1,0 +1,45 @@
+@for (group of $group(); track group) {
+  <div class="sk-fgrp">
+    <div class="sk-fhead">
+      <span
+        app-skeleton
+        [width]="15"
+        [height]="15"
+        [radius]="4"
+      ></span
+      ><span
+        app-skeleton
+        [width]="skeletonWidth(group, [88, 72, 104, 64])"
+        [height]="12"
+      ></span
+      ><span style="flex: 1"></span
+      ><span
+        app-skeleton
+        [width]="22"
+        [height]="14"
+        [radius]="7"
+      ></span>
+    </div>
+    @for (index of optionsOf(group); track index) {
+      <div class="sk-fopt">
+        <span
+          app-skeleton
+          [width]="15"
+          [height]="15"
+          [radius]="4"
+        ></span
+        ><span
+          app-skeleton
+          [width]="skeletonWidth(index + group, ['54%', '68%', '40%', '60%'])"
+          [height]="11"
+        ></span
+        ><span class="g"></span
+        ><span
+          app-skeleton
+          [width]="24"
+          [height]="10"
+        ></span>
+      </div>
+    }
+  </div>
+}

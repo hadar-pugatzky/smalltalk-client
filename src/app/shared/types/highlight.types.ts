@@ -1,1 +1,1 @@
-export type HlPart = { t: string; m?: boolean; idx?: number };
+export type HighlightPart = { t: string; m?: boolean; idx?: number };

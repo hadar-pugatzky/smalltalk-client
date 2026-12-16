@@ -13,45 +13,51 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { D, TZ, describe } from '@core/data/corpus.db';
-import { dirOf, fileKindIcon } from '@core/domain/file-kinds.util';
-import { nameTr, phraseTr } from '@core/domain/name-translate.util';
+import { corpus, TIME_ZONE, describe } from '@core/data/corpus.db';
+import { directionOf, fileKindIcon } from '@core/domain/file-kinds.util';
+import { nameTranslation, phraseTranslation } from '@core/domain/name-translate.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { HlOrComponent } from '@shared/atoms/highlight/highlight-or.component';
+import { HighlightOrComponent } from '@shared/atoms/highlight/highlight-or.component';
 import { countMatches } from '@shared/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
 import { ReadTicksComponent } from '@shared/molecules/read-ticks/read-ticks.component';
 import { AttachmentComponent } from '@shared/molecules/attachment/attachment.component';
-import { MsgExtrasComponent } from '@features/conversation/molecules/msg-extras/msg-extras.component';
+import { MessageExtrasComponent } from '@features/conversation/molecules/message-extras/message-extras.component';
 import { Chat } from '@core/types/corpus.types';
-import { CAP_KINDS } from '@features/conversation/consts/message.consts';
+import { CAPSULE_KINDS } from '@features/conversation/consts/message.consts';
 
 /** Organism part · one message bubble: sender, quote, text / translation, attachments, transcript, in-file matches, ticks */
 /* snippet windows around the matches of one file page; close matches share a window */
-function fcWindows(p: any, pos: number[], qLen: number, b: number, k = 0): any[] {
-  if (k >= pos.length) {
+function fileContentWindows(page: any, position: number[], queryLength: number, base: number, start = 0): any[] {
+  if (start >= position.length) {
     return [];
   }
-  const sp0 = p.text.indexOf(' ', Math.max(0, pos[k] - 45));
-  const st = pos[k] - 45 > 0 && sp0 !== -1 && sp0 < pos[k] ? sp0 + 1 : Math.max(0, pos[k] - 45);
-  const en0 = Math.min(p.text.length, pos[k] + qLen + 70);
-  const j =
-    k +
+  const spaceStart = page.text.indexOf(' ', Math.max(0, position[start] - 45));
+  const windowStart =
+    position[start] - 45 > 0 && spaceStart !== -1 && spaceStart < position[start]
+      ? spaceStart + 1
+      : Math.max(0, position[start] - 45);
+  const rawEnd = Math.min(page.text.length, position[start] + queryLength + 70);
+  const windowEnd =
+    start +
     1 +
-    countWhile(pos.length - k - 1, (d) => {
-      const jj = k + 1 + d;
-      return pos[jj] - (pos[jj - 1] + qLen) <= 30 && pos[jj] + qLen <= en0;
+    countWhile(position.length - start - 1, (offset) => {
+      const nextIndex = start + 1 + offset;
+      return (
+        position[nextIndex] - (position[nextIndex - 1] + queryLength) <= 30 &&
+        position[nextIndex] + queryLength <= rawEnd
+      );
     });
-  const spEnd = en0 < p.text.length ? p.text.lastIndexOf(' ', en0) : -1;
-  const en = en0 < p.text.length && spEnd > pos[j - 1] + qLen ? spEnd : en0;
+  const spaceEnd = rawEnd < page.text.length ? page.text.lastIndexOf(' ', rawEnd) : -1;
+  const end = rawEnd < page.text.length && spaceEnd > position[windowEnd - 1] + queryLength ? spaceEnd : rawEnd;
   return [
     {
-      n: p.n,
-      key: p.n + '-' + k,
-      base: b + k,
-      text: (st > 0 ? '… ' : '') + p.text.slice(st, en) + (en < p.text.length ? ' …' : ''),
+      n: page.n,
+      key: page.n + '-' + start,
+      base: base + start,
+      text: (windowStart > 0 ? '… ' : '') + page.text.slice(windowStart, end) + (end < page.text.length ? ' …' : ''),
     },
-    ...fcWindows(p, pos, qLen, b, j),
+    ...fileContentWindows(page, position, queryLength, base, windowEnd),
   ];
 }
 
@@ -60,144 +66,164 @@ function fcWindows(p: any, pos: number[], qLen: number, b: number, k = 0): any[]
   standalone: true,
   imports: [
     IconComponent,
-    HlOrComponent,
+    HighlightOrComponent,
     PersonNameComponent,
     ReadTicksComponent,
     AttachmentComponent,
-    MsgExtrasComponent,
+    MessageExtrasComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './message.component.scss',
   templateUrl: './message.component.html',
 })
 export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
-  public readonly $m = input.required<any>({ alias: 'm' });
+  public readonly $message = input.required<any>({ alias: 'message' });
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $search = input('', { alias: 'search' });
-  public readonly $curMatch = input(-1, { alias: 'curMatch' });
+  public readonly $currentMatch = input(-1, { alias: 'currentMatch' });
   public readonly $matchBase = input(0, { alias: 'matchBase' });
-  public readonly $cxTerms = input<string[]>([], { alias: 'cxTerms' });
-  public readonly $cxCur = input(false, { alias: 'cxCur' });
-  public readonly $ssMark = input<string | null>(null, { alias: 'ssMark' });
-  public readonly $transOn = input(false, { alias: 'transOn' });
-  public readonly $trState = input<'idle' | 'loading' | 'done'>('idle', { alias: 'trState' });
+  public readonly $complexSearchTerms = input<string[]>([], { alias: 'complexSearchTerms' });
+  public readonly $complexSearchCurrent = input(false, { alias: 'complexSearchCurrent' });
+  public readonly $smartSummaryMark = input<string | null>(null, { alias: 'smartSummaryMark' });
+  public readonly $translationOn = input(false, { alias: 'translationOn' });
+  public readonly $translationState = input<'idle' | 'loading' | 'done'>('idle', { alias: 'translationState' });
   public readonly $marked = input(false, { alias: 'marked' });
   /** registry of rendered rows (conversation uses it for scrolling / visibility scans) */
   public readonly $rowRegistry = input<Record<string, HTMLElement>>({}, { alias: 'rowRegistry' });
-  public readonly ctx = output<MouseEvent>();
-  public readonly openAtt = output<any>();
+  public readonly context = output<MouseEvent>();
+  public readonly openAttachment = output<any>();
   public readonly request = output<any>();
   public readonly jump = output<string>();
 
   private _host = inject(ElementRef<HTMLElement>);
-  private _$vtRef = viewChild<ElementRef<HTMLElement>>('vt');
-  public readonly $vtOpen = signal(false);
-  public readonly $vtLong = signal(false);
-  public readonly TZ = TZ;
-  public readonly P = D.P;
+  private _$voiceTranscriptRef = viewChild<ElementRef<HTMLElement>>('voiceTranscript');
+  public readonly $voiceTranscriptOpen = signal(false);
+  public readonly $voiceTranscriptLong = signal(false);
+  public readonly TIME_ZONE = TIME_ZONE;
+  public readonly people = corpus.P;
   public readonly kindIcon = fileKindIcon;
   public readonly describe = describe;
 
   public ngOnInit(): void {
     queueMicrotask(() => {
-      const el = (this._host.nativeElement as HTMLElement).querySelector('.msg-row') as HTMLElement;
-      if (el) {
-        this.$rowRegistry()[this.$m().id] = el;
+      const element = (this._host.nativeElement as HTMLElement).querySelector('.msg-row') as HTMLElement;
+      if (element) {
+        this.$rowRegistry()[this.$message().id] = element;
       }
     });
   }
   public ngOnDestroy(): void {
-    const r = this.$rowRegistry(),
-      id = this.$m().id,
-      el = r[id];
-    if (el && !el.isConnected) {
-      delete r[id];
+    const registry = this.$rowRegistry(),
+      id = this.$message().id,
+      element = registry[id];
+    if (element && !element.isConnected) {
+      delete registry[id];
     }
   }
   public ngAfterViewChecked(): void {
-    const el = this._$vtRef()?.nativeElement;
-    if (el && !this.$vtOpen()) {
-      const isLong = el.scrollHeight > el.clientHeight + 1;
-      if (isLong !== this.$vtLong()) {
-        queueMicrotask(() => this.$vtLong.set(isLong));
+    const element = this._$voiceTranscriptRef()?.nativeElement;
+    if (element && !this.$voiceTranscriptOpen()) {
+      const isLong = element.scrollHeight > element.clientHeight + 1;
+      if (isLong !== this.$voiceTranscriptLong()) {
+        queueMicrotask(() => this.$voiceTranscriptLong.set(isLong));
       }
     }
   }
 
-  public readonly $sender = computed<any>(() => D.P[this.$m().sender]);
-  public readonly $showSender = computed(() => this.$chat().type === 'group' && this.$m().dir === 'in');
-  public readonly $hasText = computed(() => !!this.$m().text);
-  public readonly $hasTerms = computed(() => !!(this.$cxTerms() && this.$cxTerms().length));
-  public readonly $trLoading = computed(() => this.$transOn() && this.$hasText() && this.$trState() === 'loading');
-  public readonly $trShown = computed(() => this.$transOn() && this.$hasText() && this.$trState() === 'done');
-  public readonly $trDone = computed(() => this.$transOn() && this.$trState() === 'done');
-  public readonly $txtDir = computed(() => (this.$m().text ? dirOf(this.$m().text) : 'rtl'));
-  private _termHit = (s: string) => !!s && this.$cxTerms().some((w) => w && s.toLowerCase().includes(w.toLowerCase()));
-  public readonly $vtN = computed(() => (this.$search() ? countMatches(this.$m().vtText, this.$search()) : 0));
-  public readonly $vtHit = computed(() =>
-    this.$search() ? this.$vtN() > 0 : this.$hasTerms() && this._termHit(this.$m().vtText),
+  public readonly $sender = computed<any>(() => corpus.P[this.$message().sender]);
+  public readonly $showSender = computed(() => this.$chat().type === 'group' && this.$message().dir === 'in');
+  public readonly $hasText = computed(() => !!this.$message().text);
+  public readonly $hasTerms = computed(() => !!(this.$complexSearchTerms() && this.$complexSearchTerms().length));
+  public readonly $translationLoading = computed(
+    () => this.$translationOn() && this.$hasText() && this.$translationState() === 'loading',
   );
-  public readonly $vtBase = computed(
-    () => this.$matchBase() + (this.$search() ? countMatches(this.$m().text, this.$search()) : 0),
+  public readonly $translationShown = computed(
+    () => this.$translationOn() && this.$hasText() && this.$translationState() === 'done',
   );
-  public readonly $fcBase = computed(() => this.$vtBase() + this.$vtN());
-  public readonly $fcN = computed(() =>
-    this.$search() ? countMatches(this.$m().fc ? this.$m().fc.text : '', this.$search()) : 0,
+  public readonly $translationDone = computed(() => this.$translationOn() && this.$translationState() === 'done');
+  public readonly $textDirection = computed(() => (this.$message().text ? directionOf(this.$message().text) : 'rtl'));
+  private _termHit = (text: string) =>
+    !!text && this.$complexSearchTerms().some((term) => term && text.toLowerCase().includes(term.toLowerCase()));
+  public readonly $voiceTranscriptMatches = computed(() =>
+    this.$search() ? countMatches(this.$message().vtText, this.$search()) : 0,
   );
-  public readonly $fcHit = computed(() =>
-    this.$search() ? this.$fcN() > 0 : this.$hasTerms() && this._termHit(this.$m().fc ? this.$m().fc.text : ''),
+  public readonly $voiceTranscriptHit = computed(() =>
+    this.$search() ? this.$voiceTranscriptMatches() > 0 : this.$hasTerms() && this._termHit(this.$message().vtText),
   );
-  public readonly $fcPages = computed(() => {
-    const m = this.$m(),
+  public readonly $voiceTranscriptBase = computed(
+    () => this.$matchBase() + (this.$search() ? countMatches(this.$message().text, this.$search()) : 0),
+  );
+  public readonly $fileContentBase = computed(() => this.$voiceTranscriptBase() + this.$voiceTranscriptMatches());
+  public readonly $fileContentMatches = computed(() =>
+    this.$search() ? countMatches(this.$message().fc ? this.$message().fc.text : '', this.$search()) : 0,
+  );
+  public readonly $fileContentHit = computed(() =>
+    this.$search()
+      ? this.$fileContentMatches() > 0
+      : this.$hasTerms() && this._termHit(this.$message().fc ? this.$message().fc.text : ''),
+  );
+  public readonly $fileContentPages = computed(() => {
+    const message = this.$message(),
       search = this.$search();
-    if (!m.fc || !this.$fcHit()) {
+    if (!message.fc || !this.$fileContentHit()) {
       return [];
     }
-    const q = search.toLowerCase(),
+    const query = search.toLowerCase(),
       out: any[] = [];
-    m.fc.pages.reduce((b: number, p: any) => {
+    message.fc.pages.reduce((base: number, page: any) => {
       if (!search) {
-        if (this._termHit(p.text)) {
-          out.push({ ...p, key: p.n, base: b });
+        if (this._termHit(page.text)) {
+          out.push({ ...page, key: page.n, base: base });
         }
-        return b;
+        return base;
       }
-      const pos = indexesOf(p.text.toLowerCase(), q);
-      out.push(...fcWindows(p, pos, q.length, b));
-      return b + pos.length;
-    }, this.$fcBase());
+      const position = indexesOf(page.text.toLowerCase(), query);
+      out.push(...fileContentWindows(page, position, query.length, base));
+      return base + position.length;
+    }, this.$fileContentBase());
     return out;
   });
-  public readonly $stkHit = computed(() =>
+  public readonly $stickerHit = computed(() =>
     this.$search()
-      ? countMatches(this.$m().stkText, this.$search()) > 0
-      : this.$hasTerms() && this._termHit(this.$m().stkText),
+      ? countMatches(this.$message().stkText, this.$search()) > 0
+      : this.$hasTerms() && this._termHit(this.$message().stkText),
   );
   public readonly $hasPhrase = computed(() => {
-    const m = this.$m();
-    return !!((m.loc && (phraseTr(m.loc.name) || phraseTr(m.loc.addr))) || (m.poll && phraseTr(m.poll.q)));
+    const message = this.$message();
+    return !!(
+      (message.loc && (phraseTranslation(message.loc.name) || phraseTranslation(message.loc.addr))) ||
+      (message.poll && phraseTranslation(message.poll.q))
+    );
   });
-  public readonly $vtShowTr = computed(
-    () => this.$transOn() && !!this.$m().vt && this.$trState() === 'done' && !!this.$m().vtTr,
+  public readonly $voiceTranscriptShowTranslation = computed(
+    () =>
+      this.$translationOn() && !!this.$message().vt && this.$translationState() === 'done' && !!this.$message().vtTr,
   );
-  public readonly $vtLoad = computed(
-    () => this.$transOn() && !!this.$m().vt && this.$trState() === 'loading' && !!this.$m().vtTr,
+  public readonly $voiceTranscriptLoad = computed(
+    () =>
+      this.$translationOn() && !!this.$message().vt && this.$translationState() === 'loading' && !!this.$message().vtTr,
   );
-  public readonly $vtMain = computed(() => (this.$vtShowTr() ? this.$m().vtTr : this.$m().vtText));
-  public readonly $vtMainHit = computed(() => (this.$vtShowTr() ? false : this.$vtHit()));
-  public readonly $nameTr = computed(() => {
-    const m = this.$m();
-    return this.$transOn() && m.attach && !(m.attach.kind === 'audio' && m.attach.voice) ? nameTr(m.attach.name) : null;
+  public readonly $voiceTranscriptMain = computed(() =>
+    this.$voiceTranscriptShowTranslation() ? this.$message().vtTr : this.$message().vtText,
+  );
+  public readonly $voiceTranscriptMainHit = computed(() =>
+    this.$voiceTranscriptShowTranslation() ? false : this.$voiceTranscriptHit(),
+  );
+  public readonly $nameTranslation = computed(() => {
+    const message = this.$message();
+    return this.$translationOn() && message.attach && !(message.attach.kind === 'audio' && message.attach.voice)
+      ? nameTranslation(message.attach.name)
+      : null;
   });
-  public readonly $bubbleCls = computed(() => {
-    const m = this.$m();
+  public readonly $bubbleClasses = computed(() => {
+    const message = this.$message();
     return (
       'bubble' +
       (this.$marked() ? ' marked' : '') +
-      (this.$cxCur() ? ' cx-cur' : '') +
-      (this.$ssMark() ? ' ss-' + this.$ssMark() : '') +
-      (m.sticker ? ' sticker' : '') +
-      (m.attach && this.$hasText() && CAP_KINDS.includes(m.attach.kind) ? ' cap' : '')
+      (this.$complexSearchCurrent() ? ' cx-cur' : '') +
+      (this.$smartSummaryMark() ? ' ss-' + this.$smartSummaryMark() : '') +
+      (message.sticker ? ' sticker' : '') +
+      (message.attach && this.$hasText() && CAPSULE_KINDS.includes(message.attach.kind) ? ' cap' : '')
     );
   });
 }

@@ -6,7 +6,7 @@ export const DATE_PRESETS = [
   { id: 'custom', label: 'מותאם' },
 ];
 
-export const HE_MON = [
+export const HE_MONTH = [
   'ינואר',
   'פברואר',
   'מרץ',
@@ -21,4 +21,4 @@ export const HE_MON = [
   'דצמבר',
 ];
 
-export const HE_WD = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+export const HE_WEEKDAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];

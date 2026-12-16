@@ -6,7 +6,7 @@
         [class.on]="$scope() === 'mine'"
         (click)="$scope.set('mine')"
       >
-        חיפושים שלי<em>{{ store.$st().savedSearches.length }}</em>
+        חיפושים שלי<em>{{ store.$state().savedSearches.length }}</em>
       </button>
       <button
         [class.on]="$scope() === 'team'"
@@ -23,14 +23,14 @@
         [size]="15"
       ></svg
       ><input
-        [ngModel]="$qtext()"
-        (ngModelChange)="$qtext.set($event)"
+        [ngModel]="$queryText()"
+        (ngModelChange)="$queryText.set($event)"
         placeholder="סנן לפי שם או תיאור"
     /></label>
     <button
       class="sq-fav"
-      [class.on]="$favOnly()"
-      (click)="$favOnly.set(!$favOnly())"
+      [class.on]="$favoriteOnly()"
+      (click)="$favoriteOnly.set(!$favoriteOnly())"
     >
       <svg
         app-icon
@@ -56,7 +56,7 @@
       $scope() === 'team'
         ? 'חיפושים ששמרו חוקרים אחרים. אפשר להריץ אותם ולהפעיל עליהם תור — התור משותף לכל הצוות.'
         : 'תור יושב על חיפוש שמור: הודעות חדשות שמתאימות נכנסות אליו ונשארות עד שמישהו מסמן אותן כנראו. ' +
-          $nActiveQ() +
+          $activeQueueCount() +
           ' תורים פעילים.'
     }}
   </div>
@@ -65,7 +65,7 @@
     (scroll)="onScroll($event)"
   >
     @if (loading()) {
-      <ng-container *ngTemplateOutlet="sk; context: { n: 5 }" />
+      <ng-container *ngTemplateOutlet="skeleton; context: { n: 5 }" />
     } @else if (!$rows().length) {
       <div class="pg-empty wide">
         <svg
@@ -75,89 +75,91 @@
         ></svg>
         <h4>אין חיפושים להצגה</h4>
         <p>
-          {{ $favOnly() ? 'אין חיפושים מועדפים בתצוגה הזו.' : 'בנה חיפוש מורכב ולחץ “שמור חיפוש” כדי שיופיע כאן.' }}
+          {{
+            $favoriteOnly() ? 'אין חיפושים מועדפים בתצוגה הזו.' : 'בנה חיפוש מורכב ולחץ “שמור חיפוש” כדי שיופיע כאן.'
+          }}
         </p>
       </div>
     } @else {
       <div class="sq-vin">
-        @for (s of inf.$shown(); track s.id) {
-          <div [attr.data-vid]="s.id">
+        @for (search of infinite.$shown(); track search.id) {
+          <div [attr.data-vid]="search.id">
             <app-search-card
-              [sv]="s"
+              [savedSearch]="search"
               [mine]="$scope() !== 'team'"
-              [pinned]="isFav(s)"
-              (pin)="pin(s)"
+              [pinned]="isFavorite(search)"
+              (pin)="pin(search)"
             />
           </div>
         }
       </div>
-      @if (inf.$busy()) {
-        <ng-container *ngTemplateOutlet="sk; context: { n: 2 }" /><app-skel-note text="טוען עוד חיפושים…" />
+      @if (infinite.$busy()) {
+        <ng-container *ngTemplateOutlet="skeleton; context: { n: 2 }" /><app-skeleton-note text="טוען עוד חיפושים…" />
       }
     }
   </div>
 </div>
 <ng-template
-  #sk
+  #skeleton
   let-n="n"
 >
-  @for (i of rng(n); track i) {
+  @for (index of range(n); track index) {
     <div class="sr sq-sk">
       <div class="sr-main">
         <span
-          app-skel
-          [w]="15"
-          [h]="15"
-          [r]="4"
+          app-skeleton
+          [width]="15"
+          [height]="15"
+          [radius]="4"
         ></span>
         <div class="sq-sk-b">
           <div class="sk-l">
             <span
-              app-skel
-              [w]="skW(i, ['34%', '26%', '40%', '30%'])"
-              [h]="14"
+              app-skeleton
+              [width]="skeletonWidth(index, ['34%', '26%', '40%', '30%'])"
+              [height]="14"
             ></span
             ><span
-              app-skel
-              [w]="18"
-              [h]="18"
-              [r]="5"
+              app-skeleton
+              [width]="18"
+              [height]="18"
+              [radius]="5"
             ></span
             ><span
-              app-skel
-              [w]="70"
-              [h]="10"
+              app-skeleton
+              [width]="70"
+              [height]="10"
             ></span
             ><span
-              app-skel
-              [w]="90"
-              [h]="10"
+              app-skeleton
+              [width]="90"
+              [height]="10"
             ></span>
           </div>
           <span
-            app-skel
-            w="100%"
-            [h]="38"
-            [r]="8"
+            app-skeleton
+            width="100%"
+            [height]="38"
+            [radius]="8"
           ></span>
         </div>
         <span
-          app-skel
-          [w]="58"
-          [h]="30"
-          [r]="8"
+          app-skeleton
+          [width]="58"
+          [height]="30"
+          [radius]="8"
         ></span
         ><span
-          app-skel
-          [w]="16"
-          [h]="16"
-          [r]="4"
+          app-skeleton
+          [width]="16"
+          [height]="16"
+          [radius]="4"
         ></span
         ><span
-          app-skel
-          [w]="16"
-          [h]="16"
-          [r]="4"
+          app-skeleton
+          [width]="16"
+          [height]="16"
+          [radius]="4"
         ></span>
       </div>
     </div>

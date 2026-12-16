@@ -1,6 +1,6 @@
-import { AppSource, Chat, CorpusDto, DateRange, Message, TzSetting, Db } from '../types/corpus.types';
+import { AppSource, Chat, CorpusDto, DateRange, Message, TimeZoneSetting, Db } from '../types/corpus.types';
 
-export const D: Db = {
+export const corpus: Db = {
   apps: [],
   appById: {},
   P: {},
@@ -19,124 +19,131 @@ const APP_ORDER: string[] = [];
 
 export function hydrateCorpus(dto: CorpusDto): void {
   const byId: Record<string, AppSource> = {};
-  dto.apps.forEach((a) => (byId[a.id] = a));
+  dto.apps.forEach((appSource) => (byId[appSource.id] = appSource));
   byId['none'] = dto.appNone;
-  APP_ORDER.splice(0, APP_ORDER.length, ...dto.apps.map((a) => a.id));
-  D.apps = dto.apps;
-  D.appById = new Proxy(byId, {
-    get(t, k) {
-      if (typeof k !== 'string' || k in t || !k.includes(',')) {
-        return (t as any)[k];
+  APP_ORDER.splice(0, APP_ORDER.length, ...dto.apps.map((appSource) => appSource.id));
+  corpus.apps = dto.apps;
+  corpus.appById = new Proxy(byId, {
+    get(target, key) {
+      if (typeof key !== 'string' || key in target || !key.includes(',')) {
+        return (target as any)[key];
       }
-      const ids = k.split(',');
-      if (!ids.every((x) => t[x] && x !== 'all' && x !== 'none')) {
+      const ids = key.split(',');
+      if (!ids.every((id) => target[id] && id !== 'all' && id !== 'none')) {
         return undefined;
       }
       return {
-        id: k,
+        id: key,
         multi: true,
         ids,
         letter: String(ids.length),
         color: '#54656f',
-        name: ids.length === 2 ? ids.map((x) => t[x].name).join(' + ') : ids.length + ' אפליקציות',
-        chats: ids.reduce((n, x) => n + t[x].chats, 0),
+        name: ids.length === 2 ? ids.map((id) => target[id].name).join(' + ') : ids.length + ' אפליקציות',
+        chats: ids.reduce((total, id) => total + target[id].chats, 0),
       } as AppSource;
     },
   });
-  D.P = dto.people;
-  D.chats = dto.chats.map(
-    ({ lastSenderId, ...c }) => ({ ...c, app: byId[c.appId], lastSender: dto.people[lastSenderId] }) as Chat,
+  corpus.P = dto.people;
+  corpus.chats = dto.chats.map(
+    ({ lastSenderId, ...chat }) => ({ ...chat, app: byId[chat.appId], lastSender: dto.people[lastSenderId] }) as Chat,
   );
-  D.chatById = Object.fromEntries(D.chats.map((c) => [c.id, c]));
-  D.subjects = dto.subjects;
-  D.subjectById = Object.fromEntries(dto.subjects.map((s) => [s.id, s]));
-  D.notifications = dto.notifications;
-  D.translators = dto.translators;
-  D.zones = dto.zones;
-  D.dateRange = dto.dateRange;
-  D.today = dto.today;
+  corpus.chatById = Object.fromEntries(corpus.chats.map((chat) => [chat.id, chat]));
+  corpus.subjects = dto.subjects;
+  corpus.subjectById = Object.fromEntries(dto.subjects.map((subject) => [subject.id, subject]));
+  corpus.notifications = dto.notifications;
+  corpus.translators = dto.translators;
+  corpus.zones = dto.zones;
+  corpus.dateRange = dto.dateRange;
+  corpus.today = dto.today;
 }
 
 /* ---------- multi-app scope: 'all' | 'none' | 'wm' | 'wm,tg' ---------- */
 export const appList = (id: string | null | undefined): string[] | null =>
   !id || id === 'all' ? null : id === 'none' ? [] : String(id).split(',');
-export const appHas = (id: string, a: string): boolean => {
-  const l = appList(id);
-  return !l || l.includes(a);
+export const appHas = (id: string, appId: string): boolean => {
+  const list = appList(id);
+  return !list || list.includes(appId);
 };
 export const appMulti = (id: string): boolean => id === 'all' || String(id || '').includes(',');
-export const appKey = (arr: string[]): string => {
-  const s = [...new Set(arr)]
-    .filter((x) => D.appById[x] && x !== 'all' && x !== 'none')
-    .sort((a, b) => APP_ORDER.indexOf(a) - APP_ORDER.indexOf(b));
-  return s.length ? s.join(',') : 'none';
+export const appKey = (appIds: string[]): string => {
+  const unique = [...new Set(appIds)]
+    .filter((appId) => corpus.appById[appId] && appId !== 'all' && appId !== 'none')
+    .sort((first, second) => APP_ORDER.indexOf(first) - APP_ORDER.indexOf(second));
+  return unique.length ? unique.join(',') : 'none';
 };
 
 /** a chat is "in range" when at least one of its messages falls inside the date range */
-export const chatInRange = (c: Chat, r: DateRange | null): boolean =>
-  !r || c.days.some((d) => d.msgs && d.msgs.length && (!r.from || d.iso >= r.from) && (!r.to || d.iso <= r.to));
+export const chatInRange = (chat: Chat, dateRange: DateRange | null): boolean =>
+  !dateRange ||
+  chat.days.some(
+    (chatDay) =>
+      chatDay.msgs &&
+      chatDay.msgs.length &&
+      (!dateRange.from || chatDay.iso >= dateRange.from) &&
+      (!dateRange.to || chatDay.iso <= dateRange.to),
+  );
 
 /* ---------- timezone: a client-side visual shift of the stored HH:MM stamps ---------- */
-export const tzState = { base: 3, offset: 3 };
-export function TZ(t: any): any {
-  if (typeof t !== 'string') {
-    return t;
+export const timeZoneState = { base: 3, offset: 3 };
+export function TIME_ZONE(time: any): any {
+  if (typeof time !== 'string') {
+    return time;
   }
-  const m = /^(\d{1,2}):(\d{2})$/.exec(t.trim());
-  if (!m) {
-    return t;
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time.trim());
+  if (!match) {
+    return time;
   }
-  const delta = tzState.offset - tzState.base;
+  const delta = timeZoneState.offset - timeZoneState.base;
   if (!delta) {
-    return t;
+    return time;
   }
-  const h0 = (+m[1] + Math.floor(delta) + 24) % 24;
-  const mi0 = +m[2] + Math.round((delta % 1) * 60);
+  const baseHour = (+match[1] + Math.floor(delta) + 24) % 24;
+  const rawMinutes = +match[2] + Math.round((delta % 1) * 60);
   /* minutes past the hour roll the hour forward or back */
-  const carry = mi0 >= 60 ? 1 : mi0 < 0 ? -1 : 0;
-  const mi = mi0 - carry * 60;
-  const h = carry === 1 ? (h0 + 1) % 24 : carry === -1 ? (h0 + 23) % 24 : h0;
-  return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+  const carry = rawMinutes >= 60 ? 1 : rawMinutes < 0 ? -1 : 0;
+  const minutes = rawMinutes - carry * 60;
+  const hours = carry === 1 ? (baseHour + 1) % 24 : carry === -1 ? (baseHour + 23) % 24 : baseHour;
+  return String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0');
 }
-export function tzLabel(tz: TzSetting): string {
-  if (tz.mode === 'utc') {
-    return 'UTC' + (tz.offset >= 0 ? '+' : '−') + Math.abs(tz.offset);
+export function timeZoneLabel(timeZone: TimeZoneSetting): string {
+  if (timeZone.mode === 'utc') {
+    return 'UTC' + (timeZone.offset >= 0 ? '+' : '−') + Math.abs(timeZone.offset);
   }
-  const z = D.zones.find((x) => x.id === tz.zone) || D.zones[0];
-  return z.label;
+  const zone = corpus.zones.find((candidate) => candidate.id === timeZone.zone) || corpus.zones[0];
+  return zone.label;
 }
 
 /** short human description of any message type (list previews, reply quotes) */
-export function describe(m: Message): string {
-  if (m.deleted) {
+export function describe(message: Message): string {
+  if (message.deleted) {
     return '🚫 הודעה זו נמחקה';
   }
-  if (m.sticker) {
-    return m.sticker + ' מדבקה';
+  if (message.sticker) {
+    return message.sticker + ' מדבקה';
   }
-  if (m.call) {
-    return m.call.missed
-      ? '📵 שיחה ' + (m.call.video ? 'וידאו ' : '') + 'שלא נענתה'
-      : (m.call.video ? '📹 שיחת וידאו' : '📞 שיחה קולית') + (m.call.dur ? ' · ' + m.call.dur : '');
+  if (message.call) {
+    return message.call.missed
+      ? '📵 שיחה ' + (message.call.video ? 'וידאו ' : '') + 'שלא נענתה'
+      : (message.call.video ? '📹 שיחת וידאו' : '📞 שיחה קולית') + (message.call.dur ? ' · ' + message.call.dur : '');
   }
-  if (m.poll) {
-    return '📊 סקר: ' + m.poll.q;
+  if (message.poll) {
+    return '📊 סקר: ' + message.poll.q;
   }
-  if (m.loc) {
-    return (m.loc.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + m.loc.name;
+  if (message.loc) {
+    return (message.loc.live ? '📍 מיקום חי' : '📍 מיקום') + ' · ' + message.loc.name;
   }
-  if (m.contact) {
-    return '👤 איש קשר: ' + m.contact.name;
+  if (message.contact) {
+    return '👤 איש קשר: ' + message.contact.name;
   }
-  if (m.text) {
-    return m.text;
+  if (message.text) {
+    return message.text;
   }
-  if (m.link) {
-    return '🔗 ' + m.link.title;
+  if (message.link) {
+    return '🔗 ' + message.link.title;
   }
-  if (m.attach) {
-    const a = m.attach;
-    const lbl = (
+  if (message.attach) {
+    const attachment = message.attach;
+    const label = (
       {
         image: '📷 תמונה',
         video: '🎬 וידאו',
@@ -150,32 +157,32 @@ export function describe(m: Message): string {
         zip: '🗜️ ',
         music: '🎵 ',
       } as any
-    )[a.kind];
-    if (a.kind === 'audio') {
-      return a.voice ? '🎙️ הודעה קולית (' + a.dur + ')' : '🎙️ ' + a.name;
+    )[attachment.kind];
+    if (attachment.kind === 'audio') {
+      return attachment.voice ? '🎙️ הודעה קולית (' + attachment.dur + ')' : '🎙️ ' + attachment.name;
     }
-    if (['pdf', 'doc', 'xls', 'csv', 'ppt', 'txt', 'zip', 'music'].includes(a.kind)) {
-      return lbl + a.name;
+    if (['pdf', 'doc', 'xls', 'csv', 'ppt', 'txt', 'zip', 'music'].includes(attachment.kind)) {
+      return label + attachment.name;
     }
-    return lbl || 'קובץ';
+    return label || 'קובץ';
   }
-  return m.tr || '';
+  return message.tr || '';
 }
 
 /** owner (collected target) of a chat */
-export const ownerOf = (chatId: string): string | null => D.chatById[chatId]?.owner ?? null;
+export const ownerOf = (chatId: string): string | null => corpus.chatById[chatId]?.owner ?? null;
 
-export const readLS = <T>(k: string, fb: T): T => {
+export const readLocalStorage = <T>(key: string, fallback: T): T => {
   try {
-    const v = localStorage.getItem(k);
-    return v ? JSON.parse(v) : fb;
+    const stored = localStorage.getItem(key);
+    return stored ? JSON.parse(stored) : fallback;
   } catch {
-    return fb;
+    return fallback;
   }
 };
-export const writeLS = (k: string, v: any): void => {
+export const writeLocalStorage = (key: string, value: any): void => {
   try {
-    localStorage.setItem(k, JSON.stringify(v));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* quota */
   }

@@ -1,0 +1,45 @@
+@let slide = $slide();
+@if (slide.title) {
+  <div
+    class="pvs-slide title"
+    [attr.dir]="$direction()"
+    [style.--sh]="slide.hue"
+  >
+    <div class="pvs-kicker">{{ slide.kicker }}</div>
+    <div class="pvs-big">{{ slide.big }}</div>
+    <div class="pvs-sub">09 · 2024</div>
+  </div>
+} @else {
+  <div
+    class="pvs-slide"
+    [attr.dir]="$direction()"
+    [style.--sh]="slide.hue"
+  >
+    <div class="pvs-h">{{ slide.h }}</div>
+    <div [class]="'pvs-body v' + slide.variant">
+      <ul>
+        @for (bullet of slide.bullets; track $index) {
+          <li>{{ bullet }}</li>
+        }
+      </ul>
+      @if (slide.chart) {
+        <div class="pvs-chart">
+          @for (barHeight of slide.chart; track $index) {
+            <i [style.height]="barHeight + '%'"></i>
+          }
+        </div>
+      }
+      @if (slide.variant === 2) {
+        <div class="pvs-img">
+          <svg
+            app-icon
+            name="image"
+            [size]="30"
+          ></svg
+          ><span>image</span>
+        </div>
+      }
+    </div>
+    <div class="pvs-num">{{ slide.num }}</div>
+  </div>
+}

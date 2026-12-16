@@ -1,5 +1,5 @@
 /* attachment-kind presentation helpers (prototype core primitives) */
-export const fileKindIcon = (k: string) =>
+export const fileKindIcon = (kind: string) =>
   (
     ({
       image: 'image',
@@ -15,8 +15,8 @@ export const fileKindIcon = (k: string) =>
       zip: 'zip',
       music: 'music',
     }) as any
-  )[k] || 'file';
-export const fileKindColor = (k: string) =>
+  )[kind] || 'file';
+export const fileKindColor = (kind: string) =>
   (
     ({
       image: '#5b8def',
@@ -32,8 +32,8 @@ export const fileKindColor = (k: string) =>
       zip: '#8a6d3b',
       music: '#c45fb0',
     }) as any
-  )[k] || '#667781';
-export const fileKindLabel = (k: string) =>
+  )[kind] || '#667781';
+export const fileKindLabel = (kind: string) =>
   (
     ({
       image: 'תמונה',
@@ -49,11 +49,11 @@ export const fileKindLabel = (k: string) =>
       zip: 'ארכיון ZIP',
       music: 'שמע',
     }) as any
-  )[k] || 'קובץ';
-export const isMediaKind = (k: string) => k === 'image' || k === 'video' || k === 'gif';
-export const stateLabel = (s: string) =>
-  (({ present: 'קיים', requestable: 'ניתן לבקש', unavailable: 'לא זמין' }) as any)[s] || s;
-export function dirOf(text: string): 'rtl' | 'ltr' {
+  )[kind] || 'קובץ';
+export const isMediaKind = (kind: string) => kind === 'image' || kind === 'video' || kind === 'gif';
+export const stateLabel = (state: string) =>
+  (({ present: 'קיים', requestable: 'ניתן לבקש', unavailable: 'לא זמין' }) as any)[state] || state;
+export function directionOf(text: string): 'rtl' | 'ltr' {
   if (!text) {
     return 'rtl';
   }

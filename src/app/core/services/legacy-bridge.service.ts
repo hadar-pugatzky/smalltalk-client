@@ -1,5 +1,5 @@
 import { Injectable, NgZone, effect, inject } from '@angular/core';
-import { D, TZ, appHas, chatInRange } from '@core/data/corpus.db';
+import { corpus, TIME_ZONE, appHas, chatInRange } from '@core/data/corpus.db';
 import { AppStore } from '@core/state/app.store';
 import { startKeyboard } from './engines/keyboard.engine';
 import { startTour } from './engines/tour.engine';
@@ -15,19 +15,19 @@ export class LegacyBridge {
   private _zone = inject(NgZone);
   private _isStarted = false;
   constructor() {
-    const w = window as any;
-    w.STData = D;
-    w.TZ = TZ;
-    w.STAppHas = appHas;
-    w.STChatInRange = chatInRange;
-    w.STDispatch = (a: any) => this._zone.run(() => this._store.dispatch(a));
+    const globalWindow = window as any;
+    globalWindow.STData = corpus;
+    globalWindow.TZ = TIME_ZONE;
+    globalWindow.STAppHas = appHas;
+    globalWindow.STChatInRange = chatInRange;
+    globalWindow.STDispatch = (action: any) => this._zone.run(() => this._store.dispatch(action));
     effect(() => {
-      w.STState = this._store.$st();
+      globalWindow.STState = this._store.$state();
     });
   }
   /** panes API used by the tour helpers (set by the shell) */
-  public setPanes(p: { usr: (on: boolean) => void; chat: (on: boolean) => void }): void {
-    (window as any).STPanes = p;
+  public setPanes(panes: { usr: (on: boolean) => void; chat: (on: boolean) => void }): void {
+    (window as any).STPanes = panes;
   }
   public start(): void {
     if (this._isStarted) {

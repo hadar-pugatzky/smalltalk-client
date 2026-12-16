@@ -1,0 +1,91 @@
+<div
+  appPortal
+  #box
+  class="nk-ed"
+  [style.left.px]="$position().left"
+  [style.top.px]="$position().top"
+  (contextmenu)="$event.stopPropagation()"
+>
+  <div class="nk-ed-t">
+    {{ record ? 'עריכת כינוי ל־' : 'כינוי ל־'
+    }}<b
+      ><bdi>{{ original }}</bdi></b
+    >
+  </div>
+  <div
+    class="nk-inp"
+    [class.err]="$over()"
+  >
+    <input
+      #nicknameInput
+      [ngModel]="$draft()"
+      (ngModelChange)="$draft.set($event)"
+      dir="auto"
+      placeholder="הקלד כינוי…"
+      maxlength="64"
+      (keydown.enter)="$event.preventDefault(); save()"
+    />
+    <span class="c">{{ $trimmed().length }}/{{ max }}</span>
+  </div>
+  @if ($over()) {
+    <div class="nk-help err">
+      <span>עד {{ max }} תווים</span>
+    </div>
+  }
+  @if ($other()) {
+    <div class="nk-warn">
+      הכינוי הנוכחי
+      <b
+        >״<bdi>{{ record!.nickname }}</bdi
+        >״</b
+      >
+      ניתן ע״י {{ member(record!.setBy) }} {{ when(record!.setAt) }}. אם תשמור, הוא יוחלף אצל כל חברי הקבוצה.
+    </div>
+  }
+  @if ($duplicateId()) {
+    <div class="nk-warn">
+      ״<bdi>{{ $trimmed() }}</bdi
+      >״ הוא כבר הכינוי של
+      <b
+        ><bdi>{{ originalOf($duplicateId()!) }}</bdi></b
+      >. עדיין אפשר לשמור.
+    </div>
+  }
+  @if (!$other() && !$duplicateId() && !$over()) {
+    <div class="nk-help">
+      <span class="nk-avs">
+        @for (member of teamMembers; track member.id) {
+          <span
+            [style.background]="member.color"
+            [title]="member.name"
+            >{{ member.name[0] }}</span
+          >
+        }</span
+      ><span>יוצג לכל {{ group.members.length }} החברים ב״{{ group.name }}״</span>
+    </div>
+  }
+  <div class="nk-acts">
+    @if (record) {
+      <button
+        class="nk-b x"
+        (click)="remove()"
+      >
+        הסר כינוי
+      </button>
+    }
+    <span style="flex: 1"></span>
+    <button
+      class="nk-b g"
+      (click)="closed.emit()"
+    >
+      ביטול
+    </button>
+    <button
+      class="nk-b"
+      [disabled]="$over() || (!$trimmed() && !record)"
+      (click)="save()"
+    >
+      {{ $duplicateId() ? 'שמור בכל זאת' : 'שמור' }}
+    </button>
+  </div>
+</div>

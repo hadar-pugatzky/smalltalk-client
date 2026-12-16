@@ -1,0 +1,7 @@
+@let parts = $parts();
+@if (parts) {
+  {{ parts[0] }}<mark>{{ parts[1] }}</mark
+  >{{ parts[2] }}
+} @else {
+  {{ $text() }}
+}

@@ -1,0 +1,46 @@
+@for (index of $rows(); track index) {
+  <div class="chat-row sk-row">
+    <span
+      app-skeleton
+      [width]="49"
+      [height]="49"
+      circle
+    ></span>
+    <div class="sk-lines">
+      <div class="sk-l">
+        <span
+          app-skeleton
+          [width]="skeletonWidth(index, ['58%', '44%', '68%', '50%'])"
+          [height]="13"
+        ></span
+        ><span class="g"></span
+        ><span
+          app-skeleton
+          [width]="34"
+          [height]="10"
+        ></span>
+      </div>
+      <div class="sk-l">
+        <span
+          app-skeleton
+          [width]="16"
+          [height]="16"
+          [radius]="4"
+        ></span
+        ><span
+          app-skeleton
+          [width]="skeletonWidth(index, ['72%', '86%', '60%', '78%'])"
+          [height]="11"
+        ></span>
+        @if ($badge() && index % 3 === 0) {
+          <span
+            app-skeleton
+            [width]="20"
+            [height]="18"
+            [radius]="9"
+          ></span>
+        }
+      </div>
+    </div>
+  </div>
+}

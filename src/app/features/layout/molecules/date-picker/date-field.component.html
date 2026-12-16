@@ -5,7 +5,7 @@
     [class.on]="$open()"
     (click)="toggle.emit()"
   >
-    <span>{{ $value() ? $vParts()[2] + '.' + $vParts()[1] + '.' + $vParts()[0] : 'בחר תאריך' }}</span><svg
+    <span>{{ $value() ? $valueParts()[2] + '.' + $valueParts()[1] + '.' + $valueParts()[0] : 'בחר תאריך' }}</span><svg
       app-icon
       name="calendar"
       [size]="16"
@@ -17,7 +17,7 @@
         <button
           class="cal-nav"
           [title]="$mode() === 'd' ? 'חודש קודם' : $mode() === 'm' ? 'שנה קודמת' : 'שנים קודמות'"
-          (click)="navPrev()"
+          (click)="navigationPrevious()"
         >
           <svg
             app-icon
@@ -27,7 +27,7 @@
         </button>
         <div class="cal-ttl">
           @if ($mode() === 'y') {
-            <b>{{ $y0() }}–{{ $y0() + 11 }}</b>
+            <b>{{ $startYear() }}–{{ $startYear() + 11 }}</b>
           } @else {
             @if ($mode() === 'd') {
               <button
@@ -35,7 +35,7 @@
                 title="בחירת חודש"
                 (click)="$mode.set('m')"
               >
-                {{ mon[$view().m] }}
+                {{ month[$view().m] }}
               </button>
             }
             <button
@@ -50,8 +50,8 @@
         <button
           class="cal-nav"
           [title]="$mode() === 'd' ? 'חודש הבא' : $mode() === 'm' ? 'שנה הבאה' : 'שנים הבאות'"
-          [disabled]="$nextDis()"
-          (click)="navNext()"
+          [disabled]="$nextDisabled()"
+          (click)="navigationNext()"
         >
           <svg
             app-icon
@@ -62,49 +62,51 @@
       </div>
       @if ($mode() === 'm') {
         <div class="cal-mg">
-          @for (n of mon; track n; let i = $index) {
+          @for (monthName of month; track monthName; let index = $index) {
             <button
               class="cal-mi"
-              [class.sel]="i === $view().m"
-              [class.tdy]="$view().y === ty && i === tm"
-              [disabled]="monOff($view().y, i)"
-              (click)="$view.set({ y: $view().y, m: i }); $mode.set('d')"
+              [class.sel]="index === $view().m"
+              [class.tdy]="$view().y === todayYear && index === time"
+              [disabled]="monthOff($view().y, index)"
+              (click)="$view.set({ y: $view().y, m: index }); $mode.set('d')"
             >
-              {{ n }}
+              {{ monthName }}
             </button>
           }
         </div>
       }
       @if ($mode() === 'y') {
         <div class="cal-mg">
-          @for (y of $years(); track y) {
+          @for (year of $years(); track year) {
             <button
               class="cal-mi"
-              [class.sel]="y === $view().y"
-              [class.tdy]="y === ty"
-              [disabled]="yrOff(y)"
-              (click)="$view.set({ y: y, m: y === ty ? min2($view().m, tm) : $view().m }); $mode.set('m')"
+              [class.sel]="year === $view().y"
+              [class.tdy]="year === todayYear"
+              [disabled]="yearOff(year)"
+              (click)="
+                $view.set({ y: year, m: year === todayYear ? mathMin($view().m, time) : $view().m }); $mode.set('m')
+              "
             >
-              {{ y }}
+              {{ year }}
             </button>
           }
         </div>
       }
       @if ($mode() === 'd') {
         <div class="cal-g">
-          @for (w of wd; track w) {
-            <span class="cal-wd">{{ w }}</span>
+          @for (weekdayName of weekday; track weekdayName) {
+            <span class="cal-wd">{{ weekdayName }}</span>
           }
-          @for (d of $cells(); track $index) {
-            @if (!d) {
+          @for (day of $cells(); track $index) {
+            @if (!day) {
               <span></span>
             } @else {
               <button
-                [class]="dayCls(d)"
-                [disabled]="dayOff(d)"
-                (click)="pick.emit(iso(d))"
+                [class]="dayClasses(day)"
+                [disabled]="dayOff(day)"
+                (click)="pick.emit(iso(day))"
               >
-                {{ d }}
+                {{ day }}
               </button>
             }
           }

@@ -1,0 +1,16 @@
+<div
+  appStopClick
+  class="pv-text scroll"
+  [class.log]="$log()"
+  [attr.dir]="$log() ? 'ltr' : $direction()"
+>
+  @for (line of $lines(); track $index; let index = $index) {
+    <div
+      class="ln"
+      [class.err]="line.includes('ERROR')"
+      [class.warn]="!line.includes('ERROR') && line.includes('WARN')"
+    >
+      <span class="no">{{ index + 1 }}</span><span class="tx">{{ line }}</span>
+    </div>
+  }
+</div>

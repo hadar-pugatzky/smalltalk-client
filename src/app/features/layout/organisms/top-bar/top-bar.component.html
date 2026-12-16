@@ -1,6 +1,6 @@
 <div
   class="topbar"
-  [class.tb-q]="$s().page === 'queues'"
+  [class.tb-q]="$state().page === 'queues'"
 >
   @if ($showBrand()) {
     <button
@@ -31,10 +31,10 @@
     "
     class="app-pick"
     #appRef
-    (click)="toggleDd('app')"
+    (click)="toggleDropdown('app')"
   >
     <app-app-stack
-      [id]="$s().appId"
+      [id]="$state().appId"
       [size]="24"
     />
     <span
@@ -54,7 +54,7 @@
     type="button"
     class="date-range btn-reset"
     #dateRef
-    (click)="toggleDd('date')"
+    (click)="toggleDropdown('date')"
   >
     <span class="ico"
       ><svg
@@ -63,7 +63,7 @@
         [size]="17"
       ></svg
     ></span>
-    <span class="rng">{{ $rangeLbl() }}</span>
+    <span class="rng">{{ $rangeLabel() }}</span>
   </button>
 
   <span class="tb-vsep"></span>
@@ -86,22 +86,22 @@
         #gsMir
         aria-hidden="true"
       >
-        @for (k of $parsed().tokens; track $index) {
-          @if (k.kind === 'sp' || k.kind === 'word') {
-            <span class="gs-w">{{ k.t }}</span>
-          } @else if (k.kind === 'cap') {
+        @for (token of $parsed().tokens; track $index) {
+          @if (token.kind === 'sp' || token.kind === 'word') {
+            <span class="gs-w">{{ token.t }}</span>
+          } @else if (token.kind === 'cap') {
             <span class="gs-t gs-cap gs-cap-tag">
-              @for (p of capParts(k.t); track $index; let j = $index) {
-                @if (j > 0) {
+              @for (part of capsuleParts(token.t); track $index; let partIndex = $index) {
+                @if (partIndex > 0) {
                   <span class="gs-cap-us">_</span>
                 }
-                {{ p }}
+                {{ part }}
               }
             </span>
-          } @else if (k.kind === 'from') {
-            <span class="gs-t gs-from">{{ k.t }}</span>
+          } @else if (token.kind === 'from') {
+            <span class="gs-t gs-from">{{ token.t }}</span>
           } @else {
-            <span [class]="'gs-t gs-' + k.kind">{{ k.t }}</span>
+            <span [class]="'gs-t gs-' + token.kind">{{ token.t }}</span>
           }
         }
       </div>
@@ -110,10 +110,10 @@
       #gsIn
       data-gsearch
       placeholder="חיפוש בכל ההודעות, צ׳אטים ומשתמשים… (“משלוח או סופר”, : לשדה, # לכמוסה, @ לשולח)"
-      [value]="$gs()"
+      [value]="$globalSearch()"
       (focus)="onFocus($event)"
       (scroll)="syncMirror()"
-      (select)="snapSel($any($event.target))"
+      (select)="snapSelection($any($event.target))"
       (click)="trackCaret($event)"
       (keyup)="onKeyUp($event)"
       (input)="onInput($event)"
@@ -122,7 +122,7 @@
     <span class="gs-inline">
       <button
         class="gsb"
-        [class.on]="$dd() === 'saved'"
+        [class.on]="$dropdown() === 'saved'"
         #savedRef
         title="חיפושים שמורים — הרצה מהירה ועריכה"
         (mousedown)="$event.preventDefault()"
@@ -133,37 +133,37 @@
           name="star"
           [size]="17"
         ></svg>
-        @if ($s().savedSearches.length > 0) {
-          <span class="gsb-n">{{ $s().savedSearches.length }}</span>
+        @if ($state().savedSearches.length > 0) {
+          <span class="gsb-n">{{ $state().savedSearches.length }}</span>
         }
       </button>
       <span class="gsb-sep"></span>
       <button
         class="gsb"
-        [class.on]="$s().cxOpen"
+        [class.on]="$state().cxOpen"
         title="חיפוש מורכב — בונה שאילתות"
         (mousedown)="$event.preventDefault()"
-        (click)="cxClick()"
+        (click)="complexSearchClick()"
       >
         <svg
           app-icon
           name="branch"
           [size]="17"
         ></svg>
-        @if ($s().cxRan) {
-          <span class="gsb-n acc">{{ $s().cxRan!.results.length }}</span>
+        @if ($state().cxRan) {
+          <span class="gsb-n acc">{{ $state().cxRan!.results.length }}</span>
         }
       </button>
     </span>
 
-    @if ($capOn()) {
-      <app-cap-suggest
-        [q]="$capCtx()!.q"
-        [items]="$capItems()"
-        [loading]="$capLoading()"
-        [active]="$capIdx()"
-        (activeChange)="$capAct.set($event)"
-        (pick)="pickCap($event)"
+    @if ($capsuleOn()) {
+      <app-capsule-suggest
+        [query]="$capsuleContext()!.q"
+        [items]="$capsuleItems()"
+        [loading]="$capsuleLoading()"
+        [active]="$capsuleIndex()"
+        (activeChange)="$capsuleActive.set($event)"
+        (pick)="pickCapsule($event)"
         className="capsug-gs"
       />
     }
@@ -174,15 +174,15 @@
       >
         <div class="capsug-h">
           <span class="capsug-hash atsug-at">&#64;</span>הודעות מאת
-          @if ($atCtx()!.q) {
-            · “{{ unq($atCtx()!.q) }}”
+          @if ($atContext()!.q) {
+            · “{{ unquote($atContext()!.q) }}”
           }
           <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
         </div>
         <app-at-vlist
-          [inf]="$atView()"
-          [rowH]="42"
-          [active]="$atIdx()"
+          [infinite]="$atView()"
+          [rowHeight]="42"
+          [active]="$atIndex()"
           empty="אין משתמש בשם הזה"
           [row]="atRow"
         />
@@ -200,8 +200,8 @@
               $event.target === $event.currentTarget && $any($event.currentTarget).click()
             "
             class="capsug-it"
-            [class.on]="i === $atIdx()"
-            (mousemove)="i !== $atIdx() && $capAct.set(i)"
+            [class.on]="i === $atIndex()"
+            (mousemove)="i !== $atIndex() && $capsuleActive.set(i)"
             (click)="pickAt(p)"
           >
             <div
@@ -214,8 +214,8 @@
             ></div>
             <span class="capsug-body"
               ><span class="capsug-nm"
-                ><app-cap-mark
-                  [q]="$atCtx()!.q"
+                ><app-capsule-mark
+                  [query]="$atContext()!.q"
                   [name]="p.name" /></span
             ></span>
             @if (p.phone) {
@@ -229,60 +229,60 @@
         </ng-template>
       </div>
     }
-    @if ($fOn() && $fItems().length) {
+    @if ($fieldOn() && $fieldItems().length) {
       <div
         class="capsug capsug-preview capsug-gs atsug"
         (mousedown)="$event.preventDefault()"
       >
         <div class="capsug-h">
           <span class="capsug-hash fsug-c">:</span>חיפוש לפי שדה
-          @if ($fCtx()!.q) {
-            · “{{ $fCtx()!.q }}”
+          @if ($fieldContext()!.q) {
+            · “{{ $fieldContext()!.q }}”
           }
           <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
         </div>
-        @for (f of $fItems(); track f; let i = $index) {
+        @for (field of $fieldItems(); track field; let index = $index) {
           <button
             type="button"
             class="capsug-it btn-reset"
-            [class.on]="i === $fIdx()"
-            (mousemove)="i !== $fIdx() && $capAct.set(i)"
-            (click)="pickField(f)"
+            [class.on]="index === $fieldIndex()"
+            (mousemove)="index !== $fieldIndex() && $capsuleActive.set(index)"
+            (click)="pickField(field)"
           >
             <span class="fsug-ic"
               ><svg
                 app-icon
-                [name]="F[f].icon"
+                [name]="fields[field].icon"
                 [size]="15"
               ></svg
             ></span>
             <span class="capsug-body"
-              ><span class="capsug-nm">{{ F[f].label }}</span></span
+              ><span class="capsug-nm">{{ fields[field].label }}</span></span
             >
-            <span class="capsug-n">{{ F[f].hint }}</span>
+            <span class="capsug-n">{{ fields[field].hint }}</span>
             <span
               class="fsug-tok"
               dir="rtl"
-              >:{{ F[f].tok }}:</span
+              >:{{ fields[field].tok }}:</span
             >
           </button>
         }
       </div>
     }
-    @if ($vOn()) {
+    @if ($valueOn()) {
       <div
         class="capsug capsug-preview capsug-gs atsug"
         (mousedown)="$event.preventDefault()"
       >
         <div class="capsug-h">
-          <span class="capsug-hash fsug-c">:</span>{{ F[$vCtx()!.fk].label }}
-          @if ($vCtx()!.q) {
-            · “{{ unq($vCtx()!.q) }}”
+          <span class="capsug-hash fsug-c">:</span>{{ fields[$valueContext()!.fk].label }}
+          @if ($valueContext()!.q) {
+            · “{{ unquote($valueContext()!.q) }}”
           }
           <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
         </div>
         <div class="fsug-list scroll">
-          @for (o of $vItems(); track o.v + i; let i = $index) {
+          @for (option of $valueItems(); track option.v + index; let index = $index) {
             <div
               role="button"
               tabindex="0"
@@ -292,25 +292,25 @@
                 $event.target === $event.currentTarget && $any($event.currentTarget).click()
               "
               class="capsug-it"
-              [class.on]="i === $vIdx()"
-              (mousemove)="i !== $vIdx() && $capAct.set(i)"
-              (click)="pickVal(o)"
+              [class.on]="index === $valueIndex()"
+              (mousemove)="index !== $valueIndex() && $capsuleActive.set(index)"
+              (click)="pickValue(option)"
             >
-              @if (o.person) {
+              @if (option.person) {
                 <div
                   app-avatar
-                  [name]="o.person.name"
-                  [letter]="o.person.letter"
-                  [color]="o.person.color"
+                  [name]="option.person.name"
+                  [letter]="option.person.letter"
+                  [color]="option.person.color"
                   [size]="28"
                   [fontSize]="12"
                 ></div>
-              } @else if (o.chat) {
+              } @else if (option.chat) {
                 <div
                   app-avatar
-                  [name]="o.chat.title"
-                  [letter]="o.chat.letter"
-                  [color]="o.chat.color"
+                  [name]="option.chat.title"
+                  [letter]="option.chat.letter"
+                  [color]="option.chat.color"
                   [size]="28"
                   [fontSize]="12"
                 ></div>
@@ -318,22 +318,22 @@
                 <span class="fsug-ic"
                   ><svg
                     app-icon
-                    [name]="F[$vCtx()!.fk].icon"
+                    [name]="fields[$valueContext()!.fk].icon"
                     [size]="15"
                   ></svg
                 ></span>
               }
               <span class="capsug-body"
                 ><span class="capsug-nm"
-                  ><app-cap-mark
-                    [q]="unq($vCtx()!.q)"
-                    [name]="o.v" /></span
+                  ><app-capsule-mark
+                    [query]="unquote($valueContext()!.q)"
+                    [name]="option.v" /></span
               ></span>
-              @if (o.sub) {
+              @if (option.sub) {
                 <span
                   class="capsug-n"
                   dir="auto"
-                  >{{ o.sub }}</span
+                  >{{ option.sub }}</span
                 >
               }
             </div>
@@ -342,14 +342,14 @@
       </div>
     }
     @if ($panelOn()) {
-      <app-gs-panel
-        [query]="$gs()"
+      <app-global-search-panel
+        [query]="$globalSearch()"
         [parsed]="$parsed()"
         [results]="$results()"
-        [kbdIndex]="$kbd()"
-        (hover)="$kbd.set($event)"
+        [keyboardIndex]="$keyboard()"
+        (hover)="$keyboard.set($event)"
         (pick)="pickResult($event)"
-        [noApp]="$s().appId === 'none'"
+        [noApp]="$state().appId === 'none'"
       />
     }
   </div>
@@ -365,9 +365,9 @@
   </button>
   <button
     class="icon-btn"
-    [class.on]="$dd() === 'link'"
+    [class.on]="$dropdown() === 'link'"
     #linkRef
-    (click)="toggleDd('link')"
+    (click)="toggleDropdown('link')"
     title="קישור לחיפוש הנוכחי"
   >
     <svg
@@ -377,32 +377,32 @@
     ></svg>
   </button>
 
-  @if ($dd() === 'app') {
+  @if ($dropdown() === 'app') {
     <app-app-picker
       [anchor]="appRef"
-      [current]="$s().appId"
+      [current]="$state().appId"
       (pick)="store.dispatch({ type: 'SET_APP', appId: $event })"
-      (closed)="$dd.set(null)"
+      (closed)="$dropdown.set(null)"
     />
   }
-  @if ($dd() === 'date') {
+  @if ($dropdown() === 'date') {
     <app-date-picker
       [anchor]="dateRef"
-      [range]="$s().range"
+      [range]="$state().range"
       (apply)="store.dispatch({ type: 'SET_RANGE', range: $event })"
-      (closed)="$dd.set(null)"
+      (closed)="$dropdown.set(null)"
     />
   }
-  @if ($dd() === 'link') {
+  @if ($dropdown() === 'link') {
     <app-link-panel
       [anchor]="linkRef"
-      (closed)="$dd.set(null)"
+      (closed)="$dropdown.set(null)"
     />
   }
-  @if ($dd() === 'saved') {
+  @if ($dropdown() === 'saved') {
     <app-saved-menu
       [anchor]="savedRef"
-      (closed)="$dd.set(null)"
+      (closed)="$dropdown.set(null)"
     />
   }
 </div>

@@ -1,4 +1,4 @@
-export const PH: Record<string, string> = {
+export const PHRASES: Record<string, string> = {
   'عيادة د. خليل': 'המרפאה של ד״ר ח׳ליל',
   'شارع الجبل 22، حيفا': 'רחוב הג׳בל 22, חיפה',
   'موقف السيارات': 'החניון',

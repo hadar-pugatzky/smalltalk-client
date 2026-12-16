@@ -1,55 +1,55 @@
 import { Component, ChangeDetectionStrategy, inject, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SwitchComponent } from './switch.component';
-import { DefaultAppSelComponent } from './default-app-sel.component';
+import { DefaultAppSelectComponent } from './default-app-select.component';
 import { SearchesSectionComponent } from './searches-section.component';
 import { AppStore } from '@core/state/app.store';
-import { D, tzLabel, TZ } from '@core/data/corpus.db';
-import { Nick } from '@core/domain/nickname.util';
+import { corpus, timeZoneLabel, TIME_ZONE } from '@core/data/corpus.db';
+import { Nickname } from '@core/domain/nickname.util';
 import { KEYS } from '@core/consts/profile.consts';
-import { SS_OPTS } from '@core/consts/smart-summary.consts';
-import { ssSpan } from '@core/domain/smart-summary.util';
+import { SMART_SUMMARY_OPTIONS } from '@core/consts/smart-summary.consts';
+import { smartSummarySpan } from '@core/domain/smart-summary.util';
 
 /** Page · profile & settings */
 @Component({
   selector: 'app-profile-page',
   standalone: true,
-  imports: [FormsModule, SwitchComponent, DefaultAppSelComponent, SearchesSectionComponent],
+  imports: [FormsModule, SwitchComponent, DefaultAppSelectComponent, SearchesSectionComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './profile-page.component.scss',
   templateUrl: './profile-page.component.html',
 })
 export class ProfilePageComponent {
   public readonly store = inject(AppStore);
-  public readonly D = D;
-  public readonly N = Nick;
+  public readonly corpus = corpus;
+  public readonly nickname = Nickname;
   public readonly KEYS = KEYS;
-  public readonly SS_OPTS = SS_OPTS;
-  public tzLabel = tzLabel;
-  public ssSpan = ssSpan;
+  public readonly SMART_SUMMARY_OPTIONS = SMART_SUMMARY_OPTIONS;
+  public timeZoneLabel = timeZoneLabel;
+  public smartSummarySpan = smartSummarySpan;
   public abs = Math.abs;
   public max = Math.max;
   public min = Math.min;
   public readonly $clock = computed(() => {
-    this.store.$st().tz;
-    return TZ('14:05');
+    this.store.$state().tz;
+    return TIME_ZONE('14:05');
   });
   public setZone(id: string): void {
-    const z = D.zones.find((x) => x.id === id);
-    if (z) {
-      this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: z.id, offset: z.utc } });
+    const zone = corpus.zones.find((candidate) => candidate.id === id);
+    if (zone) {
+      this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: zone.id, offset: zone.utc } });
     }
   }
   public setUtc(offset: number): void {
     this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'utc', zone: null, offset } });
   }
-  public toggleUtc(v: boolean): void {
-    const tz = this.store.$st().tz;
-    if (v) {
-      this.setUtc(tz.offset);
+  public toggleUtc(isUtc: boolean): void {
+    const timeZone = this.store.$state().tz;
+    if (isUtc) {
+      this.setUtc(timeZone.offset);
     } else {
-      const z = D.zones.find((x) => x.utc === tz.offset) || D.zones[0];
-      this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: z.id, offset: z.utc } });
+      const zone = corpus.zones.find((candidate) => candidate.utc === timeZone.offset) || corpus.zones[0];
+      this.store.dispatch({ type: 'SET_TZ', tz: { mode: 'zone', zone: zone.id, offset: zone.utc } });
     }
   }
 }

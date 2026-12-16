@@ -1,21 +1,21 @@
-import { PvDocStageComponent } from './pv-doc-stage.component';
-import { PvSheetStageComponent } from './pv-sheet-stage.component';
-import { PvSlidesStageComponent } from './pv-slides-stage.component';
-import { PvTextStageComponent } from './pv-text-stage.component';
-import { PvZipStageComponent } from './pv-zip-stage.component';
-import { PvAudioStageComponent } from './pv-audio-stage.component';
-import { PvVideoStageComponent } from './pv-video-stage.component';
-import { PvImageStageComponent } from './pv-image-stage.component';
-import { PvMissingStageComponent } from './pv-missing-stage.component';
+import { PreviewDocumentStageComponent } from './preview-document-stage.component';
+import { PreviewSheetStageComponent } from './preview-sheet-stage.component';
+import { PreviewSlidesStageComponent } from './preview-slides-stage.component';
+import { PreviewTextStageComponent } from './preview-text-stage.component';
+import { PreviewZipStageComponent } from './preview-zip-stage.component';
+import { PreviewAudioStageComponent } from './preview-audio-stage.component';
+import { PreviewVideoStageComponent } from './preview-video-stage.component';
+import { PreviewImageStageComponent } from './preview-image-stage.component';
+import { PreviewMissingStageComponent } from './preview-missing-stage.component';
 
 export const VIEWER_STAGES = [
-  PvDocStageComponent,
-  PvSheetStageComponent,
-  PvSlidesStageComponent,
-  PvTextStageComponent,
-  PvZipStageComponent,
-  PvAudioStageComponent,
-  PvVideoStageComponent,
-  PvImageStageComponent,
-  PvMissingStageComponent,
+  PreviewDocumentStageComponent,
+  PreviewSheetStageComponent,
+  PreviewSlidesStageComponent,
+  PreviewTextStageComponent,
+  PreviewZipStageComponent,
+  PreviewAudioStageComponent,
+  PreviewVideoStageComponent,
+  PreviewImageStageComponent,
+  PreviewMissingStageComponent,
 ] as const;

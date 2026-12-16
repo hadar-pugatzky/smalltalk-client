@@ -8,19 +8,19 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { D, appHas, appMulti, chatInRange } from '@core/data/corpus.db';
-import { Nick } from '@core/domain/nickname.util';
-import { stNameMenu } from '@core/domain/name-menu.util';
+import { corpus, appHas, appMulti, chatInRange } from '@core/data/corpus.db';
+import { Nickname } from '@core/domain/nickname.util';
+import { openNameMenu } from '@core/domain/name-menu.util';
 import { AppStore } from '@core/state/app.store';
-import { searchSkel, skelOwner } from '@core/ui-state/skeleton-clock.util';
+import { searchSkeleton, skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@shared/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
-import { SkelSubjectRowsComponent } from '@shared/molecules/skeletons/skel-subject-rows.component';
-import { InfSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
-import { SK_MS } from '@core/consts/skeleton-clock.consts';
-import { SUBJ_SORTS } from '@features/chats/consts/subject-list.consts';
+import { SkeletonSubjectRowsComponent } from '@shared/molecules/skeletons/skeleton-subject-rows.component';
+import { InfiniteSentinelComponent, Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
+import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
+import { SUBJECT_SORTS } from '@features/chats/consts/subject-list.consts';
 
 /** Organism · subject (target user) selection pane — search, sort, scored rows, pins, per-app groups */
 @Component({
@@ -31,8 +31,8 @@ import { SUBJ_SORTS } from '@features/chats/consts/subject-list.consts';
     AvatarComponent,
     HighlightComponent,
     PersonNameComponent,
-    SkelSubjectRowsComponent,
-    InfSentinelComponent,
+    SkeletonSubjectRowsComponent,
+    InfiniteSentinelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './subject-list.component.scss',
@@ -40,118 +40,128 @@ import { SUBJ_SORTS } from '@features/chats/consts/subject-list.consts';
 })
 export class SubjectListComponent implements OnDestroy {
   public readonly store = inject(AppStore);
-  public readonly sorts = SUBJ_SORTS;
-  public readonly $s = computed(() => this.store.$st());
-  public readonly $q = computed(() => this.$s().usrSearch || '');
+  public readonly sorts = SUBJECT_SORTS;
+  public readonly $state = computed(() => this.store.$state());
+  public readonly $query = computed(() => this.$state().usrSearch || '');
   public readonly $sort = signal('recent');
-  public readonly $noApp = computed(() => this.$s().appId === 'none');
-  public readonly $multi = computed(() => appMulti(this.$s().appId));
-  public readonly $pins = computed(() => this.$s().pinUsers || []);
-  public readonly $appF = signal<string[]>([]);
-  private _ord = D.apps.map((a) => a.id);
-  public app = (a: string) => D.appById[a];
+  public readonly $noApp = computed(() => this.$state().appId === 'none');
+  public readonly $multi = computed(() => appMulti(this.$state().appId));
+  public readonly $pins = computed(() => this.$state().pinUsers || []);
+  public readonly $appFilter = signal<string[]>([]);
+  private _order = corpus.apps.map((appSource) => appSource.id);
+  public app = (appId: string) => corpus.appById[appId];
 
-  public nChatsIn = (x: any) =>
-    x.chatIds.filter((id: string) => {
-      const c = D.chatById[id];
-      return c && appHas(this.$s().appId, c.appId) && chatInRange(c, this.$s().range);
+  public chatCountIn = (subject: any) =>
+    subject.chatIds.filter((id: string) => {
+      const chat = corpus.chatById[id];
+      return chat && appHas(this.$state().appId, chat.appId) && chatInRange(chat, this.$state().range);
     }).length;
   public readonly $pool = computed(() => {
-    const s = this.$s();
+    const appState = this.$state();
     if (this.$noApp()) {
       return [];
     }
-    s.range;
-    return D.subjects.filter((x: any) => x.appIds.some((a: string) => appHas(s.appId, a)) && this.nChatsIn(x) > 0);
+    appState.range;
+    return corpus.subjects.filter(
+      (subject: any) =>
+        subject.appIds.some((id: string) => appHas(appState.appId, id)) && this.chatCountIn(subject) > 0,
+    );
   });
   public readonly $rows = computed(() => {
-    Nick.version();
-    const term = this.$q().trim().toLowerCase(),
+    Nickname.version();
+    const term = this.$query().trim().toLowerCase(),
       isMulti = this.$multi(),
-      appF = this.$appF(),
+      appFilter = this.$appFilter(),
       sort = this.$sort(),
       pins = this.$pins(),
-      ord = this._ord;
+      order = this._order;
     const list: any[] = (
       term
-        ? this.$pool().filter((x: any) =>
-            (x.name + ' ' + (x.origName || '') + ' ' + x.phone).toLowerCase().includes(term),
+        ? this.$pool().filter((subject: any) =>
+            (subject.name + ' ' + (subject.origName || '') + ' ' + subject.phone).toLowerCase().includes(term),
           )
         : this.$pool().slice()
-    ).filter((x: any) => !(isMulti && appF.length) || appF.includes(x.appIds[0]));
+    ).filter((subject: any) => !(isMulti && appFilter.length) || appFilter.includes(subject.appIds[0]));
     if (sort === 'name') {
-      list.sort((a, b) => a.name.localeCompare(b.name, 'he'));
+      list.sort((first, second) => first.name.localeCompare(second.name, 'he'));
     } else if (sort === 'recent') {
-      list.sort((a, b) => (b.lastIso || '').localeCompare(a.lastIso || ''));
+      list.sort((first, second) => (second.lastIso || '').localeCompare(first.lastIso || ''));
     } else {
-      list.sort((a, b) => this.nChatsIn(b) - this.nChatsIn(a));
+      list.sort((first, second) => this.chatCountIn(second) - this.chatCountIn(first));
     }
     if (isMulti) {
-      list.sort((a, b) => ord.indexOf(a.appIds[0]) - ord.indexOf(b.appIds[0]));
+      list.sort((first, second) => order.indexOf(first.appIds[0]) - order.indexOf(second.appIds[0]));
     }
-    const rank = (x: any) => {
-      const i = pins.indexOf(x.id);
-      return i < 0 ? 1e6 : i;
+    const rank = (subject: any) => {
+      const pinIndex = pins.indexOf(subject.id);
+      return pinIndex < 0 ? 1e6 : pinIndex;
     };
-    list.sort((a, b) => rank(a) - rank(b));
+    list.sort((first, second) => rank(first) - rank(second));
     return list;
   });
-  public readonly $nPin = computed(() => this.$rows().filter((x) => this.$pins().includes(x.id)).length);
-  private _qLoading = searchSkel(() => this.$q());
+  public readonly $pinnedCount = computed(() => this.$rows().filter((row) => this.$pins().includes(row.id)).length);
+  private _queryLoading = searchSkeleton(() => this.$query());
   public readonly $loading = computed(
     () =>
-      skelOwner(
+      skeletonOwner(
         'usr',
-        this.$s().appId + '|' + this.$sort() + '|' + JSON.stringify(this.$s().range || null),
-        SK_MS.usr,
-      ) || this._qLoading(),
+        this.$state().appId + '|' + this.$sort() + '|' + JSON.stringify(this.$state().range || null),
+        SKELETON_MILLISECONDS.usr,
+      ) || this._queryLoading(),
   );
-  public readonly $top = computed(() => Math.max(1, ...this.$pool().map((x: any) => x.nMsgs)));
-  public readonly $sel = computed(() => (this.$s().subjectId ? D.subjectById[this.$s().subjectId!] : null));
-  public readonly inf = new Infinite<any>(
+  public readonly $top = computed(() => Math.max(1, ...this.$pool().map((subject: any) => subject.nMsgs)));
+  public readonly $selection = computed(() =>
+    this.$state().subjectId ? corpus.subjectById[this.$state().subjectId!] : null,
+  );
+  public readonly infinite = new Infinite<any>(
     () => this.$rows(),
     () =>
-      this.$q() +
+      this.$query() +
       '|' +
       this.$sort() +
       '|' +
-      this.$s().appId +
+      this.$state().appId +
       '|' +
-      this.$appF().join(',') +
+      this.$appFilter().join(',') +
       '|' +
-      JSON.stringify(this.$s().range || null),
+      JSON.stringify(this.$state().range || null),
     20,
   );
 
   constructor() {
     effect(() => {
-      this.$s().appId;
-      untracked(() => this.$appF.set([]));
+      this.$state().appId;
+      untracked(() => this.$appFilter.set([]));
     });
   }
-  public setQ(v: string): void {
-    this.store.dispatch({ type: 'SET', usrSearch: v });
+  public setQuery(value: string): void {
+    this.store.dispatch({ type: 'SET', usrSearch: value });
   }
-  public barW = (x: any) => Math.max(5, Math.round((100 * x.nMsgs) / this.$top()));
-  public grpHead(i: number): any {
+  public barWidth = (subject: any) => Math.max(5, Math.round((100 * subject.nMsgs) / this.$top()));
+  public groupHead(index: number): any {
     const rows = this.$rows(),
-      np = this.$nPin();
-    if (!this.$multi() || i < np) {
+      pinCount = this.$pinnedCount();
+    if (!this.$multi() || index < pinCount) {
       return null;
     }
-    const ga = rows[i]?.appIds[0];
-    return i === np || rows[i - 1].appIds[0] !== ga ? D.appById[ga] : null;
+    const groupApp = rows[index]?.appIds[0];
+    return index === pinCount || rows[index - 1].appIds[0] !== groupApp ? corpus.appById[groupApp] : null;
   }
-  public grpN = (id: string) =>
+  public groupCount = (id: string) =>
     this.$rows()
-      .slice(this.$nPin())
-      .filter((x) => x.appIds[0] === id).length;
-  public origHit(x: any): boolean {
-    const t = this.$q().trim().toLowerCase(),
-      o = x.origBase || '';
-    return !!t && !!x.nick && !(x.baseName || '').toLowerCase().includes(t) && o.toLowerCase().includes(t);
+      .slice(this.$pinnedCount())
+      .filter((row) => row.appIds[0] === id).length;
+  public originalHit(subject: any): boolean {
+    const query = this.$query().trim().toLowerCase(),
+      original = subject.origBase || '';
+    return (
+      !!query &&
+      !!subject.nick &&
+      !(subject.baseName || '').toLowerCase().includes(query) &&
+      original.toLowerCase().includes(query)
+    );
   }
-  public menu(e: MouseEvent, id: string, pin: boolean): void {
+  public menu(event: MouseEvent, id: string, pin: boolean): void {
     const extra = [
       {
         icon: 'pin',
@@ -159,12 +169,12 @@ export class SubjectListComponent implements OnDestroy {
         onClick: () => this.store.dispatch({ type: 'TOGGLE_PIN_USER', id }),
       },
     ];
-    if (!stNameMenu(e, id, extra)) {
-      e.preventDefault();
+    if (!openNameMenu(event, id, extra)) {
+      event.preventDefault();
       this.store.dispatch({ type: 'TOGGLE_PIN_USER', id });
     }
   }
   public ngOnDestroy(): void {
-    this.inf.destroy();
+    this.infinite.destroy();
   }
 }

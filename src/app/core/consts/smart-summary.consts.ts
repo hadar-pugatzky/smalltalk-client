@@ -1,11 +1,11 @@
-export const SS_OPTS = [
+export const SMART_SUMMARY_OPTIONS = [
   { v: 0, l: 'כבוי' },
   { v: 1, l: 'יום' },
   { v: 2, l: 'יומיים' },
   { v: 3, l: '3 ימים' },
 ];
 
-export const ATT_L: Record<string, string> = {
+export const ATTACHMENT_LABELS: Record<string, string> = {
   image: 'תמונה',
   video: 'סרטון',
   pdf: 'מסמך',
@@ -15,7 +15,7 @@ export const ATT_L: Record<string, string> = {
 };
 
 /* hand-written summaries for the main corpus · r = "day.msg" source refs */
-export const SS_AUTH: Record<string, { r: string[]; s: string }[]> = {
+export const SMART_SUMMARY_AUTHOR: Record<string, { r: string[]; s: string }[]> = {
   c_family: [
     { r: ['1.0', '1.1'], s: 'דנה ביקשה שמישהו יאסוף את מאיה מהחוג; נועם התנדב לאסוף אחרי פגישה שמסתיימת ב־16:00.' },
     { r: ['1.2', '1.3'], s: 'איתן ייקח את אבא לבדיקה אחר הצהריים, ודנה שלחה את ההפניה למרפאה.' },

@@ -1,2 +1,2 @@
-export const rqTip = (st: string, what?: string) =>
-  st === 'requestable' ? 'בקש ' + (what || 'קובץ') : 'לא ניתן לבקש את קובץ זה';
+export const requestTip = (state: string, what?: string) =>
+  state === 'requestable' ? 'בקש ' + (what || 'קובץ') : 'לא ניתן לבקש את קובץ זה';

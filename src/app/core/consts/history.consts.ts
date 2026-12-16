@@ -1,6 +1,6 @@
-export const HIST_BATCH = 50;
+export const HISTORY_BATCH = 50;
 
-export const HIST_MONTHS = [
+export const HISTORY_MONTHS = [
   'ינואר',
   'פברואר',
   'מרץ',
@@ -15,7 +15,7 @@ export const HIST_MONTHS = [
   'דצמבר',
 ];
 
-export const HIST_LINES_IN = [
+export const HISTORY_LINES_IN = [
   'שלחתי לך את המסמך שביקשת, תעדכן אם חסר משהו.',
   'סיכמנו על מחר ב-10:00 במשרד?',
   'הגעתי, מחכה בחניון התחתון.',
@@ -30,7 +30,7 @@ export const HIST_LINES_IN = [
   'העברתי את הפרטים לאיש הקשר שלנו.',
 ];
 
-export const HIST_LINES_OUT = [
+export const HISTORY_LINES_OUT = [
   'מצוין, רשמתי אצלי.',
   'אני בפגישה, אחזור אליך בעוד שעה.',
   'תשלח לי את זה בבקשה שוב, לא נפתח אצלי.',
@@ -44,7 +44,7 @@ export const HIST_LINES_OUT = [
 ];
 
 // oldest-first pool of messages inside the CURRENT date range
-export const HIST_FOREIGN: Record<string, { text: string; tr: string }[]> = {
+export const HISTORY_FOREIGN: Record<string, { text: string; tr: string }[]> = {
   ar: [
     { text: 'صباح الخير، هل وصلت الفاتورة إلى مكتبك؟', tr: 'בוקר טוב, האם החשבונית הגיעה למשרד שלך?' },
     { text: 'سأرسل لك التفاصيل بعد الظهر إن شاء الله.', tr: 'אשלח לך את הפרטים אחר הצהריים.' },

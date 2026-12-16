@@ -1,6 +1,6 @@
-import { AttKind } from '../types/facets.types';
+import { AttachmentKind } from '../types/facets.types';
 
-export const WD: Record<string, number> = {
+export const WEEKDAY_INDEX: Record<string, number> = {
   'יום ראשון': 0,
   'יום שני': 1,
   'יום שלישי': 2,
@@ -10,7 +10,7 @@ export const WD: Record<string, number> = {
   'יום שבת': 6,
 };
 
-export const ATT_KINDS: AttKind[] = [
+export const ATTACHMENT_KINDS: AttachmentKind[] = [
   { id: 'image', label: 'תמונה', icon: 'image' },
   { id: 'video', label: 'וידאו', icon: 'video' },
   { id: 'pdf', label: 'מסמך', icon: 'pdf' },
@@ -26,7 +26,7 @@ export const ATT_KINDS: AttKind[] = [
   { id: 'none', label: 'בלי קובץ', icon: 'msgmatch' },
 ];
 
-export const CX_SORTS = [
+export const COMPLEX_SEARCH_SORTS = [
   { id: 'hits', label: 'הכי הרבה התאמות' },
   { id: 'recent', label: 'התאמה אחרונה' },
 ];

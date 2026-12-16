@@ -13,13 +13,13 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
     'aria-hidden': 'true',
-    '[attr.width]': '$dbl() ? 15.5 : 14',
-    '[attr.height]': '$dbl() ? 11 : 13.5',
-    '[attr.stroke-width]': '$dbl() ? 1.35 : 1.6',
+    '[attr.width]': '$double() ? 15.5 : 14',
+    '[attr.height]': '$double() ? 11 : 13.5',
+    '[attr.stroke-width]': '$double() ? 1.35 : 1.6',
   },
   templateUrl: './tick-glyph.component.html',
   styleUrl: './tick-glyph.component.scss',
 })
 export class TickGlyphComponent {
-  public readonly $dbl = input(false, { alias: 'dbl', transform: (v: any) => v === '' || !!v });
+  public readonly $double = input(false, { alias: 'double', transform: (value: any) => value === '' || !!value });
 }

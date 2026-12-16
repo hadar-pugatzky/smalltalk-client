@@ -1,0 +1,40 @@
+@for (index of $rows(); track index) {
+  <div class="sk-su">
+    <span
+      app-skeleton
+      [width]="14"
+      [height]="14"
+      circle
+    ></span
+    ><span
+      app-skeleton
+      [width]="34"
+      [height]="34"
+      circle
+    ></span>
+    <span class="sk-b"
+      ><span
+        app-skeleton
+        [width]="skeletonWidth(index, ['62%', '48%', '70%', '55%'])"
+        [height]="12"
+      ></span
+      ><span
+        app-skeleton
+        width="40%"
+        [height]="10"
+      ></span
+      ><span
+        app-skeleton
+        [width]="skeletonWidth(index, ['85%', '55%', '70%', '38%'])"
+        [height]="5"
+        [radius]="3"
+      ></span
+    ></span>
+    <span
+      app-skeleton
+      [width]="30"
+      [height]="26"
+      [radius]="7"
+    ></span>
+  </div>
+}

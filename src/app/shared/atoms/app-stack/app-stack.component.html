@@ -5,18 +5,18 @@
     [color]="a.color"
     [size]="$size()"
     square
-    [fontSize]="$half()"
+    [fontSize]="$halfCount()"
   ></div>
 } @else {
   <span
     class="apst"
     [style.--s]="$size() + 'px'"
   >
-    @for (x of $list().slice(0, 4); track x) {
+    @for (appId of $list().slice(0, 4); track appId) {
       <i
-        [style.background]="app(x).color"
-        [title]="app(x).name"
-        >{{ app(x).letter }}</i
+        [style.background]="app(appId).color"
+        [title]="app(appId).name"
+        >{{ app(appId).letter }}</i
       >
     }
     @if ($list().length > 4) {

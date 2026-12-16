@@ -1,7 +1,7 @@
-@if ($inf().$more()) {
+@if ($infinite().$more()) {
   <div class="inf-sent">
-    @if ($inf().$busy()) {
-      <ng-content /><app-skel-note text="טוען עוד…" />
+    @if ($infinite().$busy()) {
+      <ng-content /><app-skeleton-note text="טוען עוד…" />
     }
   </div>
 }

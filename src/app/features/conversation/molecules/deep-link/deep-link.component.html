@@ -10,23 +10,23 @@
     class="dl-url"
     dir="ltr"
   >
-    @for (p of $segs(); track $index; let i = $index; let last = $last) {
+    @for (segment of $segments(); track $index; let index = $index; let last = $last) {
       @if (last) {
-        <b>/{{ p }}</b>
-      } @else if (i === 0) {
-        {{ p }}
+        <b>/{{ segment }}</b>
+      } @else if (index === 0) {
+        {{ segment }}
       } @else {
-        /{{ p }}
+        /{{ segment }}
       }
     }
     @if ($parts().length) {
       <span class="dl-q"
         >?
-        @for (p of $parts(); track $index; let i = $index) {
-          @if (i > 0) {
+        @for (part of $parts(); track $index; let index = $index) {
+          @if (index > 0) {
             &amp;
           }
-          {{ p[0] }}=<b>{{ p[2] ? p[1].slice(0, 10) + '…' : p[1] }}</b>
+          {{ part[0] }}=<b>{{ part[2] ? part[1].slice(0, 10) + '…' : part[1] }}</b>
         }
       </span>
     }

@@ -1,0 +1,117 @@
+@let item = $item();
+<div
+  appStopClick
+  class="pv-audio"
+>
+  <div class="pva-card">
+    <div class="pva-top">
+      @if ($music()) {
+        <div class="pva-cover">
+          <svg
+            app-icon
+            name="music"
+            [size]="44"
+          ></svg>
+        </div>
+      } @else {
+        <div class="pva-av">
+          <div
+            app-avatar
+            [name]="$sender()?.name"
+            [letter]="$sender()?.letter"
+            [color]="$sender()?.color"
+            [size]="72"
+            [fontSize]="30"
+          ></div>
+          <span class="mic"
+            ><svg
+              app-icon
+              name="mic"
+              [size]="16"
+            ></svg
+          ></span>
+        </div>
+      }
+      <div class="pva-meta">
+        <div class="pva-title">{{ $music() ? title(item.name) : item.voice ? 'הודעה קולית' : title(item.name) }}</div>
+        <div class="pva-sub">
+          {{ $music() ? item.artist || 'אמן לא ידוע' : ($sender()?.name || '') + ' · ' + TIME_ZONE(item.time) }}
+        </div>
+        <div class="pva-tags">
+          @if (!item.voice) {
+            <span>{{ $music() ? 'MP3 · 320kbps' : 'AAC · 44.1kHz' }}</span>
+          }
+          <span>{{ item.size }}</span>
+        </div>
+      </div>
+    </div>
+    <div
+      class="pva-wave"
+      #wave
+      (pointerdown)="seek($event)"
+    >
+      <div class="wv">
+        @for (barHeight of $bars(); track $index) {
+          <i [style.height]="barHeight + '%'"></i>
+        }
+      </div>
+      <div
+        class="wv on"
+        [style.clip-path]="'inset(0 ' + (100 - atMostHundred((playback.$time() / playback.total) * 100)) + '% 0 0)'"
+      >
+        @for (barHeight of $bars(); track $index) {
+          <i [style.height]="barHeight + '%'"></i>
+        }
+      </div>
+    </div>
+    <div class="pva-ctrl">
+      <span class="pva-time">{{ format(playback.$time()) }}</span>
+      <div class="pva-btns">
+        <button
+          class="pva-play"
+          (click)="playback.toggle()"
+        >
+          <svg
+            app-icon
+            [name]="playback.$on() ? 'pause' : 'play'"
+            [size]="28"
+          ></svg></button
+        ><button
+          class="pva-rate"
+          title="מהירות"
+          (click)="playback.cycle()"
+        >
+          {{ playback.$rate() }}×
+        </button>
+      </div>
+      <span class="pva-time">{{ format(playback.total) }}</span>
+    </div>
+  </div>
+  @if ($segments().length) {
+    <div class="pva-trans scroll">
+      @for (segment of $segments(); track $index; let index = $index) {
+        <button
+          type="button"
+          class="pva-seg btn-reset btn-fill"
+          [class.on]="
+            playback.$time() >= index * $segmentLength() &&
+            playback.$time() < (index + 1) * $segmentLength() &&
+            playback.$time() > 0
+          "
+          (click)="playback.$time.set(index * $segmentLength())"
+        >
+          <span class="ts">{{ format(index * $segmentLength()) }}</span>
+          <div>
+            <div dir="auto">{{ segment[0] }}</div>
+            @if (segment[1] && $translation() === 'loading') {
+              <div class="trsk"></div>
+            }
+            @if (segment[1] && $translation() === 'on') {
+              <div class="tr">{{ segment[1] }}</div>
+            }
+          </div>
+        </button>
+      }
+    </div>
+  }
+</div>

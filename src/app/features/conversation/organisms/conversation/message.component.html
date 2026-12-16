@@ -1,21 +1,21 @@
-@let msg = $m();
+@let message = $message();
 <div
-  [class]="'msg-row ' + msg.dir"
-  [attr.data-msgid]="msg.id"
+  [class]="'msg-row ' + message.dir"
+  [attr.data-msgid]="message.id"
 >
   <div
-    [class]="$bubbleCls()"
-    (contextmenu)="ctx.emit($event)"
+    [class]="$bubbleClasses()"
+    (contextmenu)="context.emit($event)"
   >
     @if ($showSender()) {
       <div
         class="sender"
         [style.color]="$sender()?.color"
       >
-        <app-pname [id]="msg.sender" />
+        <app-person-name [id]="message.sender" />
       </div>
     }
-    @if (msg.fwd) {
+    @if (message.fwd) {
       <div class="fwd">
         <svg
           app-icon
@@ -25,7 +25,7 @@
         הועבר
       </div>
     }
-    @if (msg.reply) {
+    @if (message.reply) {
       <div
         role="button"
         tabindex="0"
@@ -35,15 +35,15 @@
           $event.target === $event.currentTarget && $any($event.currentTarget).click()
         "
         class="quote"
-        [style.--qc]="P[msg.reply.sender]?.color"
-        (click)="jump.emit(msg.reply.msgId)"
+        [style.--qc]="people[message.reply.sender]?.color"
+        (click)="jump.emit(message.reply.msgId)"
       >
         <div class="qn">
-          @if (msg.reply.sender === $chat().owner) {
+          @if (message.reply.sender === $chat().owner) {
             את/ה
           } @else {
-            <app-pname
-              [id]="msg.reply.sender"
+            <app-person-name
+              [id]="message.reply.sender"
               [tagSize]="10"
             />
           }
@@ -52,18 +52,18 @@
           class="qt"
           dir="auto"
         >
-          @if (msg.reply.kind) {
+          @if (message.reply.kind) {
             <svg
               app-icon
-              [name]="kindIcon(msg.reply.kind)"
+              [name]="kindIcon(message.reply.kind)"
               [size]="13"
             ></svg>
           }
-          {{ msg.reply.text || msg.reply.name || describe($any({})) }}
+          {{ message.reply.text || message.reply.name || describe($any({})) }}
         </div>
       </div>
     }
-    @if (msg.deleted) {
+    @if (message.deleted) {
       <div class="txt deleted">
         <svg
           app-icon
@@ -73,10 +73,10 @@
         הודעה זו נמחקה
       </div>
     }
-    @if (msg.sticker) {
-      <div class="stk">{{ msg.sticker }}</div>
+    @if (message.sticker) {
+      <div class="stk">{{ message.sticker }}</div>
     }
-    @if ($stkHit()) {
+    @if ($stickerHit()) {
       <div class="trans fc">
         <div class="tlabel">
           <svg
@@ -90,22 +90,22 @@
           class="ttext"
           dir="auto"
         >
-          <app-hl-or
-            [text]="msg.stkText"
+          <app-highlight-or
+            [text]="message.stkText"
             [search]="$search()"
-            [current]="$curMatch()"
-            [base]="$fcBase() + $fcN()"
-            [terms]="$cxTerms()"
+            [current]="$currentMatch()"
+            [base]="$fileContentBase() + $fileContentMatches()"
+            [terms]="$complexSearchTerms()"
           />
         </div>
       </div>
     }
-    <app-msg-extras
-      [msg]="msg"
-      [tr]="$trDone()"
+    <app-message-extras
+      [message]="message"
+      [translation]="$translationDone()"
       (request)="request.emit($event)"
     />
-    @if ($trDone() && $hasPhrase()) {
+    @if ($translationDone() && $hasPhrase()) {
       <span class="tfrom"
         ><svg
           app-icon
@@ -115,60 +115,60 @@
         תורגם</span
       >
     }
-    @if (msg.attach) {
+    @if (message.attach) {
       <app-attachment
-        [att]="msg.attach"
-        (open)="openAtt.emit(msg.attach)"
-        (request)="request.emit(msg.attach)"
-        (ctx)="ctx.emit($event)"
+        [attachment]="message.attach"
+        (open)="openAttachment.emit(message.attach)"
+        (request)="request.emit(message.attach)"
+        (context)="context.emit($event)"
       />
     }
-    @if ($fcHit()) {
+    @if ($fileContentHit()) {
       <div class="trans fc">
         <div class="tlabel">
           <svg
             app-icon
-            [name]="msg.attach.kind === 'image' ? 'image' : 'doc'"
+            [name]="message.attach.kind === 'image' ? 'image' : 'doc'"
             [size]="13"
           ></svg>
-          {{ msg.fc.label }}<span class="tmatch">ההתאמה בתוך הקובץ</span>
+          {{ message.fc.label }}<span class="tmatch">ההתאמה בתוך הקובץ</span>
         </div>
-        @for (p of $fcPages(); track p.key) {
+        @for (page of $fileContentPages(); track page.key) {
           <div
             class="ttext fc-pg"
             [class.fc-ex]="!!$search()"
             dir="auto"
           >
-            @if (msg.fc.unit) {
-              <span class="fc-n">{{ msg.fc.unit }} {{ p.n }}</span>
+            @if (message.fc.unit) {
+              <span class="fc-n">{{ message.fc.unit }} {{ page.n }}</span>
             }
-            <app-hl-or
-              [text]="p.text"
+            <app-highlight-or
+              [text]="page.text"
               [search]="$search()"
-              [current]="$curMatch()"
-              [base]="p.base"
-              [terms]="$cxTerms()"
+              [current]="$currentMatch()"
+              [base]="page.base"
+              [terms]="$complexSearchTerms()"
             />
           </div>
         }
       </div>
     }
-    @if ($nameTr() && $trState() === 'loading') {
+    @if ($nameTranslation() && $translationState() === 'loading') {
       <div class="att-ntr tsk-txt">
-        <span>{{ $nameTr() }}</span>
+        <span>{{ $nameTranslation() }}</span>
       </div>
     }
-    @if ($nameTr() && $trState() === 'done') {
+    @if ($nameTranslation() && $translationState() === 'done') {
       <div class="att-ntr">
         <svg
           app-icon
           name="translate"
           [size]="12"
         ></svg
-        ><bdi>{{ $nameTr() }}</bdi>
+        ><bdi>{{ $nameTranslation() }}</bdi>
       </div>
     }
-    @if (msg.vt) {
+    @if (message.vt) {
       <div class="trans vt">
         <div class="tlabel">
           <svg
@@ -177,46 +177,46 @@
             [size]="13"
           ></svg>
           תמלול הקלטה
-          @if ($vtHit()) {
+          @if ($voiceTranscriptHit()) {
             <span class="tmatch">ההתאמה בתמלול</span>
           }
         </div>
-        @if ($vtLoad()) {
+        @if ($voiceTranscriptLoad()) {
           <div
             class="ttext tsk-txt"
             dir="auto"
           >
-            <span>{{ msg.vtText }}</span>
+            <span>{{ message.vtText }}</span>
           </div>
         } @else {
           <div
-            #vt
+            #voiceTranscript
             class="ttext"
-            [class.vt-clamp]="!$vtOpen() && !$vtMainHit()"
-            [attr.dir]="$vtShowTr() ? 'rtl' : 'auto'"
+            [class.vt-clamp]="!$voiceTranscriptOpen() && !$voiceTranscriptMainHit()"
+            [attr.dir]="$voiceTranscriptShowTranslation() ? 'rtl' : 'auto'"
           >
-            @if ($vtShowTr()) {
-              {{ $vtMain() }}
+            @if ($voiceTranscriptShowTranslation()) {
+              {{ $voiceTranscriptMain() }}
             } @else {
-              <app-hl-or
-                [text]="$vtMain()"
+              <app-highlight-or
+                [text]="$voiceTranscriptMain()"
                 [search]="$search()"
-                [current]="$curMatch()"
-                [base]="$vtBase()"
-                [terms]="$cxTerms()"
+                [current]="$currentMatch()"
+                [base]="$voiceTranscriptBase()"
+                [terms]="$complexSearchTerms()"
               />
             }
           </div>
         }
-        @if (!$vtLoad() && $vtLong() && !$vtMainHit()) {
+        @if (!$voiceTranscriptLoad() && $voiceTranscriptLong() && !$voiceTranscriptMainHit()) {
           <a
             href="#"
             class="vt-more"
-            (click)="$event.preventDefault(); $vtOpen.set(!$vtOpen())"
-            >{{ $vtOpen() ? 'הצג פחות' : 'קרא עוד' }}</a
+            (click)="$event.preventDefault(); $voiceTranscriptOpen.set(!$voiceTranscriptOpen())"
+            >{{ $voiceTranscriptOpen() ? 'הצג פחות' : 'קרא עוד' }}</a
           >
         }
-        @if ($vtShowTr()) {
+        @if ($voiceTranscriptShowTranslation()) {
           <span class="tfrom vt-from"
             ><svg
               app-icon
@@ -228,30 +228,30 @@
         }
       </div>
     }
-    @if ($hasText() && !$trLoading() && !$trShown()) {
-      <div [class]="'txt ' + $txtDir()">
-        <app-hl-or
-          [text]="msg.text"
+    @if ($hasText() && !$translationLoading() && !$translationShown()) {
+      <div [class]="'txt ' + $textDirection()">
+        <app-highlight-or
+          [text]="message.text"
           [search]="$search()"
-          [current]="$curMatch()"
+          [current]="$currentMatch()"
           [base]="$matchBase()"
-          [terms]="$cxTerms()"
+          [terms]="$complexSearchTerms()"
         />
       </div>
     }
-    @if ($trLoading()) {
+    @if ($translationLoading()) {
       <div
-        [class]="'txt tsk-txt ' + $txtDir()"
+        [class]="'txt tsk-txt ' + $textDirection()"
         aria-label="מתרגם"
         aria-busy="true"
       >
-        <span>{{ msg.text }}</span>
+        <span>{{ message.text }}</span>
       </div>
     }
-    @if ($trShown()) {
-      <div class="txt rtl">{{ msg.tr || msg.text }}</div>
+    @if ($translationShown()) {
+      <div class="txt rtl">{{ message.tr || message.text }}</div>
     }
-    @if ($trShown()) {
+    @if ($translationShown()) {
       <span class="tfrom"
         ><svg
           app-icon
@@ -262,14 +262,14 @@
       >
     }
     <div class="meta-row">
-      @if (msg.edited) {
+      @if (message.edited) {
         <span class="edited">נערך</span>
       }
-      <span class="time">{{ TZ(msg.t) }}</span>
+      <span class="time">{{ TIME_ZONE(message.t) }}</span>
       <app-read-ticks
         [chatId]="$chat().id"
-        [msgId]="msg.id"
-        [time]="msg.t"
+        [messageId]="message.id"
+        [time]="message.t"
       />
     </div>
     <div style="clear: both"></div>

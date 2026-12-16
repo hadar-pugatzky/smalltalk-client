@@ -1,8 +1,8 @@
-import { SkelChatRowsComponent } from './skel-chat-rows.component';
-import { SkelSubjectRowsComponent } from './skel-subject-rows.component';
-import { SkelMessagesComponent } from './skel-messages.component';
-import { SkelFacetsComponent } from './skel-facets.component';
-import { SkelGsRowsComponent } from './skel-gs-rows.component';
+import { SkelChatRowsComponent } from './skeleton-chat-rows.component';
+import { SkelSubjectRowsComponent } from './skeleton-subject-rows.component';
+import { SkelMessagesComponent } from './skeleton-messages.component';
+import { SkelFacetsComponent } from './skeleton-facets.component';
+import { SkelGsRowsComponent } from './skeleton-global-search-rows.component';
 
 export const SKELETONS = [
   SkelChatRowsComponent,

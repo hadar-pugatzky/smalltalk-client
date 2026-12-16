@@ -1,18 +1,18 @@
 import { Reads } from './read-receipts.util';
-import { newCond, newGroup } from './query.engine';
-import { QCond, QGroup, QNode } from '../types/query.types';
+import { newCondition, newGroup } from './query.engine';
+import { QueryCondition, QueryGroup, QueryNode } from '../types/query.types';
 import { SavedSearch } from '../types/saved-searches.types';
 
 /* ============================================================
    Saved searches (mine + team-shared), alerts and alert triggers — seed data.
    ============================================================ */
-function mkTree(op: 'AND' | 'OR', conds: QNode[]): QGroup {
-  const g = newGroup(op);
-  g.children = conds;
-  return g;
+function makeTree(operator: 'AND' | 'OR', conditions: QueryNode[]): QueryGroup {
+  const group = newGroup(operator);
+  group.children = conditions;
+  return group;
 }
-function mkCond(field: string, op: string, patch?: Partial<QCond>): QCond {
-  return Object.assign(newCond(field), { op }, patch || {});
+function makeCondition(field: string, operator: string, patch?: Partial<QueryCondition>): QueryCondition {
+  return Object.assign(newCondition(field), { op: operator }, patch || {});
 }
 
 export const SEED_SEARCHES: SavedSearch[] = [
@@ -28,9 +28,12 @@ export const SEED_SEARCHES: SavedSearch[] = [
     hits: 14,
     pinned: true,
     queue: { state: 'running', pending: 0, next: 'כל 15 דקות', progress: 62 },
-    tree: mkTree('AND', [
-      mkCond('content', 'all', { words: ['משלוח'] }),
-      mkTree('OR', [mkCond('content', 'any', { words: ['מעקב', 'tracking'] }), mkCond('attachment', 'hasAny')]),
+    tree: makeTree('AND', [
+      makeCondition('content', 'all', { words: ['משלוח'] }),
+      makeTree('OR', [
+        makeCondition('content', 'any', { words: ['מעקב', 'tracking'] }),
+        makeCondition('attachment', 'hasAny'),
+      ]),
     ]),
   },
   {
@@ -45,9 +48,9 @@ export const SEED_SEARCHES: SavedSearch[] = [
     hits: 9,
     pinned: true,
     queue: { state: 'pending', pending: 6, next: 'כל שעה' },
-    tree: mkTree('AND', [
-      mkCond('content', 'any', { words: ['מזומן', 'העברה', 'כסף'] }),
-      mkCond('attachment', 'hasAny'),
+    tree: makeTree('AND', [
+      makeCondition('content', 'any', { words: ['מזומן', 'העברה', 'כסף'] }),
+      makeCondition('attachment', 'hasAny'),
     ]),
   },
   {
@@ -61,9 +64,9 @@ export const SEED_SEARCHES: SavedSearch[] = [
     lastRun: 'לפני 3 ימים',
     hits: 6,
     queue: { state: 'queued', pending: 2, next: 'בתור — מקום 2' },
-    tree: mkTree('AND', [
-      mkCond('content', 'any', { words: ['запчасти', 'משלוח'] }),
-      mkCond('content', 'all', { words: ['доставка'] }),
+    tree: makeTree('AND', [
+      makeCondition('content', 'any', { words: ['запчасти', 'משלוח'] }),
+      makeCondition('content', 'all', { words: ['доставка'] }),
     ]),
   },
   {
@@ -77,11 +80,14 @@ export const SEED_SEARCHES: SavedSearch[] = [
     lastRun: 'לפני שבוע',
     hits: 4,
     queue: { state: 'idle', pending: 0, next: 'ידני' },
-    tree: mkTree('AND', [mkCond('sender', 'isOneOf', { values: ['eitan'] }), mkCond('attachment', 'hasAny')]),
+    tree: makeTree('AND', [
+      makeCondition('sender', 'isOneOf', { values: ['eitan'] }),
+      makeCondition('attachment', 'hasAny'),
+    ]),
   },
 ];
 (() => {
-  const N: string[] = [
+  const names: string[] = [
     'איסוף מנמל אשדוד',
     'ציוד אלקטרוני מסין',
     'פגישות בתל אביב',
@@ -123,7 +129,7 @@ export const SEED_SEARCHES: SavedSearch[] = [
     'סטיקרים חשודים',
     'תיוגים של @admin',
   ];
-  const W: string[][] = [
+  const wordSets: string[][] = [
     ['נמל', 'מכולה'],
     ['אלקטרוניקה', 'shenzhen'],
     ['פגישה', 'ת״א'],
@@ -135,25 +141,36 @@ export const SEED_SEARCHES: SavedSearch[] = [
     ['הובלה', 'משאית'],
     ['מחיר', 'הצעה'],
   ];
-  const R = ['היום 09:12', 'אתמול 18:40', 'לפני 2 ימים', 'לפני 4 ימים', 'לפני שבוע', 'לפני שבועיים', 'לפני חודש'];
-  const A = ['wm', 'tg', 'sg', 'wm,tg', 'tg,sg'];
-  N.forEach((name, i) =>
+  const lastRunLabels = [
+    'היום 09:12',
+    'אתמול 18:40',
+    'לפני 2 ימים',
+    'לפני 4 ימים',
+    'לפני שבוע',
+    'לפני שבועיים',
+    'לפני חודש',
+  ];
+  const appKeys = ['wm', 'tg', 'sg', 'wm,tg', 'tg,sg'];
+  names.forEach((name, index) =>
     SEED_SEARCHES.push({
-      id: 'sx' + i,
+      id: 'sx' + index,
       name,
-      appId: A[i % A.length],
+      appId: appKeys[index % appKeys.length],
       contacts: [],
       rooms: [],
       note: '',
-      created: ((i % 27) + 1).toString().padStart(2, '0') + '.0' + ((i % 8) + 1) + '.24',
-      lastRun: R[i % R.length],
-      hits: ((i * 7 + 3) % 41) + 1,
-      pinned: i % 9 === 0,
+      created: ((index % 27) + 1).toString().padStart(2, '0') + '.0' + ((index % 8) + 1) + '.24',
+      lastRun: lastRunLabels[index % lastRunLabels.length],
+      hits: ((index * 7 + 3) % 41) + 1,
+      pinned: index % 9 === 0,
       queue: { state: 'idle', pending: 0, next: 'ידני' },
       tree:
-        i % 3 === 0
-          ? mkTree('AND', [mkCond('content', 'any', { words: W[i % W.length] }), mkCond('attachment', 'hasAny')])
-          : mkTree('AND', [mkCond('content', 'any', { words: W[i % W.length] })]),
+        index % 3 === 0
+          ? makeTree('AND', [
+              makeCondition('content', 'any', { words: wordSets[index % wordSets.length] }),
+              makeCondition('attachment', 'hasAny'),
+            ])
+          : makeTree('AND', [makeCondition('content', 'any', { words: wordSets[index % wordSets.length] })]),
     }),
   );
 })();
@@ -173,9 +190,9 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     hits: 21,
     subs: 5,
     queue: { state: 'pending', pending: 3, next: 'כל 30 דקות' },
-    tree: mkTree('AND', [
-      mkCond('content', 'any', { words: ['העברה', 'swift', 'iban'] }),
-      mkCond('attachment', 'hasAny'),
+    tree: makeTree('AND', [
+      makeCondition('content', 'any', { words: ['העברה', 'swift', 'iban'] }),
+      makeCondition('attachment', 'hasAny'),
     ]),
   },
   {
@@ -192,9 +209,12 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     hits: 12,
     subs: 3,
     queue: { state: 'running', pending: 0, next: 'כל שעה', progress: 38 },
-    tree: mkTree('AND', [
-      mkCond('content', 'all', { words: ['הצטרפו'] }),
-      mkTree('OR', [mkCond('content', 'any', { words: ['קבוצה', 'ערוץ'] }), mkCond('attachment', 'kindIs')]),
+    tree: makeTree('AND', [
+      makeCondition('content', 'all', { words: ['הצטרפו'] }),
+      makeTree('OR', [
+        makeCondition('content', 'any', { words: ['קבוצה', 'ערוץ'] }),
+        makeCondition('attachment', 'kindIs'),
+      ]),
     ]),
   },
   {
@@ -211,14 +231,14 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     hits: 8,
     subs: 2,
     queue: { state: 'idle', pending: 0, next: 'ידני' },
-    tree: mkTree('AND', [
-      mkCond('sender', 'isOneOf', { values: ['dmitri'] }),
-      mkCond('content', 'any', { words: ['запчасти', 'доставка'] }),
+    tree: makeTree('AND', [
+      makeCondition('sender', 'isOneOf', { values: ['dmitri'] }),
+      makeCondition('content', 'any', { words: ['запчасти', 'доставка'] }),
     ]),
   },
 ];
 (() => {
-  const T = [
+  const topics = [
     'העברות כספים',
     'משלוחים',
     'פגישות',
@@ -240,7 +260,7 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     'צילומי מסך',
     'קבוצות פתוחות',
   ];
-  const S = [
+  const suffixes = [
     'מטורקיה',
     'מסין',
     'מאירופה',
@@ -262,7 +282,7 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     'ממספרים זרים',
     'עם קבצי PDF',
   ];
-  const W: string[][] = [
+  const wordSets: string[][] = [
     ['העברה', 'חשבון'],
     ['משלוח', 'מכולה'],
     ['פגישה', 'מחר'],
@@ -272,31 +292,31 @@ export const TEAM_SEARCHES: SavedSearch[] = [
     ['טיסה', 'מלון'],
     ['btc', 'usdt'],
   ];
-  const own = [...new Set(TEAM_SEARCHES.map((s) => s.owner))];
-  const R = ['היום 08:20', 'אתמול 21:10', 'לפני 3 ימים', 'לפני שבוע', 'לפני חודש'];
-  const A = ['wm', 'tg', 'sg', 'wm,tg'];
-  const k = { n: 0 };
-  S.forEach((suf, j) =>
-    T.forEach((t, i) => {
-      if ((i + j) % 3 === 2) {
+  const own = [...new Set(TEAM_SEARCHES.map((savedSearch) => savedSearch.owner))];
+  const lastRunLabels = ['היום 08:20', 'אתמול 21:10', 'לפני 3 ימים', 'לפני שבוע', 'לפני חודש'];
+  const appKeys = ['wm', 'tg', 'sg', 'wm,tg'];
+  const counter = { n: 0 };
+  suffixes.forEach((suffix, suffixIndex) =>
+    topics.forEach((topic, topicIndex) => {
+      if ((topicIndex + suffixIndex) % 3 === 2) {
         return;
       }
-      const n = k.n++;
+      const sequence = counter.n++;
       TEAM_SEARCHES.push({
-        id: 'tx' + n,
-        name: t + ' ' + suf,
-        appId: A[n % A.length],
-        owner: own[n % own.length],
+        id: 'tx' + sequence,
+        name: topic + ' ' + suffix,
+        appId: appKeys[sequence % appKeys.length],
+        owner: own[sequence % own.length],
         shared: true,
         contacts: [],
         rooms: [],
         note: '',
-        created: ((n % 27) + 1).toString().padStart(2, '0') + '.0' + ((n % 9) + 1) + '.24',
-        lastRun: R[n % R.length],
-        hits: ((n * 11 + 5) % 57) + 1,
-        subs: n % 6,
+        created: ((sequence % 27) + 1).toString().padStart(2, '0') + '.0' + ((sequence % 9) + 1) + '.24',
+        lastRun: lastRunLabels[sequence % lastRunLabels.length],
+        hits: ((sequence * 11 + 5) % 57) + 1,
+        subs: sequence % 6,
         queue: { state: 'idle', pending: 0, next: 'ידני' },
-        tree: mkTree('AND', [mkCond('content', 'any', { words: W[n % W.length] })]),
+        tree: makeTree('AND', [makeCondition('content', 'any', { words: wordSets[sequence % wordSets.length] })]),
       });
     }),
   );

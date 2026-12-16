@@ -1,6 +1,6 @@
 import { Chat, ChatDay, Message } from './corpus.types';
 
-export type QCond = {
+export type QueryCondition = {
   id: string;
   type: 'cond';
   field: string;
@@ -13,31 +13,31 @@ export type QCond = {
   fk?: string;
 };
 
-export type QGroup = { id: string; type: 'group'; op: 'AND' | 'OR'; children: QNode[] };
+export type QueryGroup = { id: string; type: 'group'; op: 'AND' | 'OR'; children: QueryNode[] };
 
-export type QNode = QCond | QGroup;
+export type QueryNode = QueryCondition | QueryGroup;
 
 export type Query = {
   appId: string;
   contacts: string[];
   rooms: string[];
-  tree: QGroup;
+  tree: QueryGroup;
   name: string;
   plain?: string;
   _ui?: any;
 };
 
-export type MatchRec = { chat: Chat; day: ChatDay; msg: Message; before: Message | null; after: Message | null };
+export type MatchRecord = { chat: Chat; day: ChatDay; msg: Message; before: Message | null; after: Message | null };
 
-export type RanQuery = { results: MatchRec[]; terms: string[]; caps: string[]; at: number };
+export type RanQuery = { results: MatchRecord[]; terms: string[]; caps: string[]; at: number };
 
 /* ---------- expression string ---------- */
-export type ExprTok = { t: string; cls: string };
+export type ExpressionToken = { t: string; cls: string };
 
 /* ---------- multi-term highlight segments (one color per term) ---------- */
-export type HlSeg = { t: string; term?: number };
+export type HighlightSegment = { t: string; term?: number };
 
-export type NlTerm = {
+export type NaturalLanguageTerm = {
   w: string;
   fk?: string;
   from?: string;
@@ -47,10 +47,10 @@ export type NlTerm = {
   miss: boolean;
 };
 
-export type NlParse = {
+export type NaturalLanguageParse = {
   tokens: { t: string; kind: string }[];
-  terms: NlTerm[];
-  groups: NlTerm[][];
+  terms: NaturalLanguageTerm[];
+  groups: NaturalLanguageTerm[][];
   pos: string[];
   neg: string[];
   caps: string[];
@@ -58,11 +58,11 @@ export type NlParse = {
   miss: boolean;
   op: 'AND' | 'OR' | null;
   ops: string[];
-  fields: NlTerm[];
+  fields: NaturalLanguageTerm[];
   srcs: string[] | null;
   has: boolean;
 };
 
-export type ChatGroup = { chat: Chat; rows: MatchRec[]; n: number; first: MatchRec; last: MatchRec };
+export type ChatGroup = { chat: Chat; rows: MatchRecord[]; n: number; first: MatchRecord; last: MatchRecord };
 
-export type MmSource = { text: string; icon?: string; label?: string; kind?: boolean };
+export type MessageMatchSource = { text: string; icon?: string; label?: string; kind?: boolean };

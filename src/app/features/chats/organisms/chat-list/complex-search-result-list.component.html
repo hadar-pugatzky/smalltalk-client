@@ -1,0 +1,325 @@
+<div class="pane-list">
+  <div class="cxr-head">
+    <div class="cxr-top">
+      <svg
+        app-icon
+        name="filter"
+        [size]="16"
+      ></svg>
+      תוצאות חיפוש מורכב
+      @if ($state().cx?.name) {
+        <span
+          class="cxr-name"
+          [title]="$state().cx.name"
+          >· {{ $state().cx.name }}</span
+        >
+      }
+      <div class="cxr-acts">
+        <button
+          class="cxr-b"
+          title="העתק קישור"
+          (click)="copyLink()"
+        >
+          <svg
+            app-icon
+            name="link"
+            [size]="13"
+          ></svg>
+          העתק קישור
+        </button>
+        <button
+          class="cxr-b"
+          title="ערוך שאילתה"
+          (click)="store.dispatch({ type: 'OPEN_CX' })"
+        >
+          <svg
+            app-icon
+            name="edit"
+            [size]="13"
+          ></svg>
+          ערוך שאילתה
+        </button>
+        <button
+          class="cxr-b"
+          title="נקה"
+          (click)="store.dispatch({ type: 'CLEAR_CX' })"
+        >
+          <svg
+            app-icon
+            name="close"
+            [size]="13"
+          ></svg>
+          נקה
+        </button>
+      </div>
+    </div>
+    <div class="cxr-sum">
+      @if ($loading()) {
+        <span class="cxs-run"
+          ><span class="sk-spin"></span>{{ $activeFilterCount() > 0 ? 'מסנן תוצאות…' : 'מחפש…'
+          }}<button
+            class="cxs-cancel"
+            (click)="staged.cancel()"
+          >
+            <svg
+              app-icon
+              name="close"
+              [size]="12"
+            ></svg>
+            בטל חיפוש
+          </button></span
+        >
+      } @else if ($view().total != null) {
+        <span
+          ><b>{{ $view().total }}</b> {{ $view().total === 1 ? 'הודעה תואמת' : 'הודעות תואמות' }}
+          @if ($view().chats === 1) {
+            בצ׳אט אחד
+          } @else {
+            ב־<b>{{ $view().chats }}</b> צ׳אטים
+          }
+        </span>
+        @if ($activeFilterCount() > 0) {
+          <span class="cxr-of">מתוך {{ $view().before }} לפני סינון</span>
+        }
+      }
+    </div>
+    <div class="cxr-sort">
+      <svg
+        app-icon
+        name="sort"
+        [size]="13"
+      ></svg
+      ><span class="fr-cl">מיון</span>
+      <div class="fr-seg">
+        @for (sort of sorts; track sort.id) {
+          <button
+            [class.on]="($state().cxSort || 'hits') === sort.id"
+            (click)="store.dispatch({ type: 'SET_CXSORT', sort: sort.id })"
+          >
+            {{ sort.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="list-scroll scroll">
+    @if ($loading()) {
+      <app-skeleton-chat-rows
+        [rowCount]="8"
+        badge
+      />
+    }
+    @if ($view().phase === 'cancelled') {
+      <div class="empty-list cxs-msg">
+        החיפוש בוטל.<button
+          class="cxr-b"
+          (click)="staged.start()"
+        >
+          <svg
+            app-icon
+            name="reset"
+            [size]="13"
+          ></svg>
+          הרץ שוב
+        </button>
+      </div>
+    }
+    @if ($view().phase === 'error') {
+      <div class="empty-list cxs-msg">
+        החיפוש נכשל.<button
+          class="cxr-b"
+          (click)="staged.start()"
+        >
+          <svg
+            app-icon
+            name="reset"
+            [size]="13"
+          ></svg>
+          נסה שוב
+        </button>
+      </div>
+    }
+    @if ($view().phase === 'ready' && !$view().items.length) {
+      <div class="empty-list">
+        {{
+          $activeFilterCount() > 0
+            ? 'אין תוצאות לסינון הזה — הסר או שנה סינון.'
+            : 'אין הודעות תואמות — ערוך את השאילתה בחלון החיפוש.'
+        }}
+      </div>
+    }
+    @if ($view().phase === 'ready') {
+      @for (item of $view().items; track item.chatId) {
+        @let row = $view().rows[item.chatId];
+        @if (!row) {
+          <div class="chat-row cxrow sk-row cxs-s2">
+            <span
+              app-skeleton
+              [width]="49"
+              [height]="49"
+              circle
+            ></span>
+            <div class="sk-lines">
+              <div class="sk-l">
+                <span
+                  app-skeleton
+                  [width]="skeletonWidth(item.n, ['52%', '40%', '62%'])"
+                  [height]="13"
+                ></span
+                ><span class="g"></span
+                ><span
+                  app-skeleton
+                  [width]="34"
+                  [height]="10"
+                ></span>
+              </div>
+              <div class="sk-l">
+                <span
+                  app-skeleton
+                  [width]="16"
+                  [height]="16"
+                  [radius]="4"
+                ></span
+                ><span
+                  app-skeleton
+                  [width]="skeletonWidth(item.n, ['70%', '58%', '80%'])"
+                  [height]="11"
+                ></span
+                ><span class="g"></span><span class="badge">{{ item.n }}</span>
+              </div>
+            </div>
+          </div>
+        } @else if (row.err) {
+          <div class="chat-row cxrow cxs-err">
+            <span class="cxs-err-i"
+              ><svg
+                app-icon
+                name="info"
+                [size]="20"
+              ></svg
+            ></span>
+            <div class="meta">
+              <div class="line1"><span class="title">לא ניתן לטעון את התוצאה</span></div>
+              <div class="line2">
+                <button
+                  class="cxr-b"
+                  (click)="staged.retryRow(item.chatId)"
+                >
+                  <svg
+                    app-icon
+                    name="reset"
+                    [size]="13"
+                  ></svg>
+                  נסה שוב</button
+                ><span
+                  class="g"
+                  style="flex: 1"
+                ></span
+                ><span class="badge">{{ item.n }}</span>
+              </div>
+            </div>
+          </div>
+        } @else {
+          @let chat = row.chat!;
+          <div
+            role="button"
+            tabindex="0"
+            (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+            (keydown.space)="
+              $event.target === $event.currentTarget && $event.preventDefault();
+              $event.target === $event.currentTarget && $any($event.currentTarget).click()
+            "
+            class="chat-row cxrow"
+            [class.active]="$state().activeChat === chat.id"
+            (click)="store.dispatch({ type: 'OPEN_CX_CHAT', chatId: chat.id, msgId: row.msgId })"
+          >
+            <div
+              app-avatar
+              [name]="chat.title"
+              [letter]="chat.letter"
+              [color]="chat.color"
+              [size]="49"
+            ></div>
+            <div class="meta">
+              <div class="line1">
+                <span class="title">{{ chat.title }}</span><app-chat-read-ticks [chat]="chat" /><span class="time">{{
+                  TIME_ZONE(row.t)
+                }}</span>
+              </div>
+              <div class="line2">
+                <span
+                  class="src"
+                  [style.background]="chat.app.color"
+                  [title]="chat.app.name"
+                  >{{ chat.app.letter }}</span
+                >
+                @if (row.src === 'vt' || row.src === 'vtTr') {
+                  <span
+                    class="cx-trmark"
+                    title="ההתאמה נמצאה בתמלול הקלטה"
+                    ><svg
+                      app-icon
+                      name="mic"
+                      [size]="13"
+                    ></svg
+                  ></span>
+                }
+                @if (row.src === 'tr' || row.src === 'vtTr') {
+                  <span
+                    class="cx-trmark"
+                    title="ההתאמה נמצאה בתרגום"
+                    ><svg
+                      app-icon
+                      name="translate"
+                      [size]="13"
+                    ></svg
+                  ></span>
+                }
+                @if (row.src === 'fc') {
+                  <span
+                    class="cx-trmark"
+                    title="ההתאמה נמצאה בתוכן קובץ"
+                    ><svg
+                      app-icon
+                      name="file"
+                      [size]="13"
+                    ></svg
+                  ></span>
+                }
+                <span class="preview cx-snip"
+                  ><app-multi-highlight
+                    [text]="row.snippet"
+                    [terms]="$terms()"
+                /></span>
+                @if (row.attach && row.src !== 'fc') {
+                  <span class="cx-clip"
+                    ><svg
+                      app-icon
+                      name="file"
+                      [size]="13"
+                    ></svg
+                  ></span>
+                }
+                <span class="badge">{{ item.n }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      }
+      @if ($view().next != null) {
+        <div
+          #sent
+          class="inf-sent"
+        >
+          @if ($view().more) {
+            <app-skeleton-chat-rows
+              [rowCount]="2"
+              badge
+            /><app-skeleton-note text="טוען עוד…" />
+          }
+        </div>
+      }
+    }
+    <div style="height: 12px"></div>
+  </div>
+</div>

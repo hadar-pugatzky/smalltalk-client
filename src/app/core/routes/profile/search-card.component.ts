@@ -15,7 +15,7 @@ import { AppStackComponent } from '@shared/atoms/app-stack/app-stack.component';
 import { SwitchComponent } from './switch.component';
 import { SearchChipsComponent } from './search-chips.component';
 import { AppStore } from '@core/state/app.store';
-import { D } from '@core/data/corpus.db';
+import { corpus } from '@core/data/corpus.db';
 import { analyst } from '@core/domain/saved-searches.model';
 import { STQ } from '@core/domain/queues.model';
 
@@ -30,43 +30,43 @@ import { STQ } from '@core/domain/queues.model';
 })
 export class SearchCardComponent {
   public readonly store = inject(AppStore);
-  public readonly D = D;
-  public readonly $sv = input.required<any>({ alias: 'sv' });
+  public readonly corpus = corpus;
+  public readonly $savedSearch = input.required<any>({ alias: 'savedSearch' });
   public readonly $mine = input(true, { alias: 'mine' });
   public readonly $pinned = input(false, { alias: 'pinned' });
   public readonly pin = output<void>();
   public readonly $rename = signal(false);
   public readonly $nameDraft = signal('');
-  private _$ri = viewChild<ElementRef<HTMLInputElement>>('ri');
-  public readonly $owner = computed(() => (this.$mine() ? null : analyst(this.$sv().owner)));
+  private _$rowIndex = viewChild<ElementRef<HTMLInputElement>>('renameInput');
+  public readonly $owner = computed(() => (this.$mine() ? null : analyst(this.$savedSearch().owner)));
   public readonly $queue = computed<any>(
-    () => (this.store.$st().queues || []).find((x: any) => x.searchId === this.$sv().id) || null,
+    () => (this.store.$state().queues || []).find((queue: any) => queue.searchId === this.$savedSearch().id) || null,
   );
-  public readonly $nPend = computed(() => {
-    const q = this.$queue();
-    return q && q.active ? STQ.pend(this.store.$st() as any, q.id).length : 0;
+  public readonly $pendingCount = computed(() => {
+    const queue = this.$queue();
+    return queue && queue.active ? STQ.pend(this.store.$state() as any, queue.id).length : 0;
   });
   public startRename(): void {
-    this.$nameDraft.set(this.$sv().name);
+    this.$nameDraft.set(this.$savedSearch().name);
     this.$rename.set(true);
-    setTimeout(() => this._$ri()?.nativeElement.focus());
+    setTimeout(() => this._$rowIndex()?.nativeElement.focus());
   }
   public doRename(): void {
     this.store.dispatch({
       type: 'RENAME_SEARCH',
-      id: this.$sv().id,
-      name: this.$nameDraft().trim() || this.$sv().name,
+      id: this.$savedSearch().id,
+      name: this.$nameDraft().trim() || this.$savedSearch().name,
     });
     this.$rename.set(false);
   }
-  public toggleQ(): void {
-    this.store.dispatch({ type: 'TOGGLE_QUEUE', search: this.$sv() });
+  public toggleQueue(): void {
+    this.store.dispatch({ type: 'TOGGLE_QUEUE', search: this.$savedSearch() });
   }
   public copyMine(): void {
-    const s = this.$sv();
+    const search = this.$savedSearch();
     this.store.dispatch({
       type: 'SAVE_SEARCH',
-      search: { ...s, name: s.name + ' — עותק שלי', shared: false, owner: 'me', subs: 0 },
+      search: { ...search, name: search.name + ' — עותק שלי', shared: false, owner: 'me', subs: 0 },
     });
   }
 }

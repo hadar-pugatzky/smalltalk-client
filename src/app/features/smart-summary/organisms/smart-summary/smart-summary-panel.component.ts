@@ -1,0 +1,54 @@
+import { Component, ChangeDetectionStrategy, OnDestroy, inject, input, signal, computed, effect } from '@angular/core';
+import { AppStore } from '@core/state/app.store';
+import { Chat } from '@core/types/corpus.types';
+import { smartSummaryBuild, smartSummarySpan, smartSummaryNavigationOf } from '@core/domain/smart-summary.util';
+import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
+
+/** Organism part · one chat's digest (sentences link to their source messages) */
+@Component({
+  selector: 'app-smart-summary-panel',
+  imports: [StopClickDirective],
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Default,
+  styleUrl: './smart-summary-panel.component.scss',
+  templateUrl: './smart-summary-panel.component.html',
+})
+export class SmartSumPanelComponent implements OnDestroy {
+  private _store = inject(AppStore);
+  public readonly $chat = input.required<Chat>({ alias: 'chat' });
+  public readonly $days = input(1, { alias: 'days' });
+  public readonly skeleton = [[94, 58], [88], [96, 44]];
+  public readonly $ready = signal(false);
+  private _timer: any = 0;
+  public readonly $sum = computed(() => smartSummaryBuild(this.$chat(), this.$days()));
+  public readonly $span = computed(() => smartSummarySpan(this.$days()));
+  public readonly $live = computed(() => {
+    const summaryNavigation = this._store.$state().ssNav;
+    return summaryNavigation && summaryNavigation.chatId === this.$chat().id ? summaryNavigation : null;
+  });
+  public readonly $currentSentence = computed(() => {
+    const summaryNavigation = this.$live();
+    return summaryNavigation ? (summaryNavigation.items[summaryNavigation.i] as any).s : -1;
+  });
+  constructor() {
+    effect(() => {
+      const chat = this.$chat();
+      this.$days();
+      const delay = 650 + ((chat.id.length * 137) % 600);
+      this.$ready.set(false);
+      clearTimeout(this._timer);
+      this._timer = setTimeout(() => this.$ready.set(true), delay);
+    });
+  }
+  public go(sentenceIndex: number): void {
+    const navigation = smartSummaryNavigationOf(this.$chat(), this.$sum(), this.$days());
+    this._store.dispatch({
+      type: 'SS_GO',
+      nav: navigation,
+      i: navigation.items.findIndex((item) => item.s === sentenceIndex),
+    });
+  }
+  public ngOnDestroy(): void {
+    clearTimeout(this._timer);
+  }
+}

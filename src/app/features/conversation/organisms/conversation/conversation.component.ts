@@ -13,47 +13,50 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { D } from '@core/data/corpus.db';
-import { Nick, nkOn } from '@core/domain/nickname.util';
-import { nameTr } from '@core/domain/name-translate.util';
+import { corpus } from '@core/data/corpus.db';
+import { Nickname, nicknameOn } from '@core/domain/nickname.util';
+import { nameTranslation } from '@core/domain/name-translate.util';
 import { hitTerms } from '@core/domain/query.engine';
-import { stAttachContent, stAttachTranscript } from '@core/domain/file-content.util';
-import { buildHistory, loadedAtt, makeOlderDay } from '@core/domain/history.util';
-import { CX_API } from '@core/api/cx.api';
-import { CxMatches } from '@core/api/cx-staged.state';
+import { attachContent, attachTranscript } from '@core/domain/file-content.util';
+import { buildHistory, loadedAttachment, makeOlderDay } from '@core/domain/history.util';
+import { COMPLEX_SEARCH_API } from '@core/api/complex-search.api';
+import { ComplexSearchMatches } from '@core/api/complex-search-staged.state';
 import { AppStore } from '@core/state/app.store';
-import { skelOwner } from '@core/ui-state/skeleton-clock.util';
+import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
-import { SkelNoteComponent } from '@shared/atoms/skeleton/skel-note.component';
+import { SkeletonNoteComponent } from '@shared/atoms/skeleton/skeleton-note.component';
 import { countMatches } from '@shared/atoms/highlight/highlight.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
-import { SkelMessagesComponent } from '@shared/molecules/skeletons/skel-messages.component';
+import { SkeletonMessagesComponent } from '@shared/molecules/skeletons/skeleton-messages.component';
 import { DeepLinkComponent } from '@features/conversation/molecules/deep-link/deep-link.component';
-import { SsNavPillComponent } from '@features/smart-summary/organisms/smart-summary/ss-pill.component';
+import { SmartSummaryNavigationPillComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-pill.component';
 import { MessageComponent } from './message.component';
 import { Chat } from '@core/types/corpus.types';
-import { HIST_BATCH } from '@core/consts/history.consts';
-import { SK_MS } from '@core/consts/skeleton-clock.consts';
+import { HISTORY_BATCH } from '@core/consts/history.consts';
+import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
 import { Block } from '@features/conversation/types/conversation.types';
 
 /** scroll a child to the centre of its scroller WITHOUT scrollIntoView */
-export function scrollToEl(
+export function scrollToElement(
   scroller: HTMLElement | null | undefined,
-  el: HTMLElement | null | undefined,
+  element: HTMLElement | null | undefined,
   { center = true, flash = false } = {},
 ): void {
-  if (!scroller || !el) {
+  if (!scroller || !element) {
     return;
   }
-  const sRect = scroller.getBoundingClientRect(),
-    eRect = el.getBoundingClientRect();
-  const target = scroller.scrollTop + (eRect.top - sRect.top) - (center ? sRect.height / 2 - eRect.height / 2 : 80);
+  const scrollerRect = scroller.getBoundingClientRect(),
+    elementRect = element.getBoundingClientRect();
+  const target =
+    scroller.scrollTop +
+    (elementRect.top - scrollerRect.top) -
+    (center ? scrollerRect.height / 2 - elementRect.height / 2 : 80);
   scroller.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
   if (flash) {
-    el.classList.remove('flash');
-    void el.offsetWidth;
-    el.classList.add('flash');
+    element.classList.remove('flash');
+    void element.offsetWidth;
+    element.classList.add('flash');
   }
 }
 
@@ -64,11 +67,11 @@ export function scrollToEl(
   imports: [
     IconComponent,
     AvatarComponent,
-    SkelNoteComponent,
+    SkeletonNoteComponent,
     PersonNameComponent,
-    SkelMessagesComponent,
+    SkeletonMessagesComponent,
     DeepLinkComponent,
-    SsNavPillComponent,
+    SmartSummaryNavigationPillComponent,
     MessageComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
@@ -78,150 +81,160 @@ export function scrollToEl(
 export class ConversationComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
-  public readonly msgContext = output<{ e: MouseEvent; m: any }>();
+  public readonly messageContext = output<{ e: MouseEvent; m: any }>();
   public readonly $scroller = viewChild<ElementRef<HTMLElement>>('scroller');
-  private _$transRef = viewChild<ElementRef<HTMLElement>>('transRef');
-  public readonly msgEls: Record<string, HTMLElement> = {};
-  public readonly D = D;
-  public readonly HIST_BATCH = HIST_BATCH;
+  private _$translationRef = viewChild<ElementRef<HTMLElement>>('transRef');
+  public readonly messageElements: Record<string, HTMLElement> = {};
+  public readonly corpus = corpus;
+  public readonly HISTORY_BATCH = HISTORY_BATCH;
 
-  public readonly $s = computed(() => this.store.$st());
-  public readonly $transOpen = signal(false);
+  public readonly $state = computed(() => this.store.$state());
+  public readonly $translationOpen = signal(false);
   public readonly $olderDays = signal(0);
   public readonly $remaining = signal({ up: 47, down: 12 });
-  public readonly $loading = computed(() => skelOwner('conv', this.$chat().id, SK_MS.conv));
+  public readonly $loading = computed(() => skeletonOwner('conv', this.$chat().id, SKELETON_MILLISECONDS.conv));
 
   /* ---- upward infinite scroll over the current date range ---- */
-  public readonly $histPool = computed(() => {
-    const c = this.$chat();
-    return untracked(() => buildHistory(c, 380));
+  public readonly $historyPool = computed(() => {
+    const chat = this.$chat();
+    return untracked(() => buildHistory(chat, 380));
   });
-  public readonly $histLoaded = signal(HIST_BATCH);
-  public readonly $histBusy = signal(false);
+  public readonly $historyLoaded = signal(HISTORY_BATCH);
+  public readonly $historyBusy = signal(false);
   public readonly $jumping = signal<false | true | 'top'>(false);
   private _isBusy = false;
   private _landUntil = 0;
-  public readonly $histLeft = computed(() => this.$histPool().length - this.$histLoaded());
+  public readonly $historyLeft = computed(() => this.$historyPool().length - this.$historyLoaded());
   public readonly $showFab = signal(false);
 
-  public readonly $search = computed(() => (this.$s().chatSearchOpen ? this.$s().chatSearch.trim() : ''));
-  private _stCnt = (m: any, q: string) => {
-    if (!q) {
+  public readonly $search = computed(() => (this.$state().chatSearchOpen ? this.$state().chatSearch.trim() : ''));
+  private _countMatches = (message: any, query: string) => {
+    if (!query) {
       return 0;
     }
-    if (!m.fc) {
-      stAttachContent(m);
+    if (!message.fc) {
+      attachContent(message);
     }
-    if (!m.vt) {
-      stAttachTranscript(m, this.$chat());
+    if (!message.vt) {
+      attachTranscript(message, this.$chat());
     }
     return (
-      countMatches(m.text, q) +
-      countMatches(m.vtText, q) +
-      countMatches(m.fc && m.fc.text, q) +
-      countMatches(m.stkText, q)
+      countMatches(message.text, query) +
+      countMatches(message.vtText, query) +
+      countMatches(message.fc && message.fc.text, query) +
+      countMatches(message.stkText, query)
     );
   };
   public readonly $model = computed(() => {
     const chat = this.$chat(),
       search = this.$search(),
       older = this.$olderDays(),
-      pool = this.$histPool(),
-      loaded = this.$histLoaded();
+      pool = this.$historyPool(),
+      loaded = this.$historyLoaded();
     const blocks: Block[] = [],
       matches: { msgId: string; unloaded?: boolean }[] = [];
-    const acc = { base: 0 };
-    const push = (m: any) => {
-      const cnt = this._stCnt(m, search);
-      const item = { m, base: acc.base };
-      acc.base += cnt;
-      matches.push(...Array.from({ length: cnt }, () => ({ msgId: m.id })));
+    const counter = { base: 0 };
+    const push = (message: any) => {
+      const count = this._countMatches(message, search);
+      const item = { m: message, base: counter.base };
+      counter.base += count;
+      matches.push(...Array.from({ length: count }, () => ({ msgId: message.id })));
       return item;
     };
     /* older days count down: older, older-1 … 1 */
-    Array.from({ length: older }, (_, k) => older - k).forEach((i) => {
-      const od = makeOlderDay(chat, i);
-      blocks.push({ date: od.date, msgs: od.msgs.map(push) });
+    Array.from({ length: older }, (_, offset) => older - offset).forEach((daysBack) => {
+      const olderDay = makeOlderDay(chat, daysBack);
+      blocks.push({ date: olderDay.date, msgs: olderDay.msgs.map(push) });
     });
     // unloaded history in range: count its matches (totals cover the whole range) but don't render it
-    pool.slice(0, pool.length - loaded).forEach(({ m }) => {
-      const cnt = this._stCnt(m, search);
-      acc.base += cnt;
-      matches.push(...Array.from({ length: cnt }, () => ({ msgId: m.id, unloaded: true })));
+    pool.slice(0, pool.length - loaded).forEach(({ m: message }) => {
+      const count = this._countMatches(message, search);
+      counter.base += count;
+      matches.push(...Array.from({ length: count }, () => ({ msgId: message.id, unloaded: true })));
     });
-    pool.slice(pool.length - loaded).forEach(({ m, day }) => {
+    pool.slice(pool.length - loaded).forEach(({ m: message, day }) => {
       const last = blocks[blocks.length - 1];
       if (last && last.date === day) {
-        last.msgs.push(push(m));
+        last.msgs.push(push(message));
       } else {
-        blocks.push({ date: day, msgs: [push(m)] });
+        blocks.push({ date: day, msgs: [push(message)] });
       }
     });
-    chat.days.forEach((d) => blocks.push({ date: d.date, msgs: d.msgs.map(push) }));
+    chat.days.forEach((chatDay) => blocks.push({ date: chatDay.date, msgs: chatDay.msgs.map(push) }));
     return { blocks, matches };
   });
   public readonly $totalMatches = computed(() => this.$model().matches.length);
-  public readonly $curMatch = signal(0);
-  private _navKey = '';
+  public readonly $currentMatch = signal(0);
+  private _navigationKey = '';
 
   /* ---- per-message translation: what's on screen, then more as you scroll ---- */
-  private _trDone = new Set<string>();
-  private _trPend = new Set<string>();
-  public readonly $trTick = signal(0);
-  private _trIv: any = 0;
-  private _$msgById = computed(() => {
+  private _translationDone = new Set<string>();
+  private _translationPend = new Set<string>();
+  public readonly $translationTick = signal(0);
+  private _translationInterval: any = 0;
+  private _$messageById = computed(() => {
     const map: Record<string, any> = {};
-    this.$model().blocks.forEach((b) =>
-      b.msgs.forEach(({ m }) => {
-        map[m.id] = m;
+    this.$model().blocks.forEach((block) =>
+      block.msgs.forEach(({ m: message }) => {
+        map[message.id] = message;
       }),
     );
     return map;
   });
-  public trState(id: string): 'idle' | 'loading' | 'done' {
-    this.$trTick();
-    return this._trDone.has(id) ? 'done' : this._trPend.has(id) ? 'loading' : 'idle';
+  public translationState(id: string): 'idle' | 'loading' | 'done' {
+    this.$translationTick();
+    return this._translationDone.has(id) ? 'done' : this._translationPend.has(id) ? 'loading' : 'idle';
   }
 
   /* ---- complex-search matches inside this chat ---- */
-  public readonly cxM = new CxMatches(inject(CX_API));
-  public readonly $cxRows = computed(() => this.cxM.$s().rows);
-  public readonly $cxTerms = computed(() => (!this.$search() && this.$s().cxRan ? this.$s().cxRan!.terms : []));
-  public readonly $cxi = signal(0);
+  public readonly complexSearchMatches = new ComplexSearchMatches(inject(COMPLEX_SEARCH_API));
+  public readonly $complexSearchRows = computed(() => this.complexSearchMatches.$state().rows);
+  public readonly $complexSearchTerms = computed(() =>
+    !this.$search() && this.$state().cxRan ? this.$state().cxRan!.terms : [],
+  );
+  public readonly $complexSearchIndex = signal(0);
   public readonly $pillOff = signal(false);
-  public readonly $ssNav = computed(() => {
-    const n = this.$s().ssNav;
-    return n && n.chatId === this.$chat().id ? n : null;
+  public readonly $smartSummaryNavigation = computed(() => {
+    const summaryNavigation = this.$state().ssNav;
+    return summaryNavigation && summaryNavigation.chatId === this.$chat().id ? summaryNavigation : null;
   });
-  public readonly $ssIds = computed(() => new Set(this.$ssNav() ? this.$ssNav()!.items.map((x) => x.id) : []));
-  public readonly $cxShow = computed(
-    () => this.$cxRows().length > 0 && !this.$pillOff() && !this.$search() && !this.$ssNav(),
+  public readonly $smartSummaryIds = computed(
+    () => new Set(this.$smartSummaryNavigation() ? this.$smartSummaryNavigation()!.items.map((item) => item.id) : []),
   );
-  public readonly $cxHit = computed(() =>
-    this.$cxShow() ? hitTerms(this.$cxRows()[this.$cxi()] || this.$cxRows()[0], this.$s().cxRan!.terms) : [],
+  public readonly $complexSearchShow = computed(
+    () =>
+      this.$complexSearchRows().length > 0 && !this.$pillOff() && !this.$search() && !this.$smartSummaryNavigation(),
   );
-  private _ssDone: any = null;
+  public readonly $complexSearchHit = computed(() =>
+    this.$complexSearchShow()
+      ? hitTerms(
+          this.$complexSearchRows()[this.$complexSearchIndex()] || this.$complexSearchRows()[0],
+          this.$state().cxRan!.terms,
+        )
+      : [],
+  );
+  private _smartSummaryDone: any = null;
 
   /* ---- header ---- */
   public readonly $onlineNames = computed(() =>
     this.$chat()
-      .online.map((id) => (D.P[id] as any)?.name.split(' ')[0])
+      .online.map((id) => (corpus.P[id] as any)?.name.split(' ')[0])
       .filter(Boolean),
   );
-  public readonly $subText = computed(() => {
-    const c = this.$chat(),
+  public readonly $subtitleText = computed(() => {
+    const chat = this.$chat(),
       on = this.$onlineNames();
-    return c.type === 'group'
-      ? `${c.participants.length} משתתפים${on.length ? ` · ${on.length} מחוברים כעת` : ''}`
-      : c.online.length
+    return chat.type === 'group'
+      ? `${chat.participants.length} משתתפים${on.length ? ` · ${on.length} מחוברים כעת` : ''}`
+      : chat.online.length
         ? 'מחובר/ת כעת'
-        : c.app.name;
+        : chat.app.name;
   });
-  public readonly $peer = computed(() => Nick.dmPeer(this.$chat()));
+  public readonly $peer = computed(() => Nickname.dmPeer(this.$chat()));
   public peerText(): string {
-    Nick.version();
-    const pe = this.$peer()!;
-    return (nkOn(pe) && Nick.show ? (D.P[pe] as any).baseName : null) || this.$chat().title;
+    Nickname.version();
+    const peer = this.$peer()!;
+    return (nicknameOn(peer) && Nickname.show ? (corpus.P[peer] as any).baseName : null) || this.$chat().title;
   }
 
   constructor() {
@@ -229,62 +242,69 @@ export class ConversationComponent implements OnDestroy {
     effect(() => {
       this.$chat().id;
       untracked(() => {
-        this.$histLoaded.set(HIST_BATCH);
+        this.$historyLoaded.set(HISTORY_BATCH);
         this._isBusy = false;
-        this.$histBusy.set(false);
+        this.$historyBusy.set(false);
         this.$olderDays.set(0);
-        this._resetTrans();
+        this._resetTranslation();
         requestAnimationFrame(() => {
-          const s = this.$scroller()?.nativeElement;
-          if (s && !this.$s().pendingScroll) {
-            s.scrollTop = s.scrollHeight;
+          const element = this.$scroller()?.nativeElement;
+          if (element && !this.$state().pendingScroll) {
+            element.scrollTop = element.scrollHeight;
           }
         });
       });
     });
     effect(() => {
-      this.$s().transId;
-      untracked(() => this._resetTrans());
+      this.$state().transId;
+      untracked(() => this._resetTranslation());
     });
     // attachments of what's rendered (details-pane gallery / viewer)
     effect(() => {
-      const att: any[] = [];
-      this.$model().blocks.forEach((b) =>
-        b.msgs.forEach(({ m }) => {
-          if (m.attach) {
-            att.push({ id: m.id + '-f', msgId: m.id, ...m.attach, sender: m.sender, time: m.t, day: b.date });
+      const attachment: any[] = [];
+      this.$model().blocks.forEach((block) =>
+        block.msgs.forEach(({ m: message }) => {
+          if (message.attach) {
+            attachment.push({
+              id: message.id + '-f',
+              msgId: message.id,
+              ...message.attach,
+              sender: message.sender,
+              time: message.t,
+              day: block.date,
+            });
           }
         }),
       );
-      loadedAtt.set({ chatId: this.$chat().id, items: att });
+      loadedAttachment.set({ chatId: this.$chat().id, items: attachment });
     });
     effect(() => {
       this.$search();
       this.$chat().id;
-      untracked(() => this.$curMatch.set(Math.max(0, this.$model().matches.length - 1)));
+      untracked(() => this.$currentMatch.set(Math.max(0, this.$model().matches.length - 1)));
     });
     // navigate in-chat search matches
     effect(() => {
-      const cur = this.$curMatch(),
+      const current = this.$currentMatch(),
         search = this.$search(),
         total = this.$totalMatches();
       if (!search || !total) {
         return;
       }
       const key = this.$chat().id + '\u0000' + search,
-        isFresh = this._navKey !== key;
-      this._navKey = key;
+        isFresh = this._navigationKey !== key;
+      this._navigationKey = key;
       if (isFresh) {
         return;
       } // query just changed — wait for the curMatch reset
       untracked(() =>
         requestAnimationFrame(() => {
-          const sc = this.$scroller()?.nativeElement,
-            el = sc?.querySelector(`[data-hlidx="${cur}"]`);
-          if (el) {
-            scrollToEl(sc, el.closest('.msg-row') as HTMLElement, { center: true });
-          } else if (this.$model().matches[cur]) {
-            this.store.dispatch({ type: 'SET', pendingScroll: this.$model().matches[cur].msgId });
+          const scroller = this.$scroller()?.nativeElement,
+            target = scroller?.querySelector(`[data-hlidx="${current}"]`);
+          if (target) {
+            scrollToElement(scroller, target.closest('.msg-row') as HTMLElement, { center: true });
+          } else if (this.$model().matches[current]) {
+            this.store.dispatch({ type: 'SET', pendingScroll: this.$model().matches[current].msgId });
           }
         }),
       );
@@ -292,7 +312,7 @@ export class ConversationComponent implements OnDestroy {
     // scroll to a message on demand (deep link / result click)
     const pend: { t: any[] } = { t: [] };
     effect(() => {
-      const id = this.$s().pendingScroll,
+      const id = this.$state().pendingScroll,
         isLoading = this.$loading();
       this.$chat().id;
       pend.t.forEach(clearTimeout);
@@ -310,64 +330,66 @@ export class ConversationComponent implements OnDestroy {
       }
       untracked(() =>
         requestAnimationFrame(() => {
-          const s = this.$scroller()?.nativeElement;
-          if (s && !this.$s().pendingScroll) {
-            s.scrollTop = s.scrollHeight;
+          const element = this.$scroller()?.nativeElement;
+          if (element && !this.$state().pendingScroll) {
+            element.scrollTop = element.scrollHeight;
           }
         }),
       );
     });
     // translation scanning while on
     effect(() => {
-      const isOn = this.$s().transOn;
+      const isOn = this.$state().transOn;
       this.$chat().id;
-      clearInterval(this._trIv);
+      clearInterval(this._translationInterval);
       if (!isOn) {
         return;
       }
       untracked(() => {
         this._scanVisible();
-        this._trIv = setInterval(() => this._scanVisible(), 300);
+        this._translationInterval = setInterval(() => this._scanVisible(), 300);
       });
     });
     // complex-search matches for this chat
     effect(() => {
-      const s = this.$s();
-      this.cxM.bind(s.cxRan, s.cxFilters, s.cxModes, this.$chat().id);
+      const appState = this.$state();
+      this.complexSearchMatches.bind(appState.cxRan, appState.cxFilters, appState.cxModes, this.$chat().id);
     });
     effect(() => {
-      this.cxM.$s().key;
+      this.complexSearchMatches.$state().key;
       untracked(() => {
-        const k = this.$cxRows().findIndex((r) => r.msg.id === this.$s().markedMsg);
-        this.$cxi.set(k < 0 ? 0 : k);
+        const index = this.$complexSearchRows().findIndex(
+          (matchRecord) => matchRecord.msg.id === this.$state().markedMsg,
+        );
+        this.$complexSearchIndex.set(index < 0 ? 0 : index);
         this.$pillOff.set(false);
       });
     });
     // smart-summary navigator: centre the current source message
     effect(() => {
-      const nav = this.$ssNav(),
+      const navigation = this.$smartSummaryNavigation(),
         isLoading = this.$loading(),
-        pend = this.$s().pendingScroll;
-      if (!nav || isLoading || pend) {
+        pend = this.$state().pendingScroll;
+      if (!navigation || isLoading || pend) {
         return;
       }
       untracked(() =>
         requestAnimationFrame(() => {
-          const id = nav.items[nav.i].id,
-            el = this.msgEls[id];
-          if (this._ssDone === nav.tick) {
+          const id = navigation.items[navigation.i].id,
+            target = this.messageElements[id];
+          if (this._smartSummaryDone === navigation.tick) {
             return;
           }
-          this._ssDone = nav.tick;
-          if (el) {
-            const s = this.$scroller()!.nativeElement,
-              sr = s.getBoundingClientRect(),
-              er = el.getBoundingClientRect();
-            if (Math.abs(er.top + er.height / 2 - (sr.top + sr.height / 2)) < 40) {
+          this._smartSummaryDone = navigation.tick;
+          if (target) {
+            const scroller = this.$scroller()!.nativeElement,
+              scrollerRect = scroller.getBoundingClientRect(),
+              targetRect = target.getBoundingClientRect();
+            if (Math.abs(targetRect.top + targetRect.height / 2 - (scrollerRect.top + scrollerRect.height / 2)) < 40) {
               return;
             }
             this._landUntil = 0;
-            scrollToEl(s, el, { center: true, flash: true });
+            scrollToElement(scroller, target, { center: true, flash: true });
           } else {
             this.store.dispatch({ type: 'SET', pendingScroll: id });
           }
@@ -377,60 +399,63 @@ export class ConversationComponent implements OnDestroy {
   }
 
   private _landOn(id: string, timers: any[]): void {
-    const land = (el: HTMLElement) => {
+    const land = (fallback: HTMLElement) => {
       this._landUntil = Date.now() + 1200;
-      const lid = this._landUntil;
+      const listId = this._landUntil;
       const center = () => {
-        const s = this.$scroller()?.nativeElement,
-          e = this.msgEls[id] || el;
-        if (!s || !e || !e.isConnected) {
+        const scroller = this.$scroller()?.nativeElement,
+          target = this.messageElements[id] || fallback;
+        if (!scroller || !target || !target.isConnected) {
           return;
         }
-        const sr = s.getBoundingClientRect(),
-          er = e.getBoundingClientRect();
-        s.scrollTop = Math.max(0, s.scrollTop + (er.top - sr.top) - (sr.height / 2 - er.height / 2));
+        const scrollerRect = scroller.getBoundingClientRect(),
+          targetRect = target.getBoundingClientRect();
+        scroller.scrollTop = Math.max(
+          0,
+          scroller.scrollTop + (targetRect.top - scrollerRect.top) - (scrollerRect.height / 2 - targetRect.height / 2),
+        );
       };
       center();
-      [80, 250, 600, 1000].forEach((ms) =>
+      [80, 250, 600, 1000].forEach((delay) =>
         setTimeout(() => {
-          if (this._landUntil === lid && Date.now() < lid + 50) {
+          if (this._landUntil === listId && Date.now() < listId + 50) {
             center();
           }
-        }, ms),
+        }, delay),
       );
       setTimeout(() => {
-        const e = this.msgEls[id] || el;
-        if (e) {
-          e.classList.remove('flash');
-          void e.offsetWidth;
-          e.classList.add('flash');
+        const target = this.messageElements[id] || fallback;
+        if (target) {
+          target.classList.remove('flash');
+          void target.offsetWidth;
+          target.classList.add('flash');
         }
       }, 120);
     };
-    const el = this.msgEls[id];
-    if (el && el.isConnected) {
-      land(el);
+    const messageElement = this.messageElements[id];
+    if (messageElement && messageElement.isConnected) {
+      land(messageElement);
       this.store.dispatch({ type: 'SET', pendingScroll: null });
       return;
     }
     // not in the loaded window — pull in the history around it, then land on it
-    const pool = this.$histPool(),
-      idx = pool.findIndex((x) => x.m.id === id);
-    if (idx < 0) {
+    const pool = this.$historyPool(),
+      index = pool.findIndex((entry) => entry.m.id === id);
+    if (index < 0) {
       this.store.dispatch({ type: 'SET', pendingScroll: null });
       return;
     }
-    const need = Math.min(pool.length, pool.length - idx + Math.floor(HIST_BATCH / 2));
+    const need = Math.min(pool.length, pool.length - index + Math.floor(HISTORY_BATCH / 2));
     this._isBusy = true;
     this.$jumping.set(true);
     timers.push(
       setTimeout(() => {
-        this.$histLoaded.set(Math.max(this.$histLoaded(), need));
+        this.$historyLoaded.set(Math.max(this.$historyLoaded(), need));
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
-            const el2 = this.msgEls[id];
-            if (el2) {
-              land(el2);
+            const secondElement = this.messageElements[id];
+            if (secondElement) {
+              land(secondElement);
             }
             this._isBusy = false;
             this.$jumping.set(false);
@@ -442,162 +467,174 @@ export class ConversationComponent implements OnDestroy {
   }
 
   public loadOlder(batch?: number): void {
-    const pool = this.$histPool();
-    if (this._isBusy || Date.now() < this._landUntil || this.$histLoaded() >= pool.length) {
+    const pool = this.$historyPool();
+    if (this._isBusy || Date.now() < this._landUntil || this.$historyLoaded() >= pool.length) {
       return;
     }
     this._isBusy = true;
-    this.$histBusy.set(true);
+    this.$historyBusy.set(true);
     setTimeout(() => {
-      const s = this.$scroller()?.nativeElement,
-        prevH = s ? s.scrollHeight : 0,
-        prevT = s ? s.scrollTop : 0;
-      this.$histLoaded.set(Math.min(pool.length, this.$histLoaded() + (batch || HIST_BATCH)));
+      const scroller = this.$scroller()?.nativeElement,
+        previousHeight = scroller ? scroller.scrollHeight : 0,
+        previousTop = scroller ? scroller.scrollTop : 0;
+      this.$historyLoaded.set(Math.min(pool.length, this.$historyLoaded() + (batch || HISTORY_BATCH)));
       requestAnimationFrame(() => {
-        const s2 = this.$scroller()?.nativeElement;
-        if (s2) {
-          s2.scrollTop = prevT + (s2.scrollHeight - prevH);
+        const element = this.$scroller()?.nativeElement;
+        if (element) {
+          element.scrollTop = previousTop + (element.scrollHeight - previousHeight);
         } // keep the reading position
         this._isBusy = false;
-        this.$histBusy.set(false);
+        this.$historyBusy.set(false);
       });
     }, 420);
   }
   public jumpToRangeTop(): void {
-    const s0 = this.$scroller()?.nativeElement,
-      pool = this.$histPool();
-    if (this.$histLoaded() < pool.length) {
+    const scroller = this.$scroller()?.nativeElement,
+      pool = this.$historyPool();
+    if (this.$historyLoaded() < pool.length) {
       this._isBusy = true;
       this.$jumping.set('top');
       setTimeout(() => {
-        this.$histLoaded.set(pool.length);
+        this.$historyLoaded.set(pool.length);
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
-            const s = this.$scroller()?.nativeElement;
-            if (s) {
-              s.scrollTop = 0;
+            const element = this.$scroller()?.nativeElement;
+            if (element) {
+              element.scrollTop = 0;
             }
             this._isBusy = false;
             this.$jumping.set(false);
           }),
         );
       }, 180);
-    } else if (s0) {
-      if (s0.scrollTop > s0.clientHeight * 3) {
-        s0.scrollTop = s0.clientHeight;
+    } else if (scroller) {
+      if (scroller.scrollTop > scroller.clientHeight * 3) {
+        scroller.scrollTop = scroller.clientHeight;
       }
-      s0.scrollTo({ top: 0, behavior: 'smooth' });
+      scroller.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
   public extendBack(): void {
-    const s = this.$scroller()?.nativeElement,
-      anchor = s ? { h: s.scrollHeight, t: s.scrollTop } : null;
-    this.$olderDays.update((o) => o + 1);
-    this.$remaining.update((r) => ({ ...r, up: Math.max(0, r.up - 18) }));
+    const scroller = this.$scroller()?.nativeElement,
+      anchor = scroller ? { h: scroller.scrollHeight, t: scroller.scrollTop } : null;
+    this.$olderDays.update((count) => count + 1);
+    this.$remaining.update((remaining) => ({ ...remaining, up: Math.max(0, remaining.up - 18) }));
     this.store.dispatch({ type: 'TOAST', text: 'הטווח הורחב בחודש אחורה · נטענו הודעות קודמות' });
     requestAnimationFrame(() => {
-      const s2 = this.$scroller()?.nativeElement;
-      if (s2 && anchor) {
-        s2.scrollTop = anchor.t + (s2.scrollHeight - anchor.h);
+      const element = this.$scroller()?.nativeElement;
+      if (element && anchor) {
+        element.scrollTop = anchor.t + (element.scrollHeight - anchor.h);
       }
     });
   }
-  public extendFwd(): void {
+  public extendForwarded(): void {
     this.store.dispatch({ type: 'TOAST', text: 'הטווח הורחב בחודש קדימה · נטענו הודעות נוספות' });
-    this.$remaining.update((r) => ({ ...r, down: Math.max(0, r.down - 12) }));
+    this.$remaining.update((remaining) => ({ ...remaining, down: Math.max(0, remaining.down - 12) }));
   }
 
-  private _resetTrans(): void {
-    this._trDone = new Set();
-    this._trPend = new Set();
-    this.$trTick.update((x) => x + 1);
+  private _resetTranslation(): void {
+    this._translationDone = new Set();
+    this._translationPend = new Set();
+    this.$translationTick.update((tick) => tick + 1);
   }
-  private _requestTrans(ids: string[]): void {
-    const map = this._$msgById();
+  private _requestTranslation(ids: string[]): void {
+    const map = this._$messageById();
     const want = ids.filter((id) => {
-      const m = map[id];
-      if (!m || !(m.text || m.vt || m.loc || m.poll || (m.attach && nameTr(m.attach.name)))) {
+      const message = map[id];
+      if (
+        !message ||
+        !(
+          message.text ||
+          message.vt ||
+          message.loc ||
+          message.poll ||
+          (message.attach && nameTranslation(message.attach.name))
+        )
+      ) {
         return false;
       }
-      return !this._trDone.has(id) && !this._trPend.has(id);
+      return !this._translationDone.has(id) && !this._translationPend.has(id);
     });
     if (!want.length) {
       return;
     }
-    want.forEach((id) => this._trPend.add(id));
-    this.$trTick.update((x) => x + 1);
-    const done = this._trDone,
-      pend = this._trPend;
+    want.forEach((id) => this._translationPend.add(id));
+    this.$translationTick.update((tick) => tick + 1);
+    const done = this._translationDone,
+      pend = this._translationPend;
     setTimeout(
       () => {
         want.forEach((id) => {
           pend.delete(id);
           done.add(id);
         });
-        this.$trTick.update((x) => x + 1);
+        this.$translationTick.update((tick) => tick + 1);
       },
       560 + Math.round(Math.random() * 320),
     );
   }
   private _scanVisible(): void {
-    const s = this.$scroller()?.nativeElement;
-    if (!s) {
+    const scroller = this.$scroller()?.nativeElement;
+    if (!scroller) {
       return;
     }
-    const r = s.getBoundingClientRect(),
+    const scrollerRect = scroller.getBoundingClientRect(),
       ids: string[] = [];
-    Object.entries(this.msgEls).forEach(([id, el]) => {
-      if (!el || !el.isConnected) {
+    Object.entries(this.messageElements).forEach(([id, element]) => {
+      if (!element || !element.isConnected) {
         return;
       }
-      const b = el.getBoundingClientRect();
-      if (r.height < 40 || (b.bottom > r.top - 80 && b.top < r.bottom + 80)) {
+      const targetRect = element.getBoundingClientRect();
+      if (
+        scrollerRect.height < 40 ||
+        (targetRect.bottom > scrollerRect.top - 80 && targetRect.top < scrollerRect.bottom + 80)
+      ) {
         ids.push(id);
       }
     });
-    this._requestTrans(ids);
+    this._requestTranslation(ids);
   }
-  public pickTrans(tid: string | null): void {
-    this.$transOpen.set(false);
-    if (!tid) {
+  public pickTranslation(timerId: string | null): void {
+    this.$translationOpen.set(false);
+    if (!timerId) {
       this.store.dispatch({ type: 'SET', transOn: false, transId: null });
       return;
     }
-    this._resetTrans();
-    this.store.dispatch({ type: 'SET', transOn: true, transId: tid });
+    this._resetTranslation();
+    this.store.dispatch({ type: 'SET', transOn: true, transId: timerId });
   }
-  @HostListener('window:mousedown', ['$event']) public down(e: MouseEvent): void {
-    const t = this._$transRef()?.nativeElement;
-    if (t && !t.contains(e.target as Node)) {
-      this.$transOpen.set(false);
+  @HostListener('window:mousedown', ['$event']) public down(event: MouseEvent): void {
+    const element = this._$translationRef()?.nativeElement;
+    if (element && !element.contains(event.target as Node)) {
+      this.$translationOpen.set(false);
     }
   }
 
   public onScroll(): void {
-    const s = this.$scroller()?.nativeElement;
-    if (!s) {
+    const scroller = this.$scroller()?.nativeElement;
+    if (!scroller) {
       return;
     }
-    const center = s.getBoundingClientRect().top + s.clientHeight / 2;
-    const { id: best } = Object.entries(this.msgEls).reduce<{ id: string | null; d: number }>(
-      (acc, [id, el]) => {
-        if (!el || !el.isConnected) {
-          return acc;
+    const center = scroller.getBoundingClientRect().top + scroller.clientHeight / 2;
+    const { id: best } = Object.entries(this.messageElements).reduce<{ id: string | null; d: number }>(
+      (closest, [id, element]) => {
+        if (!element || !element.isConnected) {
+          return closest;
         }
-        const r = el.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height / 2 - center);
-        return d < acc.d ? { id, d } : acc;
+        const rect = element.getBoundingClientRect();
+        const distance = Math.abs(rect.top + rect.height / 2 - center);
+        return distance < closest.d ? { id, d: distance } : closest;
       },
       { id: null, d: Infinity },
     );
-    if (best && best !== this.$s().deepLinkMsg) {
+    if (best && best !== this.$state().deepLinkMsg) {
       this.store.dispatch({ type: 'SET', deepLinkMsg: best });
     }
-    this.$showFab.set(s.scrollTop > 240);
-    if (s.scrollTop < Math.max(900, s.clientHeight * 1.5) && !this.$loading()) {
+    this.$showFab.set(scroller.scrollTop > 240);
+    if (scroller.scrollTop < Math.max(900, scroller.clientHeight * 1.5) && !this.$loading()) {
       this.loadOlder();
     }
-    if (this.$s().transOn) {
+    if (this.$state().transOn) {
       this._scanVisible();
     }
   }
@@ -605,64 +642,72 @@ export class ConversationComponent implements OnDestroy {
     this._landUntil = 0;
   }
 
-  public searchKey(e: KeyboardEvent): void {
-    const n = this.$totalMatches();
-    if (e.key === 'Enter') {
-      this.$curMatch.update((c) => (n ? (e.shiftKey ? (c - 1 + n) % n : (c + 1) % n) : 0));
+  public searchKey(event: KeyboardEvent): void {
+    const total = this.$totalMatches();
+    if (event.key === 'Enter') {
+      this.$currentMatch.update((current) =>
+        total ? (event.shiftKey ? (current - 1 + total) % total : (current + 1) % total) : 0,
+      );
     }
-    if (e.key === 'Escape') {
+    if (event.key === 'Escape') {
       this.store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' });
     }
   }
-  public stepMatch(d: number): void {
-    const n = this.$totalMatches();
-    if (n) {
-      this.$curMatch.update((c) => (c + d + n) % n);
+  public stepMatch(delta: number): void {
+    const total = this.$totalMatches();
+    if (total) {
+      this.$currentMatch.update((current) => (current + delta + total) % total);
     }
   }
-  public cxGo(d: number): void {
-    const rows = this.$cxRows();
+  public complexSearchGo(delta: number): void {
+    const rows = this.$complexSearchRows();
     if (!rows.length) {
       return;
     }
-    this.$cxi.update((i) => (i + d + rows.length) % rows.length);
+    this.$complexSearchIndex.update((index) => (index + delta + rows.length) % rows.length);
     if (this.$pillOff() || this.$search()) {
       return;
     }
-    const r = rows[this.$cxi()];
-    if (!r) {
+    const matchRecord = rows[this.$complexSearchIndex()];
+    if (!matchRecord) {
       return;
     }
-    const el = this.msgEls[r.msg.id];
-    if (el) {
-      scrollToEl(this.$scroller()?.nativeElement, el, { center: true, flash: true });
+    const element = this.messageElements[matchRecord.msg.id];
+    if (element) {
+      scrollToElement(this.$scroller()?.nativeElement, element, { center: true, flash: true });
     } else {
-      this.store.dispatch({ type: 'SET', pendingScroll: r.msg.id });
+      this.store.dispatch({ type: 'SET', pendingScroll: matchRecord.msg.id });
     }
   }
   public jumpTo(id: string): void {
-    const el = this.msgEls[id];
-    if (el) {
-      scrollToEl(this.$scroller()?.nativeElement, el, { center: true, flash: true });
+    const element = this.messageElements[id];
+    if (element) {
+      scrollToElement(this.$scroller()?.nativeElement, element, { center: true, flash: true });
     }
   }
-  public ssMark(id: string): string | null {
-    const n = this.$ssNav();
-    return n ? (n.items[n.i].id === id ? 'cur' : this.$ssIds().has(id) ? 'ref' : null) : null;
+  public smartSummaryMark(id: string): string | null {
+    const summaryNavigation = this.$smartSummaryNavigation();
+    return summaryNavigation
+      ? summaryNavigation.items[summaryNavigation.i].id === id
+        ? 'cur'
+        : this.$smartSummaryIds().has(id)
+          ? 'ref'
+          : null
+      : null;
   }
-  public openAtt(m: any, att: any): void {
+  public openAttachment(message: any, attachment: any): void {
     this.store.dispatch({
       type: 'OPEN_VIEWER',
       chatId: this.$chat().id,
-      fileId: m.id + '-f',
-      att: { ...att, msgId: m.id, sender: m.sender, time: m.t },
+      fileId: message.id + '-f',
+      att: { ...attachment, msgId: message.id, sender: message.sender, time: message.t },
     });
   }
-  public termIdx(w: string): number {
-    return this.$s().cxRan!.terms.indexOf(w) % 6;
+  public termIndex(word: string): number {
+    return this.$state().cxRan!.terms.indexOf(word) % 6;
   }
   public ngOnDestroy(): void {
-    clearInterval(this._trIv);
-    this.cxM.destroy();
+    clearInterval(this._translationInterval);
+    this.complexSearchMatches.destroy();
   }
 }

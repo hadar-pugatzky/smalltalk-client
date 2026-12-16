@@ -1,0 +1,106 @@
+<div
+  class="qp-cb scroll"
+  [class.qp-cb-in]="$fade()"
+  (scroll)="onScroll($event)"
+>
+  @if ($loading()) {
+    <ng-container *ngTemplateOutlet="skeleton; context: { n: $dense() ? 8 : 4 }" />
+  } @else if ($groups().length) {
+    <div class="qp-vl">
+      @for (group of infinite.$shown(); track keyOf(group)) {
+        <div [attr.data-vk]="keyOf(group)">
+          <ng-container *ngTemplateOutlet="$card(); context: { $implicit: group }" />
+        </div>
+      }
+    </div>
+    @if (infinite.$busy()) {
+      <ng-container *ngTemplateOutlet="skeleton; context: { n: 2 }" /><app-skeleton-note text="טוען עוד…" />
+    }
+  } @else {
+    <div class="qp-empty">
+      <svg
+        app-icon
+        [name]="$empty() ? 'queue' : 'check'"
+        [size]="22"
+      ></svg
+      ><span>{{ $empty() || 'אין פריטים ממתינים' }}</span>
+    </div>
+  }
+</div>
+<ng-template
+  #skeleton
+  let-n="n"
+>
+  <div class="qp-vl">
+    @for (index of range(n); track index) {
+      @if ($dense()) {
+        <div class="qp-dc sk-qd">
+          <div class="sk-l">
+            <span
+              app-skeleton
+              [width]="skeletonWidth(index, ['48%', '36%', '56%'])"
+              [height]="12"
+            ></span
+            ><span class="g"></span
+            ><span
+              app-skeleton
+              [width]="44"
+              [height]="10"
+            ></span>
+          </div>
+          <span
+            app-skeleton
+            [width]="skeletonWidth(index, ['84%', '70%', '92%'])"
+            [height]="11"
+          ></span>
+        </div>
+      } @else {
+        <div class="qp-card sk-qc">
+          <div class="sk-l">
+            <span
+              app-skeleton
+              [width]="24"
+              [height]="24"
+              circle
+            ></span
+            ><span
+              app-skeleton
+              [width]="skeletonWidth(index, ['42%', '34%', '50%'])"
+              [height]="12"
+            ></span
+            ><span class="g"></span
+            ><span
+              app-skeleton
+              [width]="34"
+              [height]="10"
+            ></span>
+          </div>
+          <span
+            app-skeleton
+            width="92%"
+            [height]="13"
+          ></span
+          ><span
+            app-skeleton
+            [width]="skeletonWidth(index, ['64%', '78%', '52%'])"
+            [height]="13"
+          ></span>
+          <div class="sk-l">
+            <span
+              app-skeleton
+              [width]="74"
+              [height]="10"
+            ></span
+            ><span class="g"></span
+            ><span
+              app-skeleton
+              [width]="56"
+              [height]="24"
+              [radius]="7"
+            ></span>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</ng-template>

@@ -4,9 +4,9 @@
   class="chat-row"
   [class.active]="$active()"
   [class.pinned]="$pinned()"
-  [class.ss-open]="$ssOpen()"
+  [class.ss-open]="$smartSummaryOpen()"
   (click)="pick.emit()"
-  (contextmenu)="onCtx($event)"
+  (contextmenu)="onContext($event)"
 >
   <span class="av-rt"
     ><div
@@ -22,21 +22,21 @@
     <div class="line1">
       <span class="title">
         @if ($query()) {
-          <app-hl
-            [text]="ttl()"
+          <app-highlight
+            [text]="title()"
             [query]="$query()"
           />
         } @else {
-          {{ ttl() }}
+          {{ title() }}
         }
         @if ($peer()) {
-          <app-nick-tag [id]="$peer()!" />
+          <app-nickname-tag [id]="$peer()!" />
         }
       </span>
       <span
         class="time"
         [class.unread]="$chat().unread > 0"
-        >{{ TZ($chat().time) }}</span
+        >{{ TIME_ZONE($chat().time) }}</span
       >
       @if ($pinnable()) {
         <button
@@ -64,12 +64,12 @@
       @if ($chat().unread > 0) {
         <span class="badge">{{ $chat().unread }}</span>
       }
-      @if ($ssOn()) {
+      @if ($smartSummaryOn()) {
         <button
           class="ss-tg"
-          [class.on]="$ssOpen()"
-          [title]="$ssOpen() ? 'סגור סיכום (→)' : 'פתח סיכום חכם (←)'"
-          (click)="$event.stopPropagation(); ssToggle.emit()"
+          [class.on]="$smartSummaryOpen()"
+          [title]="$smartSummaryOpen() ? 'סגור סיכום (→)' : 'פתח סיכום חכם (←)'"
+          (click)="$event.stopPropagation(); smartSummaryToggle.emit()"
         >
           <svg
             app-icon

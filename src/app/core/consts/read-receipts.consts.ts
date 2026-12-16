@@ -1,6 +1,6 @@
 import { Analyst } from '../types/read-receipts.types';
 
-export const AVC = ['#0a8d6e', '#5b8def', '#d9778b', '#e0a458', '#9b6cd6', '#3fb6c9', '#e06b5e'];
+export const AVATAR_COLORS = ['#0a8d6e', '#5b8def', '#d9778b', '#e0a458', '#9b6cd6', '#3fb6c9', '#e06b5e'];
 
 export const ANALYSTS: Analyst[] = [
   { id: 'me', name: 'איתי שרון', role: 'אנליסט ראשי', me: true },

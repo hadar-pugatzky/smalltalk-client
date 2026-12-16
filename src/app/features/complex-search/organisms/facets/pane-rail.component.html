@@ -1,5 +1,5 @@
 <button
-  [class]="$cls()"
+  [class]="$classes()"
   (click)="pick.emit()"
   [title]="'הצג ' + $label()"
   [style.display]="$hidden() ? 'none' : 'flex'"
@@ -10,8 +10,8 @@
     [name]="$icon()"
     [size]="17"
   ></svg>
-  @if ($n() > 0) {
-    <span class="fr-n">{{ $n() }}</span>
+  @if ($count() > 0) {
+    <span class="fr-n">{{ $count() }}</span>
   }
-  <span [class]="$cls() + '-t'">{{ $label() }}</span>
+  <span [class]="$classes() + '-t'">{{ $label() }}</span>
 </button>

@@ -1,0 +1,57 @@
+<div
+  appStopClick
+  class="pv-zip"
+>
+  <div class="pvz-head">
+    <div
+      class="ficon"
+      [style.background]="zipColor"
+    >
+      <svg
+        app-icon
+        name="zip"
+        [size]="26"
+      ></svg>
+    </div>
+    <div>
+      <div class="pvz-name">{{ $attachment().name }}</div>
+      <div class="pvz-sub">
+        {{ $fileCount() }} קבצים · {{ $attachment().size }} דחוס · {{ formatKilobytes($total()) }} לא דחוס · ZIP
+        (Deflate)
+      </div>
+    </div>
+    <button
+      class="pvz-btn"
+      (click)="toast('מחלץ את ' + $attachment().name)"
+    >
+      <svg
+        app-icon
+        name="download"
+        [size]="16"
+      ></svg>
+      חלץ הכל
+    </button>
+  </div>
+  <div class="pvz-list scroll">
+    <div class="pvz-row hd"><span>שם</span><span>נתיב</span><span>גודל</span><span>שונה</span></div>
+    @for (row of $rows(); track $index; let index = $index) {
+      <button
+        type="button"
+        class="pvz-row btn-reset"
+        (click)="toast('מחלץ ופותח: ' + row.nm)"
+      >
+        <span class="nm"
+          ><i [style.color]="kindColor(row.e)"
+            ><svg
+              app-icon
+              [name]="kindIcon(row.e)"
+              [size]="16"
+            ></svg></i
+          ><bdi>{{ row.nm }}</bdi></span
+        >
+        <span class="mono">{{ row.folder || '/' }}</span><span class="mono">{{ formatKilobytes(row.kb) }}</span
+        ><span class="mono">{{ padTwo(1 + (index % 12)) }}.09.2024</span>
+      </button>
+    }
+  </div>
+</div>

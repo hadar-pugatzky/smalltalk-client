@@ -1,5 +1,5 @@
 import { DestroyRef, Signal, effect, inject, signal } from '@angular/core';
-import { DONE, MARKS, PEND, SIGS, SK_MS } from '../consts/skeleton-clock.consts';
+import { DONE, MARKS, PEND, SIGNALS, SKELETON_MILLISECONDS } from '../consts/skeleton-clock.consts';
 
 /**
  * Skeleton timing — one shared "loading phase" clock (prototype: useSkelOwner / useSkelFollow /
@@ -7,29 +7,29 @@ import { DONE, MARKS, PEND, SIGS, SK_MS } from '../consts/skeleton-clock.consts'
  * and the readers below read `tick`, so templates / computeds re-evaluate when a phase ends.
  */
 const tick = signal(0);
-const bumpAt = (ms: number) => {
-  if (ms > 0) {
-    setTimeout(() => tick.update((v) => v + 1), ms + 30);
+const bumpAt = (delay: number) => {
+  if (delay > 0) {
+    setTimeout(() => tick.update((tick) => tick + 1), delay + 30);
   }
 };
 
-function timer(key: string, ms: number): boolean {
+function timer(key: string, duration: number): boolean {
   tick();
-  const left = (MARKS[key] || 0) + ms - Date.now();
+  const left = (MARKS[key] || 0) + duration - Date.now();
   return left > 0;
 }
 
 /** owner: restarts the phase whenever `sig` changes identity (remounting with unchanged data does not replay it) */
-export function skelOwner(key: string, sig: any, ms = 700): boolean {
-  if (!(key in SIGS) || !Object.is(SIGS[key], sig)) {
-    SIGS[key] = sig;
+export function skeletonOwner(key: string, signal: any, duration = 700): boolean {
+  if (!(key in SIGNALS) || !Object.is(SIGNALS[key], signal)) {
+    SIGNALS[key] = signal;
     MARKS[key] = Date.now();
-    bumpAt(ms);
+    bumpAt(duration);
   }
-  return timer(key, ms);
+  return timer(key, duration);
 }
 /** follower: reads the phase without starting one */
-export const skelFollow = (key: string, ms = 700) => timer(key, ms);
+export const skeletonFollow = (key: string, duration = 700) => timer(key, duration);
 export function lazyLoading(key: string, on = true, min = 350, spread = 900): boolean {
   tick();
   if (DONE[key]) {
@@ -37,13 +37,13 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
   }
   if (on && !PEND[key]) {
     PEND[key] = 1;
-    const h = [...key].reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) | 0, 0);
+    const hash = [...key].reduce((accumulator, char) => (accumulator * 31 + char.charCodeAt(0)) | 0, 0);
     setTimeout(
       () => {
         DONE[key] = 1;
-        tick.update((v) => v + 1);
+        tick.update((tick) => tick + 1);
       },
-      min + (Math.abs(h) % spread),
+      min + (Math.abs(hash) % spread),
     );
   }
   return true;
@@ -51,31 +51,31 @@ export function lazyLoading(key: string, on = true, min = 350, spread = 900): bo
 
 /** search-term loader: every change to a non-empty term shows the skeleton for `ms` after the last keystroke.
  *  Call in an injection context. */
-export function searchSkel(term: () => string, ms = SK_MS.q): Signal<boolean> {
+export function searchSkeleton(term: () => string, duration = SKELETON_MILLISECONDS.q): Signal<boolean> {
   const on = signal(false);
-  const sk: { isFirst: boolean; h: any; last: string | null } = { isFirst: true, h: 0, last: null };
+  const state: { isFirst: boolean; h: any; last: string | null } = { isFirst: true, h: 0, last: null };
   effect(() => {
-    const t = (term() || '').trim();
-    if (t === sk.last) {
+    const trimmed = (term() || '').trim();
+    if (trimmed === state.last) {
       return;
     }
-    sk.last = t;
-    clearTimeout(sk.h);
-    if (sk.isFirst) {
-      sk.isFirst = false;
-      if (!t) {
+    state.last = trimmed;
+    clearTimeout(state.h);
+    if (state.isFirst) {
+      state.isFirst = false;
+      if (!trimmed) {
         return;
       }
     }
-    if (!t) {
+    if (!trimmed) {
       on.set(false);
       return;
     }
     on.set(true);
-    sk.h = setTimeout(() => on.set(false), ms);
+    state.h = setTimeout(() => on.set(false), duration);
   });
-  inject(DestroyRef).onDestroy(() => clearTimeout(sk.h));
+  inject(DestroyRef).onDestroy(() => clearTimeout(state.h));
   return on;
 }
 
-export const skW = <T>(i: number, list: T[]): T => list[i % list.length];
+export const skeletonWidth = <T>(index: number, list: T[]): T => list[index % list.length];

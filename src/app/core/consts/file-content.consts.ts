@@ -1,4 +1,4 @@
-export const PV_TXT: Record<string, any> = {
+export const PREVIEW_TEXT: Record<string, any> = {
   he: {
     org: [
       'לשכת עורכי דין אברהם-זילבר',
@@ -301,13 +301,13 @@ export const PV_TXT: Record<string, any> = {
   },
 };
 
-export const PV_INVOICE =
+export const PREVIEW_INVOICE =
   /invoice|quote|rates|receipt|price|חשבונית|הצעת|קבלה|מחירון|פוליסה|فاتورة|اسعار|كشف|счёт|счет|прайс|выписка|דף_חשבון|אישור_העברה/i;
 
-export const PV_LANG_HE: Record<string, string> = { ar: 'ערבית', ru: 'רוסית', en: 'אנגלית', he: 'עברית' };
+export const PREVIEW_LANG_HE: Record<string, string> = { ar: 'ערבית', ru: 'רוסית', en: 'אנגלית', he: 'עברית' };
 
 /* ---------- searchable inner content: text extracted from documents / OCR on images / text on stickers ---------- */
-export const ST_STK: Record<string, string> = {
+export const STICKER_TEXTS: Record<string, string> = {
   '😂': 'חחחח מתה מצחוק',
   '🙏': 'תודה רבה!',
   '🥳': 'מזל טוב! חוגגים',
@@ -325,7 +325,7 @@ export const ST_STK: Record<string, string> = {
   '🙋‍♂️': 'אני בפנים',
 };
 
-export const ST_FC: Record<string, string> = {
+export const FILE_CONTENT_TEXTS: Record<string, string> = {
   pdf: 'תוכן המסמך',
   doc: 'תוכן המסמך',
   xls: 'תוכן הגיליון',
@@ -335,10 +335,10 @@ export const ST_FC: Record<string, string> = {
   image: 'טקסט בתמונה',
 };
 
-export const ST_OCR =
+export const OCR_TEXT =
   /מכתב|קבל|מסך|רשימ|חשבונית|אישור|screen|receipt|invoice|letter|отзыв|скрин|прайс|счёт|فاتورة|رسالة|ECG/i;
 
-export const ST_FC_UNIT: Record<string, string> = {
+export const FILE_CONTENT_UNITS: Record<string, string> = {
   pdf: 'עמ׳',
   doc: 'עמ׳',
   ppt: 'שקף',

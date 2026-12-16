@@ -1,6 +1,6 @@
-import { PH } from '../consts/name-translate.consts';
+import { PHRASES } from '../consts/name-translate.consts';
 /* File-name translation (foreign → Hebrew) via a token dictionary, and fixed phrase translations. */
-const W: Record<string, string> = {
+const WORDS: Record<string, string> = {
   img: 'תמונה',
   vid: 'סרטון',
   packing: 'אריזה',
@@ -220,21 +220,22 @@ const W: Record<string, string> = {
   запчасти: 'חלקי חילוף',
 };
 
-export const phraseTr = (s: string | null | undefined): string | null => (s && PH[s]) || null;
+export const phraseTranslation = (phrase: string | null | undefined): string | null =>
+  (phrase && PHRASES[phrase]) || null;
 
-export function nameTr(name: string | null | undefined): string | null {
+export function nameTranslation(name: string | null | undefined): string | null {
   if (!name || /[֐-׿]/.test(name)) {
     return null;
   }
-  const m = name.match(/^(.*?)(\.[^.]+)?$/)!,
-    base = m[1],
-    ext = m[2] || '';
+  const match = name.match(/^(.*?)(\.[^.]+)?$/)!,
+    base = match[1],
+    extension = match[2] || '';
   const parts = base
     .split(/[_\-\s]+/)
     .filter(Boolean)
-    .map((t) => {
-      const w = W[t.toLowerCase()];
-      return w ? { t: w, isHit: true } : { t, isHit: false };
+    .map((token) => {
+      const translated = WORDS[token.toLowerCase()];
+      return translated ? { t: translated, isHit: true } : { t: token, isHit: false };
     });
-  return parts.some((p) => p.isHit) ? parts.map((p) => p.t).join(' ') + ext : null;
+  return parts.some((part) => part.isHit) ? parts.map((part) => part.t).join(' ') + extension : null;
 }

@@ -1,6 +1,6 @@
 <div
   class="dd dd-saved"
-  [style.top.px]="r.bottom + 6"
+  [style.top.px]="rect.bottom + 6"
   [style.right.px]="right"
   (appOutside)="closed.emit()"
 >
@@ -9,13 +9,13 @@
       [class.on]="$tab() === 'mine'"
       (click)="setTab('mine')"
     >
-      שלי <span>{{ $fMine().length }}</span>
+      שלי <span>{{ $filteredMine().length }}</span>
     </button>
     <button
       [class.on]="$tab() === 'team'"
       (click)="setTab('team')"
     >
-      כלל החיפושים <span>{{ $fTeam().length }}</span>
+      כלל החיפושים <span>{{ $filteredTeam().length }}</span>
     </button>
   </div>
   <div class="sv-q">
@@ -26,14 +26,14 @@
     ></svg>
     <input
       autofocus
-      [ngModel]="$q()"
-      (ngModelChange)="setQ($event)"
+      [ngModel]="$query()"
+      (ngModelChange)="setQuery($event)"
       placeholder="חיפוש לפי שם…"
     />
-    @if ($q()) {
+    @if ($query()) {
       <button
         class="fr-sx"
-        (click)="setQ('')"
+        (click)="setQuery('')"
       >
         <svg
           app-icon
@@ -46,8 +46,8 @@
   @if (!$all().length) {
     <div class="cxs-empty">
       {{
-        $qq()
-          ? 'לא נמצא חיפוש בשם “' + $q().trim() + '”'
+        $normalizedQuery()
+          ? 'לא נמצא חיפוש בשם “' + $query().trim() + '”'
           : $tab() === 'mine'
             ? 'אין עדיין חיפושים שמורים'
             : 'אין חיפושים משותפים'
@@ -57,28 +57,28 @@
     <div
       #list
       class="sv-vlist"
-      [style.height.px]="$VH()"
+      [style.height.px]="$viewHeight()"
       (scroll)="onScroll($event)"
     >
       <div
-        [style.height.px]="$total() * RH"
+        [style.height.px]="$total() * ROW_HEIGHT"
         style="position: relative"
       >
-        @for (i of $win(); track i) {
-          @if (i < $shown()) {
-            @let s = $all()[i];
+        @for (index of $window(); track index) {
+          @if (index < $shown()) {
+            @let search = $all()[index];
             <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
             <div
               class="cxs-row sv-vrow"
-              [style.top.px]="i * RH"
+              [style.top.px]="index * ROW_HEIGHT"
               title="הרץ את החיפוש"
-              (click)="closed.emit(); store.dispatch({ type: 'LOAD_SEARCH', search: s })"
+              (click)="closed.emit(); store.dispatch({ type: 'LOAD_SEARCH', search: search })"
             >
               <button
                 class="sv-pin"
-                [class.on]="isPin(s)"
-                [title]="isPin(s) ? 'הסר ממועדפים' : 'הוסף למועדפים'"
-                (click)="$event.stopPropagation(); togglePin(s)"
+                [class.on]="isPin(search)"
+                [title]="isPin(search) ? 'הסר ממועדפים' : 'הוסף למועדפים'"
+                (click)="$event.stopPropagation(); togglePin(search)"
               >
                 <svg
                   app-icon
@@ -87,18 +87,20 @@
                 ></svg>
               </button>
               <span class="cxs-nm">
-                @if (hl(s.name); as h) {
+                @if (highlight(search.name); as h) {
                   {{ h[0] }}<mark>{{ h[1] }}</mark
                   >{{ h[2] }}
                 } @else {
-                  {{ s.name }}
+                  {{ search.name }}
                 }
               </span>
               @if ($tab() === 'mine') {
                 <button
                   class="cxw-b"
                   title="ערוך בחיפוש המורכב"
-                  (click)="$event.stopPropagation(); closed.emit(); store.dispatch({ type: 'EDIT_SEARCH', search: s })"
+                  (click)="
+                    $event.stopPropagation(); closed.emit(); store.dispatch({ type: 'EDIT_SEARCH', search: search })
+                  "
                 >
                   <svg
                     app-icon
@@ -112,8 +114,8 @@
                   title="שכפל לחיפושים שלי"
                   (click)="
                     $event.stopPropagation();
-                    store.dispatch({ type: 'DUP_SEARCH', search: s });
-                    setQ('');
+                    store.dispatch({ type: 'DUP_SEARCH', search: search });
+                    setQuery('');
                     setTab('mine')
                   "
                 >
@@ -128,11 +130,11 @@
           } @else {
             <div
               class="cxs-row cxs-sk sv-vrow"
-              [style.top.px]="i * RH"
+              [style.top.px]="index * ROW_HEIGHT"
             >
               <span
                 class="sv-skb"
-                [style.width]="40 + ((i * 37) % 45) + '%'"
+                [style.width]="40 + ((index * 37) % 45) + '%'"
               ></span>
             </div>
           }

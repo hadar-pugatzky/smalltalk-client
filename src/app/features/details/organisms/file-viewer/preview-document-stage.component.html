@@ -1,0 +1,154 @@
+<div class="pv-doc">
+  <div
+    appStopClick
+    class="pv-tools"
+  >
+    <button
+      class="pvt"
+      [class.on]="$thumbs()"
+      title="תצוגת עמודים"
+      (click)="$thumbs.set(!$thumbs())"
+    >
+      <svg
+        app-icon
+        name="panel"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-sep"></span>
+    <button
+      class="pvt"
+      title="עמוד קודם"
+      [disabled]="$current() === 0"
+      (click)="go($current() - 1)"
+    >
+      <svg
+        app-icon
+        name="chevup"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-num">{{ $current() + 1 }} / {{ $total() }}</span>
+    <button
+      class="pvt"
+      title="עמוד הבא"
+      [disabled]="$current() >= $total() - 1"
+      (click)="go($current() + 1)"
+    >
+      <svg
+        app-icon
+        name="chevdown"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-sep"></span>
+    <button
+      class="pvt"
+      title="הקטן"
+      (click)="zoomBy(-0.15, 0.5)"
+    >
+      <svg
+        app-icon
+        name="zoomout"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="pvt-num">{{ round($zoom() * 100) }}%</span>
+    <button
+      class="pvt"
+      title="הגדל"
+      (click)="zoomBy(0.15, 2.5)"
+    >
+      <svg
+        app-icon
+        name="zoomin"
+        [size]="18"
+      ></svg>
+    </button>
+    <button
+      class="pvt txt"
+      (click)="fit()"
+    >
+      התאם לרוחב
+    </button>
+    <span
+      class="pvt-kind"
+      [style.background]="$color()"
+      >{{ $word() ? 'DOCX' : 'PDF' }}</span
+    >
+  </div>
+  <div class="pv-doc-body">
+    @if ($thumbs()) {
+      <div
+        appStopClick
+        class="pv-thumbs scroll"
+      >
+        @for (page of $pages(); track page) {
+          <div
+            role="button"
+            tabindex="0"
+            (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+            (keydown.space)="
+              $event.target === $event.currentTarget && $event.preventDefault();
+              $event.target === $event.currentTarget && $any($event.currentTarget).click()
+            "
+            class="pv-thumb"
+            [class.on]="page === $current()"
+            (click)="go(page)"
+          >
+            <div
+              class="pv-thumb-in"
+              [style.width.px]="pageWidth * 0.17"
+              [style.height.px]="pageHeight * 0.17"
+            >
+              <div
+                style="transform: scale(0.17); transform-origin: top left; position: absolute; top: 0; left: 0"
+                [style.width.px]="pageWidth"
+                [style.height.px]="pageHeight"
+              >
+                <app-preview-document-page
+                  [attachment]="$attachment()"
+                  [index]="page"
+                  [total]="$total()"
+                  [lang]="$lang()"
+                  [word]="$word()"
+                />
+              </div>
+            </div>
+            <span>{{ page + 1 }}</span>
+          </div>
+        }
+      </div>
+    }
+    <div
+      class="pv-pages scroll"
+      #scroller
+      (scroll)="onScroll()"
+    >
+      @for (page of $pages(); track page) {
+        <div
+          appStopClick
+          #pageElement
+          class="pv-page-wrap"
+          [style.width.px]="pageWidth * $zoom()"
+          [style.height.px]="pageHeight * $zoom()"
+        >
+          <div
+            style="transform-origin: top left; position: absolute; top: 0; left: 0"
+            [style.transform]="'scale(' + $zoom() + ')'"
+            [style.width.px]="pageWidth"
+            [style.height.px]="pageHeight"
+          >
+            <app-preview-document-page
+              [attachment]="$attachment()"
+              [index]="page"
+              [total]="$total()"
+              [lang]="$lang()"
+              [word]="$word()"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

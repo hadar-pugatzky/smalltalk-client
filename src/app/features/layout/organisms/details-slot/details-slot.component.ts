@@ -13,31 +13,31 @@ export class DetailsSlotComponent implements OnDestroy {
   public readonly $wide = input(false, { alias: 'wide' });
   public readonly $mounted = signal(false);
   public readonly $on = signal(false);
-  private _t: any = 0;
-  private _r1 = 0;
-  private _r2 = 0;
+  private _timer: any = 0;
+  private _firstFrame = 0;
+  private _secondFrame = 0;
   constructor() {
     effect(() => {
       const isOpen = this.$open();
       untracked(() => {
-        clearTimeout(this._t);
-        cancelAnimationFrame(this._r1);
-        cancelAnimationFrame(this._r2);
+        clearTimeout(this._timer);
+        cancelAnimationFrame(this._firstFrame);
+        cancelAnimationFrame(this._secondFrame);
         if (isOpen) {
           this.$mounted.set(true);
-          this._r1 = requestAnimationFrame(() => {
-            this._r2 = requestAnimationFrame(() => this.$on.set(true));
+          this._firstFrame = requestAnimationFrame(() => {
+            this._secondFrame = requestAnimationFrame(() => this.$on.set(true));
           });
         } else {
           this.$on.set(false);
-          this._t = setTimeout(() => this.$mounted.set(false), 540);
+          this._timer = setTimeout(() => this.$mounted.set(false), 540);
         }
       });
     });
   }
   public ngOnDestroy(): void {
-    clearTimeout(this._t);
-    cancelAnimationFrame(this._r1);
-    cancelAnimationFrame(this._r2);
+    clearTimeout(this._timer);
+    cancelAnimationFrame(this._firstFrame);
+    cancelAnimationFrame(this._secondFrame);
   }
 }

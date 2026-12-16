@@ -1,1 +1,1 @@
-export type NickRecord = { nickname: string; setBy: string; setAt: number };
+export type NicknameRecord = { nickname: string; setBy: string; setAt: number };

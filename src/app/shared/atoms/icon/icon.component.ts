@@ -24,7 +24,7 @@ export class IconComponent {
   public readonly $name = input<string>('', { alias: 'name' });
   public readonly $size = input<number>(22, { alias: 'size' });
   public readonly $stroke = input<boolean>(false, { alias: 'stroke' });
-  public readonly $d = computed(() => ICONS[this.$name()] || '');
+  public readonly $path = computed(() => ICONS[this.$name()] || '');
   public readonly $useStroke = computed(() => this.$stroke() || STROKE.includes(this.$name()));
   public readonly $evenodd = computed(() => EVENODD.includes(this.$name()));
 }

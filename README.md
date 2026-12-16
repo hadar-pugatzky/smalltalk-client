@@ -40,7 +40,7 @@ src/app/
     molecules/       capsules, app picker, person name, infinite / virtual list …
     types/  consts/
   app.component.ts the shell (layout, panes, overlays, global shortcuts)
-src/mock-server/   complex-search mock (cx-search.api.ts), until it moves to the server
+src/mock-server/   complex-search mock (complex-search.api.ts), until it moves to the server
 src/styles/        global only: fonts, tokens (CSS variables), ng-zorro bridge; component styles sit with each component,
                    app-wide rules in app.component.scss
 ```

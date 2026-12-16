@@ -1,0 +1,108 @@
+@let node = $node();
+<div [class]="'crow tone-' + $tone()">
+  <svg
+    app-icon
+    [name]="$field().icon"
+    [size]="14"
+    class="crow-ic"
+  ></svg>
+  <select
+    class="crow-field"
+    [ngModel]="node.field"
+    (ngModelChange)="setField($event)"
+  >
+    @for (field of fieldList; track field[0]) {
+      <option [value]="field[0]">{{ field[1].label }}</option>
+    }
+  </select>
+  <select
+    [class]="'crow-op tone-' + $tone()"
+    [ngModel]="node.op"
+    (ngModelChange)="patch.emit({ op: $event })"
+  >
+    @for (operator of $operators(); track operator) {
+      <option [value]="operator">{{ OPERATORS[operator] }}</option>
+    }
+  </select>
+  <div class="crow-val">
+    @switch (node.field) {
+      @case ('content') {
+        <app-word-chips
+          [value]="node.words"
+          [tone]="$tone()"
+          (change)="setWords($event)"
+          [placeholder]="node.op === 'phrase' ? 'ביטוי מדויק + Enter' : 'מילה + Enter · # לכמוסה'"
+        />
+      }
+      @case ('sender') {
+        <app-value-picker
+          [options]="$senderOptions()"
+          [value]="node.values"
+          (change)="patch.emit({ values: $event })"
+          placeholder="בחר אנשי קשר…"
+        />
+      }
+      @case ('chat') {
+        <app-value-picker
+          [options]="$chatOptions()"
+          [value]="node.values"
+          (change)="patch.emit({ values: $event })"
+          placeholder="בחר צ׳אטים…"
+        />
+      }
+      @case ('language') {
+        <app-value-picker
+          [options]="langOptions"
+          [value]="node.values"
+          (change)="patch.emit({ values: $event })"
+          placeholder="בחר שפות…"
+        />
+      }
+      @case ('attachment') {
+        @if (node.op === 'kindIs') {
+          <select
+            class="crow-plain"
+            [ngModel]="node.kind"
+            (ngModelChange)="patch.emit({ kind: $event })"
+          >
+            @for (kind of kindList; track kind[0]) {
+              <option [value]="kind[0]">{{ kind[1] }}</option>
+            }
+          </select>
+        } @else {
+          <span class="crow-note">אין ערך להזין — התנאי שלם</span>
+        }
+      }
+      @case ('date') {
+        <div class="crow-dates">
+          @if (node.op === 'after' || node.op === 'between') {
+            <input
+              type="date"
+              [ngModel]="node.from"
+              (ngModelChange)="patch.emit({ from: $event })"
+            />
+          }
+          @if (node.op === 'before' || node.op === 'between') {
+            <input
+              type="date"
+              [ngModel]="node.to"
+              (ngModelChange)="patch.emit({ to: $event })"
+            />
+          }
+        </div>
+      }
+    }
+  </div>
+  <button
+    class="crow-x"
+    (click)="remove.emit()"
+    [disabled]="!$canRemove()"
+    title="הסר תנאי"
+  >
+    <svg
+      app-icon
+      name="close"
+      [size]="14"
+    ></svg>
+  </button>
+</div>

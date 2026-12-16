@@ -1,0 +1,98 @@
+<div
+  appStopClick
+  appPortal
+  #popoverElement
+  class="readpop"
+  [style.left.px]="$position().left"
+  [style.top.px]="$position().top"
+  (contextmenu)="$event.preventDefault()"
+>
+  <div class="rp-head">
+    <span class="rp-t"
+      ><svg
+        app-tick
+        double
+      ></svg>
+      @if ($loading()) {
+        <span
+          app-skeleton
+          [width]="92"
+          [height]="12"
+        ></span>
+      } @else {
+        {{ $title() }}
+      }
+    </span>
+    @if ($subtitle()) {
+      <span class="rp-s">{{ $loading() ? 'טוען את רשימת הקוראים…' : $subtitle() }}</span>
+    }
+  </div>
+  <div class="rp-list">
+    @if ($loading()) {
+      @for (index of $skeletonRows(); track index) {
+        <div class="rp-row rp-sk">
+          <span
+            app-skeleton
+            [width]="28"
+            [height]="28"
+            circle
+          ></span>
+          <div
+            class="rp-b"
+            style="gap: 5px"
+          >
+            <span
+              app-skeleton
+              [width]="[96, 74, 110][index % 3]"
+              [height]="11"
+            ></span
+            ><span
+              app-skeleton
+              [width]="[60, 82, 52][index % 3]"
+              [height]="9"
+            ></span>
+          </div>
+          <span
+            app-skeleton
+            [width]="30"
+            [height]="10"
+          ></span>
+        </div>
+      }
+    } @else {
+      @for (row of $rows(); track row.id) {
+        <div
+          class="rp-row"
+          [class.me]="row.me"
+        >
+          <div
+            app-avatar
+            [name]="row.name"
+            [letter]="row.letter"
+            [color]="row.color"
+            [size]="28"
+          ></div>
+          <div class="rp-b">
+            <span class="rp-n"
+              >{{ row.name }}
+              @if (row.me) {
+                <i class="rp-you">אתה</i>
+              }</span
+            ><span class="rp-r">{{ row.role }}</span>
+          </div>
+          @if (row.time) {
+            <span class="rp-time">
+              @if (row.next) {
+                <i>למחרת </i>
+              }
+              {{ row.time }}</span
+            >
+          }
+        </div>
+      }
+    }
+  </div>
+  @if (!$loading()) {
+    <ng-content />
+  }
+</div>

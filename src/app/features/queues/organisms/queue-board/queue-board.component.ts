@@ -16,16 +16,16 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
-import { QpMarkComponent } from './qp-mark.component';
-import { QpPanelComponent } from './qp-panel.component';
-import { QColBodyComponent } from './qcol-body.component';
-import { QSortComponent } from './qsort.component';
+import { QueuePanelMarkComponent } from './queue-panel-mark.component';
+import { QueuePanelComponent } from './queue-panel.component';
+import { QueueColumnBodyComponent } from './queue-column-body.component';
+import { QueueSortComponent } from './queue-sort.component';
 import { AppStore } from '@core/state/app.store';
-import { TZ, readLS, D, writeLS } from '@core/data/corpus.db';
-import { qpName, qpMsgText, STQ } from '@core/domain/queues.model';
-import { QCfg, QGroupRow } from '@features/queues/types/queue-board.types';
-import { QP_LS } from '@features/queues/consts/queue-board.consts';
-import { skelOwner } from '@core/ui-state/skeleton-clock.util';
+import { TIME_ZONE, readLocalStorage, corpus, writeLocalStorage } from '@core/data/corpus.db';
+import { queuePanelName, queuePanelMessageText, STQ } from '@core/domain/queues.model';
+import { QueueConfig, QueueGroupRow } from '@features/queues/types/queue-board.types';
+import { QUEUE_PANEL_LOCAL_STORAGE } from '@features/queues/consts/queue-board.consts';
+import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 
 /** Organism · the saved-search queue board */
 @Component({
@@ -36,10 +36,10 @@ import { skelOwner } from '@core/ui-state/skeleton-clock.util';
     AvatarComponent,
     PersonNameComponent,
     OutsideDirective,
-    QpMarkComponent,
-    QpPanelComponent,
-    QColBodyComponent,
-    QSortComponent,
+    QueuePanelMarkComponent,
+    QueuePanelComponent,
+    QueueColumnBodyComponent,
+    QueueSortComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './queue-board.component.scss',
@@ -47,23 +47,23 @@ import { skelOwner } from '@core/ui-state/skeleton-clock.util';
 })
 export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public readonly store = inject(AppStore);
-  public readonly TZ = TZ;
+  public readonly TIME_ZONE = TIME_ZONE;
   public min = Math.min;
-  public name = qpName;
-  public msgText = qpMsgText;
+  public name = queuePanelName;
+  public messageText = queuePanelMessageText;
   public entry = STQ.entry;
   public entryFull = STQ.entryFull;
   public byName = STQ.byName;
   public owner = STQ.owner;
-  private _$boardEl = viewChild<ElementRef<HTMLElement>>('board');
-  public readonly $c = signal<QCfg>({
+  private _$boardElement = viewChild<ElementRef<HTMLElement>>('board');
+  public readonly $config = signal<QueueConfig>({
     order: [],
     col: {},
     hideEmpty: false,
     dense: false,
     grouped: true,
     sort: {},
-    ...readLS<any>(QP_LS, {}),
+    ...readLocalStorage<any>(QUEUE_PANEL_LOCAL_STORAGE, {}),
   });
   public readonly $sortLoad = signal<Record<string, boolean>>({});
   public readonly $over = signal<string | null>(null);
@@ -72,164 +72,177 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public readonly $tick = signal(0);
   public tabSwap: string | null = null;
   private _drag: string | null = null;
-  private _sortT: Record<string, any> = {};
-  private _iv: any;
+  private _sortTimers: Record<string, any> = {};
+  private _interval: any;
   private _wheelOff: (() => void) | null = null;
 
-  public readonly $seenMap = computed(() => this.store.$st().qSeen || {});
-  public readonly $qs = computed(() => STQ.active(this.store.$st() as any));
+  public readonly $seenMap = computed(() => this.store.$state().qSeen || {});
+  public readonly $activeQueues = computed(() => STQ.active(this.store.$state() as any));
   public readonly $order = computed(() => {
-    const o = this.$c().order,
-      qs = this.$qs();
-    return [...o.filter((id) => qs.some((q) => q.id === id)), ...qs.map((q) => q.id).filter((id) => !o.includes(id))];
+    const order = this.$config().order,
+      queues = this.$activeQueues();
+    return [
+      ...order.filter((id) => queues.some((queue) => queue.id === id)),
+      ...queues.map((queue) => queue.id).filter((id) => !order.includes(id)),
+    ];
   });
-  public readonly $cols = computed(() => {
-    const qs = this.$qs(),
-      cfg = this.$c();
+  public readonly $columns = computed(() => {
+    const queues = this.$activeQueues(),
+      config = this.$config();
     return this.$order()
-      .map((id) => qs.find((q) => q.id === id)!)
-      .filter((q) => !(cfg.hideEmpty && !this.pendOf(q.id).length));
+      .map((id) => queues.find((queue) => queue.id === id)!)
+      .filter((queue) => !(config.hideEmpty && !this.pendOf(queue.id).length));
   });
-  public readonly $pnl = computed(() => {
-    const p = this.store.$st().qPanel,
-      cfg = this.$c();
-    return p && this.$cols().some((q) => q.id === p.q && !cfg.col[q.id]) && D.chats.some((x) => x.id === p.c)
-      ? p
+  public readonly $panel = computed(() => {
+    const panel = this.store.$state().qPanel,
+      config = this.$config();
+    return panel &&
+      this.$columns().some((queue) => queue.id === panel.q && !config.col[queue.id]) &&
+      corpus.chats.some((chat) => chat.id === panel.c)
+      ? panel
       : null;
   });
-  public qLoad = () => skelOwner('qboard', 'init', 1100);
+  public queryLoad = () => skeletonOwner('qboard', 'init', 1100);
 
   constructor() {
     effect(() => {
-      const f = this.store.$st().qFocus,
-        p = this.$pnl(),
-        t = (f && f.q) || (p && p.q);
-      if (t) {
+      const focus = this.store.$state().qFocus,
+        panel = this.$panel(),
+        target = (focus && focus.q) || (panel && panel.q);
+      if (target) {
         untracked(() =>
           requestAnimationFrame(() => {
-            this._center(t);
-            requestAnimationFrame(() => this._center(t));
+            this._center(target);
+            requestAnimationFrame(() => this._center(target));
           }),
         );
       }
     });
   }
   public ngAfterViewInit(): void {
-    this._iv = setInterval(() => this.$tick.update((n) => n + 1), 60000);
+    this._interval = setInterval(() => this.$tick.update((tick) => tick + 1), 60000);
     this._bindWheel();
   }
   public ngOnDestroy(): void {
-    clearInterval(this._iv);
+    clearInterval(this._interval);
     this._wheelOff?.();
-    Object.values(this._sortT).forEach(clearTimeout);
+    Object.values(this._sortTimers).forEach(clearTimeout);
   }
 
-  public setCfg(p: Partial<QCfg> | ((c: QCfg) => Partial<QCfg>)): void {
-    this.$c.update((c) => {
-      const n = { ...c, ...(typeof p === 'function' ? p(c) : p) };
-      writeLS(QP_LS, n);
-      return n;
+  public setConfig(patch: Partial<QueueConfig> | ((queueConfig: QueueConfig) => Partial<QueueConfig>)): void {
+    this.$config.update((queueConfig) => {
+      const next = { ...queueConfig, ...(typeof patch === 'function' ? patch(queueConfig) : patch) };
+      writeLocalStorage(QUEUE_PANEL_LOCAL_STORAGE, next);
+      return next;
     });
   }
-  public setSort(qid: string, v: string): void {
-    this.setCfg((c) => ({ sort: { ...c.sort, [qid]: v } }));
-    clearTimeout(this._sortT[qid]);
-    this.$sortLoad.update((m) => ({ ...m, [qid]: true }));
-    this._sortT[qid] = setTimeout(() => this.$sortLoad.update((m) => ({ ...m, [qid]: false })), 700);
+  public setSort(queueId: string, value: string): void {
+    this.setConfig((queueConfig) => ({ sort: { ...queueConfig.sort, [queueId]: value } }));
+    clearTimeout(this._sortTimers[queueId]);
+    this.$sortLoad.update((loading) => ({ ...loading, [queueId]: true }));
+    this._sortTimers[queueId] = setTimeout(
+      () => this.$sortLoad.update((loading) => ({ ...loading, [queueId]: false })),
+      700,
+    );
   }
-  public setCol(qid: string, v: boolean): void {
-    this.setCfg((c) => ({ col: { ...c.col, [qid]: v } }));
-    if (v && this.$pnl()?.q === qid) {
+  public setColumn(queueId: string, value: boolean): void {
+    this.setConfig((queueConfig) => ({ col: { ...queueConfig.col, [queueId]: value } }));
+    if (value && this.$panel()?.q === queueId) {
       this.store.dispatch({ type: 'SET', qPanel: null });
     }
   }
-  public setH(qid: string, v: boolean): void {
-    this.tabSwap = qid;
-    this.setCfg((c) => ({ hist: { ...(c.hist || {}), [qid]: v } }));
+  public setHistory(queueId: string, value: boolean): void {
+    this.tabSwap = queueId;
+    this.setConfig((queueConfig) => ({ hist: { ...(queueConfig.hist || {}), [queueId]: value } }));
   }
 
-  public pendOf(qid: string): any[] {
-    return STQ.pend(this.store.$st() as any, qid);
+  public pendOf(queueId: string): any[] {
+    return STQ.pend(this.store.$state() as any, queueId);
   }
-  public histOf(q: any): QGroupRow[] {
+  public historyOf(queue: any): QueueGroupRow[] {
     const seen = this.$seenMap();
-    return STQ.itemsOf(q)
-      .filter((i: any) => seen[i.id])
-      .sort((a: any, b: any) => (seen[b.id].at || '').localeCompare(seen[a.id].at || '') || b.key.localeCompare(a.key))
-      .map((i: any) => ({ q: q.id, c: i.chatId, items: [i] }));
+    return STQ.itemsOf(queue)
+      .filter((item: any) => seen[item.id])
+      .sort(
+        (first: any, second: any) =>
+          (seen[second.id].at || '').localeCompare(seen[first.id].at || '') || second.key.localeCompare(first.key),
+      )
+      .map((item: any) => ({ q: queue.id, c: item.chatId, items: [item] }));
   }
-  public groups(qid: string): QGroupRow[] {
-    const cfg = this.$c(),
-      items = this.pendOf(qid)
+  public groups(queueId: string): QueueGroupRow[] {
+    const config = this.$config(),
+      items = this.pendOf(queueId)
         .slice()
-        .sort((a, b) => b.key.localeCompare(a.key));
-    const G: QGroupRow[] = cfg.grouped
-      ? items.reduce<{ rows: QGroupRow[]; m: Record<string, QGroupRow> }>(
-          (acc, i) => {
-            if (!acc.m[i.chatId]) {
-              acc.m[i.chatId] = { q: qid, c: i.chatId, items: [] };
-              acc.rows.push(acc.m[i.chatId]);
+        .sort((first, second) => second.key.localeCompare(first.key));
+    const groupRows: QueueGroupRow[] = config.grouped
+      ? items.reduce<{ rows: QueueGroupRow[]; m: Record<string, QueueGroupRow> }>(
+          (result, item) => {
+            if (!result.m[item.chatId]) {
+              result.m[item.chatId] = { q: queueId, c: item.chatId, items: [] };
+              result.rows.push(result.m[item.chatId]);
             }
-            acc.m[i.chatId].items.push(i);
-            return acc;
+            result.m[item.chatId].items.push(item);
+            return result;
           },
           { rows: [], m: {} },
         ).rows
-      : items.map((i) => ({ q: qid, c: i.chatId, items: [i] }));
-    const s = cfg.sort[qid] || 'new',
-      ttl = (id: string) => (D.chats.find((c) => c.id === id) || ({} as any)).title || '';
-    G.sort(
-      s === 'old'
-        ? (a, b) => a.items[a.items.length - 1].key.localeCompare(b.items[b.items.length - 1].key)
-        : s === 'sender'
-          ? (a, b) =>
-              cfg.grouped
-                ? ttl(a.c).localeCompare(ttl(b.c))
-                : qpName(a.items[0].sender).localeCompare(qpName(b.items[0].sender))
-          : (a, b) => b.items[0].key.localeCompare(a.items[0].key),
+      : items.map((item) => ({ q: queueId, c: item.chatId, items: [item] }));
+    const sort = config.sort[queueId] || 'new',
+      title = (id: string) => (corpus.chats.find((chat) => chat.id === id) || ({} as any)).title || '';
+    groupRows.sort(
+      sort === 'old'
+        ? (firstRow, secondRow) =>
+            firstRow.items[firstRow.items.length - 1].key.localeCompare(secondRow.items[secondRow.items.length - 1].key)
+        : sort === 'sender'
+          ? (firstRow, secondRow) =>
+              config.grouped
+                ? title(firstRow.c).localeCompare(title(secondRow.c))
+                : queuePanelName(firstRow.items[0].sender).localeCompare(queuePanelName(secondRow.items[0].sender))
+          : (firstRow, secondRow) => secondRow.items[0].key.localeCompare(firstRow.items[0].key),
     );
-    return G;
+    return groupRows;
   }
-  public cardModel(g: QGroupRow): any {
-    const c: any = D.chats.find((x) => x.id === g.c);
-    if (!c) {
+  public cardModel(groupRow: QueueGroupRow): any {
+    const chat: any = corpus.chats.find((candidate) => candidate.id === groupRow.c);
+    if (!chat) {
       return null;
     }
-    const i = g.items[0],
-      m = c.days.flatMap((d: any) => d.msgs || []).find((x: any) => x.id === i.msgId) || {};
-    return { c, i, m, n: g.items.length, k: g.q + g.c + i.id };
+    const item = groupRow.items[0],
+      message =
+        chat.days.flatMap((day: any) => day.msgs || []).find((candidate: any) => candidate.id === item.msgId) || {};
+    return { c: chat, i: item, m: message, n: groupRow.items.length, k: groupRow.q + groupRow.c + item.id };
   }
-  public isSel(g: QGroupRow): boolean {
-    const p = this.$pnl();
-    return !!p && p.q === g.q && p.c === g.c;
+  public isSelected(groupRow: QueueGroupRow): boolean {
+    const panel = this.$panel();
+    return !!panel && panel.q === groupRow.q && panel.c === groupRow.c;
   }
-  public open(g: QGroupRow): void {
-    if (!this.isSel(g)) {
-      this.store.dispatch({ type: 'SET', qPanel: { q: g.q, c: g.c } });
+  public open(groupRow: QueueGroupRow): void {
+    if (!this.isSelected(groupRow)) {
+      this.store.dispatch({ type: 'SET', qPanel: { q: groupRow.q, c: groupRow.c } });
     }
   }
-  public seenAll(g: QGroupRow): void {
-    this.store.dispatch({ type: 'Q_SEEN', ids: g.items.map((i) => i.id) });
+  public seenAll(groupRow: QueueGroupRow): void {
+    this.store.dispatch({ type: 'Q_SEEN', ids: groupRow.items.map((item) => item.id) });
   }
 
-  private _center(qid: string): void {
-    const bd = this._$boardEl()?.nativeElement,
-      col = bd && bd.querySelector('[data-qcol="' + qid + '"]');
-    if (!bd || !col) {
+  private _center(queueId: string): void {
+    const board = this._$boardElement()?.nativeElement,
+      column = board && board.querySelector('[data-qcol="' + queueId + '"]');
+    if (!board || !column) {
       return;
     }
-    const a = col.getBoundingClientRect(),
-      b = bd.getBoundingClientRect();
-    bd.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+    const columnRect = column.getBoundingClientRect(),
+      boardRect = board.getBoundingClientRect();
+    board.scrollLeft += columnRect.left + columnRect.width / 2 - (boardRect.left + boardRect.width / 2);
   }
   /** wheel gesture lock: the axis chosen when a wheel gesture starts holds until the wheel idles */
   private _bindWheel(): void {
-    const bd = this._$boardEl()?.nativeElement;
-    if (!bd) {
+    const board = this._$boardElement()?.nativeElement;
+    if (!board) {
       return;
     }
     /* wheel gesture state, kept between events */
-    const ws: { acc: number; lock: number; mode: string | null; lockCb: Element | null; last: number } = {
+    const wheelState: { acc: number; lock: number; mode: string | null; lockCb: Element | null; last: number } = {
       acc: 0,
       lock: 0,
       mode: null,
@@ -237,73 +250,73 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       last: 0,
     };
     const IDLE = 220;
-    const canV = (cb: Element | null, dy: number) =>
-      !!cb &&
-      cb.scrollHeight > cb.clientHeight + 1 &&
-      (dy < 0 ? cb.scrollTop > 0 : cb.scrollTop + cb.clientHeight < cb.scrollHeight - 1);
-    const h = (e: WheelEvent) => {
+    const canScrollVertically = (element: Element | null, deltaY: number) =>
+      !!element &&
+      element.scrollHeight > element.clientHeight + 1 &&
+      (deltaY < 0 ? element.scrollTop > 0 : element.scrollTop + element.clientHeight < element.scrollHeight - 1);
+    const onWheel = (event: WheelEvent) => {
       const now = Date.now(),
-        isHoriz = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
-      const cb = (e.target as Element).closest?.('.qp-cb') || null;
-      if (now - ws.last > IDLE) {
-        ws.mode = isHoriz ? 'nh' : canV(cb, e.deltaY) ? 'v' : 'h';
-        ws.lockCb = cb;
+        isHorizontal = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      const columnBody = (event.target as Element).closest?.('.qp-cb') || null;
+      if (now - wheelState.last > IDLE) {
+        wheelState.mode = isHorizontal ? 'nh' : canScrollVertically(columnBody, event.deltaY) ? 'v' : 'h';
+        wheelState.lockCb = columnBody;
       }
-      ws.last = now;
-      if (ws.mode === 'v') {
-        if (isHoriz || cb !== ws.lockCb || !canV(cb, e.deltaY)) {
-          e.preventDefault();
+      wheelState.last = now;
+      if (wheelState.mode === 'v') {
+        if (isHorizontal || columnBody !== wheelState.lockCb || !canScrollVertically(columnBody, event.deltaY)) {
+          event.preventDefault();
         }
         return;
       }
-      if (isHoriz) {
+      if (isHorizontal) {
         return;
       }
-      e.preventDefault();
-      if (ws.mode === 'nh' || bd.scrollWidth <= bd.clientWidth) {
+      event.preventDefault();
+      if (wheelState.mode === 'nh' || board.scrollWidth <= board.clientWidth) {
         return;
       }
-      const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? bd.clientWidth : 1);
-      if (!bd.closest('.po')) {
-        bd.scrollLeft -= d;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? board.clientWidth : 1);
+      if (!board.closest('.po')) {
+        board.scrollLeft -= delta;
         return;
       }
-      if (now < ws.lock) {
+      if (now < wheelState.lock) {
         return;
       }
-      ws.acc += d;
-      if (Math.abs(ws.acc) < 24) {
+      wheelState.acc += delta;
+      if (Math.abs(wheelState.acc) < 24) {
         return;
       }
-      const dir = Math.sign(ws.acc);
-      ws.acc = 0;
-      const cs = [...bd.querySelectorAll('[data-qcol]')],
-        b = bd.getBoundingClientRect(),
-        mid = b.left + b.width / 2;
-      const i = Math.max(
+      const direction = Math.sign(wheelState.acc);
+      wheelState.acc = 0;
+      const columns = [...board.querySelectorAll('[data-qcol]')],
+        boardRect = board.getBoundingClientRect(),
+        middle = boardRect.left + boardRect.width / 2;
+      const index = Math.max(
         0,
-        argMin(cs, (c) => {
-          const r = c.getBoundingClientRect();
-          return Math.abs(r.left + r.width / 2 - mid);
+        argMin(columns, (element) => {
+          const rect = element.getBoundingClientRect();
+          return Math.abs(rect.left + rect.width / 2 - middle);
         }),
       );
-      const t = cs[Math.max(0, Math.min(cs.length - 1, i + dir))];
-      if (!t || t === cs[i]) {
+      const targetColumn = columns[Math.max(0, Math.min(columns.length - 1, index + direction))];
+      if (!targetColumn || targetColumn === columns[index]) {
         return;
       }
-      const r = t.getBoundingClientRect();
-      ws.lock = now + 380;
-      bd.scrollBy({ left: r.left + r.width / 2 - mid, behavior: 'smooth' });
+      const targetRect = targetColumn.getBoundingClientRect();
+      wheelState.lock = now + 380;
+      board.scrollBy({ left: targetRect.left + targetRect.width / 2 - middle, behavior: 'smooth' });
     };
-    bd.addEventListener('wheel', h, { passive: false });
-    this._wheelOff = () => bd.removeEventListener('wheel', h);
+    board.addEventListener('wheel', onWheel, { passive: false });
+    this._wheelOff = () => board.removeEventListener('wheel', onWheel);
   }
-  public dragStart(e: DragEvent, id: string): void {
+  public dragStart(event: DragEvent, id: string): void {
     this._drag = id;
     this.$dragging.set(id);
-    if (e.dataTransfer) {
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', id);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', id);
     }
   }
   public dragEnd(): void {
@@ -311,51 +324,51 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     this.$over.set(null);
     this.$dragging.set(null);
   }
-  public bdOver(e: DragEvent): void {
+  public boardOver(event: DragEvent): void {
     if (!this._drag) {
       return;
     }
-    e.preventDefault();
-    const bd = this._$boardEl()!.nativeElement,
-      cs = [...bd.querySelectorAll<HTMLElement>('[data-qcol]')];
-    if (!cs.length) {
+    event.preventDefault();
+    const board = this._$boardElement()!.nativeElement,
+      columns = [...board.querySelectorAll<HTMLElement>('[data-qcol]')];
+    if (!columns.length) {
       return;
     }
-    const x = e.clientX,
-      isRtl = getComputedStyle(bd).direction === 'rtl',
+    const pointerX = event.clientX,
+      isRtl = getComputedStyle(board).direction === 'rtl',
       order = this.$order();
-    const c =
-      cs[
+    const column =
+      columns[
         Math.max(
           0,
-          argMin(cs, (el) => {
-            const r = el.getBoundingClientRect();
-            return x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+          argMin(columns, (element) => {
+            const rect = element.getBoundingClientRect();
+            return pointerX < rect.left ? rect.left - pointerX : pointerX > rect.right ? pointerX - rect.right : 0;
           }),
         )
       ];
-    const r = c.getBoundingClientRect(),
-      mid = r.left + r.width / 2,
-      isBef = isRtl ? x > mid : x < mid,
-      id = c.dataset['qcol']!;
-    const at = order.indexOf(id) + (isBef ? 0 : 1),
-      fi = order.indexOf(this._drag);
-    const k = fi === at || fi + 1 === at ? null : id + (isBef ? ':s' : ':e');
-    if (k !== this.$over()) {
-      this.$over.set(k);
+    const columnRect = column.getBoundingClientRect(),
+      middle = columnRect.left + columnRect.width / 2,
+      isBefore = isRtl ? pointerX > middle : pointerX < middle,
+      id = column.dataset['qcol']!;
+    const at = order.indexOf(id) + (isBefore ? 0 : 1),
+      fromIndex = order.indexOf(this._drag);
+    const marker = fromIndex === at || fromIndex + 1 === at ? null : id + (isBefore ? ':s' : ':e');
+    if (marker !== this.$over()) {
+      this.$over.set(marker);
     }
   }
-  public bdDrop(e: DragEvent): void {
-    e.preventDefault();
+  public boardDrop(event: DragEvent): void {
+    event.preventDefault();
     const from = this._drag,
-      ov = this.$over();
+      over = this.$over();
     this.dragEnd();
-    if (!from || !ov) {
+    if (!from || !over) {
       return;
     }
-    const [id, side] = ov.split(':');
-    const o = this.$order().filter((x) => x !== from);
-    o.splice(o.indexOf(id) + (side === 'e' ? 1 : 0), 0, from);
-    this.setCfg({ order: o });
+    const [id, side] = over.split(':');
+    const order = this.$order().filter((id) => id !== from);
+    order.splice(order.indexOf(id) + (side === 'e' ? 1 : 0), 0, from);
+    this.setConfig({ order: order });
   }
 }

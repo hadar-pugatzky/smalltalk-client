@@ -1,1 +1,1 @@
-export const ST_REQ_ICON = 'reqSend';
+export const REQUEST_SEND_ICON = 'reqSend';

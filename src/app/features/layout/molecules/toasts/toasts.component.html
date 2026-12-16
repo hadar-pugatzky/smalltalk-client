@@ -1,19 +1,19 @@
 <div class="toasts">
-  @for (t of svc.$toasts(); track t.id) {
+  @for (toast of service.$toasts(); track toast.id) {
     <div class="toast">
       <span class="tic"
         ><svg
           app-icon
-          [name]="t.icon"
+          [name]="toast.icon"
           [size]="18"
         ></svg></span
-      >{{ t.text }}
-      @if (t.action) {
+      >{{ toast.text }}
+      @if (toast.action) {
         <button
           class="toast-act"
-          (click)="t.action.onClick(); svc.dismiss(t.id)"
+          (click)="toast.action.onClick(); service.dismiss(toast.id)"
         >
-          {{ t.action.label }}
+          {{ toast.action.label }}
         </button>
       }
     </div>

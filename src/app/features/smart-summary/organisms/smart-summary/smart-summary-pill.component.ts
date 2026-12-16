@@ -1,0 +1,24 @@
+import { Component, ChangeDetectionStrategy, inject, input, computed } from '@angular/core';
+import { IconComponent } from '@shared/atoms/icon/icon.component';
+import { AppStore } from '@core/state/app.store';
+
+/** Molecule · in-chat navigator: steps through every source message, shows which sentence it backs */
+@Component({
+  selector: 'app-smart-summary-pill',
+  standalone: true,
+  imports: [IconComponent],
+  changeDetection: ChangeDetectionStrategy.Default,
+  styleUrl: './smart-summary-pill.component.scss',
+  templateUrl: './smart-summary-pill.component.html',
+})
+export class SmartSummaryNavigationPillComponent {
+  public readonly store = inject(AppStore);
+  public readonly $navigation = input.required<any>({ alias: 'navigation' });
+  public readonly $item = computed(() => this.$navigation().items[this.$navigation().i]);
+  public readonly $sameSentenceItems = computed(() =>
+    this.$navigation().items.filter((item: any) => item.s === this.$item().s),
+  );
+  public readonly $itemIndex = computed(() =>
+    this.$sameSentenceItems().findIndex((item: any) => item.id === this.$item().id),
+  );
+}
