@@ -1,5 +1,5 @@
 <div
-  stStopClick
+  appStopClick
   class="pv-zip"
 >
   <div class="pvz-head">
@@ -8,7 +8,7 @@
       [style.background]="zipColor"
     >
       <svg
-        st-icon
+        app-icon
         name="zip"
         [size]="26"
       ></svg>
@@ -22,7 +22,7 @@
       (click)="toast('מחלץ את ' + $att().name)"
     >
       <svg
-        st-icon
+        app-icon
         name="download"
         [size]="16"
       ></svg>
@@ -40,7 +40,7 @@
         <span class="nm"
           ><i [style.color]="kColor(x.e)"
             ><svg
-              st-icon
+              app-icon
               [name]="kIcon(x.e)"
               [size]="16"
             ></svg></i

@@ -5,7 +5,7 @@ import { rqTip } from './attachment.util';
 
 /** Atom · "request this file" centre button (or the not-requestable tip) */
 @Component({
-  selector: 'st-req-center',
+  selector: 'app-req-center',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

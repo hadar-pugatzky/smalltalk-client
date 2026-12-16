@@ -11,7 +11,7 @@ import { D } from '@core/data/corpus.db';
 
 /** Molecule · condition row v2 (value first, actions on hover) */
 @Component({
-  selector: 'st-cond-row2',
+  selector: 'app-cond-row2',
   standalone: true,
   imports: [IconComponent, FormsModule, WordChipsComponent, ValuePickerComponent],
   changeDetection: ChangeDetectionStrategy.Default,

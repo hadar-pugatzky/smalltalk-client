@@ -5,7 +5,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- image ---------- */
 @Component({
-  selector: 'st-pv-image-stage',
+  selector: 'app-pv-image-stage',
   standalone: true,
   imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

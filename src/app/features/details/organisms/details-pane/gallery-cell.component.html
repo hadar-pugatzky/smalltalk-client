@@ -11,7 +11,7 @@
         class="pdf-ic"
         [style.background]="g.kind === 'location' ? '#e0453a' : $color()"
         ><svg
-          st-icon
+          app-icon
           [name]="g.kind === 'location' ? 'location' : $icon()"
           [size]="20"
         ></svg></span
@@ -20,7 +20,7 @@
   } @else {
     <div class="ph">
       <svg
-        st-icon
+        app-icon
         [name]="g.kind === 'video' ? 'video' : 'image'"
         [size]="26"
       ></svg>
@@ -32,7 +32,7 @@
   @if (g.kind === 'video') {
     <span class="vid-badge"
       ><svg
-        st-icon
+        app-icon
         name="play"
         [size]="16"
       ></svg
@@ -45,7 +45,7 @@
       (click)="$event.stopPropagation(); request.emit()"
     >
       <svg
-        st-icon
+        app-icon
         [name]="REQ"
         [size]="16"
       ></svg>

@@ -9,7 +9,7 @@ import { ATT_BY } from '@core/domain/facets.util';
 
 /** Molecule · one facet category (header + its control) */
 @Component({
-  selector: 'st-facet-cat',
+  selector: 'app-facet-cat',
   standalone: true,
   imports: [IconComponent, AvatarComponent, FormsModule, ModeSegComponent],
   changeDetection: ChangeDetectionStrategy.Default,

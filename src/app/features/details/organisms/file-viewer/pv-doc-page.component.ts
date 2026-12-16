@@ -5,7 +5,7 @@ import { pvDir } from '@core/domain/file-content.util';
 
 /* ---------- document page (PDF / Word) ---------- */
 @Component({
-  selector: 'st-pv-doc-page',
+  selector: 'app-pv-doc-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './pv-doc-page.component.scss',

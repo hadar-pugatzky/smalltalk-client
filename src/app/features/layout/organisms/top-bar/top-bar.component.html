@@ -11,7 +11,7 @@
     >
       <div class="brand-mark">
         <svg
-          st-icon
+          app-icon
           name="globe"
           [size]="20"
         ></svg>
@@ -33,7 +33,7 @@
     #appRef
     (click)="toggleDd('app')"
   >
-    <st-app-stack
+    <app-app-stack
       [id]="$s().appId"
       [size]="24"
     />
@@ -43,7 +43,7 @@
       >{{ $appLabel() }}</span
     >
     <svg
-      st-icon
+      app-icon
       name="chevdown"
       [size]="16"
       style="color: var(--c-text-2)"
@@ -58,7 +58,7 @@
   >
     <span class="ico"
       ><svg
-        st-icon
+        app-icon
         name="calendar"
         [size]="17"
       ></svg
@@ -75,7 +75,7 @@
   >
     <span class="gs-ico"
       ><svg
-        st-icon
+        app-icon
         name="search"
         [size]="18"
       ></svg
@@ -129,7 +129,7 @@
         (click)="savedClick()"
       >
         <svg
-          st-icon
+          app-icon
           name="star"
           [size]="17"
         ></svg>
@@ -146,7 +146,7 @@
         (click)="cxClick()"
       >
         <svg
-          st-icon
+          app-icon
           name="branch"
           [size]="17"
         ></svg>
@@ -157,7 +157,7 @@
     </span>
 
     @if ($capOn()) {
-      <st-cap-suggest
+      <app-cap-suggest
         [q]="$capCtx()!.q"
         [items]="$capItems()"
         [loading]="$capLoading()"
@@ -179,7 +179,7 @@
           }
           <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
         </div>
-        <st-at-vlist
+        <app-at-vlist
           [inf]="$atView()"
           [rowH]="42"
           [active]="$atIdx()"
@@ -205,7 +205,7 @@
             (click)="pickAt(p)"
           >
             <div
-              st-avatar
+              app-avatar
               [name]="p.name"
               [letter]="p.letter"
               [color]="p.color"
@@ -214,7 +214,7 @@
             ></div>
             <span class="capsug-body"
               ><span class="capsug-nm"
-                ><st-cap-mark
+                ><app-cap-mark
                   [q]="$atCtx()!.q"
                   [name]="p.name" /></span
             ></span>
@@ -251,7 +251,7 @@
           >
             <span class="fsug-ic"
               ><svg
-                st-icon
+                app-icon
                 [name]="F[f].icon"
                 [size]="15"
               ></svg
@@ -298,7 +298,7 @@
             >
               @if (o.person) {
                 <div
-                  st-avatar
+                  app-avatar
                   [name]="o.person.name"
                   [letter]="o.person.letter"
                   [color]="o.person.color"
@@ -307,7 +307,7 @@
                 ></div>
               } @else if (o.chat) {
                 <div
-                  st-avatar
+                  app-avatar
                   [name]="o.chat.title"
                   [letter]="o.chat.letter"
                   [color]="o.chat.color"
@@ -317,7 +317,7 @@
               } @else {
                 <span class="fsug-ic"
                   ><svg
-                    st-icon
+                    app-icon
                     [name]="F[$vCtx()!.fk].icon"
                     [size]="15"
                   ></svg
@@ -325,7 +325,7 @@
               }
               <span class="capsug-body"
                 ><span class="capsug-nm"
-                  ><st-cap-mark
+                  ><app-cap-mark
                     [q]="unq($vCtx()!.q)"
                     [name]="o.v" /></span
               ></span>
@@ -342,7 +342,7 @@
       </div>
     }
     @if ($panelOn()) {
-      <st-gs-panel
+      <app-gs-panel
         [query]="$gs()"
         [parsed]="$parsed()"
         [results]="$results()"
@@ -371,14 +371,14 @@
     title="קישור לחיפוש הנוכחי"
   >
     <svg
-      st-icon
+      app-icon
       name="link"
       [size]="20"
     ></svg>
   </button>
 
   @if ($dd() === 'app') {
-    <st-app-picker
+    <app-app-picker
       [anchor]="appRef"
       [current]="$s().appId"
       (pick)="store.dispatch({ type: 'SET_APP', appId: $event })"
@@ -386,7 +386,7 @@
     />
   }
   @if ($dd() === 'date') {
-    <st-date-picker
+    <app-date-picker
       [anchor]="dateRef"
       [range]="$s().range"
       (apply)="store.dispatch({ type: 'SET_RANGE', range: $event })"
@@ -394,13 +394,13 @@
     />
   }
   @if ($dd() === 'link') {
-    <st-link-panel
+    <app-link-panel
       [anchor]="linkRef"
       (closed)="$dd.set(null)"
     />
   }
   @if ($dd() === 'saved') {
-    <st-saved-menu
+    <app-saved-menu
       [anchor]="savedRef"
       (closed)="$dd.set(null)"
     />

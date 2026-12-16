@@ -4,7 +4,7 @@ import { range } from '@core/domain/array.util';
 import { SK_BUB } from '@shared/consts/skeletons.consts';
 
 @Component({
-  selector: 'st-skel-messages',
+  selector: 'app-skel-messages',
   standalone: true,
   imports: [SkelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -6,7 +6,7 @@ import { skW } from '@core/ui-state/skeleton-clock.util';
 /** Molecules · skeleton layouts for each pane (chat rows, users, messages, facets, global-search rows). */
 
 @Component({
-  selector: 'st-skel-chat-rows',
+  selector: 'app-skel-chat-rows',
   standalone: true,
   imports: [SkelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

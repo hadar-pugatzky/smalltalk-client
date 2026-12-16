@@ -5,7 +5,7 @@ import { Caps } from '@core/domain/capsules.util';
 
 /** Molecule · capsule chip (click → its words) */
 @Component({
-  selector: 'st-cap-chip',
+  selector: 'app-cap-chip',
   standalone: true,
   imports: [IconComponent, CapWordsComponent],
   changeDetection: ChangeDetectionStrategy.Default,

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { EVENODD, ICONS, STROKE } from '@shared/consts/icon.consts';
 
-/** Atom · line icon. Used as an attribute on <svg> so the DOM matches the prototype: `<svg st-icon name="search" [size]="18">` */
+/** Atom · line icon. Used as an attribute on <svg> so the DOM matches the prototype: `<svg app-icon name="search" [size]="18">` */
 @Component({
-  selector: 'svg[st-icon]',
+  selector: 'svg[app-icon]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

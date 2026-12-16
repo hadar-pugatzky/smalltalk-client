@@ -12,7 +12,7 @@ import { Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 
 /** Organism · saved searches & queues section */
 @Component({
-  selector: 'st-searches-section',
+  selector: 'app-searches-section',
   standalone: true,
   imports: [IconComponent, FormsModule, NgTemplateOutlet, SkelComponent, SkelNoteComponent, SearchCardComponent],
   changeDetection: ChangeDetectionStrategy.Default,

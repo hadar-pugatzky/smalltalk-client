@@ -6,7 +6,7 @@
     (click)="toggle.emit()"
   >
     <span>{{ $value() ? $vParts()[2] + '.' + $vParts()[1] + '.' + $vParts()[0] : 'בחר תאריך' }}</span><svg
-      st-icon
+      app-icon
       name="calendar"
       [size]="16"
     ></svg>
@@ -20,7 +20,7 @@
           (click)="navPrev()"
         >
           <svg
-            st-icon
+            app-icon
             name="chevright"
             [size]="16"
           ></svg>
@@ -54,7 +54,7 @@
           (click)="navNext()"
         >
           <svg
-            st-icon
+            app-icon
             name="chevleft"
             [size]="16"
           ></svg>

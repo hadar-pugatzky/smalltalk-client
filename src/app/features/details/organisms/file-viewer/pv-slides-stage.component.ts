@@ -17,7 +17,7 @@ import { range } from '@core/domain/array.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 @Component({
-  selector: 'st-pv-slides-stage',
+  selector: 'app-pv-slides-stage',
   standalone: true,
   imports: [StopClickDirective, IconComponent, PvSlideComponent],
   changeDetection: ChangeDetectionStrategy.Default,

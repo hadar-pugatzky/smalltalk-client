@@ -9,7 +9,7 @@ import { ReadRow } from '@shared/types/read-ticks.types';
 
 /** Molecule · ticks on a chat row (all messages in the date range) */
 @Component({
-  selector: 'st-chat-read-ticks',
+  selector: 'app-chat-read-ticks',
   standalone: true,
   imports: [TickGlyphComponent, SkelComponent, ReadPopComponent],
   changeDetection: ChangeDetectionStrategy.Default,

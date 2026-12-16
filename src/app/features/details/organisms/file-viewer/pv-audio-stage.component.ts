@@ -26,7 +26,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- audio (voice note / music) with transcript ---------- */
 @Component({
-  selector: 'st-pv-audio-stage',
+  selector: 'app-pv-audio-stage',
   standalone: true,
   imports: [StopClickDirective, IconComponent, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.Default,

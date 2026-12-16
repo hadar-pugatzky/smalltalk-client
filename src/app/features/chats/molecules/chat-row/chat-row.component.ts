@@ -10,7 +10,7 @@ import { Chat } from '@core/types/corpus.types';
 
 /** Molecule · one chat in the chat list (pin, read ticks, smart-summary toggle) */
 @Component({
-  selector: 'st-chat-row',
+  selector: 'app-chat-row',
   standalone: true,
   imports: [IconComponent, AvatarComponent, HighlightComponent, NickTagComponent, ChatReadTicksComponent],
   changeDetection: ChangeDetectionStrategy.Default,

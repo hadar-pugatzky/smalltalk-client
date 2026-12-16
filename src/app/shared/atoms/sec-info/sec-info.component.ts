@@ -3,7 +3,7 @@ import { IconComponent } from '../icon/icon.component';
 
 /** Atom · small (i) with a hover tip, used in section headers */
 @Component({
-  selector: 'st-sec-info',
+  selector: 'app-sec-info',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

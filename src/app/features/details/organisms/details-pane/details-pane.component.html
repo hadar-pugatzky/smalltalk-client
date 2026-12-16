@@ -12,7 +12,7 @@
         (click)="store.dispatch({ type: 'SET', detailsWide: false })"
       >
         <svg
-          st-icon
+          app-icon
           name="back"
           [size]="20"
         ></svg>
@@ -26,7 +26,7 @@
       (click)="store.dispatch({ type: 'CLOSE_DETAILS' })"
     >
       <svg
-        st-icon
+        app-icon
         name="close"
         [size]="20"
       ></svg>
@@ -37,7 +37,7 @@
     @if (!$wide()) {
       <div class="det-hero">
         <div
-          st-avatar
+          app-avatar
           [name]="c.title"
           [letter]="c.letter"
           [color]="c.color"
@@ -46,7 +46,7 @@
         ></div>
         @if ($peer(); as pe) {
           <div class="name">
-            <st-pname
+            <app-pname
               [id]="pe"
               [text]="peerNk() ? D.P[pe].baseName : c.title"
               [tagSize]="15"
@@ -61,7 +61,7 @@
           style="display: flex; gap: 8px; margin-top: 4px; align-items: center; color: var(--c-text-2); font-size: 13px"
         >
           <div
-            st-avatar
+            app-avatar
             [letter]="c.app.letter"
             [color]="c.app.color"
             [size]="20"
@@ -141,7 +141,7 @@
       @if ($tab() !== 'files') {
         <div class="gal-grid">
           @for (g of $mediaShown(); track g.id) {
-            <st-gallery-cell
+            <app-gallery-cell
               [item]="g"
               (pick)="g.state === 'present' && openFile(g)"
               (request)="reqFile(g)"
@@ -171,7 +171,7 @@
                 [style.background]="fColor(g)"
               >
                 <svg
-                  st-icon
+                  app-icon
                   [name]="fIcon(g)"
                   [size]="18"
                 ></svg>
@@ -192,7 +192,7 @@
                   (click)="$event.stopPropagation(); reqFile(g)"
                 >
                   <svg
-                    st-icon
+                    app-icon
                     [name]="REQ"
                     [size]="18"
                   ></svg>
@@ -221,14 +221,14 @@
         @for (p of $allParts(); track p.id) {
           <div class="part-row">
             <div
-              st-avatar
+              app-avatar
               [name]="p.name"
               [letter]="p.letter"
               [color]="p.color"
               [size]="44"
             ></div>
             <div class="pm">
-              <div class="pn"><st-pname [id]="p.id" /></div>
+              <div class="pn"><app-pname [id]="p.id" /></div>
               <div class="ph2">{{ partOrig(p.id) }}{{ p.phone }}</div>
             </div>
           </div>

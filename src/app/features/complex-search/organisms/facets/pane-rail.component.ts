@@ -4,7 +4,7 @@ import { RAIL_CLS } from '@features/complex-search/consts/facets.consts';
 
 /** Atom · collapsed rail for a pane (always mounted, hidden when the pane is open) */
 @Component({
-  selector: 'st-pane-rail',
+  selector: 'app-pane-rail',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

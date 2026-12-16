@@ -55,7 +55,7 @@ export class Infinite<T> {
 
 /** Molecule · the sentinel row; projects its skeleton while a page loads. */
 @Component({
-  selector: 'st-inf-sentinel',
+  selector: 'app-inf-sentinel',
   standalone: true,
   imports: [SkelNoteComponent],
   changeDetection: ChangeDetectionStrategy.Default,

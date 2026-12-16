@@ -7,7 +7,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- zip archive ---------- */
 @Component({
-  selector: 'st-pv-zip-stage',
+  selector: 'app-pv-zip-stage',
   standalone: true,
   imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

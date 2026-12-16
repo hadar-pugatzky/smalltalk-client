@@ -3,7 +3,7 @@ import { Nick, nkOn } from '@core/domain/nickname.util';
 
 /** Molecule · small marker after a name that has a group nickname (hollow when nicknames are hidden). */
 @Component({
-  selector: 'st-nick-tag',
+  selector: 'app-nick-tag',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './nick-tag.component.scss',

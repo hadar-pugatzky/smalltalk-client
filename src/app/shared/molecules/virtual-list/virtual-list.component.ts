@@ -57,7 +57,7 @@ export class AtInfinite<T> {
 
 /** Molecule · virtualized list with skeleton rows */
 @Component({
-  selector: 'st-at-vlist',
+  selector: 'app-at-vlist',
   standalone: true,
   imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.Default,

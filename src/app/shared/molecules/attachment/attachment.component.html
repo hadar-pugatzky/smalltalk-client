@@ -16,7 +16,7 @@
     <div class="ph">
       <span class="ph-ico"
         ><svg
-          st-icon
+          app-icon
           [name]="a.kind === 'video' ? 'video' : 'image'"
           [size]="40"
         ></svg
@@ -26,7 +26,7 @@
       <div class="play">
         <span
           ><svg
-            st-icon
+            app-icon
             name="play"
             [size]="24"
           ></svg
@@ -42,7 +42,7 @@
     @if (!$present() && a.kind !== 'gif') {
       <span class="rq-kind"
         ><svg
-          st-icon
+          app-icon
           [name]="a.kind === 'video' ? 'video' : 'image'"
           [size]="14"
         ></svg
@@ -50,14 +50,14 @@
       >
     }
     @if (!$present()) {
-      <st-req-center
+      <app-req-center
         [state]="a.state"
         (request)="request.emit()"
       />
     }
   </div>
 } @else if (a.kind === 'audio' || a.kind === 'music') {
-  <st-audio-att
+  <app-audio-att
     [att]="a"
     (open)="open.emit()"
     (request)="request.emit()"
@@ -81,7 +81,7 @@
         @if ($present()) {
           <span class="pk-eye"
             ><svg
-              st-icon
+              app-icon
               name="eye"
               [size]="16"
             ></svg>
@@ -101,7 +101,7 @@
         [style.background]="$color()"
       >
         <svg
-          st-icon
+          app-icon
           [name]="$icon()"
           [size]="20"
         ></svg>
@@ -123,7 +123,7 @@
           [title]="$present() ? 'תצוגה מקדימה' : ''"
         >
           <svg
-            st-icon
+            app-icon
             [name]="$present() ? 'eye' : REQ"
             [size]="20"
           ></svg>

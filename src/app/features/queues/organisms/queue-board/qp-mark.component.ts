@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input, computed } from '@angular/co
 
 /** Atom · text with the first occurrence of `w` marked */
 @Component({
-  selector: 'st-qp-mark',
+  selector: 'app-qp-mark',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './qp-mark.component.scss',

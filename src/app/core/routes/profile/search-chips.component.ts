@@ -3,7 +3,7 @@ import { exprTokens } from '@core/domain/query.engine';
 
 /** Atom · query expression chips */
 @Component({
-  selector: 'st-search-chips',
+  selector: 'app-search-chips',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './search-chips.component.scss',

@@ -15,7 +15,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- video ---------- */
 @Component({
-  selector: 'st-pv-video-stage',
+  selector: 'app-pv-video-stage',
   standalone: true,
   imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

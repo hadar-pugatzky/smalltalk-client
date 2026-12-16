@@ -1,5 +1,5 @@
 @if ($s().cxRan) {
-  <st-cx-result-list />
+  <app-cx-result-list />
 } @else {
   <ng-template
     #secHead
@@ -24,15 +24,15 @@
     >
       <span class="sec-chev"
         ><svg
-          st-icon
+          app-icon
           name="chevdown"
           [size]="14"
         ></svg></span
       >{{ label }}<span class="sec-n">{{ n }}</span>
       <span
-        stStopClick
+        appStopClick
         style="display: contents"
-        ><st-sec-info [tip]="tip"
+        ><app-sec-info [tip]="tip"
       /></span>
     </div>
   </ng-template>
@@ -42,7 +42,7 @@
       <div class="su-head">
         <div class="su-top">
           <svg
-            st-icon
+            app-icon
             name="msgmatch"
             [size]="16"
           ></svg>
@@ -53,7 +53,7 @@
         </div>
         <div class="su-srch">
           <svg
-            st-icon
+            app-icon
             name="search"
             [size]="14"
           ></svg>
@@ -68,7 +68,7 @@
               (click)="setSearch('')"
             >
               <svg
-                st-icon
+                app-icon
                 name="close"
                 [size]="13"
               ></svg>
@@ -77,7 +77,7 @@
         </div>
         <div class="su-sort">
           <svg
-            st-icon
+            app-icon
             name="filter"
             [size]="13"
           ></svg
@@ -100,7 +100,7 @@
       </div>
     }
     @if ($subj() && $ssDays() > 0 && !$sv() && $chatMatches().length > 0) {
-      <st-ss-bar
+      <app-ss-bar
         [days]="$ssDays()"
         [nOpen]="$ssOpenN()"
         [total]="$chatMatches().length"
@@ -125,7 +125,7 @@
           @if (!$subj()) {
             <div class="su-noapp">
               <svg
-                st-icon
+                app-icon
                 [name]="$noApp() ? 'app' : 'user'"
                 [size]="30"
               ></svg>
@@ -138,7 +138,7 @@
             </div>
           } @else if ($loading()) {
             @if (!$q()) {
-              <st-skel-chat-rows
+              <app-skel-chat-rows
                 [n]="8"
                 badge
               />
@@ -152,18 +152,18 @@
               ) {
                 <div class="section-label">
                   <span
-                    st-skel
+                    app-skel
                     [w]="14"
                     [h]="14"
                     [r]="4"
                   ></span
                   ><span
-                    st-skel
+                    app-skel
                     [w]="x[0]"
                     [h]="11"
                   ></span>
                 </div>
-                <st-skel-chat-rows [n]="x[1]" />
+                <app-skel-chat-rows [n]="x[1]" />
               }
             }
           } @else {
@@ -175,13 +175,13 @@
                   (click)="setSenderView(null)"
                 >
                   <svg
-                    st-icon
+                    app-icon
                     name="chevright"
                     [size]="18"
                   ></svg>
                 </button>
                 <div
-                  st-avatar
+                  app-avatar
                   [name]="p.name"
                   [letter]="p.letter"
                   [color]="p.color"
@@ -199,7 +199,7 @@
                 </div>
               </div>
               @if ($svLoading()) {
-                <st-skel-chat-rows [n]="7" />
+                <app-skel-chat-rows [n]="7" />
               } @else {
                 @for (m of svInf.$shown(); track m.msg.id + i; let i = $index) {
                   <button
@@ -209,7 +209,7 @@
                     (click)="store.dispatch({ type: 'OPEN_MESSAGE', chatId: m.chat.id, msgId: m.msg.id, query: '' })"
                   >
                     <div
-                      st-avatar
+                      app-avatar
                       [name]="m.chat.title"
                       [letter]="m.chat.letter"
                       [color]="m.chat.color"
@@ -223,7 +223,7 @@
                     </div>
                   </button>
                 }
-                <st-inf-sentinel [inf]="svInf"><st-skel-chat-rows [n]="2" /></st-inf-sentinel>
+                <app-inf-sentinel [inf]="svInf"><app-skel-chat-rows [n]="2" /></app-inf-sentinel>
                 @if (!$senderMsgs().length) {
                   <div class="empty-list">אין הודעות מהמשתמש הזה בטווח שנבחר</div>
                 }
@@ -247,7 +247,7 @@
                   @if (!$q() && $nPinned() > 0 && i === 0) {
                     <div class="section-label pinlbl">
                       <svg
-                        st-icon
+                        app-icon
                         name="pin"
                         [size]="12"
                       ></svg>
@@ -257,7 +257,7 @@
                   @if (!$q() && $nPinned() > 0 && i === $nPinned()) {
                     <div class="section-label">כל הצ׳אטים</div>
                   }
-                  <st-chat-row
+                  <app-chat-row
                     [chat]="c"
                     [active]="$s().activeChat === c.id"
                     [query]="$q()"
@@ -269,17 +269,17 @@
                     (ssToggle)="ssToggle(c.id)"
                   />
                   @if ($ssOn() && $ssOpen().has(c.id)) {
-                    <st-ss-panel
+                    <app-ss-panel
                       [chat]="c"
                       [days]="$ssDays()"
                     />
                   }
                 }
-                <st-inf-sentinel [inf]="chatInf"
-                  ><st-skel-chat-rows
+                <app-inf-sentinel [inf]="chatInf"
+                  ><app-skel-chat-rows
                     [n]="2"
                     badge
-                /></st-inf-sentinel>
+                /></app-inf-sentinel>
               }
               @if (!$chatMatches().length && !$q()) {
                 <div class="empty-list">אין צ׳אטים למשתמש הזה בטווח התאריכים שנבחר</div>
@@ -311,7 +311,7 @@
                       (click)="setSenderView(u.id)"
                     >
                       <div
-                        st-avatar
+                        app-avatar
                         [name]="u.p.name"
                         [letter]="u.p.letter"
                         [color]="u.p.color"
@@ -320,7 +320,7 @@
                       <div class="meta">
                         <div class="line1">
                           <span class="title"
-                            ><st-hl
+                            ><app-hl
                               [text]="u.p.name"
                               [query]="$q()"
                           /></span>
@@ -336,7 +336,7 @@
                         </div>
                         <span class="usr-chev"
                           ><svg
-                            st-icon
+                            app-icon
                             name="chevleft"
                             [size]="16"
                           ></svg
@@ -344,7 +344,7 @@
                       </div>
                     </div>
                   }
-                  <st-inf-sentinel [inf]="userInf"><st-skel-chat-rows [n]="2" /></st-inf-sentinel>
+                  <app-inf-sentinel [inf]="userInf"><app-skel-chat-rows [n]="2" /></app-inf-sentinel>
                 }
               }
               @if ($q() && $showMsgs() && $msgMatches().length > 0) {
@@ -380,7 +380,7 @@
                       "
                     >
                       <div
-                        st-avatar
+                        app-avatar
                         [name]="m.chat.title"
                         [letter]="m.chat.letter"
                         [color]="m.chat.color"
@@ -395,7 +395,7 @@
                             class="mm-src"
                             [class.k]="m.src.kind"
                             ><svg
-                              st-icon
+                              app-icon
                               [name]="m.src.icon"
                               [size]="12"
                             ></svg
@@ -406,7 +406,7 @@
                           class="mm-text"
                           dir="auto"
                         >
-                          <st-hl
+                          <app-hl
                             [text]="m.text"
                             [query]="$s().listSearch"
                           />
@@ -414,7 +414,7 @@
                       </div>
                     </div>
                   }
-                  <st-inf-sentinel [inf]="msgInf"><st-skel-chat-rows [n]="2" /></st-inf-sentinel>
+                  <app-inf-sentinel [inf]="msgInf"><app-skel-chat-rows [n]="2" /></app-inf-sentinel>
                 }
               }
               @if ($q() && !$chatMatches().length && !$userMatches().length && !$msgMatches().length) {

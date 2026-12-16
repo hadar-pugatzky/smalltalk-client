@@ -5,7 +5,7 @@ import { FacetCtx } from '@core/types/facets.types';
 
 /** Organism · all facets stacked */
 @Component({
-  selector: 'st-facet-stack',
+  selector: 'app-facet-stack',
   standalone: true,
   imports: [FacetCatComponent, PeriodCatComponent],
   changeDetection: ChangeDetectionStrategy.Default,

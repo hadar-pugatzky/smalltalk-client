@@ -4,14 +4,14 @@
   (mouseleave)="leave()"
   (contextmenu)="menu($event)"
 >
-  <bdi>{{ label() }}</bdi><st-nick-tag
+  <bdi>{{ label() }}</bdi><app-nick-tag
     [id]="$id()"
     [size]="$tagSize()"
   />
 </span>
 @if ($tip(); as r) {
   <div
-    stPortal
+    appPortal
     class="nk-tip"
     #tipEl
     [style.left.px]="$pos().left"

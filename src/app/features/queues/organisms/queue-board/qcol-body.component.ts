@@ -9,7 +9,7 @@ import { skW } from '@core/ui-state/skeleton-clock.util';
 
 /** Molecule · a queue column body: initial skeleton + paged reveal */
 @Component({
-  selector: 'st-qcol-body',
+  selector: 'app-qcol-body',
   standalone: true,
   imports: [IconComponent, NgTemplateOutlet, SkelComponent, SkelNoteComponent],
   changeDetection: ChangeDetectionStrategy.Default,

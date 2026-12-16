@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
 /** Atom · spinner + caption ("loading more…") */
 @Component({
-  selector: 'st-skel-note',
+  selector: 'app-skel-note',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './skel-note.component.scss',

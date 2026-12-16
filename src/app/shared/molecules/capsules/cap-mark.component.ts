@@ -3,7 +3,7 @@ import { capMarkParts } from '@core/domain/capsule-text.util';
 
 /** Atom · capsule name with the typed part in bold */
 @Component({
-  selector: 'st-cap-mark',
+  selector: 'app-cap-mark',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './cap-mark.component.scss',

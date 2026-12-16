@@ -9,7 +9,7 @@ import { pvPages } from '@core/domain/file-content.util';
 
 /** Molecule · any attachment: media tile, audio, or document card */
 @Component({
-  selector: 'st-attachment',
+  selector: 'app-attachment',
   standalone: true,
   imports: [IconComponent, ReqCenterComponent, AudioAttComponent],
   changeDetection: ChangeDetectionStrategy.Default,

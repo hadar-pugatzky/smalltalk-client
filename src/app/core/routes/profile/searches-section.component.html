@@ -18,7 +18,7 @@
     <div style="flex: 1"></div>
     <label class="sq-find"
       ><svg
-        st-icon
+        app-icon
         name="search"
         [size]="15"
       ></svg
@@ -33,7 +33,7 @@
       (click)="$favOnly.set(!$favOnly())"
     >
       <svg
-        st-icon
+        app-icon
         name="star"
         [size]="15"
       ></svg>
@@ -44,7 +44,7 @@
       (click)="store.dispatch({ type: 'OPEN_CX' })"
     >
       <svg
-        st-icon
+        app-icon
         name="plus"
         [size]="15"
       ></svg>
@@ -69,7 +69,7 @@
     } @else if (!$rows().length) {
       <div class="pg-empty wide">
         <svg
-          st-icon
+          app-icon
           name="filter"
           [size]="34"
         ></svg>
@@ -82,7 +82,7 @@
       <div class="sq-vin">
         @for (s of inf.$shown(); track s.id) {
           <div [attr.data-vid]="s.id">
-            <st-search-card
+            <app-search-card
               [sv]="s"
               [mine]="$scope() !== 'team'"
               [pinned]="isFav(s)"
@@ -92,7 +92,7 @@
         }
       </div>
       @if (inf.$busy()) {
-        <ng-container *ngTemplateOutlet="sk; context: { n: 2 }" /><st-skel-note text="טוען עוד חיפושים…" />
+        <ng-container *ngTemplateOutlet="sk; context: { n: 2 }" /><app-skel-note text="טוען עוד חיפושים…" />
       }
     }
   </div>
@@ -105,7 +105,7 @@
     <div class="sr sq-sk">
       <div class="sr-main">
         <span
-          st-skel
+          app-skel
           [w]="15"
           [h]="15"
           [r]="4"
@@ -113,48 +113,48 @@
         <div class="sq-sk-b">
           <div class="sk-l">
             <span
-              st-skel
+              app-skel
               [w]="skW(i, ['34%', '26%', '40%', '30%'])"
               [h]="14"
             ></span
             ><span
-              st-skel
+              app-skel
               [w]="18"
               [h]="18"
               [r]="5"
             ></span
             ><span
-              st-skel
+              app-skel
               [w]="70"
               [h]="10"
             ></span
             ><span
-              st-skel
+              app-skel
               [w]="90"
               [h]="10"
             ></span>
           </div>
           <span
-            st-skel
+            app-skel
             w="100%"
             [h]="38"
             [r]="8"
           ></span>
         </div>
         <span
-          st-skel
+          app-skel
           [w]="58"
           [h]="30"
           [r]="8"
         ></span
         ><span
-          st-skel
+          app-skel
           [w]="16"
           [h]="16"
           [r]="4"
         ></span
         ><span
-          st-skel
+          app-skel
           [w]="16"
           [h]="16"
           [r]="4"

@@ -2,9 +2,9 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
 const px = (v: number | string | undefined) => (v == null ? null : typeof v === 'number' ? v + 'px' : v);
 
-/** Atom · a shimmering placeholder block. `<span st-skel [w]="49" [h]="49" circle>` */
+/** Atom · a shimmering placeholder block. `<span app-skel [w]="49" [h]="49" circle>` */
 @Component({
-  selector: 'span[st-skel]',
+  selector: 'span[app-skel]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

@@ -22,7 +22,7 @@ import { SV_PAGE, SV_RH } from '@features/layout/consts/saved-menu.consts';
 
 /** Molecule · saved-searches quick menu (mine / team), virtualized with paged loading */
 @Component({
-  selector: 'st-saved-menu',
+  selector: 'app-saved-menu',
   standalone: true,
   imports: [FormsModule, IconComponent, OutsideDirective],
   changeDetection: ChangeDetectionStrategy.Default,

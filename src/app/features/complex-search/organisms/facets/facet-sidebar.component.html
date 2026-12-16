@@ -2,7 +2,7 @@
 <aside class="frs">
   <div class="frs-h">
     <svg
-      st-icon
+      app-icon
       name="filter"
       [size]="15"
     ></svg
@@ -15,7 +15,7 @@
   <div class="frs-sum">
     @if (loading()) {
       <span
-        st-skel
+        app-skel
         [w]="140"
         [h]="11"
       ></span>
@@ -28,7 +28,7 @@
         (click)="store.dispatch({ type: 'CLEAR_CXF' })"
       >
         <svg
-          st-icon
+          app-icon
           name="reset"
           [size]="12"
         ></svg>
@@ -38,9 +38,9 @@
   </div>
   <div class="frs-body scroll">
     @if (loading()) {
-      <st-skel-facets />
+      <app-skel-facets />
     } @else {
-      <st-facet-stack
+      <app-facet-stack
         [ctx]="c"
         [terms]="$terms()"
       />
@@ -56,7 +56,7 @@
         טוען סינונים…
       } @else {
         <svg
-          st-icon
+          app-icon
           name="filter"
           [size]="13"
         ></svg>

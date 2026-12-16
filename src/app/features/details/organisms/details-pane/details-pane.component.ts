@@ -15,7 +15,7 @@ import { stEditNick } from '@core/domain/name-menu.util';
 
 /** Organism · chat details: hero, nickname field, media / files gallery (by availability), participants */
 @Component({
-  selector: 'st-details-pane',
+  selector: 'app-details-pane',
   standalone: true,
   imports: [IconComponent, AvatarComponent, PersonNameComponent, GalleryCellComponent],
   changeDetection: ChangeDetectionStrategy.Default,

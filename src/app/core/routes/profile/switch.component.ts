@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input, output } from '@angular/core
 
 /** Atom · on/off switch */
 @Component({
-  selector: 'st-switch',
+  selector: 'app-switch',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './switch.component.scss',

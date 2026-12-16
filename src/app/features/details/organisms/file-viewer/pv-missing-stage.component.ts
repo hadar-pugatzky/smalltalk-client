@@ -6,7 +6,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- file not on the device ---------- */
 @Component({
-  selector: 'st-pv-missing-stage',
+  selector: 'app-pv-missing-stage',
   standalone: true,
   imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,6 @@
 <div class="pv-doc">
   <div
-    stStopClick
+    appStopClick
     class="pv-tools"
   >
     <button
@@ -10,7 +10,7 @@
       (click)="$thumbs.set(!$thumbs())"
     >
       <svg
-        st-icon
+        app-icon
         name="panel"
         [size]="18"
       ></svg>
@@ -23,7 +23,7 @@
       (click)="go($cur() - 1)"
     >
       <svg
-        st-icon
+        app-icon
         name="chevup"
         [size]="18"
       ></svg>
@@ -36,7 +36,7 @@
       (click)="go($cur() + 1)"
     >
       <svg
-        st-icon
+        app-icon
         name="chevdown"
         [size]="18"
       ></svg>
@@ -48,7 +48,7 @@
       (click)="zoomBy(-0.15, 0.5)"
     >
       <svg
-        st-icon
+        app-icon
         name="zoomout"
         [size]="18"
       ></svg>
@@ -60,7 +60,7 @@
       (click)="zoomBy(0.15, 2.5)"
     >
       <svg
-        st-icon
+        app-icon
         name="zoomin"
         [size]="18"
       ></svg>
@@ -80,7 +80,7 @@
   <div class="pv-doc-body">
     @if ($thumbs()) {
       <div
-        stStopClick
+        appStopClick
         class="pv-thumbs scroll"
       >
         @for (i of $pages(); track i) {
@@ -106,7 +106,7 @@
                 [style.width.px]="W"
                 [style.height.px]="H"
               >
-                <st-pv-doc-page
+                <app-pv-doc-page
                   [att]="$att()"
                   [idx]="i"
                   [total]="$total()"
@@ -127,7 +127,7 @@
     >
       @for (i of $pages(); track i) {
         <div
-          stStopClick
+          appStopClick
           #pg
           class="pv-page-wrap"
           [style.width.px]="W * $zoom()"
@@ -139,7 +139,7 @@
             [style.width.px]="W"
             [style.height.px]="H"
           >
-            <st-pv-doc-page
+            <app-pv-doc-page
               [att]="$att()"
               [idx]="i"
               [total]="$total()"

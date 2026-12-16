@@ -15,7 +15,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /** Molecule · right-click menu, clamped to the viewport. */
 @Component({
-  selector: 'st-context-menu',
+  selector: 'app-context-menu',
   standalone: true,
   imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

@@ -3,7 +3,7 @@
 <div class="pg">
   <div class="pg-body scroll">
     <div class="pfa">
-      <st-searches-section />
+      <app-searches-section />
       <div class="pfa-g">
         <div class="pfa-gh">זמן</div>
         <div class="pfa-grp">
@@ -41,7 +41,7 @@
                 ><button (click)="setUtc(min(14, tz.offset + 1))">+</button>
               </div>
             }
-            <st-switch
+            <app-switch
               [on]="tz.mode === 'utc'"
               (change)="toggleUtc($event)"
             />
@@ -53,7 +53,7 @@
         <div class="pfa-grp">
           <div class="pfa-row">
             <div class="pfa-l"><b>אפליקציה ברירת מחדל</b><span>נטענת בכל כניסה מחדש. נשמר במחשב שלך.</span></div>
-            <st-default-app-sel
+            <app-default-app-sel
               [value]="s.defaultApp"
               (pick)="store.dispatch({ type: 'SET_DEFAULT_APP', appId: $event })"
             />
@@ -67,7 +67,7 @@
                   : 'הרצת חיפוש שמור תציג רק את התוצאות. הבונה נפתח מהכפתור בסרגל העליון.'
               }}</span>
             </div>
-            <st-switch
+            <app-switch
               [on]="s.cxAutoOpen"
               (change)="store.dispatch({ type: 'SET_CX_AUTO', on: $event })"
             />
@@ -89,7 +89,7 @@
                     : 'מוצגים שמות מקוריים. ליד אנשים שיש להם כינוי מופיע תג מתאר, והכינוי מוצג בריחוף.'
                 }}</span>
               </div>
-              <st-switch
+              <app-switch
                 [on]="N.show"
                 (change)="N.setShow($event)"
               />
@@ -112,7 +112,7 @@
                   : 'עמודות המשתמשים והצ׳אטים נשארות פתוחות אחרי בחירה. אפשר לצמצם ידנית (Alt+U / Alt+C).'
               }}</span>
             </div>
-            <st-switch
+            <app-switch
               [on]="s.usrAutoCollapse"
               (change)="store.dispatch({ type: 'SET_USR_COLLAPSE', on: $event })"
             />

@@ -43,7 +43,7 @@ import { GsResult, Dd } from '@features/layout/types/top-bar.types';
 
 /** Organism · top bar: app scope, date range, natural-language global search (with #capsule / @person / :field: suggesters), saved searches, share link. */
 @Component({
-  selector: 'st-top-bar',
+  selector: 'app-top-bar',
   standalone: true,
   imports: [
     IconComponent,

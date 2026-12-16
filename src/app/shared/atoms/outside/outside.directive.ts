@@ -1,9 +1,9 @@
 import { Directive, ElementRef, OnDestroy, OnInit, inject, input, output } from '@angular/core';
 
-/** Atom · emits `(stOutside)` on a mousedown outside the host (armed on the next tick, so the opening click doesn't close it). */
-@Directive({ selector: '[stOutside]', standalone: true })
+/** Atom · emits `(appOutside)` on a mousedown outside the host (armed on the next tick, so the opening click doesn't close it). */
+@Directive({ selector: '[appOutside]', standalone: true })
 export class OutsideDirective implements OnInit, OnDestroy {
-  public readonly stOutside = output<MouseEvent>();
+  public readonly appOutside = output<MouseEvent>();
   /** extra elements that count as "inside" (e.g. the anchor button that toggles the dropdown) */
   public readonly $outsideIgnore = input<(Element | null | undefined)[]>([], { alias: 'outsideIgnore' });
   private _el = inject(ElementRef<HTMLElement>);
@@ -16,7 +16,7 @@ export class OutsideDirective implements OnInit, OnDestroy {
     if (this.$outsideIgnore().some((x) => x && x.contains(t))) {
       return;
     }
-    this.stOutside.emit(e);
+    this.appOutside.emit(e);
   };
   public ngOnInit(): void {
     this._t = setTimeout(() => window.addEventListener('mousedown', this._h), 0);

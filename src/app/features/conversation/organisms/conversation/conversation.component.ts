@@ -59,7 +59,7 @@ export function scrollToEl(
 
 /** Organism · conversation pane: header, in-chat search, translation, lazy history, complex-search / smart-summary navigators, deep link */
 @Component({
-  selector: 'st-conversation',
+  selector: 'app-conversation',
   standalone: true,
   imports: [
     IconComponent,

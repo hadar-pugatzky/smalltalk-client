@@ -5,7 +5,7 @@
       style="padding: 28px 16px"
     >
       <svg
-        st-icon
+        app-icon
         name="app"
         [size]="30"
       ></svg
@@ -25,7 +25,7 @@
     @if ($parsed().has) {
       <div class="gs-nlbar">
         <svg
-          st-icon
+          app-icon
           name="filter"
           [size]="13"
         ></svg
@@ -46,7 +46,7 @@
             <b class="gs-t gs-not">{{ L.not }}</b>
           }
           @if (t.cap) {
-            <st-cap-chip
+            <app-cap-chip
               [id]="t.cap"
               size="sm"
             />
@@ -62,7 +62,7 @@
               [class.neg]="t.neg"
               [class.miss]="t.miss"
               ><div
-                st-avatar
+                app-avatar
                 [name]="P[t.from].name"
                 [letter]="P[t.from].letter"
                 [color]="P[t.from].color"
@@ -91,7 +91,7 @@
       style="position: relative"
     >
       @if (loading()) {
-        <st-skel-gs-rows [n]="6" />
+        <app-skel-gs-rows [n]="6" />
       }
       @if (!loading() && !$results().length) {
         <div class="gs-empty">לא נמצאו הודעות התואמות “{{ $query() }}”</div>
@@ -112,7 +112,7 @@
             (mousemove)="i !== $kbdIndex() && hover.emit(i)"
           >
             <div
-              st-avatar
+              app-avatar
               [name]="r.chat.title"
               [letter]="r.chat.letter"
               [color]="r.chat.color"
@@ -121,7 +121,7 @@
             <div class="gr-body">
               <div class="gr-top">
                 <span class="gr-chat"
-                  ><st-mhl
+                  ><app-mhl
                     [text]="r.chat.title"
                     [terms]="$chatTerms()"
                 /></span>
@@ -130,7 +130,7 @@
               </div>
               <div class="gr-text">
                 <span class="gr-sender"
-                  ><st-mhl
+                  ><app-mhl
                     [text]="r.sender?.name?.split(' ')[0]"
                     [terms]="$senderTerms()"
                   />:
@@ -140,7 +140,7 @@
                     class="gs-srcmark"
                     [title]="'ההתאמה נמצאה ' + s.t"
                     ><svg
-                      st-icon
+                      app-icon
                       [name]="s.i"
                       [size]="12"
                     ></svg
@@ -152,20 +152,20 @@
                     class="gs-file"
                     [title]="K[r.msg.attach.kind] || r.msg.attach.kind"
                     ><svg
-                      st-icon
+                      app-icon
                       [name]="FI[r.msg.attach.kind] || 'file'"
                       [size]="12"
                     ></svg
                     ><span
                       class="gs-file-nm"
                       dir="auto"
-                      ><st-mhl
+                      ><app-mhl
                         [text]="r.msg.attach.name || K[r.msg.attach.kind] || r.msg.attach.kind"
                         [terms]="$fnameTerms()" /></span
                   ></span>
                 }
                 @if ($parsed().caps.length) {
-                  <st-cap-tags
+                  <app-cap-tags
                     [ids]="$parsed().caps"
                     [hay]="hay(r.msg)"
                   />
@@ -174,7 +174,7 @@
                   <span
                     class="gr-snip"
                     dir="auto"
-                    ><st-mhl
+                    ><app-mhl
                       [text]="r.text"
                       [terms]="$parsed().pos"
                   /></span>
@@ -183,7 +183,7 @@
             </div>
           </div>
         }
-        <st-inf-sentinel [inf]="inf"><st-skel-gs-rows [n]="2" /></st-inf-sentinel>
+        <app-inf-sentinel [inf]="inf"><app-skel-gs-rows [n]="2" /></app-inf-sentinel>
       }
     </div>
   </div>

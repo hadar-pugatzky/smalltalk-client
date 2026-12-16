@@ -1,6 +1,6 @@
 @let it = $item();
 <div
-  stStopClick
+  appStopClick
   [class]="'pv-missing ' + ($rq() ? 'r' : 'u')"
 >
   <div
@@ -8,7 +8,7 @@
     [style.background-color]="$media() ? 'rgba(255,255,255,.1)' : $color()"
   >
     <svg
-      st-icon
+      app-icon
       [name]="$icon()"
       [size]="40"
     ></svg>
@@ -29,7 +29,7 @@
       (click)="request.emit()"
     >
       <svg
-        st-icon
+        app-icon
         [name]="REQ"
         [size]="18"
       ></svg

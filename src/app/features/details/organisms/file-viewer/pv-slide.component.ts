@@ -5,7 +5,7 @@ import { pvDir } from '@core/domain/file-content.util';
 
 /* ---------- slides (PPTX) ---------- */
 @Component({
-  selector: 'st-pv-slide',
+  selector: 'app-pv-slide',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

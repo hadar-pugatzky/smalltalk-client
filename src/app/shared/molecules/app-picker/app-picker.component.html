@@ -1,10 +1,10 @@
 <div
-  stPortal
+  appPortal
   class="dd dd-app"
   [style.top.px]="r.bottom + 6"
   [style.right.px]="max8(vw - r.right)"
   (pointerdown)="$event.stopPropagation()"
-  (stOutside)="closed.emit()"
+  (appOutside)="closed.emit()"
 >
   <div class="dd-srch">
     <input
@@ -29,7 +29,7 @@
       >
         @if ($allOn()) {
           <svg
-            st-icon
+            app-icon
             name="check"
             [size]="13"
           ></svg>
@@ -38,7 +38,7 @@
         }
       </span>
       <div
-        st-avatar
+        app-avatar
         letter="∗"
         color="#008069"
         [size]="28"
@@ -64,14 +64,14 @@
         >
           @if ($sel().includes(a.id)) {
             <svg
-              st-icon
+              app-icon
               name="check"
               [size]="13"
             ></svg>
           }
         </span>
         <div
-          st-avatar
+          app-avatar
           [letter]="a.letter"
           [color]="a.color"
           [size]="28"
@@ -89,12 +89,12 @@
         <span class="ct">{{ nUsers(a.id) }} משתמשים</span>
       </div>
     }
-    <st-inf-sentinel [inf]="inf" />
+    <app-inf-sentinel [inf]="inf" />
   </div>
   <div class="ap-foot">
     <div class="ap-note">
       <svg
-        st-icon
+        app-icon
         name="info"
         [size]="14"
       ></svg
@@ -109,7 +109,7 @@
     </button>
     <div class="ap-adm">
       <svg
-        st-icon
+        app-icon
         name="shield"
         [size]="13"
       ></svg>

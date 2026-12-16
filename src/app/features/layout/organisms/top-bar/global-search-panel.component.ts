@@ -26,7 +26,7 @@ import { FILE_IC, GS_SRC } from '@features/layout/consts/top-bar.consts';
 
 /** Organism part · global-search results dropdown (natural-language readout + message hits) */
 @Component({
-  selector: 'st-gs-panel',
+  selector: 'app-gs-panel',
   standalone: true,
   imports: [
     IconComponent,

@@ -30,7 +30,7 @@
           title="הסר קבוצה"
         >
           <svg
-            st-icon
+            app-icon
             name="close"
             [size]="13"
           ></svg>
@@ -39,14 +39,14 @@
     }
     @for (c of n.children; track c.id) {
       @if (c.type === 'group') {
-        <st-bracket-group
+        <app-bracket-group
           [node]="$any(c)"
           [depth]="$depth() + 1"
           [scopeChats]="$scopeChats()"
           (op)="op.emit($event)"
         />
       } @else {
-        <st-cond-row2
+        <app-cond-row2
           [node]="$any(c)"
           [scopeChats]="$scopeChats()"
           [canRemove]="many || $depth() > 0"
@@ -61,7 +61,7 @@
     <div class="bgrp-add">
       <button (click)="op.emit({ k: 'add', groupId: n.id, child: mkCond() })">
         <svg
-          st-icon
+          app-icon
           name="plus"
           [size]="13"
         ></svg>
@@ -69,7 +69,7 @@
       </button>
       <button (click)="op.emit({ k: 'add', groupId: n.id, child: mkGroup(n.op === 'AND' ? 'OR' : 'AND') })">
         <svg
-          st-icon
+          app-icon
           name="plus"
           [size]="13"
         ></svg>

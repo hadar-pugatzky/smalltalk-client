@@ -8,7 +8,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- metadata panel ---------- */
 @Component({
-  selector: 'st-pv-info',
+  selector: 'app-pv-info',
   standalone: true,
   imports: [StopClickDirective, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

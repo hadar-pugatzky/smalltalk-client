@@ -1,7 +1,7 @@
 <div class="sk-conv">
   <div class="sk-day">
     <span
-      st-skel
+      app-skel
       [w]="92"
       [h]="24"
       [r]="8"
@@ -11,7 +11,7 @@
     @if (i === $half()) {
       <div class="sk-day">
         <span
-          st-skel
+          app-skel
           [w]="76"
           [h]="24"
           [r]="8"
@@ -26,13 +26,13 @@
       >
         @for (w of bub(i).lines; track $index) {
           <span
-            st-skel
+            app-skel
             [w]="w"
             [h]="11"
           ></span>
         }
         <span
-          st-skel
+          app-skel
           [w]="38"
           [h]="9"
           style="align-self: flex-start; margin-top: 2px"

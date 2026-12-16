@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
 /** Atom · single / double tick glyph */
 @Component({
-  selector: 'svg[st-tick]',
+  selector: 'svg[app-tick]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

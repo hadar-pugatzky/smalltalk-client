@@ -2,7 +2,7 @@
   class="dd dd-link"
   [style.top.px]="r.bottom + 6"
   [style.left.px]="left"
-  (stOutside)="closed.emit()"
+  (appOutside)="closed.emit()"
 >
   <div class="lk-h">קישור למצב הנוכחי</div>
   <div class="lk-url">
@@ -14,7 +14,7 @@
     />
     <button (click)="copy()">
       <svg
-        st-icon
+        app-icon
         name="copy"
         [size]="14"
       ></svg>
@@ -26,7 +26,7 @@
       @for (x of rows; track $index) {
         <div class="lk-row">
           <svg
-            st-icon
+            app-icon
             [name]="x[0]"
             [size]="13"
           ></svg

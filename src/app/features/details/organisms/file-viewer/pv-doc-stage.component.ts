@@ -16,7 +16,7 @@ import { fileKindColor } from '@core/domain/file-kinds.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 @Component({
-  selector: 'st-pv-doc-stage',
+  selector: 'app-pv-doc-stage',
   standalone: true,
   imports: [StopClickDirective, IconComponent, PvDocPageComponent],
   changeDetection: ChangeDetectionStrategy.Default,

@@ -3,7 +3,7 @@ import { multiHighlight } from '@core/domain/query.engine';
 
 /** Atom · highlights several search terms, one colour per term (`.hl.term-N`). */
 @Component({
-  selector: 'st-mhl',
+  selector: 'app-mhl',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './multi-highlight.component.html',

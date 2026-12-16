@@ -5,7 +5,7 @@
       class="cico"
       [class.missed]="m.call.missed"
       ><svg
-        st-icon
+        app-icon
         [name]="m.call.video ? 'video' : 'phone'"
         [size]="20"
       ></svg
@@ -19,7 +19,7 @@
   <div class="poll-att">
     <div class="pq">
       <svg
-        st-icon
+        app-icon
         name="poll"
         [size]="16"
       ></svg>
@@ -43,7 +43,7 @@
     <div class="lmap">
       <span class="lpin"
         ><svg
-          st-icon
+          app-icon
           name="location"
           [size]="30"
         ></svg
@@ -52,7 +52,7 @@
         <span class="llive">מיקום חי · 15 דק׳</span>
       }
       @if ($locState() !== 'present') {
-        <st-req-center
+        <app-req-center
           [state]="$locState()"
           what="מיקום"
           (request)="request.emit({ kind: 'location', name: m.loc.name })"
@@ -78,7 +78,7 @@
   <div class="ct-att">
     <div class="ctr">
       <div
-        st-avatar
+        app-avatar
         [name]="m.contact.name"
         [letter]="$ctLetter()"
         [color]="$ctColor()"
@@ -103,7 +103,7 @@
     (click)="$event.preventDefault()"
     ><div class="lthumb">
       <svg
-        st-icon
+        app-icon
         name="link"
         [size]="22"
       ></svg>

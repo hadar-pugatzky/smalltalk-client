@@ -16,7 +16,7 @@ import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 
 /** Molecule · a person's display name: nickname tag, hover tooltip with the original name, right-click name menu. */
 @Component({
-  selector: 'st-pname',
+  selector: 'app-pname',
   standalone: true,
   imports: [NickTagComponent, PortalDirective],
   changeDetection: ChangeDetectionStrategy.Default,

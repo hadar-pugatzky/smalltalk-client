@@ -1,7 +1,7 @@
 @let n = $node();
 <div [class]="'crow tone-' + $tone()">
   <svg
-    st-icon
+    app-icon
     [name]="$f().icon"
     [size]="14"
     class="crow-ic"
@@ -27,7 +27,7 @@
   <div class="crow-val">
     @switch (n.field) {
       @case ('content') {
-        <st-word-chips
+        <app-word-chips
           [value]="n.words"
           [tone]="$tone()"
           (change)="setWords($event)"
@@ -35,7 +35,7 @@
         />
       }
       @case ('sender') {
-        <st-value-picker
+        <app-value-picker
           [options]="$senderOpts()"
           [value]="n.values"
           (change)="patch.emit({ values: $event })"
@@ -43,7 +43,7 @@
         />
       }
       @case ('chat') {
-        <st-value-picker
+        <app-value-picker
           [options]="$chatOpts()"
           [value]="n.values"
           (change)="patch.emit({ values: $event })"
@@ -51,7 +51,7 @@
         />
       }
       @case ('language') {
-        <st-value-picker
+        <app-value-picker
           [options]="langOpts"
           [value]="n.values"
           (change)="patch.emit({ values: $event })"
@@ -100,7 +100,7 @@
     title="הסר תנאי"
   >
     <svg
-      st-icon
+      app-icon
       name="close"
       [size]="14"
     ></svg>

@@ -4,7 +4,7 @@ import { MultiHighlightComponent } from './multi-highlight.component';
 
 /** Atom · in-chat search highlight when searching, else the complex-search terms, else plain text */
 @Component({
-  selector: 'st-hl-or',
+  selector: 'app-hl-or',
   standalone: true,
   imports: [HighlightComponent, MultiHighlightComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2,7 +2,7 @@
   <div class="cxr-head">
     <div class="cxr-top">
       <svg
-        st-icon
+        app-icon
         name="filter"
         [size]="16"
       ></svg>
@@ -21,7 +21,7 @@
           (click)="copyLink()"
         >
           <svg
-            st-icon
+            app-icon
             name="link"
             [size]="13"
           ></svg>
@@ -33,7 +33,7 @@
           (click)="store.dispatch({ type: 'OPEN_CX' })"
         >
           <svg
-            st-icon
+            app-icon
             name="edit"
             [size]="13"
           ></svg>
@@ -45,7 +45,7 @@
           (click)="store.dispatch({ type: 'CLEAR_CX' })"
         >
           <svg
-            st-icon
+            app-icon
             name="close"
             [size]="13"
           ></svg>
@@ -62,7 +62,7 @@
             (click)="S.cancel()"
           >
             <svg
-              st-icon
+              app-icon
               name="close"
               [size]="12"
             ></svg>
@@ -85,7 +85,7 @@
     </div>
     <div class="cxr-sort">
       <svg
-        st-icon
+        app-icon
         name="sort"
         [size]="13"
       ></svg
@@ -104,7 +104,7 @@
   </div>
   <div class="list-scroll scroll">
     @if ($loading()) {
-      <st-skel-chat-rows
+      <app-skel-chat-rows
         [n]="8"
         badge
       />
@@ -116,7 +116,7 @@
           (click)="S.start()"
         >
           <svg
-            st-icon
+            app-icon
             name="reset"
             [size]="13"
           ></svg>
@@ -131,7 +131,7 @@
           (click)="S.start()"
         >
           <svg
-            st-icon
+            app-icon
             name="reset"
             [size]="13"
           ></svg>
@@ -154,7 +154,7 @@
         @if (!row) {
           <div class="chat-row cxrow sk-row cxs-s2">
             <span
-              st-skel
+              app-skel
               [w]="49"
               [h]="49"
               circle
@@ -162,26 +162,26 @@
             <div class="sk-lines">
               <div class="sk-l">
                 <span
-                  st-skel
+                  app-skel
                   [w]="skW(it.n, ['52%', '40%', '62%'])"
                   [h]="13"
                 ></span
                 ><span class="g"></span
                 ><span
-                  st-skel
+                  app-skel
                   [w]="34"
                   [h]="10"
                 ></span>
               </div>
               <div class="sk-l">
                 <span
-                  st-skel
+                  app-skel
                   [w]="16"
                   [h]="16"
                   [r]="4"
                 ></span
                 ><span
-                  st-skel
+                  app-skel
                   [w]="skW(it.n, ['70%', '58%', '80%'])"
                   [h]="11"
                 ></span
@@ -193,7 +193,7 @@
           <div class="chat-row cxrow cxs-err">
             <span class="cxs-err-i"
               ><svg
-                st-icon
+                app-icon
                 name="info"
                 [size]="20"
               ></svg
@@ -206,7 +206,7 @@
                   (click)="S.retryRow(it.chatId)"
                 >
                   <svg
-                    st-icon
+                    app-icon
                     name="reset"
                     [size]="13"
                   ></svg>
@@ -234,7 +234,7 @@
             (click)="store.dispatch({ type: 'OPEN_CX_CHAT', chatId: c.id, msgId: row.msgId })"
           >
             <div
-              st-avatar
+              app-avatar
               [name]="c.title"
               [letter]="c.letter"
               [color]="c.color"
@@ -242,7 +242,7 @@
             ></div>
             <div class="meta">
               <div class="line1">
-                <span class="title">{{ c.title }}</span><st-chat-read-ticks [chat]="c" /><span class="time">{{
+                <span class="title">{{ c.title }}</span><app-chat-read-ticks [chat]="c" /><span class="time">{{
                   TZ(row.t)
                 }}</span>
               </div>
@@ -258,7 +258,7 @@
                     class="cx-trmark"
                     title="ההתאמה נמצאה בתמלול הקלטה"
                     ><svg
-                      st-icon
+                      app-icon
                       name="mic"
                       [size]="13"
                     ></svg
@@ -269,7 +269,7 @@
                     class="cx-trmark"
                     title="ההתאמה נמצאה בתרגום"
                     ><svg
-                      st-icon
+                      app-icon
                       name="translate"
                       [size]="13"
                     ></svg
@@ -280,21 +280,21 @@
                     class="cx-trmark"
                     title="ההתאמה נמצאה בתוכן קובץ"
                     ><svg
-                      st-icon
+                      app-icon
                       name="file"
                       [size]="13"
                     ></svg
                   ></span>
                 }
                 <span class="preview cx-snip"
-                  ><st-mhl
+                  ><app-mhl
                     [text]="row.snippet"
                     [terms]="$terms()"
                 /></span>
                 @if (row.attach && row.src !== 'fc') {
                   <span class="cx-clip"
                     ><svg
-                      st-icon
+                      app-icon
                       name="file"
                       [size]="13"
                     ></svg
@@ -312,10 +312,10 @@
           class="inf-sent"
         >
           @if ($v().more) {
-            <st-skel-chat-rows
+            <app-skel-chat-rows
               [n]="2"
               badge
-            /><st-skel-note text="טוען עוד…" />
+            /><app-skel-note text="טוען עוד…" />
           }
         </div>
       }

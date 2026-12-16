@@ -21,7 +21,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /** Molecule · "read by" popover */
 @Component({
-  selector: 'st-read-pop',
+  selector: 'app-read-pop',
   standalone: true,
   imports: [StopClickDirective, TickGlyphComponent, SkelComponent, AvatarComponent, PortalDirective],
   changeDetection: ChangeDetectionStrategy.Default,

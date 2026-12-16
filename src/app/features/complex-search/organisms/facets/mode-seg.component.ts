@@ -3,7 +3,7 @@ import { AppStore } from '@core/state/app.store';
 
 /** Atom · OR / AND switch for a multi-pick category */
 @Component({
-  selector: 'st-mode-seg',
+  selector: 'app-mode-seg',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './mode-seg.component.scss',

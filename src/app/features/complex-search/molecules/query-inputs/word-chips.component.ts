@@ -20,7 +20,7 @@ import { CAP_PREFIX } from '@core/consts/capsules.consts';
 
 /** Molecule · chip input for word lists ("#" opens the capsule picker) */
 @Component({
-  selector: 'st-word-chips',
+  selector: 'app-word-chips',
   standalone: true,
   imports: [IconComponent, FormsModule, PortalDirective, CapChipComponent, CapSuggestComponent],
   changeDetection: ChangeDetectionStrategy.Default,

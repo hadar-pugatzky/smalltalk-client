@@ -21,7 +21,7 @@ import { STQ } from '@core/domain/queues.model';
 
 /** Molecule · one saved-search card */
 @Component({
-  selector: 'st-search-card',
+  selector: 'app-search-card',
   standalone: true,
   imports: [IconComponent, FormsModule, AppStackComponent, SwitchComponent, SearchChipsComponent],
   changeDetection: ChangeDetectionStrategy.Default,

@@ -23,7 +23,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- the viewer shell ---------- */
 @Component({
-  selector: 'st-file-viewer',
+  selector: 'app-file-viewer',
   standalone: true,
   imports: [StopClickDirective, IconComponent, AvatarComponent, PvInfoComponent, ...VIEWER_STAGES],
   changeDetection: ChangeDetectionStrategy.Default,

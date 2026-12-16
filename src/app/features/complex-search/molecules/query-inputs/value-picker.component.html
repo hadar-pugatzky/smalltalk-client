@@ -1,6 +1,6 @@
 <div
   class="vpick"
-  (stOutside)="$open.set(false)"
+  (appOutside)="$open.set(false)"
 >
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
   <div
@@ -21,14 +21,14 @@
         {{ o.label
         }}<button (click)="$event.stopPropagation(); toggle(o.id)">
           <svg
-            st-icon
+            app-icon
             name="close"
             [size]="11"
           ></svg></button
       ></span>
     }
     <svg
-      st-icon
+      app-icon
       name="chevdown"
       [size]="15"
       class="vpick-chev"
@@ -54,7 +54,7 @@
           <span class="vchk">
             @if ($value().includes(o.id)) {
               <svg
-                st-icon
+                app-icon
                 name="check"
                 [size]="13"
               ></svg>

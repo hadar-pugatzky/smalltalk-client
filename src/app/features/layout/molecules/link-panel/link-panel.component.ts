@@ -7,7 +7,7 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 
 /** Molecule · share-link panel — the URL carries every active search */
 @Component({
-  selector: 'st-link-panel',
+  selector: 'app-link-panel',
   standalone: true,
   imports: [IconComponent, OutsideDirective],
   changeDetection: ChangeDetectionStrategy.Default,

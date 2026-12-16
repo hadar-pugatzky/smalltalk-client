@@ -4,7 +4,7 @@ import { ssSpan } from '@core/domain/smart-summary.util';
 
 /** Molecule · smart-summary header strip above the chat list */
 @Component({
-  selector: 'st-ss-bar',
+  selector: 'app-ss-bar',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

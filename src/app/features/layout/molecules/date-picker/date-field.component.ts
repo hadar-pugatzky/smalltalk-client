@@ -10,7 +10,7 @@ export const todayISO = () => {
 
 /** Molecule · date field with a day / month / year calendar */
 @Component({
-  selector: 'st-date-field',
+  selector: 'app-date-field',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

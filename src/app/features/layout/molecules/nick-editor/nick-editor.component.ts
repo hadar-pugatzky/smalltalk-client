@@ -20,7 +20,7 @@ import { NK_MAX } from '@features/layout/consts/nick-editor.consts';
 
 /** Molecule · nickname editor popover (shared per nickname group). */
 @Component({
-  selector: 'st-nick-editor',
+  selector: 'app-nick-editor',
   standalone: true,
   imports: [FormsModule, PortalDirective],
   changeDetection: ChangeDetectionStrategy.Default,

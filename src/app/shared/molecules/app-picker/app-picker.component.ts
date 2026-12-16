@@ -10,7 +10,7 @@ import { AppSource } from '@core/types/corpus.types';
 
 /** Molecule · multi-select app scope dropdown */
 @Component({
-  selector: 'st-app-picker',
+  selector: 'app-app-picker',
   standalone: true,
   imports: [FormsModule, IconComponent, AvatarComponent, PortalDirective, OutsideDirective, InfSentinelComponent],
   changeDetection: ChangeDetectionStrategy.Default,

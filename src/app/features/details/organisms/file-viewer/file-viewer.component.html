@@ -9,11 +9,11 @@
     (click)="bgClick($event)"
   >
     <div
-      stStopClick
+      appStopClick
       class="viewer-bar"
     >
       <div
-        st-avatar
+        app-avatar
         [name]="sender?.name"
         [letter]="sender?.letter"
         [color]="sender?.color"
@@ -36,7 +36,7 @@
         (click)="$info.set(!$info())"
       >
         <svg
-          st-icon
+          app-icon
           name="info"
           [size]="22"
         ></svg>
@@ -48,7 +48,7 @@
           (click)="gotoMsg(cur)"
         >
           <svg
-            st-icon
+            app-icon
             name="goto"
             [size]="22"
           ></svg>
@@ -61,7 +61,7 @@
         (click)="store.dispatch({ type: 'TOAST', text: 'מוריד את ' + cur.name })"
       >
         <svg
-          st-icon
+          app-icon
           name="download"
           [size]="22"
         ></svg>
@@ -72,7 +72,7 @@
         (click)="close()"
       >
         <svg
-          st-icon
+          app-icon
           name="close"
           [size]="24"
         ></svg>
@@ -82,52 +82,52 @@
       <div class="pv-main">
         @for (k of [cur]; track k.id) {
           @if (missing) {
-            <st-pv-missing-stage
+            <app-pv-missing-stage
               [item]="k"
               (request)="store.dispatch({ type: 'REQUEST_FILE', name: k.name })"
             />
           } @else {
             @switch (k.kind) {
               @case ('pdf') {
-                <st-pv-doc-stage [att]="k" />
+                <app-pv-doc-stage [att]="k" />
               }
               @case ('doc') {
-                <st-pv-doc-stage [att]="k" />
+                <app-pv-doc-stage [att]="k" />
               }
               @case ('xls') {
-                <st-pv-sheet-stage [att]="k" />
+                <app-pv-sheet-stage [att]="k" />
               }
               @case ('csv') {
-                <st-pv-sheet-stage [att]="k" />
+                <app-pv-sheet-stage [att]="k" />
               }
               @case ('ppt') {
-                <st-pv-slides-stage [att]="k" />
+                <app-pv-slides-stage [att]="k" />
               }
               @case ('txt') {
-                <st-pv-text-stage [att]="k" />
+                <app-pv-text-stage [att]="k" />
               }
               @case ('zip') {
-                <st-pv-zip-stage [att]="k" />
+                <app-pv-zip-stage [att]="k" />
               }
               @case ('audio') {
-                <st-pv-audio-stage
+                <app-pv-audio-stage
                   [item]="k"
                   [chat]="c"
                   [tr]="$tr()"
                 />
               }
               @case ('music') {
-                <st-pv-audio-stage
+                <app-pv-audio-stage
                   [item]="k"
                   [chat]="c"
                   [tr]="$tr()"
                 />
               }
               @case ('video') {
-                <st-pv-video-stage [item]="k" />
+                <app-pv-video-stage [item]="k" />
               }
               @default {
-                <st-pv-image-stage [item]="k" />
+                <app-pv-image-stage [item]="k" />
               }
             }
           }
@@ -138,7 +138,7 @@
             (click)="$event.stopPropagation(); setIdx($ix() - 1)"
           >
             <svg
-              st-icon
+              app-icon
               name="chevright"
               [size]="26"
             ></svg>
@@ -150,7 +150,7 @@
             (click)="$event.stopPropagation(); setIdx($ix() + 1)"
           >
             <svg
-              st-icon
+              app-icon
               name="chevleft"
               [size]="26"
             ></svg>
@@ -158,7 +158,7 @@
         }
       </div>
       @if ($info()) {
-        <st-pv-info
+        <app-pv-info
           [item]="cur"
           [chat]="c"
           [day]="$day()"
@@ -168,7 +168,7 @@
       }
     </div>
     <div
-      stStopClick
+      appStopClick
       class="viewer-strip scroll"
     >
       @for (g of $items(); track g.id; let i = $index) {
@@ -189,7 +189,7 @@
             [style.color]="isMedia(g.kind) ? null : '#fff'"
           >
             <svg
-              st-icon
+              app-icon
               [name]="kIcon(g.kind)"
               [size]="20"
             ></svg>
@@ -200,7 +200,7 @@
           @if (g.state === 'requestable') {
             <span class="vt-st"
               ><svg
-                st-icon
+                app-icon
                 [name]="REQ"
                 [size]="12"
               ></svg

@@ -12,7 +12,7 @@ import { ssSpan } from '@core/domain/smart-summary.util';
 
 /** Page · profile & settings */
 @Component({
-  selector: 'st-profile-page',
+  selector: 'app-profile-page',
   standalone: true,
   imports: [FormsModule, SwitchComponent, DefaultAppSelComponent, SearchesSectionComponent],
   changeDetection: ChangeDetectionStrategy.Default,

@@ -3,7 +3,7 @@
     class="rt rt-sk"
     title="טוען סטטוס קריאה…"
     ><span
-      st-skel
+      app-skel
       [w]="15"
       [h]="9"
       [r]="4"
@@ -13,7 +13,7 @@
   <span
     class="rt rt-none"
     [title]="$label()"
-    ><svg st-tick></svg
+    ><svg app-tick></svg
   ></span>
 } @else {
   <button
@@ -23,12 +23,12 @@
     (click)="$event.stopPropagation(); $rect.set($any($event.currentTarget).getBoundingClientRect())"
   >
     <svg
-      st-tick
+      app-tick
       dbl
     ></svg>
   </button>
   @if ($rect(); as r) {
-    <st-read-pop
+    <app-read-pop
       [rect]="r"
       (closed)="$rect.set(null)"
       [loadKey]="'c:' + $chat().id"

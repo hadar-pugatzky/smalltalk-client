@@ -6,7 +6,7 @@ import { D } from '@core/data/corpus.db';
 
 /** Molecule · default-app selector */
 @Component({
-  selector: 'st-default-app-sel',
+  selector: 'app-default-app-sel',
   standalone: true,
   imports: [IconComponent, AppStackComponent, AppPickerComponent],
   changeDetection: ChangeDetectionStrategy.Default,

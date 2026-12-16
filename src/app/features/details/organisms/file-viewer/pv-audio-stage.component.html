@@ -1,6 +1,6 @@
 @let it = $item();
 <div
-  stStopClick
+  appStopClick
   class="pv-audio"
 >
   <div class="pva-card">
@@ -8,7 +8,7 @@
       @if ($music()) {
         <div class="pva-cover">
           <svg
-            st-icon
+            app-icon
             name="music"
             [size]="44"
           ></svg>
@@ -16,7 +16,7 @@
       } @else {
         <div class="pva-av">
           <div
-            st-avatar
+            app-avatar
             [name]="$sender()?.name"
             [letter]="$sender()?.letter"
             [color]="$sender()?.color"
@@ -25,7 +25,7 @@
           ></div>
           <span class="mic"
             ><svg
-              st-icon
+              app-icon
               name="mic"
               [size]="16"
             ></svg
@@ -72,7 +72,7 @@
           (click)="pb.toggle()"
         >
           <svg
-            st-icon
+            app-icon
             [name]="pb.$on() ? 'pause' : 'play'"
             [size]="28"
           ></svg></button

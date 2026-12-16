@@ -8,7 +8,7 @@
   <!-- header -->
   <div class="convo-head">
     <div
-      st-avatar
+      app-avatar
       [name]="c.title"
       [letter]="c.letter"
       [color]="c.color"
@@ -27,7 +27,7 @@
     >
       <div class="ttl">
         @if ($peer()) {
-          <st-pname
+          <app-pname
             [id]="$peer()!"
             [text]="peerText()"
           />
@@ -50,7 +50,7 @@
         (click)="store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' })"
       >
         <svg
-          st-icon
+          app-icon
           name="search"
           [size]="20"
         ></svg>
@@ -67,7 +67,7 @@
           [style.background]="$s().transOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
         >
           <svg
-            st-icon
+            app-icon
             name="translate"
             [size]="20"
           ></svg>
@@ -89,7 +89,7 @@
               >
                 <span style="color: var(--c-accent)"
                   ><svg
-                    st-icon
+                    app-icon
                     name="translate"
                     [size]="16"
                   ></svg></span
@@ -109,7 +109,7 @@
             >
               <span style="color: var(--c-text-2)"
                 ><svg
-                  st-icon
+                  app-icon
                   name="chat"
                   [size]="16"
                 ></svg></span
@@ -128,7 +128,7 @@
         (click)="store.dispatch({ type: 'TOGGLE_DETAILS' })"
       >
         <svg
-          st-icon
+          app-icon
           name="info"
           [size]="21"
         ></svg>
@@ -140,7 +140,7 @@
   @if ($s().chatSearchOpen) {
     <div class="chat-srch">
       <svg
-        st-icon
+        app-icon
         name="search"
         [size]="18"
         style="color: var(--c-text-2)"
@@ -161,7 +161,7 @@
           (click)="stepMatch(-1)"
         >
           <svg
-            st-icon
+            app-icon
             name="chevup"
             [size]="18"
           ></svg>
@@ -171,7 +171,7 @@
           (click)="stepMatch(1)"
         >
           <svg
-            st-icon
+            app-icon
             name="chevdown"
             [size]="18"
           ></svg>
@@ -183,7 +183,7 @@
         (click)="store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' })"
       >
         <svg
-          st-icon
+          app-icon
           name="close"
           [size]="18"
         ></svg>
@@ -194,7 +194,7 @@
   <!-- messages -->
   @if ($jumping()) {
     <div class="jump-veil">
-      <st-skel-messages [n]="7" />
+      <app-skel-messages [n]="7" />
       <div class="jump-pill">
         <span class="hist-spin"></span>{{ $jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
       </div>
@@ -210,7 +210,7 @@
     [style.padding-top.px]="$s().chatSearchOpen ? 66 : null"
   >
     @if ($loading()) {
-      <st-skel-messages [n]="7" />
+      <app-skel-messages [n]="7" />
     } @else {
       @if ($histLeft() > 0) {
         <button
@@ -222,7 +222,7 @@
             <span class="hist-spin"></span><span>טוען הודעות קודמות…</span>
           } @else {
             <svg
-              st-icon
+              app-icon
               name="chevup"
               [size]="16"
             ></svg
@@ -238,7 +238,7 @@
           (click)="extendBack()"
         >
           <svg
-            st-icon
+            app-icon
             name="chevup"
             [size]="18"
           ></svg
@@ -250,7 +250,7 @@
           <span>{{ d.date }}</span>
         </div>
         @for (x of d.msgs; track x.m.id) {
-          <st-message
+          <app-message
             [m]="x.m"
             [chat]="c"
             [search]="$search()"
@@ -277,7 +277,7 @@
           (click)="extendFwd()"
         >
           <svg
-            st-icon
+            app-icon
             name="chevdown"
             [size]="18"
           ></svg
@@ -294,7 +294,7 @@
     (click)="jumpToRangeTop()"
   >
     <svg
-      st-icon
+      app-icon
       name="arrowup"
       [size]="19"
     ></svg>
@@ -304,11 +304,11 @@
   </button>
 
   @if ($ssNav() && !$search()) {
-    <st-ss-pill [nav]="$ssNav()" />
+    <app-ss-pill [nav]="$ssNav()" />
   }
 
   @if (cxM.$s().loading && !$pillOff() && !$search() && !$ssNav()) {
-    <div class="cx-pill"><st-skel-note text="מאתר התאמות…" /></div>
+    <div class="cx-pill"><app-skel-note text="מאתר התאמות…" /></div>
   }
   @if ($cxShow()) {
     <div class="cx-pill">
@@ -318,7 +318,7 @@
         (click)="cxGo(-1)"
       >
         <svg
-          st-icon
+          app-icon
           name="chevright"
           [size]="18"
         ></svg>
@@ -330,7 +330,7 @@
         (click)="cxGo(1)"
       >
         <svg
-          st-icon
+          app-icon
           name="chevleft"
           [size]="18"
         ></svg>
@@ -351,7 +351,7 @@
         (click)="$pillOff.set(true)"
       >
         <svg
-          st-icon
+          app-icon
           name="close"
           [size]="15"
         ></svg>
@@ -359,5 +359,5 @@
     </div>
   }
 
-  <st-deep-link [chat]="c" />
+  <app-deep-link [chat]="c" />
 </div>

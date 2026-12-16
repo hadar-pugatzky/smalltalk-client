@@ -16,7 +16,7 @@ import { Capsule } from '@core/types/capsules.types';
 
 /** Molecule · the words inside one capsule (filterable — a capsule can hold hundreds) */
 @Component({
-  selector: 'st-cap-words',
+  selector: 'app-cap-words',
   standalone: true,
   imports: [IconComponent, PortalDirective, FormsModule],
   changeDetection: ChangeDetectionStrategy.Default,

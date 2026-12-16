@@ -29,7 +29,7 @@ import { skelOwner } from '@core/ui-state/skeleton-clock.util';
 
 /** Organism · the saved-search queue board */
 @Component({
-  selector: 'st-queue-board',
+  selector: 'app-queue-board',
   standalone: true,
   imports: [
     IconComponent,

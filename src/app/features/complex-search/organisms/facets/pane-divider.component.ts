@@ -9,7 +9,7 @@ function innerPane(el: HTMLElement | null): HTMLElement | null {
 }
 
 @Component({
-  selector: 'st-pane-divider',
+  selector: 'app-pane-divider',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

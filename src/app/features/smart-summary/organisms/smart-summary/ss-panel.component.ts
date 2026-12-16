@@ -6,7 +6,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /** Organism part · one chat's digest (sentences link to their source messages) */
 @Component({
-  selector: 'st-ss-panel',
+  selector: 'app-ss-panel',
   imports: [StopClickDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,

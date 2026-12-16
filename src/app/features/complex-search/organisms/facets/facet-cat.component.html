@@ -3,14 +3,14 @@
   @if (!$bare()) {
     <div class="fr-cat-h">
       <svg
-        st-icon
+        app-icon
         [name]="c.icon"
         [size]="13"
       ></svg
       ><span class="fr-cl">{{ c.label }}</span
       ><span class="fr-cnt">{{ $entries().length }}</span>
       @if ($picked().length > 1) {
-        <st-mode-seg
+        <app-mode-seg
           [cat]="c.id"
           [modes]="$ctx().modes"
         />
@@ -20,7 +20,7 @@
   @if ($bare() && $picked().length > 1) {
     <div class="fr-cat-h">
       <span class="fr-cl">{{ $picked().length }} נבחרו</span
-      ><st-mode-seg
+      ><app-mode-seg
         [cat]="c.id"
         [modes]="$ctx().modes"
       />
@@ -32,7 +32,7 @@
       @if ($entries().length > 2) {
         <div class="fr-srch">
           <svg
-            st-icon
+            app-icon
             name="search"
             [size]="14"
           ></svg>
@@ -47,7 +47,7 @@
               (click)="$look.set('')"
             >
               <svg
-                st-icon
+                app-icon
                 name="close"
                 [size]="13"
               ></svg>
@@ -73,14 +73,14 @@
             >
               @if (on) {
                 <svg
-                  st-icon
+                  app-icon
                   name="check"
                   [size]="12"
                 ></svg>
               }
             </span>
             <div
-              st-avatar
+              app-avatar
               [name]="c.label_for(e.id)"
               [letter]="c.letter_for ? c.letter_for(e.id) : null"
               [color]="c.color_for?.(e.id)"
@@ -123,7 +123,7 @@
           (click)="toggle(e.id)"
         >
           <svg
-            st-icon
+            app-icon
             [name]="att(e.id).icon"
             [size]="18"
           ></svg

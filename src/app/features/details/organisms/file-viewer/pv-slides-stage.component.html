@@ -1,5 +1,5 @@
 <div
-  stStopClick
+  appStopClick
   class="pv-slides"
 >
   <div class="pv-tools">
@@ -9,7 +9,7 @@
       (click)="$cur.set($cur() - 1)"
     >
       <svg
-        st-icon
+        app-icon
         name="chevright"
         [size]="18"
       ></svg>
@@ -21,7 +21,7 @@
       (click)="$cur.set($cur() + 1)"
     >
       <svg
-        st-icon
+        app-icon
         name="chevleft"
         [size]="18"
       ></svg>
@@ -34,7 +34,7 @@
   </div>
   <div class="pv-doc-body">
     <div
-      stStopClick
+      appStopClick
       class="pv-thumbs scroll"
     >
       @for (i of $slides(); track i) {
@@ -65,7 +65,7 @@
                 left: 0;
               "
             >
-              <st-pv-slide
+              <app-pv-slide
                 [att]="$att()"
                 [idx]="i"
                 [lang]="$lang()"
@@ -89,7 +89,7 @@
           style="transform-origin: top left; position: absolute; top: 0; left: 0"
           [style.transform]="'scale(' + $sc() + ')'"
         >
-          <st-pv-slide
+          <app-pv-slide
             [att]="$att()"
             [idx]="$cur()"
             [lang]="$lang()"

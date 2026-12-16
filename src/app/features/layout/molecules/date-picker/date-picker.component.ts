@@ -9,7 +9,7 @@ const fmt = (d: Date) =>
 
 /** Molecule · date-range dropdown (presets + two calendars) */
 @Component({
-  selector: 'st-date-picker',
+  selector: 'app-date-picker',
   standalone: true,
   imports: [IconComponent, OutsideDirective, DateFieldComponent],
   changeDetection: ChangeDetectionStrategy.Default,

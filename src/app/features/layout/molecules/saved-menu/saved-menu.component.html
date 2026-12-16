@@ -2,7 +2,7 @@
   class="dd dd-saved"
   [style.top.px]="r.bottom + 6"
   [style.right.px]="right"
-  (stOutside)="closed.emit()"
+  (appOutside)="closed.emit()"
 >
   <div class="sv-tabs">
     <button
@@ -20,7 +20,7 @@
   </div>
   <div class="sv-q">
     <svg
-      st-icon
+      app-icon
       name="search"
       [size]="14"
     ></svg>
@@ -36,7 +36,7 @@
         (click)="setQ('')"
       >
         <svg
-          st-icon
+          app-icon
           name="close"
           [size]="13"
         ></svg>
@@ -81,7 +81,7 @@
                 (click)="$event.stopPropagation(); togglePin(s)"
               >
                 <svg
-                  st-icon
+                  app-icon
                   name="star"
                   [size]="14"
                 ></svg>
@@ -101,7 +101,7 @@
                   (click)="$event.stopPropagation(); closed.emit(); store.dispatch({ type: 'EDIT_SEARCH', search: s })"
                 >
                   <svg
-                    st-icon
+                    app-icon
                     name="edit"
                     [size]="14"
                   ></svg>
@@ -118,7 +118,7 @@
                   "
                 >
                   <svg
-                    st-icon
+                    app-icon
                     name="copy"
                     [size]="14"
                   ></svg>
@@ -143,7 +143,7 @@
   <div class="cxs-foot">
     <button (click)="closed.emit(); store.dispatch({ type: 'OPEN_CX' })">
       <svg
-        st-icon
+        app-icon
         name="plus"
         [size]="15"
       ></svg>
@@ -151,7 +151,7 @@
     </button>
     <button (click)="closed.emit(); store.dispatch({ type: 'SET', page: 'profile' })">
       <svg
-        st-icon
+        app-icon
         name="user"
         [size]="15"
       ></svg>

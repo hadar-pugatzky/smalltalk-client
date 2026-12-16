@@ -4,7 +4,7 @@ import { AvatarComponent } from '../avatar/avatar.component';
 
 /** Atom · app badge — one square for a single app, a stack for multi / all scopes. */
 @Component({
-  selector: 'st-app-stack',
+  selector: 'app-app-stack',
   standalone: true,
   imports: [AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

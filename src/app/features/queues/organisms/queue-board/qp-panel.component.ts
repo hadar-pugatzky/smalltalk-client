@@ -23,7 +23,7 @@ import { QP_N } from '@features/queues/consts/queue-board.consts';
 
 /** Molecule · context panel: the queue's hits inside one chat, with surrounding messages */
 @Component({
-  selector: 'st-qp-panel',
+  selector: 'app-qp-panel',
   standalone: true,
   imports: [IconComponent, AvatarComponent, PersonNameComponent, OutsideDirective, QpMarkComponent],
   changeDetection: ChangeDetectionStrategy.Default,

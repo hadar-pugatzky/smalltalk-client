@@ -8,7 +8,7 @@
   >
     <span class="capchip-hash"
       ><svg
-        st-icon
+        app-icon
         name="potion"
         [size]="13"
       ></svg
@@ -22,7 +22,7 @@
         (click)="$event.stopPropagation(); remove.emit()"
       >
         <svg
-          st-icon
+          app-icon
           name="close"
           [size]="11"
         ></svg>
@@ -30,7 +30,7 @@
     }
   </span>
   @if ($open()) {
-    <st-cap-words
+    <app-cap-words
       [cap]="c"
       [anchor]="ref"
       (closed)="$open.set(false)"

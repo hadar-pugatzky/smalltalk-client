@@ -56,7 +56,7 @@ function fcWindows(p: any, pos: number[], qLen: number, b: number, k = 0): any[]
 }
 
 @Component({
-  selector: 'st-message',
+  selector: 'app-message',
   standalone: true,
   imports: [
     IconComponent,

@@ -5,7 +5,7 @@ import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kind
 
 /** Molecule · one gallery tile */
 @Component({
-  selector: 'st-gallery-cell',
+  selector: 'app-gallery-cell',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

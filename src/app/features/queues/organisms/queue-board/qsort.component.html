@@ -1,6 +1,6 @@
 <div
   class="qp-sort"
-  (stOutside)="$o.set(false)"
+  (appOutside)="$o.set(false)"
 >
   <button
     class="qp-sel"
@@ -8,7 +8,7 @@
     (click)="$o.set(!$o())"
   >
     <svg
-      st-icon
+      app-icon
       name="sort"
       [size]="13"
     ></svg
@@ -34,7 +34,7 @@
           >
           @if ($v() === x[0]) {
             <svg
-              st-icon
+              app-icon
               name="check"
               [size]="15"
             ></svg>

@@ -64,11 +64,13 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
 - **No `!important`**: use `ViewEncapsulation.None` at component level for ng-zorro overrides
 
 ## Naming Conventions
+- **Full-word names**: no single letters or abbreviations (e.g. `msg` → `message`, `(m) => m.id` → `(message) => message.id`, `c` → `chat`). This covers lambda parameters too
 - Private members: `_` prefix
 - Signals: `$` prefix (e.g., `$count`); private signals: `_$` prefix
 - Booleans: `is` prefix
 - Constants: UPPER_SNAKE_CASE in `consts/` folders
 - File names: lowercase kebab-case, `name.kind.ts` (e.g. `tour.service.ts`, `queues.util.ts`)
+- Selectors: `app-` prefix for components (`app-chat-row`, attribute ones `svg[app-icon]`) and `app` for directives (`[appOutside]`)
 - CSS classes: lowercase kebab-case, no IDs
 - Translation files: `*.label-map.ts` in `mapping/` folders
 
@@ -85,5 +87,4 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`, `@mock/*`.
 ## Deferred
 - Hebrew UI strings → `*.label-map.ts` files, and removing magic numbers: planned for a later round.
 - Component SCSS is still flat (moved rule by rule); nesting to mirror the HTML is a later pass.
-- Component selectors: rename the `st-*` prefix to `app-*` (e.g. `st-chat-row` → `app-chat-row`; `app-root` and `app-complex-search` already use it). Directive selectors (`[stOutside]`, `[stPortal]`, `[stStopClick]`, `[st-avatar]`, `svg[st-tick]`) follow the same change (`[appOutside]` …). Before renaming, grep SCSS and the legacy engines for element selectors (`st-…`), because they break silently.
-- Variable names: use full words, not single letters or abbreviations (e.g. `(m) => m.id` → `(message) => message.id`, `c` → `chat`). This covers lambda parameters too.
+- Renaming existing short variable names to full words (see Naming Conventions): new code follows the rule now; existing code gets renamed in a later pass.

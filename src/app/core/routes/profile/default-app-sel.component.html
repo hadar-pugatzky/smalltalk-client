@@ -6,7 +6,7 @@
   [class.on]="$open()"
   (click)="$open.set(!$open())"
 >
-  <st-app-stack
+  <app-app-stack
     [id]="$value()"
     [size]="22"
   /><span class="nm">{{ cur?.name }}</span>
@@ -14,14 +14,14 @@
     cur?.id === 'all' ? 'כל המקורות' : $any(cur)?.multi ? $any(cur).ids.length + ' מקורות' : cur?.chats + ' צ׳אטים'
   }}</span>
   <svg
-    st-icon
+    app-icon
     name="chevdown"
     [size]="16"
     style="color: var(--c-text-2)"
   ></svg>
 </button>
 @if ($open()) {
-  <st-app-picker
+  <app-app-picker
     [anchor]="btn"
     [current]="$value()"
     (pick)="pick.emit($event)"

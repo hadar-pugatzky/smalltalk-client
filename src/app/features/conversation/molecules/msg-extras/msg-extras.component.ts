@@ -7,7 +7,7 @@ import { ReqCenterComponent } from '@shared/molecules/attachment/req-center.comp
 
 /** Molecule · special message bodies: call, poll, location, contact card, link preview */
 @Component({
-  selector: 'st-msg-extras',
+  selector: 'app-msg-extras',
   standalone: true,
   imports: [IconComponent, AvatarComponent, ReqCenterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

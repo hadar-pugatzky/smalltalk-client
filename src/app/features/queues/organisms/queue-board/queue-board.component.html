@@ -50,7 +50,7 @@
                   class="qp-grip"
                   title="גרור לסידור"
                   ><svg
-                    st-icon
+                    app-icon
                     name="dots"
                     [size]="14"
                   ></svg
@@ -67,7 +67,7 @@
                   (click)="setCol(q.id, true)"
                 >
                   <svg
-                    st-icon
+                    app-icon
                     name="minus"
                     [size]="14"
                   ></svg>
@@ -93,7 +93,7 @@
                   (click)="!hist && setH(q.id, true)"
                 >
                   <svg
-                    st-icon
+                    app-icon
                     name="check"
                     [size]="12"
                   ></svg
@@ -105,7 +105,7 @@
                   <span>{{ owner(q) }}</span>
                   <div style="flex: 1"></div>
                   @if (!hist && P.length > 0) {
-                    <st-qsort
+                    <app-qsort
                       [v]="s"
                       [grouped]="cfg.grouped"
                       (set)="$event !== s && setSort(q.id, $event)"
@@ -114,7 +114,7 @@
                 </div>
               }
               @if (hist) {
-                <st-qcol-body
+                <app-qcol-body
                   [G]="HS"
                   [card]="hcardT"
                   [dense]="cfg.dense"
@@ -124,7 +124,7 @@
                   [resetKey]="q.id + '|h|' + cfg.dense"
                 />
               } @else {
-                <st-qcol-body
+                <app-qcol-body
                   [G]="groups(q.id)"
                   [card]="cardT"
                   [dense]="cfg.dense"
@@ -139,7 +139,7 @@
       </div>
       <div
         class="qp-view"
-        (stOutside)="$viewOpen.set(false)"
+        (appOutside)="$viewOpen.set(false)"
       >
         @if ($viewOpen()) {
           <div class="qp-vm">
@@ -190,7 +190,7 @@
           title="אפשרויות תצוגה"
         >
           <svg
-            st-icon
+            app-icon
             name="sort"
             [size]="15"
           ></svg
@@ -198,7 +198,7 @@
         </button>
       </div>
       @if ($pnl(); as p) {
-        <st-qp-panel
+        <app-qp-panel
           [qid]="p.q"
           [chatId]="p.c"
         />
@@ -207,7 +207,7 @@
   } @else {
     <div class="qp-none">
       <svg
-        st-icon
+        app-icon
         name="queue"
         [size]="40"
       ></svg
@@ -220,7 +220,7 @@
         (click)="store.dispatch({ type: 'SET', page: 'profile' })"
       >
         <svg
-          st-icon
+          app-icon
           name="plus"
           [size]="14"
         ></svg
@@ -240,7 +240,7 @@
     (click)="$event.stopPropagation(); seenAll(g)"
   >
     <svg
-      st-icon
+      app-icon
       name="check"
       [size]="14"
     ></svg
@@ -270,7 +270,7 @@
             class="qp-time"
             [title]="entryFull(v.i) + ' · נשלחה ' + TZ(v.i.sent)"
             ><svg
-              st-icon
+              app-icon
               name="queue"
               [size]="11"
             ></svg
@@ -282,7 +282,7 @@
             (click)="$event.stopPropagation(); seenAll(g)"
           >
             <svg
-              st-icon
+              app-icon
               name="check"
               [size]="14"
             ></svg>
@@ -292,7 +292,7 @@
           class="qp-dc-s"
           dir="auto"
         >
-          <st-qp-mark
+          <app-qp-mark
             [text]="msgText(v.m)"
             [w]="v.i.hit"
           />
@@ -317,7 +317,7 @@
         >
           <div class="qp-card-h">
             <div
-              st-avatar
+              app-avatar
               [name]="name(v.i.sender)"
               [letter]="name(v.i.sender)[0]"
               [color]="v.c.color"
@@ -325,7 +325,7 @@
             ></div>
             <div class="qp-hn">
               <b
-                ><st-pname
+                ><app-pname
                   [id]="v.i.sender"
                   [noMenu]="true"
               /></b>
@@ -343,7 +343,7 @@
             class="qp-big"
             dir="auto"
           >
-            <st-qp-mark
+            <app-qp-mark
               [text]="msgText(v.m)"
               [w]="v.i.hit"
             />
@@ -353,7 +353,7 @@
               class="qp-ent"
               [title]="entryFull(v.i) + ' · נשלחה ' + TZ(v.i.sent)"
               ><svg
-                st-icon
+                app-icon
                 name="queue"
                 [size]="12"
               ></svg
@@ -369,7 +369,7 @@
               (click)="$event.stopPropagation(); seenAll(g)"
             >
               <svg
-                st-icon
+                app-icon
                 name="check"
                 [size]="14"
               ></svg
@@ -403,7 +403,7 @@
               class="qp-sb"
               [title]="'סומן כנראה ע״י ' + byName(sn.by) + ' · ' + sn.at"
               ><svg
-                st-icon
+                app-icon
                 name="check"
                 [size]="12"
               ></svg
@@ -416,7 +416,7 @@
             (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
           >
             <svg
-              st-icon
+              app-icon
               name="queue"
               [size]="14"
             ></svg>
@@ -426,7 +426,7 @@
           class="qp-dc-s"
           dir="auto"
         >
-          <st-qp-mark
+          <app-qp-mark
             [text]="msgText(v.m)"
             [w]="v.i.hit"
           />
@@ -442,7 +442,7 @@
       >
         <div class="qp-card-h">
           <div
-            st-avatar
+            app-avatar
             [name]="name(v.i.sender)"
             [letter]="name(v.i.sender)[0]"
             [color]="v.c.color"
@@ -450,7 +450,7 @@
           ></div>
           <div class="qp-hn">
             <b
-              ><st-pname
+              ><app-pname
                 [id]="v.i.sender"
                 [noMenu]="true"
             /></b>
@@ -468,7 +468,7 @@
           class="qp-big"
           dir="auto"
         >
-          <st-qp-mark
+          <app-qp-mark
             [text]="msgText(v.m)"
             [w]="v.i.hit"
           />
@@ -478,7 +478,7 @@
             class="qp-sb"
             [title]="'סומן כנראה ע״י ' + byName(sn.by) + ' · ' + sn.at"
             ><svg
-              st-icon
+              app-icon
               name="check"
               [size]="12"
             ></svg
@@ -491,7 +491,7 @@
             (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
           >
             <svg
-              st-icon
+              app-icon
               name="queue"
               [size]="14"
             ></svg

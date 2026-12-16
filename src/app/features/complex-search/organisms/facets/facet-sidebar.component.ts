@@ -10,7 +10,7 @@ import { SK_MS } from '@core/consts/skeleton-clock.consts';
 
 /** Organism · results-filter sidebar column */
 @Component({
-  selector: 'st-facet-sidebar',
+  selector: 'app-facet-sidebar',
   standalone: true,
   imports: [IconComponent, SkelComponent, SkelFacetsComponent, FacetStackComponent],
   changeDetection: ChangeDetectionStrategy.Default,

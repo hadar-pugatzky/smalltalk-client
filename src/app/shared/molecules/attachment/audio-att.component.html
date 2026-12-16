@@ -5,7 +5,7 @@
   @if ($music()) {
     <div class="mcover">
       <svg
-        st-icon
+        app-icon
         name="music"
         [size]="22"
       ></svg>
@@ -21,7 +21,7 @@
       (click)="$present() ? toggle() : request.emit()"
     >
       <svg
-        st-icon
+        app-icon
         [name]="!$present() ? REQ : $on() ? 'pause' : 'play'"
         [size]="18"
       ></svg>
@@ -72,7 +72,7 @@
           (click)="open.emit()"
         >
           <svg
-            st-icon
+            app-icon
             name="expand"
             [size]="14"
           ></svg>

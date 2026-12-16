@@ -17,7 +17,7 @@ import { rqTip } from './attachment.util';
 
 /** Molecule · voice note / music player with a seekable waveform */
 @Component({
-  selector: 'st-audio-att',
+  selector: 'app-audio-att',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

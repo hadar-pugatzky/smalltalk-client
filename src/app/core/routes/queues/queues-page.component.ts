@@ -3,7 +3,7 @@ import { QueueBoardComponent } from '@features/queues/organisms/queue-board/queu
 
 /** Page · Queues: the saved-search queue board */
 @Component({
-  selector: 'st-queues-page',
+  selector: 'app-queues-page',
   standalone: true,
   imports: [QueueBoardComponent],
   changeDetection: ChangeDetectionStrategy.Default,

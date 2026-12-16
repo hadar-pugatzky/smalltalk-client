@@ -8,7 +8,7 @@
       (click)="pin.emit()"
     >
       <svg
-        st-icon
+        app-icon
         name="star"
         [size]="16"
         [style.color]="$pinned() ? '#e9a53a' : 'var(--c-text-3)'"
@@ -45,7 +45,7 @@
             (click)="startRename()"
           >
             <span>{{ s.name }}</span><svg
-              st-icon
+              app-icon
               name="edit"
               [size]="13"
             ></svg>
@@ -56,7 +56,7 @@
         <span
           [title]="app?.name"
           style="display: inline-flex"
-          ><st-app-stack
+          ><app-app-stack
             [id]="s.appId"
             [size]="16"
         /></span>
@@ -70,7 +70,7 @@
           <span>{{ s.hits }} תוצאות</span><span class="sc-dot"></span><span>הורץ {{ s.lastRun }}</span>
         </span>
       </div>
-      <st-search-chips [s]="s" />
+      <app-search-chips [s]="s" />
     </div>
     <div class="sr-acts">
       <button
@@ -78,7 +78,7 @@
         (click)="store.dispatch({ type: 'LOAD_SEARCH', search: s })"
       >
         <svg
-          st-icon
+          app-icon
           name="search"
           [size]="14"
         ></svg>
@@ -90,7 +90,7 @@
         (click)="store.dispatch({ type: 'EDIT_SEARCH', search: s })"
       >
         <svg
-          st-icon
+          app-icon
           name="edit"
           [size]="15"
         ></svg>
@@ -102,7 +102,7 @@
           (click)="store.dispatch({ type: 'DUP_SEARCH', id: s.id })"
         >
           <svg
-            st-icon
+            app-icon
             name="copy"
             [size]="15"
           ></svg>
@@ -113,7 +113,7 @@
           (click)="store.dispatch({ type: 'DELETE_SEARCH', id: s.id })"
         >
           <svg
-            st-icon
+            app-icon
             name="trash"
             [size]="15"
           ></svg>
@@ -125,7 +125,7 @@
           (click)="copyMine()"
         >
           <svg
-            st-icon
+            app-icon
             name="copy"
             [size]="15"
           ></svg>
@@ -136,11 +136,11 @@
   <div class="sr-q">
     @if ($queue(); as q) {
       @if (q.active) {
-        <st-switch
+        <app-switch
           [on]="true"
           (change)="toggleQ()"
         /><svg
-          st-icon
+          app-icon
           name="queue"
           [size]="14"
         ></svg
@@ -158,7 +158,7 @@
           (click)="toggleQ()"
         >
           <svg
-            st-icon
+            app-icon
             name="queue"
             [size]="13"
           ></svg>
@@ -171,7 +171,7 @@
         (click)="toggleQ()"
       >
         <svg
-          st-icon
+          app-icon
           name="queue"
           [size]="13"
         ></svg>

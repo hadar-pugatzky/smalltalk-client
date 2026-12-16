@@ -7,7 +7,7 @@ import { newCond, newGroup } from '@core/domain/query.engine';
 
 /** Organism · bracket group: the operator lives ON the bracket */
 @Component({
-  selector: 'st-bracket-group',
+  selector: 'app-bracket-group',
   standalone: true,
   imports: [IconComponent, CondRow2Component],
   changeDetection: ChangeDetectionStrategy.Default,

@@ -27,7 +27,7 @@ import { CX_SORTS } from '@core/consts/facets.consts';
 
 /** Organism · complex-search results as chat rows (3-stage: ids → rows → matches) */
 @Component({
-  selector: 'st-cx-result-list',
+  selector: 'app-cx-result-list',
   standalone: true,
   imports: [
     IconComponent,

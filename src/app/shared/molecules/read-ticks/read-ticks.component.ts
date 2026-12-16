@@ -19,7 +19,7 @@ import { SEEN_MS } from '@shared/consts/read-ticks.consts';
 
 /** Molecule · ticks on one message; counts it as seen after the bubble stays ≥50% visible for SEEN_MS. */
 @Component({
-  selector: 'st-read-ticks',
+  selector: 'app-read-ticks',
   standalone: true,
   imports: [TickGlyphComponent, SkelComponent, ReadPopComponent],
   changeDetection: ChangeDetectionStrategy.Default,

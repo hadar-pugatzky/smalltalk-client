@@ -5,7 +5,7 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 
 /** Organism · permanent side navigation (pages + first saved searches) */
 @Component({
-  selector: 'st-nav-drawer',
+  selector: 'app-nav-drawer',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

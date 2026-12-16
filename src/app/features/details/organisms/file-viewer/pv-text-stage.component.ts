@@ -4,7 +4,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- text / log ---------- */
 @Component({
-  selector: 'st-pv-text-stage',
+  selector: 'app-pv-text-stage',
   imports: [StopClickDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

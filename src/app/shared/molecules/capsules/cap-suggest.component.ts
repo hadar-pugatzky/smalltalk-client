@@ -7,7 +7,7 @@ import { AtInfView } from '@shared/types/virtual-list.types';
 
 /** Molecule · dropdown list of capsules matching the name typed after `#` */
 @Component({
-  selector: 'st-cap-suggest',
+  selector: 'app-cap-suggest',
   standalone: true,
   imports: [IconComponent, AtVListComponent, CapMarkComponent],
   changeDetection: ChangeDetectionStrategy.Default,

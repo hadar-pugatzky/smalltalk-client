@@ -3,7 +3,7 @@ import { Caps } from '@core/domain/capsules.util';
 
 /** Atom · small label next to a match — which capsule caught it */
 @Component({
-  selector: 'st-cap-tags',
+  selector: 'app-cap-tags',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './cap-tags.component.scss',

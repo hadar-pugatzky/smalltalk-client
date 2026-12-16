@@ -4,7 +4,7 @@ import { range } from '@core/domain/array.util';
 import { skW } from '@core/ui-state/skeleton-clock.util';
 
 @Component({
-  selector: 'st-skel-gs-rows',
+  selector: 'app-skel-gs-rows',
   standalone: true,
   imports: [SkelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,

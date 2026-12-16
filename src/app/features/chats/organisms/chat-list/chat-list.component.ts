@@ -34,7 +34,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /** Organism · the chats column: chats of the picked user, list search (chats → users → messages), sender drill-down, smart summary. */
 @Component({
-  selector: 'st-chat-list',
+  selector: 'app-chat-list',
   standalone: true,
   imports: [
     StopClickDirective,

@@ -13,7 +13,7 @@
     >
       <div class="brand-mark">
         <svg
-          st-icon
+          app-icon
           name="globe"
           [size]="20"
         ></svg>
@@ -30,7 +30,7 @@
         (click)="store.dispatch({ type: 'SET', page: it.page })"
       >
         <svg
-          st-icon
+          app-icon
           [name]="it.icon"
           [size]="19"
         ></svg>
@@ -59,7 +59,7 @@
         aria-level="2"
       >
         <svg
-          st-icon
+          app-icon
           name="star"
           [size]="12"
         ></svg
@@ -72,7 +72,7 @@
           (click)="store.dispatch({ type: 'LOAD_SEARCH', search: x })"
         >
           <svg
-            st-icon
+            app-icon
             name="search"
             [size]="14"
           ></svg

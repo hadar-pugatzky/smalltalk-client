@@ -10,19 +10,19 @@
 >
   <span class="av-rt"
     ><div
-      st-avatar
+      app-avatar
       [name]="$chat().title"
       [letter]="$chat().letter"
       [color]="$chat().color"
       [size]="49"
     ></div>
-    <st-chat-read-ticks [chat]="$chat()"
+    <app-chat-read-ticks [chat]="$chat()"
   /></span>
   <div class="meta">
     <div class="line1">
       <span class="title">
         @if ($query()) {
-          <st-hl
+          <app-hl
             [text]="ttl()"
             [query]="$query()"
           />
@@ -30,7 +30,7 @@
           {{ ttl() }}
         }
         @if ($peer()) {
-          <st-nick-tag [id]="$peer()!" />
+          <app-nick-tag [id]="$peer()!" />
         }
       </span>
       <span
@@ -46,7 +46,7 @@
           (click)="$event.stopPropagation(); togglePin.emit()"
         >
           <svg
-            st-icon
+            app-icon
             name="pin"
             [size]="14"
           ></svg>
@@ -72,7 +72,7 @@
           (click)="$event.stopPropagation(); ssToggle.emit()"
         >
           <svg
-            st-icon
+            app-icon
             name="chevleft"
             [size]="16"
           ></svg>

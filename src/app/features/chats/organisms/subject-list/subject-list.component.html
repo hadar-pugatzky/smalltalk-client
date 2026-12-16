@@ -3,7 +3,7 @@
     <div class="su-head">
       <div class="su-top">
         <svg
-          st-icon
+          app-icon
           name="user"
           [size]="16"
         ></svg>
@@ -16,7 +16,7 @@
               (click)="store.dispatch({ type: 'CLEAR_SUBJECT' })"
             >
               <svg
-                st-icon
+                app-icon
                 name="close"
                 [size]="13"
               ></svg>
@@ -27,7 +27,7 @@
       </div>
       <div class="su-srch">
         <svg
-          st-icon
+          app-icon
           name="search"
           [size]="14"
         ></svg>
@@ -42,7 +42,7 @@
             (click)="setQ('')"
           >
             <svg
-              st-icon
+              app-icon
               name="close"
               [size]="13"
             ></svg>
@@ -51,7 +51,7 @@
       </div>
       <div class="su-sort">
         <svg
-          st-icon
+          app-icon
           name="sort"
           [size]="13"
         ></svg
@@ -71,12 +71,12 @@
   }
   <div class="list-scroll scroll">
     @if ($loading() && !$noApp()) {
-      <st-skel-subject-rows [n]="7" />
+      <app-skel-subject-rows [n]="7" />
     }
     @if ($noApp()) {
       <div class="su-noapp">
         <svg
-          st-icon
+          app-icon
           name="user"
           [size]="30"
         ></svg
@@ -94,7 +94,7 @@
         @if (np > 0 && i === 0) {
           <div class="section-label pinlbl">
             <svg
-              st-icon
+              app-icon
               name="pin"
               [size]="12"
             ></svg>
@@ -125,14 +125,14 @@
           >
             @if (on) {
               <svg
-                st-icon
+                app-icon
                 name="check"
                 [size]="12"
               ></svg>
             }
           </span>
           <div
-            st-avatar
+            app-avatar
             [name]="x.name"
             [letter]="x.letter"
             [color]="x.color"
@@ -140,7 +140,7 @@
           ></div>
           <span class="su-b">
             <span class="su-n"
-              ><st-pname
+              ><app-pname
                 [id]="x.id"
                 [text]="x.baseName || x.name"
                 className="su-nm"
@@ -157,7 +157,7 @@
             <span class="su-s">
               @if (origHit(x)) {
                 מקור:
-                <st-hl
+                <app-hl
                   [text]="x.origBase"
                   [query]="$q().trim()"
                 />
@@ -189,7 +189,7 @@
             [title]="pin ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
             (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: x.id })"
             ><svg
-              st-icon
+              app-icon
               name="pin"
               [size]="13"
             ></svg
@@ -197,7 +197,7 @@
         </button>
       }
       @if (!$noApp()) {
-        <st-inf-sentinel [inf]="inf"><st-skel-subject-rows [n]="2" /></st-inf-sentinel>
+        <app-inf-sentinel [inf]="inf"><app-skel-subject-rows [n]="2" /></app-inf-sentinel>
       }
     }
     <div style="height: 12px"></div>

@@ -12,13 +12,13 @@
         class="sender"
         [style.color]="$sender()?.color"
       >
-        <st-pname [id]="msg.sender" />
+        <app-pname [id]="msg.sender" />
       </div>
     }
     @if (msg.fwd) {
       <div class="fwd">
         <svg
-          st-icon
+          app-icon
           name="forward"
           [size]="13"
         ></svg>
@@ -42,7 +42,7 @@
           @if (msg.reply.sender === $chat().owner) {
             את/ה
           } @else {
-            <st-pname
+            <app-pname
               [id]="msg.reply.sender"
               [tagSize]="10"
             />
@@ -54,7 +54,7 @@
         >
           @if (msg.reply.kind) {
             <svg
-              st-icon
+              app-icon
               [name]="kindIcon(msg.reply.kind)"
               [size]="13"
             ></svg>
@@ -66,7 +66,7 @@
     @if (msg.deleted) {
       <div class="txt deleted">
         <svg
-          st-icon
+          app-icon
           name="ban"
           [size]="15"
         ></svg>
@@ -80,7 +80,7 @@
       <div class="trans fc">
         <div class="tlabel">
           <svg
-            st-icon
+            app-icon
             name="image"
             [size]="13"
           ></svg>
@@ -90,7 +90,7 @@
           class="ttext"
           dir="auto"
         >
-          <st-hl-or
+          <app-hl-or
             [text]="msg.stkText"
             [search]="$search()"
             [current]="$curMatch()"
@@ -100,7 +100,7 @@
         </div>
       </div>
     }
-    <st-msg-extras
+    <app-msg-extras
       [msg]="msg"
       [tr]="$trDone()"
       (request)="request.emit($event)"
@@ -108,7 +108,7 @@
     @if ($trDone() && $hasPhrase()) {
       <span class="tfrom"
         ><svg
-          st-icon
+          app-icon
           name="translate"
           [size]="11"
         ></svg>
@@ -116,7 +116,7 @@
       >
     }
     @if (msg.attach) {
-      <st-attachment
+      <app-attachment
         [att]="msg.attach"
         (open)="openAtt.emit(msg.attach)"
         (request)="request.emit(msg.attach)"
@@ -127,7 +127,7 @@
       <div class="trans fc">
         <div class="tlabel">
           <svg
-            st-icon
+            app-icon
             [name]="msg.attach.kind === 'image' ? 'image' : 'doc'"
             [size]="13"
           ></svg>
@@ -142,7 +142,7 @@
             @if (msg.fc.unit) {
               <span class="fc-n">{{ msg.fc.unit }} {{ p.n }}</span>
             }
-            <st-hl-or
+            <app-hl-or
               [text]="p.text"
               [search]="$search()"
               [current]="$curMatch()"
@@ -161,7 +161,7 @@
     @if ($nameTr() && $trState() === 'done') {
       <div class="att-ntr">
         <svg
-          st-icon
+          app-icon
           name="translate"
           [size]="12"
         ></svg
@@ -172,7 +172,7 @@
       <div class="trans vt">
         <div class="tlabel">
           <svg
-            st-icon
+            app-icon
             name="mic"
             [size]="13"
           ></svg>
@@ -198,7 +198,7 @@
             @if ($vtShowTr()) {
               {{ $vtMain() }}
             } @else {
-              <st-hl-or
+              <app-hl-or
                 [text]="$vtMain()"
                 [search]="$search()"
                 [current]="$curMatch()"
@@ -219,7 +219,7 @@
         @if ($vtShowTr()) {
           <span class="tfrom vt-from"
             ><svg
-              st-icon
+              app-icon
               name="translate"
               [size]="11"
             ></svg>
@@ -230,7 +230,7 @@
     }
     @if ($hasText() && !$trLoading() && !$trShown()) {
       <div [class]="'txt ' + $txtDir()">
-        <st-hl-or
+        <app-hl-or
           [text]="msg.text"
           [search]="$search()"
           [current]="$curMatch()"
@@ -254,7 +254,7 @@
     @if ($trShown()) {
       <span class="tfrom"
         ><svg
-          st-icon
+          app-icon
           name="translate"
           [size]="11"
         ></svg>
@@ -266,7 +266,7 @@
         <span class="edited">נערך</span>
       }
       <span class="time">{{ TZ(msg.t) }}</span>
-      <st-read-ticks
+      <app-read-ticks
         [chatId]="$chat().id"
         [msgId]="msg.id"
         [time]="msg.t"

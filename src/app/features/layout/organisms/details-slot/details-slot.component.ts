@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, effect, input, signal, u
 
 /** Template · animated slot for the details pane (mounts on open, unmounts after the close transition) */
 @Component({
-  selector: 'st-details-slot',
+  selector: 'app-details-slot',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './details-slot.component.scss',

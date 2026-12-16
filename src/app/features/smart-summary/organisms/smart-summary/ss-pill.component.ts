@@ -4,7 +4,7 @@ import { AppStore } from '@core/state/app.store';
 
 /** Molecule · in-chat navigator: steps through every source message, shows which sentence it backs */
 @Component({
-  selector: 'st-ss-pill',
+  selector: 'app-ss-pill',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

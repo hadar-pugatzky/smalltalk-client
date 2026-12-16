@@ -24,7 +24,7 @@ import { SUBJ_SORTS } from '@features/chats/consts/subject-list.consts';
 
 /** Organism · subject (target user) selection pane — search, sort, scored rows, pins, per-app groups */
 @Component({
-  selector: 'st-subject-list',
+  selector: 'app-subject-list',
   standalone: true,
   imports: [
     IconComponent,

@@ -8,7 +8,7 @@ import { setPeriod } from './facets.util';
 
 /** Molecule · period range + presets */
 @Component({
-  selector: 'st-period-cat',
+  selector: 'app-period-cat',
   standalone: true,
   imports: [IconComponent, FormsModule],
   changeDetection: ChangeDetectionStrategy.Default,

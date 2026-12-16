@@ -6,7 +6,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 
 /* ---------- spreadsheet (XLSX / CSV) ---------- */
 @Component({
-  selector: 'st-pv-sheet-stage',
+  selector: 'app-pv-sheet-stage',
   imports: [StopClickDirective],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Default,

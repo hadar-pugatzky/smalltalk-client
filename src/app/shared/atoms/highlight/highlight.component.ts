@@ -39,7 +39,7 @@ export function countMatches(text: string, query: string): number {
 
 /** Atom · highlights the in-chat search term (bright yellow), marking the current hit. */
 @Component({
-  selector: 'st-hl',
+  selector: 'app-hl',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './highlight.component.html',

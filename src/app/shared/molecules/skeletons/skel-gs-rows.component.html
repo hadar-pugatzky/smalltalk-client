@@ -1,7 +1,7 @@
 @for (i of $rows(); track i) {
   <div class="gs-res sk-row">
     <span
-      st-skel
+      app-skel
       [w]="42"
       [h]="42"
       circle
@@ -9,19 +9,19 @@
     <div class="sk-lines">
       <div class="sk-l">
         <span
-          st-skel
+          app-skel
           [w]="skW(i, ['46%', '34%', '52%', '40%'])"
           [h]="12"
         ></span
         ><span class="g"></span
         ><span
-          st-skel
+          app-skel
           [w]="40"
           [h]="10"
         ></span>
       </div>
       <span
-        st-skel
+        app-skel
         [w]="skW(i, ['82%', '66%', '90%', '58%'])"
         [h]="11"
       ></span>

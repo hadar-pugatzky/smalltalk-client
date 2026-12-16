@@ -6,7 +6,7 @@ import { PickOpt } from '@features/complex-search/types/query-builder.types';
 
 /** Molecule · multi-select value picker (senders / chats / languages) */
 @Component({
-  selector: 'st-value-picker',
+  selector: 'app-value-picker',
   standalone: true,
   imports: [IconComponent, FormsModule, OutsideDirective],
   changeDetection: ChangeDetectionStrategy.Default,

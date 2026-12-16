@@ -6,7 +6,7 @@ import { Chat } from '@core/types/corpus.types';
 
 /** Molecule · deep-link bar under the conversation (the message in the centre + active searches) */
 @Component({
-  selector: 'st-deep-link',
+  selector: 'app-deep-link',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.Default,

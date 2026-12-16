@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** Atom · avatar — CSS circle with the first letter + the person's colour. `<div st-avatar [name]="p.name" [color]="p.color">` */
+/** Atom · avatar — CSS circle with the first letter + the person's colour. `<div app-avatar [name]="p.name" [color]="p.color">` */
 @Component({
-  selector: '[st-avatar]',
+  selector: '[app-avatar]',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {

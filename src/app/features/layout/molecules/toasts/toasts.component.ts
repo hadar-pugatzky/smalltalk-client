@@ -4,7 +4,7 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 
 /** Molecule · toast stack (with an optional undo action). */
 @Component({
-  selector: 'st-toasts',
+  selector: 'app-toasts',
   standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
