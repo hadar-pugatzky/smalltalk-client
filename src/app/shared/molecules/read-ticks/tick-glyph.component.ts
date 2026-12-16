@@ -6,7 +6,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'rt-g',
+    class: 'read-ticks-glyph',
     viewBox: '0 0 20 14',
     fill: 'none',
     stroke: 'currentColor',

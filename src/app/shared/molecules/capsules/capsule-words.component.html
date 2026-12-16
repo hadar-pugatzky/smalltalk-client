@@ -1,26 +1,26 @@
 <div
   appPortal
   #box
-  class="capw"
+  class="capsule-words"
   [style.top.px]="top"
   [style.right.px]="right"
   [style.width.px]="width"
   (mousedown)="$event.stopPropagation()"
 >
-  <div class="capw-h">
-    <span class="capw-ic"
+  <div class="capsule-words-header">
+    <span class="capsule-words-icon"
       ><svg
         app-icon
         name="potion"
         [size]="17"
       ></svg
     ></span>
-    <div class="capw-t">
+    <div class="capsule-words-title">
       <b>{{ $capsule().name }}</b><span>{{ $capsule().words.length }} מילים · מספיקה התאמה לאחת מהן</span>
     </div>
   </div>
   @if ($capsule().words.length > 12) {
-    <div class="capw-f">
+    <div class="capsule-words-footer">
       <svg
         app-icon
         name="search"
@@ -28,21 +28,21 @@
       ></svg
       ><input
         #filterInput
-        [ngModel]="$filter()"
-        (ngModelChange)="$filter.set($event)"
+        [ngModel]="$searchTerm()"
+        (ngModelChange)="$searchTerm.set($event)"
         placeholder="סינון מילים בכמוסה…"
       />
     </div>
   }
-  <div class="capw-list scroll">
+  <div class="capsule-words-list scroll">
     @for (word of $list(); track word; let index = $index) {
       @if (index > 0) {
-        <i class="capw-or">או</i>
+        <i class="capsule-words-or">או</i>
       }
-      <bdi class="capw-w">{{ word }}</bdi>
+      <bdi class="capsule-words-word">{{ word }}</bdi>
     }
     @if (!$list().length) {
-      <span class="capw-empty">אין מילה כזו בכמוסה</span>
+      <span class="capsule-words-empty">אין מילה כזו בכמוסה</span>
     }
   </div>
 </div>

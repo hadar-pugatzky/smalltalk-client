@@ -3,23 +3,23 @@
 }
 
 // from styles/atoms/skeleton
-.sk-fgrp {
+.skeleton-filter-group {
   padding: 12px 13px;
   border-bottom: 1px solid var(--c-border);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.sk-fhead {
+.skeleton-filter-header {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.sk-fopt {
+.skeleton-filter-option {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.sk-fopt .g {
+.skeleton-filter-option .grow {
   flex: 1 1 auto;
 }

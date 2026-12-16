@@ -1,13 +1,13 @@
 <nav
-  class="navdrawer"
+  class="navigation-drawer"
   [class.mini]="$mini()"
   [style.flex-basis.px]="$mini() || !$width() ? null : $width()"
   [style.width.px]="$mini() || !$width() ? null : $width()"
 >
-  <div class="nd-brand">
+  <div class="navigation-drawer-brand">
     <button
       type="button"
-      class="brand btn-reset"
+      class="brand button-reset"
       title="איפוס הבחירה — כל האפליקציות, ללא משתמש וצ׳אט"
       (click)="store.dispatch({ type: 'RESET_ALL' })"
     >
@@ -18,14 +18,14 @@
           [size]="20"
         ></svg>
       </div>
-      <div class="brand-name nd-l">Smalltalk</div>
+      <div class="brand-name navigation-drawer-label">Smalltalk</div>
     </button>
   </div>
-  <div class="nd-items">
+  <div class="navigation-drawer-items">
     @for (item of $items(); track item.page) {
       <button
         [title]="$mini() ? item.label : ''"
-        class="nd-item"
+        class="navigation-drawer-item"
         [class.on]="item.match.includes($state().page)"
         (click)="store.dispatch({ type: 'SET', page: item.page })"
       >
@@ -34,16 +34,16 @@
           [name]="item.icon"
           [size]="19"
         ></svg>
-        <span class="nd-l">{{ item.label }}</span>
+        <span class="navigation-drawer-label">{{ item.label }}</span>
         @if (item.load && !$loaded()) {
           <span
-            class="nd-n ld"
+            class="navigation-drawer-count loading"
             aria-label="טוען"
             ><i></i
           ></span>
         } @else if (item.n > 0) {
           <span
-            class="nd-n"
+            class="navigation-drawer-count"
             [class.in]="item.load"
             >{{ item.n }}</span
           >
@@ -52,9 +52,9 @@
     }
   </div>
   @if ($state().savedSearches.length > 0) {
-    <div class="nd-sec">
+    <div class="navigation-drawer-section">
       <div
-        class="nd-sec-t"
+        class="navigation-drawer-section-title"
         role="heading"
         aria-level="2"
       >
@@ -67,7 +67,7 @@
       </div>
       @for (search of $state().savedSearches.slice(0, 4); track search.id) {
         <button
-          class="nd-sub"
+          class="navigation-drawer-sub"
           [title]="'הרץ את החיפוש “' + search.name + '”'"
           (click)="store.dispatch({ type: 'LOAD_SEARCH', search: search })"
         >

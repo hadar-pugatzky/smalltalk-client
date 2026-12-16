@@ -3,29 +3,29 @@
 }
 
 // from styles/molecules/capsules
-.capsug-list {
+.capsule-suggest-list {
   overflow: auto;
   padding: 4px;
 }
-.capsug-empty {
+.capsule-suggest-empty {
   padding: 16px;
   text-align: center;
   font-size: 12.5px;
   color: var(--c-text-3);
 }
-.capsug-list.vl {
+.capsule-suggest-list.virtual-list {
   box-sizing: content-box;
   flex: 0 0 auto;
 }
-.vl-in {
+.virtual-list-inner {
   position: relative;
 }
-.vl-row {
+.virtual-list-row {
   position: absolute;
   left: 0;
   right: 0;
 }
-.vl-sk {
+.virtual-list-skeleton {
   height: 100%;
   display: flex;
   align-items: center;

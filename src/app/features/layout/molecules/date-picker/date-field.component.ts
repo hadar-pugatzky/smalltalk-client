@@ -20,7 +20,7 @@ export const todayIso = () => {
 })
 export class DateFieldComponent {
   public readonly $label = input('', { alias: 'label' });
-  public readonly $side = input<'r' | 'l'>('r', { alias: 'side' });
+  public readonly $side = input<'right' | 'left'>('right', { alias: 'side' });
   public readonly $value = input<string | null>(null, { alias: 'value' });
   public readonly $from = input<string | null>(null, { alias: 'from' });
   public readonly $to = input<string | null>(null, { alias: 'to' });
@@ -87,11 +87,11 @@ export class DateFieldComponent {
       from = this.$from(),
       to = this.$to();
     return [
-      'cal-d',
+      'calendar-day',
       iso === this.$value() && 'sel',
       from && to && iso >= from && iso <= to && 'in',
-      iso === from && 'rs',
-      iso === to && 're',
+      iso === from && 'range-start',
+      iso === to && 'range-end',
       iso === this.today && 'tdy',
     ]
       .filter(Boolean)

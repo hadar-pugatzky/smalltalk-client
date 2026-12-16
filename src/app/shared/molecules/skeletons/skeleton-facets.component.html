@@ -1,6 +1,6 @@
 @for (group of $group(); track group) {
-  <div class="sk-fgrp">
-    <div class="sk-fhead">
+  <div class="skeleton-filter-group">
+    <div class="skeleton-filter-header">
       <span
         app-skeleton
         [width]="15"
@@ -21,7 +21,7 @@
       ></span>
     </div>
     @for (index of optionsOf(group); track index) {
-      <div class="sk-fopt">
+      <div class="skeleton-filter-option">
         <span
           app-skeleton
           [width]="15"
@@ -33,7 +33,7 @@
           [width]="skeletonWidth(index + group, ['54%', '68%', '40%', '60%'])"
           [height]="11"
         ></span
-        ><span class="g"></span
+        ><span class="grow"></span
         ><span
           app-skeleton
           [width]="24"

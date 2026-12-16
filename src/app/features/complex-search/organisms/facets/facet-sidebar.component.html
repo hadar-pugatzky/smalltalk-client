@@ -1,18 +1,18 @@
 @let context = $context();
-<aside class="frs">
-  <div class="frs-h">
+<aside class="filter-sidebar">
+  <div class="filter-sidebar-header">
     <svg
       app-icon
       name="filter"
       [size]="15"
     ></svg
-    ><span class="frs-t">סינון תוצאות</span>
+    ><span class="filter-sidebar-title">סינון תוצאות</span>
     @if (context.nActive > 0) {
-      <span class="fr-n">{{ context.nActive }}</span>
+      <span class="filter-active-count">{{ context.nActive }}</span>
     }
     <div style="flex: 1"></div>
   </div>
-  <div class="frs-sum">
+  <div class="filter-sidebar-summary">
     @if (loading()) {
       <span
         app-skeleton
@@ -24,7 +24,7 @@
     }
     @if (context.nActive > 0) {
       <button
-        class="fr-clear"
+        class="filter-clear"
         (click)="store.dispatch({ type: 'CLEAR_CXF' })"
       >
         <svg
@@ -36,7 +36,7 @@
       </button>
     }
   </div>
-  <div class="frs-body scroll">
+  <div class="filter-sidebar-body scroll">
     @if (loading()) {
       <app-skeleton-facets />
     } @else {
@@ -46,9 +46,9 @@
       />
     }
   </div>
-  <div class="frs-foot">
+  <div class="filter-sidebar-footer">
     <button
-      class="fr-done"
+      class="filter-done"
       (click)="apply.emit()"
       [disabled]="loading()"
     >

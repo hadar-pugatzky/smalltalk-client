@@ -1,22 +1,24 @@
 <div
-  [class]="'capsug capsug-preview ' + $classes()"
+  [class]="'capsule-suggest capsule-suggest-preview ' + $classes()"
   (mousedown)="$event.preventDefault()"
 >
-  <div class="capsug-h">
-    <span class="capsug-hash"
+  <div class="capsule-suggest-header">
+    <span class="capsule-suggest-hash"
       ><svg
         app-icon
         name="potion"
         [size]="14"
       ></svg></span
     >כמוסות
-    @if ($query()) {
-      · “{{ $queryShown() }}”
+    @if ($searchTerm()) {
+      · “{{ $searchTermShown() }}”
     }
     @if ($view().loading) {
-      <span class="sk-spin capsug-spin"></span>
+      <span class="spinner capsule-suggest-spinner"></span>
     }
-    <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+    <span class="capsule-suggest-keys"
+      ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+    >
   </div>
   <app-at-vlist
     [infinite]="$view()"
@@ -38,25 +40,25 @@
         $event.target === $event.currentTarget && $event.preventDefault();
         $event.target === $event.currentTarget && $any($event.currentTarget).click()
       "
-      class="capsug-it"
+      class="capsule-suggest-item"
       [class.on]="i === $active()"
       (mousemove)="i !== $active() && activeChange.emit(i)"
       (click)="pick.emit(c)"
     >
-      <span class="capsug-ic"
+      <span class="capsule-suggest-icon"
         ><svg
           app-icon
           name="potion"
           [size]="16"
         ></svg
       ></span>
-      <span class="capsug-body"
-        ><span class="capsug-nm"
+      <span class="capsule-suggest-body"
+        ><span class="capsule-suggest-name"
           ><app-capsule-mark
-            [query]="$query()"
+            [searchTerm]="$searchTerm()"
             [name]="c.name" /></span
       ></span>
-      <span class="capsug-n">{{ c.words.length }} מילים</span>
+      <span class="capsule-suggest-count">{{ c.words.length }} מילים</span>
     </div>
   </ng-template>
 </div>

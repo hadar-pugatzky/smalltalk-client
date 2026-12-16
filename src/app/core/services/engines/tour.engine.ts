@@ -12,7 +12,7 @@ const TOUR_SPEC = {
       steps: [
         {
           id: 'b-app',
-          sel: '.topbar .app-pick',
+          sel: '.top-bar .app-picker-trigger',
           title: 'בורר אפליקציות',
           prep: () => STTour.h.page(),
           body: 'הכל מתחיל כאן: בוחרים מאיזו אפליקציה — אחת או כמה — נטענים המשתמשים והצ׳אטים.',
@@ -22,14 +22,14 @@ const TOUR_SPEC = {
         },
         {
           id: 'b-dates',
-          sel: '.topbar .date-range',
+          sel: '.top-bar .date-range',
           title: 'טווח תאריכים',
           body: 'נטענים רק משתמשים וצ׳אטים שיש להם הודעות בטווח — טווח צר נותן רשימות קצרות וממוקדות.',
           kbd: 'Alt+D',
         },
         {
           id: 'b-users',
-          sel: '.pane-list.su',
+          sel: '.pane-list.subjects',
           title: 'עמודת המשתמשים',
           prep: () => STTour.h.usersPane(),
           body: 'כל משתמשי האפליקציה, עם מספר הצ׳אטים והיקף הפעילות של כל אחד. חיפוש לפי שם או מספר בראש העמודה.',
@@ -38,14 +38,14 @@ const TOUR_SPEC = {
         },
         {
           id: 'b-pick',
-          sel: '.pane-list.su .list-scroll',
+          sel: '.pane-list.subjects .list-scroll',
           title: 'בחר משתמש',
           body: 'לחיצה על משתמש טוענת את הצ׳אטים שלו; לחיצה נוספת מבטלת את הבחירה.',
           do: { hint: 'לחץ על משתמש כלשהו', until: () => !!STState.subjectId },
         },
         {
           id: 'b-chats',
-          sel: '.fr-zone .pane-list:not(.su)',
+          sel: '.pane-zone .pane-list:not(.subjects)',
           title: 'עמודת הצ׳אטים',
           prep: () => STTour.h.user(),
           body: 'כל הצ׳אטים של המשתמש שנבחר, מהחדש לישן. וי כחול מסמן שההודעה נקראה.',
@@ -54,14 +54,14 @@ const TOUR_SPEC = {
         },
         {
           id: 'b-open',
-          sel: '.fr-zone .pane-list:not(.su) .list-scroll',
+          sel: '.pane-zone .pane-list:not(.subjects) .list-scroll',
           title: 'פתח צ׳אט',
           body: 'הצ׳אט נפתח במרכז המסך, והעמודות מתכווצות כדי לפנות לו מקום.',
           do: { hint: 'לחץ על צ׳אט כלשהו', until: () => !!STState.activeChat },
         },
         {
           id: 'b-convo',
-          sel: '.convo-head .head-actions',
+          sel: '.conversation-head .head-actions',
           title: 'כלי השיחה',
           prep: () => STTour.h.chat(),
           body: 'חיפוש בתוך הצ׳אט, תרגום ופרטי הצ׳אט — כולם בראש השיחה.',
@@ -70,7 +70,7 @@ const TOUR_SPEC = {
         },
         {
           id: 'b-gsearch',
-          sel: '.topbar .gsearch',
+          sel: '.top-bar .global-search',
           title: 'חיפוש גלובלי',
           body: 'מחפש בכל ההודעות של כל הצ׳אטים תוך כדי הקלדה. Enter מציג את כל התוצאות בעמודה עם סינון.',
           tip: '@ מחפש לפי שולח · : מחפש לפי שדה (סוג קובץ, שם קובץ…) · # מוסיף כמוסה — קבוצת מילים מוכנה.',
@@ -78,21 +78,21 @@ const TOUR_SPEC = {
         },
         {
           id: 'b-cx',
-          sel: '.gs-inline .gsb[title^="חיפוש מורכב"]',
+          sel: '.global-search-inline .global-search-button[title^="חיפוש מורכב"]',
           title: 'חיפוש מורכב',
           body: 'כשמילה אחת לא מספיקה: בונים שאילתה מתנאים, קבוצות ו־"וגם / או", על שולח, צ׳אט, תאריך וסוג קובץ.',
           kbd: 'Alt+X',
         },
         {
           id: 'b-saved',
-          sel: '.gs-inline .gsb[title^="חיפושים שמורים"]',
+          sel: '.global-search-inline .global-search-button[title^="חיפושים שמורים"]',
           title: 'חיפושים שמורים',
           body: 'כל חיפוש אפשר לשמור, להצמיד ולהריץ שוב בלחיצה — וגם להפעיל עליו תור.',
           kbd: 'Alt+V',
         },
         {
           id: 'b-help',
-          sel: '.topbar .tour-btn',
+          sel: '.top-bar .tour-button-trigger',
           title: 'תמיד אפשר לחזור',
           body: 'כאן הסיור ונושאים מתקדמים: סיכום חכם, כינויים, מקלדת ועוד.',
           tip: 'נקודה ירוקה על כפתור במערכת = פיצ׳ר חדש שעוד לא ראית. לחיצה עליה מסבירה אותו.',
@@ -106,7 +106,7 @@ const TOUR_SPEC = {
       steps: [
         {
           id: 'c-menu',
-          sel: '.msg-row .bubble',
+          sel: '.message-row .bubble',
           title: 'תפריט הודעה',
           prep: () => STTour.h.chat(),
           body: 'לחיצה ימנית על הודעה: סימון, העתקת פרטים, קישור ישיר, הורדה או בקשת קובץ.',
@@ -115,21 +115,21 @@ const TOUR_SPEC = {
         },
         {
           id: 'c-search',
-          sel: '.convo-head [title="חיפוש בצ׳אט"]',
+          sel: '.conversation-head [title="חיפוש בצ׳אט"]',
           title: 'חיפוש בצ׳אט',
           body: 'מדגיש את ההתאמות בצ׳אט הפתוח ומנווט ביניהן.',
           kbd: 'Ctrl+F',
         },
         {
           id: 'c-trans',
-          sel: '.convo-head [title="תרגום"]',
+          sel: '.conversation-head [title="תרגום"]',
           title: 'תרגום',
           body: 'מתרגם הודעות בשפה זרה לעברית, בתוך הבועה עצמה.',
           kbd: 'Alt+T',
         },
         {
           id: 'c-details',
-          sel: '.convo-head [title="פרטי צ׳אט"]',
+          sel: '.conversation-head [title="פרטי צ׳אט"]',
           title: 'פרטי הצ׳אט',
           body: 'משתתפים, קבצים ומדיה. לחיצה על קובץ קופצת להודעה שבה נשלח.',
           tip: 'גם לחיצה על שם הצ׳אט בראש השיחה פותחת את הפרטים.',
@@ -144,16 +144,16 @@ const TOUR_SPEC = {
       steps: [
         {
           id: 'ss-on',
-          sel: '.pfa-row:has(.ss-seg)',
+          sel: '.settings-row:has(.smart-summary-segment)',
           title: 'הפעלת הסיכום החכם',
-          prep: () => STTour.h.profile('.ss-seg'),
+          prep: () => STTour.h.profile('.smart-summary-segment'),
           body: 'כאן בוחרים על כמה זמן אחורה הסיכום מתבסס — או מכבים אותו לגמרי.',
           tip: 'טווח קצר נותן סיכום ממוקד במה שקרה עכשיו; שבוע נותן תמונה רחבה.',
           do: { hint: 'בחר טווח כדי להדליק את הסיכום', until: () => STState.smartSum > 0 },
         },
         {
           id: 'ss-toggle',
-          sel: '.chat-row .ss-tg',
+          sel: '.chat-row .smart-summary-toggle',
           title: 'סיכום לצ׳אט',
           prep: async () => {
             if (!STState.smartSum) {
@@ -166,8 +166,8 @@ const TOUR_SPEC = {
           kbd: '← פתח · → סגור',
         },
         {
-          id: 'ss-all',
-          sel: '.ss-bar .ss-all',
+          id: 'smart-summary-all',
+          sel: '.smart-summary-bar .smart-summary-all',
           title: 'פתח הכל',
           body: 'פותח את הסיכומים של כל הצ׳אטים ברשימה בבת אחת.',
         },
@@ -180,7 +180,7 @@ const TOUR_SPEC = {
       steps: [
         {
           id: 'n-menu',
-          sel: ['.bubble .sender', '.su-nm'],
+          sel: ['.bubble .sender', '.subject-name-text'],
           title: 'כינוי לאדם',
           added: '2026-10-08',
           prep: () => STTour.h.chat(true),
@@ -197,7 +197,7 @@ const TOUR_SPEC = {
       steps: [
         {
           id: 's-syntax',
-          sel: '.topbar .gsearch',
+          sel: '.top-bar .global-search',
           title: 'תחביר החיפוש',
           prep: () => STTour.h.page(),
           body: '@שם מחפש הודעות מאדם מסוים, : פותח רשימת שדות (סוג קובץ, שם קובץ, שפה…), # מוסיף כמוסה — קבוצת מילים נושאית.',
@@ -211,7 +211,7 @@ const TOUR_SPEC = {
         },
         {
           id: 's-link',
-          sel: '.topbar [title^="קישור לחיפוש"]',
+          sel: '.top-bar [title^="קישור לחיפוש"]',
           title: 'קישור למצב הנוכחי',
           body: 'אפליקציה, משתמש, צ׳אט וחיפוש — הכל נשמר בקישור. עמית שפותח אותו רואה בדיוק את אותו מסך.',
           kbd: 'Alt+Shift+L',
@@ -225,7 +225,7 @@ const TOUR_SPEC = {
       steps: [
         {
           id: 'q-board',
-          sel: '.qp-board',
+          sel: '.queue-board',
           title: 'עמוד התורים',
           added: '2026-10-16',
           prep: async () => {
@@ -238,7 +238,7 @@ const TOUR_SPEC = {
         },
         {
           id: 'q-card',
-          sel: ['.qp-stw', '.qp-dc'],
+          sel: ['.queue-stack-wrap', '.queue-dense-card'],
           title: 'פריט בתור',
           added: '2026-10-16',
           body: 'כל כרטיס הוא צ׳אט; פריטים נוספים מאותו צ׳אט מוצגים כערימה. רואים מתי ההודעה נשלחה ומתי נכנסה לתור.',
@@ -246,7 +246,7 @@ const TOUR_SPEC = {
         },
         {
           id: 'q-scroll',
-          sel: '.qp-cb',
+          sel: '.queue-column-body',
           title: 'גלילה אינסופית',
           added: '2026-10-17',
           body: 'כל עמודה נטענת בהדרגה: גוללים למטה והפריטים הבאים נטענים, ורק מה שעל המסך מוצג בפועל.',
@@ -254,28 +254,28 @@ const TOUR_SPEC = {
         },
         {
           id: 'q-sort',
-          sel: '.qp-sort .qp-sel',
+          sel: '.queue-sort .queue-sort-button',
           title: 'מיון לכל תור',
           added: '2026-10-21',
           body: 'כל עמודה ממוינת בנפרד — נכנס אחרון, נכנס ראשון או לפי צ׳אט; בזמן ההחלפה העמודה נטענת מחדש.',
         },
         {
           id: 'q-group',
-          sel: '.qp-view .qp-vb',
+          sel: '.queue-view .queue-view-button',
           title: 'אפשרויות תצוגה',
           added: '2026-10-16',
           body: 'כפתור “תצוגה” בפינת הלוח: קיבוץ לפי צ׳אט, הסתרת תורים ריקים ומצב צפוף.',
         },
         {
           id: 'q-time',
-          sel: '.qp .qp-ent',
+          sel: '.queues .queue-entry',
           title: 'מתי נכנס לתור',
           added: '2026-10-16',
           body: 'הזמן מוצג באופן יחסי (לפני 5 דק׳, אתמול) עד שבוע, ואחר כך רק התאריך; ריחוף מציג את הזמן המלא.',
         },
         {
           id: 'q-panel',
-          sel: '.qp-pn',
+          sel: '.queue-panel',
           title: 'השיחה בהקשר',
           added: '2026-10-16',
           prep: async () => {
@@ -291,14 +291,14 @@ const TOUR_SPEC = {
         },
         {
           id: 'q-trans',
-          sel: '.qp-pn [title^="תרגום"]',
+          sel: '.queue-panel [title^="תרגום"]',
           title: 'תרגום בפאנל',
           added: '2026-10-17',
           body: 'כפתור התרגום בפאנל פותח את אותה בחירת מתרגם כמו בצ׳אט; “טקסט מקור” מכבה את התרגום.',
         },
         {
           id: 'q-kbd',
-          sel: '.qp-board',
+          sel: '.queue-board',
           title: 'תורים מהמקלדת',
           added: '2026-10-17',
           body: 'Tab עובר בין הלוח לפאנל; חצים למעלה/למטה בין כרטיסים, ימינה/שמאלה בין תורים, Enter פותח ו־Esc סוגר.',
@@ -306,29 +306,29 @@ const TOUR_SPEC = {
         },
         {
           id: 'q-seen',
-          sel: '.qp-pn .qp-seenall',
+          sel: '.queue-panel .queue-seen-all',
           title: 'סמן כנראה',
           added: '2026-10-16',
           body: 'מסמן את כל פריטי הצ׳אט כנראו, או כל פריט לבד בכפתור “נראה” שמתחתיו. אפשר להחזיר פריט לתור.',
         },
         {
           id: 'q-hist',
-          sel: '.qp-tabs .qp-htab',
+          sel: '.queue-tabs .queue-history-tab',
           title: 'היסטוריית תור',
           added: '2026-10-17',
           body: 'לשונית “נראו” בכל עמודה מציגה את מה שכבר סומן בתור — מי סימן ומתי — ומשם אפשר להחזיר פריט לתור.',
         },
         {
           id: 'q-activate',
-          sel: '.sr-q',
+          sel: '.search-card-queue',
           title: 'הפעלת תור',
           added: '2026-10-16',
-          prep: () => STTour.h.profile('.sr-q'),
+          prep: () => STTour.h.profile('.search-card-queue'),
           body: 'תור מופעל על חיפוש שמור, שלך או של הצוות. מכאן מדליקים, משביתים או קופצים לתור.',
         },
         {
           id: 'a-profile',
-          sel: '.nd-items .nd-item:nth-child(2)',
+          sel: '.navigation-drawer-items .navigation-drawer-item:nth-child(2)',
           title: 'הפרופיל שלי',
           body: 'חיפושים שמורים ותורים, אזור זמן, אפליקציית ברירת מחדל וטווח הסיכום החכם.',
           kbd: 'Alt+2',
@@ -342,7 +342,7 @@ const TOUR_SPEC = {
       steps: [
         {
           id: 'l-div',
-          sel: '.pdv',
+          sel: '.pane-divider',
           title: 'רוחב העמודות',
           prep: () => STTour.h.usersPane(),
           body: 'גרירת המפריד משנה רוחב; לחיצה עליו מצמצמת את העמודה לפס צר. הרוחב נשמר לפעם הבאה.',
@@ -350,13 +350,13 @@ const TOUR_SPEC = {
         },
         {
           id: 'l-nav',
-          sel: '.navdrawer',
+          sel: '.navigation-drawer',
           title: 'תפריט הצד',
           body: 'עמוד ראשי, פרופיל וחיפושים שמורים אחרונים. אפשר לצמצם אותו לאייקונים בלבד.',
         },
         {
           id: 'l-brand',
-          sel: '.nd-brand .brand',
+          sel: '.navigation-drawer-brand .brand',
           title: 'איפוס',
           body: 'לחיצה על הלוגו מאפסת הכל — בלי אפליקציה, משתמש או צ׳אט נבחרים.',
         },
@@ -506,7 +506,7 @@ export function startTour(): void {
     },
     async usersPane() {
       await h.plain();
-      if (!find('.pane-list.su')) {
+      if (!find('.pane-list.subjects')) {
         window.STPanes && STPanes.usr(true);
         await frame();
       }
@@ -520,7 +520,7 @@ export function startTour(): void {
           await frame();
         }
       }
-      if (!find('.fr-zone .pane-list:not(.su)')) {
+      if (!find('.pane-zone .pane-list:not(.subjects)')) {
         window.STPanes && STPanes.chat(true);
         await frame();
       }
@@ -550,17 +550,17 @@ export function startTour(): void {
   };
 
   /* ---------- DOM ---------- */
-  const root = el('div', 'tg');
+  const root = el('div', 'tour');
   root.hidden = true;
-  const blocks = [0, 1, 2, 3].map(() => el('div', 'tg-blk'));
-  const hole = el('div', 'tg-hole');
-  const pop = el('div', 'tg-pop');
+  const blocks = [0, 1, 2, 3].map(() => el('div', 'tour-block'));
+  const hole = el('div', 'tour-hole');
+  const pop = el('div', 'tour-popover');
   pop.setAttribute('role', 'dialog');
   blocks.forEach((b) => root.appendChild(b));
   root.appendChild(hole);
   root.appendChild(pop);
-  const dots = el('div', 'tg-dots');
-  const nudge = el('div', 'tg-nudge');
+  const dots = el('div', 'tour-dots');
+  const nudge = el('div', 'tour-nudge');
   nudge.hidden = true;
   let hub = null;
 
@@ -575,12 +575,12 @@ export function startTour(): void {
       prev = L.map((l) => l.style.pointerEvents);
     L.forEach((l) => {
       l.style.pointerEvents = 'none';
-      l.classList.add('tg-probe');
+      l.classList.add('tour-probe');
     });
     const hit = document.elementFromPoint(x, y);
     L.forEach((l, i) => {
       l.style.pointerEvents = prev[i];
-      l.classList.remove('tg-probe');
+      l.classList.remove('tour-probe');
     });
     return !!hit && (hit === e || e.contains(hit));
   };
@@ -607,13 +607,13 @@ export function startTour(): void {
   };
   const kbdHtml = (k) =>
     k
-      ? '<div class="tg-keys">' +
+      ? '<div class="tour-keys">' +
         k
           .split(' · ')
           .map((p) => {
             const m = /^(\S+(?: \/ \S+)*)(\s.*)?$/.exec(p);
             return (
-              '<span class="tg-kp">' +
+              '<span class="tour-palette-key">' +
               m[1]
                 .split(' / ')
                 .map((x) => '<kbd>' + esc(x) + '</kbd>')
@@ -638,7 +638,7 @@ export function startTour(): void {
     R.on = true;
     R.i = 0;
     root.hidden = false;
-    document.documentElement.classList.add('tg-on');
+    document.documentElement.classList.add('tour-on');
     show();
   }
   function end() {
@@ -653,8 +653,8 @@ export function startTour(): void {
     clearInterval(R.poll);
     cancelAnimationFrame(R.raf);
     root.hidden = true;
-    root.classList.remove('do', 'free');
-    document.documentElement.classList.remove('tg-on');
+    root.classList.remove('user-action', 'no-target');
+    document.documentElement.classList.remove('tour-on');
     syncDots();
   }
   function go(d) {
@@ -689,45 +689,45 @@ export function startTour(): void {
     markSeen(s.id);
     const isDoing = !!(s.do && R.el && !s.do.until());
     R.mode = isDoing ? 'do' : 'see';
-    root.classList.toggle('do', isDoing);
-    root.classList.toggle('free', !R.el);
+    root.classList.toggle('user-action', isDoing);
+    root.classList.toggle('no-target', !R.el);
     const isLast = R.i === R.steps.length - 1,
       isFirst = R.i === 0;
     pop.innerHTML =
-      '<div class="tg-top"><span class="tg-topic">' +
+      '<div class="tour-top"><span class="tour-topic">' +
       esc(s.topic ? s.topic.title : '') +
       '</span>' +
-      (isNew(s) ? '<span class="tg-new">חדש</span>' : '') +
-      '<button class="tg-x" title="סגירת הסיור (Esc)" aria-label="סגירה">✕</button></div>' +
+      (isNew(s) ? '<span class="tour-new">חדש</span>' : '') +
+      '<button class="tour-close" title="סגירת הסיור (Esc)" aria-label="סגירה">✕</button></div>' +
       '<h4>' +
       esc(s.title) +
       '</h4><p>' +
       esc(s.body) +
       '</p>' +
-      (s.tip ? '<div class="tg-tip"><b>טיפ</b><span>' + esc(s.tip) + '</span></div>' : '') +
+      (s.tip ? '<div class="tour-tip"><b>טיפ</b><span>' + esc(s.tip) + '</span></div>' : '') +
       kbdHtml(s.kbd) +
-      (isDoing ? '<div class="tg-do"><span class="tg-pulse"></span>' + esc(s.do.hint) + '</div>' : '') +
-      '<div class="tg-foot">' +
-      (isFirst ? '<span></span>' : '<button class="tg-b tg-prev">הקודם</button>') +
-      '<span class="tg-sp"></span>' +
-      (s.action ? '<button class="tg-b tg-act">' + esc(s.action.label) + '</button>' : '') +
+      (isDoing ? '<div class="tour-do"><span class="tour-pulse"></span>' + esc(s.do.hint) + '</div>' : '') +
+      '<div class="tour-footer">' +
+      (isFirst ? '<span></span>' : '<button class="tour-button tour-previous">הקודם</button>') +
+      '<span class="tour-spacer"></span>' +
+      (s.action ? '<button class="tour-button tour-action">' + esc(s.action.label) + '</button>' : '') +
       (isDoing
-        ? '<button class="tg-b tg-skip">דלג</button>'
-        : '<button class="tg-b pri tg-next">' + (isLast ? 'סיום' : 'הבא') + '</button>') +
+        ? '<button class="tour-button tour-skip">דלג</button>'
+        : '<button class="tour-button primary tour-next">' + (isLast ? 'סיום' : 'הבא') + '</button>') +
       '</div>';
-    pop.querySelector('.tg-x').onclick = end;
+    pop.querySelector('.tour-close').onclick = end;
     const q = (c) => pop.querySelector(c);
-    if (q('.tg-prev')) {
-      q('.tg-prev').onclick = () => go(-1);
+    if (q('.tour-previous')) {
+      q('.tour-previous').onclick = () => go(-1);
     }
-    if (q('.tg-next')) {
-      q('.tg-next').onclick = () => go(1);
+    if (q('.tour-next')) {
+      q('.tour-next').onclick = () => go(1);
     }
-    if (q('.tg-skip')) {
-      q('.tg-skip').onclick = () => go(1);
+    if (q('.tour-skip')) {
+      q('.tour-skip').onclick = () => go(1);
     }
-    if (q('.tg-act')) {
-      q('.tg-act').onclick = () => {
+    if (q('.tour-action')) {
+      q('.tour-action').onclick = () => {
         end();
         setTimeout(s.action.run, 60);
       };
@@ -749,7 +749,7 @@ export function startTour(): void {
       }, 200);
     }
     place(true);
-    const f = q('.tg-next') || q('.tg-skip');
+    const f = q('.tour-next') || q('.tour-skip');
     f && f.focus({ preventScroll: true });
   }
   function place(firstTime) {
@@ -870,13 +870,13 @@ export function startTour(): void {
     const nn = unseenNew();
     const core = SPEC.topics.find((t) => t.core),
       rest = SPEC.topics.filter((t) => !t.core);
-    hub = el('div', 'tg-hub');
+    hub = el('div', 'tour-hub');
     hub.innerHTML =
-      '<div class="tg-hh"><b>סיור ועזרה</b><button class="tg-x" aria-label="סגירה">✕</button></div>' +
+      '<div class="tour-hub-header"><b>סיור ועזרה</b><button class="tour-close" aria-label="סגירה">✕</button></div>' +
       (nn.length
-        ? '<button class="tg-core" data-new="1"><span class="tg-core-t">מה חדש · ' +
+        ? '<button class="tour-card" data-new="1"><span class="tour-card-title">מה חדש · ' +
           nn.length +
-          '</span><span class="tg-core-d">' +
+          '</span><span class="tour-card-description">' +
           esc(
             nn
               .slice(0, 3)
@@ -884,52 +884,52 @@ export function startTour(): void {
               .join(', '),
           ) +
           (nn.length > 3 ? '…' : '') +
-          '</span><span class="tg-core-go">התחל</span></button>'
+          '</span><span class="tour-card-start">התחל</span></button>'
         : '') +
       (core
-        ? '<button class="tg-core' +
-          (nn.length ? ' tg-core-2' : '') +
+        ? '<button class="tour-card' +
+          (nn.length ? ' tour-card-wide' : '') +
           '" data-t="' +
           core.id +
-          '"><span class="tg-core-t">' +
+          '"><span class="tour-card-title">' +
           esc(core.title) +
-          '</span><span class="tg-core-d">' +
+          '</span><span class="tour-card-description">' +
           esc(core.desc) +
-          '</span><span class="tg-core-go">התחל</span></button>'
+          '</span><span class="tour-card-start">התחל</span></button>'
         : '') +
       (nn.length > 1
-        ? '<div class="tg-sec">חדש — אחד־אחד</div>' +
+        ? '<div class="tour-section">חדש — אחד־אחד</div>' +
           nn
             .map(
               (s) =>
-                '<button class="tg-row" data-s="' +
+                '<button class="tour-row" data-s="' +
                 s.id +
-                '"><span class="tg-dotmini"></span><span class="tg-rt">' +
+                '"><span class="tour-dot-mini"></span><span class="tour-row-title">' +
                 esc(s.title) +
-                '</span><span class="tg-rd">' +
+                '</span><span class="tour-row-description">' +
                 esc(s.topic.title) +
                 '</span></button>',
             )
             .join('') +
           ''
         : '') +
-      '<div class="tg-sec">נושאים מתקדמים</div>' +
+      '<div class="tour-section">נושאים מתקדמים</div>' +
       rest
         .map((t) => {
           const n = t.steps.filter((s) => isNew(s) && !seen.has(s.id)).length;
           return (
-            '<button class="tg-row" data-t="' +
+            '<button class="tour-row" data-t="' +
             t.id +
-            '"><span class="tg-rt">' +
+            '"><span class="tour-row-title">' +
             esc(t.title) +
-            (n ? '<span class="tg-new">חדש</span>' : '') +
-            '</span><span class="tg-rd">' +
+            (n ? '<span class="tour-new">חדש</span>' : '') +
+            '</span><span class="tour-row-description">' +
             esc(t.desc) +
             '</span></button>'
           );
         })
         .join('') +
-      '<div class="tg-hf"><button class="tg-link" data-k="1">כל קיצורי המקלדת<kbd>?</kbd></button></div>';
+      '<div class="tour-hub-footer"><button class="tour-link" data-k="1">כל קיצורי המקלדת<kbd>?</kbd></button></div>';
     document.body.appendChild(hub);
     const r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
     if (r) {
@@ -937,14 +937,14 @@ export function startTour(): void {
       hub.style.left =
         Math.max(8, Math.min(innerWidth - hub.offsetWidth - 8, r.left + r.width / 2 - hub.offsetWidth / 2)) + 'px';
     } else {
-      hub.classList.add('mid');
+      hub.classList.add('centered');
     }
     hub.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) {
         return;
       }
-      if (b.classList.contains('tg-x')) {
+      if (b.classList.contains('tour-close')) {
         return closeHub();
       }
       if (b.dataset.k) {
@@ -996,7 +996,7 @@ export function startTour(): void {
       return;
     }
     nudge.innerHTML =
-      '<span class="tg-dotmini"></span><span class="tg-nt"><b>' +
+      '<span class="tour-dot-mini"></span><span class="tour-nudge-text"><b>' +
       (nn.length === 1 ? 'פיצ׳ר חדש' : nn.length + ' פיצ׳רים חדשים') +
       '</b> · ' +
       esc(
@@ -1007,12 +1007,12 @@ export function startTour(): void {
       ) +
       (nn.length > 2 ? '…' : '') +
       '</span>' +
-      '<button class="tg-b pri">הצג</button><button class="tg-x" aria-label="סגירה">✕</button>';
-    nudge.querySelector('.pri').onclick = () => {
+      '<button class="tour-button primary">הצג</button><button class="tour-close" aria-label="סגירה">✕</button>';
+    nudge.querySelector('.primary').onclick = () => {
       sessionStorage.setItem('st.tour.nudged', 1);
       start(unseenNew());
     };
-    nudge.querySelector('.tg-x').onclick = () => {
+    nudge.querySelector('.tour-close').onclick = () => {
       sessionStorage.setItem('st.tour.nudged', 1);
       nudge.hidden = true;
     };
@@ -1021,7 +1021,7 @@ export function startTour(): void {
 
   /* ---------- "new" dots on real elements ---------- */
   function syncDots() {
-    const btn = document.querySelector('.tour-btn');
+    const btn = document.querySelector('.tour-button-trigger');
     const nn = unseenNew();
     if (btn) {
       btn.classList.toggle('has-new', nn.length > 0);
@@ -1035,7 +1035,7 @@ export function startTour(): void {
     dots.innerHTML = '';
     want.forEach(([s, e]) => {
       const r = e.getBoundingClientRect(),
-        d = el('button', 'tg-dot');
+        d = el('button', 'tour-dot');
       d.title = 'חדש: ' + s.title + ' — לחץ להסבר';
       d.style.left = r.left + 2 + 'px';
       d.style.top = r.top + 2 + 'px';
@@ -1052,7 +1052,7 @@ export function startTour(): void {
     document.body.appendChild(dots);
     document.body.appendChild(nudge);
     (function ready() {
-      if (!document.querySelector('.topbar') || !window.STDispatch) {
+      if (!document.querySelector('.top-bar') || !window.STDispatch) {
         return setTimeout(ready, 150);
       }
       setTimeout(() => {

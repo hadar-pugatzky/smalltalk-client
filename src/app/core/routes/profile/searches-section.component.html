@@ -1,7 +1,7 @@
-<div class="pfa-g sqp">
-  <div class="pfa-gh">חיפושים שמורים ותורים</div>
-  <div class="sq-bar">
-    <div class="sq-scope">
+<div class="settings-group searches-panel">
+  <div class="settings-group-header">חיפושים שמורים ותורים</div>
+  <div class="searches-bar">
+    <div class="searches-scope">
       <button
         [class.on]="$scope() === 'mine'"
         (click)="$scope.set('mine')"
@@ -16,19 +16,19 @@
       </button>
     </div>
     <div style="flex: 1"></div>
-    <label class="sq-find"
+    <label class="searches-find"
       ><svg
         app-icon
         name="search"
         [size]="15"
       ></svg
       ><input
-        [ngModel]="$queryText()"
-        (ngModelChange)="$queryText.set($event)"
+        [ngModel]="$searchTerm()"
+        (ngModelChange)="$searchTerm.set($event)"
         placeholder="סנן לפי שם או תיאור"
     /></label>
     <button
-      class="sq-fav"
+      class="searches-favorites"
       [class.on]="$favoriteOnly()"
       (click)="$favoriteOnly.set(!$favoriteOnly())"
     >
@@ -40,7 +40,7 @@
       מועדפים
     </button>
     <button
-      class="btn-run sm"
+      class="button-run small"
       (click)="store.dispatch({ type: 'OPEN_CX' })"
     >
       <svg
@@ -51,7 +51,7 @@
       חיפוש חדש
     </button>
   </div>
-  <div class="sq-note">
+  <div class="searches-note">
     {{
       $scope() === 'team'
         ? 'חיפושים ששמרו חוקרים אחרים. אפשר להריץ אותם ולהפעיל עליהם תור — התור משותף לכל הצוות.'
@@ -61,13 +61,13 @@
     }}
   </div>
   <div
-    class="sq-grid pfa-grp"
+    class="searches-grid settings-rows"
     (scroll)="onScroll($event)"
   >
     @if (loading()) {
       <ng-container *ngTemplateOutlet="skeleton; context: { n: 5 }" />
     } @else if (!$rows().length) {
-      <div class="pg-empty wide">
+      <div class="profile-page-empty wide">
         <svg
           app-icon
           name="filter"
@@ -81,7 +81,7 @@
         </p>
       </div>
     } @else {
-      <div class="sq-vin">
+      <div class="searches-virtual-inner">
         @for (search of infinite.$shown(); track search.id) {
           <div [attr.data-vid]="search.id">
             <app-search-card
@@ -104,16 +104,16 @@
   let-n="n"
 >
   @for (index of range(n); track index) {
-    <div class="sr sq-sk">
-      <div class="sr-main">
+    <div class="search-card searches-skeleton">
+      <div class="search-card-main">
         <span
           app-skeleton
           [width]="15"
           [height]="15"
           [radius]="4"
         ></span>
-        <div class="sq-sk-b">
-          <div class="sk-l">
+        <div class="searches-skeleton-body">
+          <div class="skeleton-line">
             <span
               app-skeleton
               [width]="skeletonWidth(index, ['34%', '26%', '40%', '30%'])"

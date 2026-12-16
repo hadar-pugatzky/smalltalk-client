@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/complex-search
-.fr-mode {
+.filter-mode {
   display: flex;
   background: var(--c-surface-3);
   border-radius: 7px;
@@ -11,7 +11,7 @@
   gap: 2px;
   margin-inline-start: auto;
 }
-.fr-mode button.on {
+.filter-mode button.on {
   background: var(--c-accent);
   color: #fff;
 }

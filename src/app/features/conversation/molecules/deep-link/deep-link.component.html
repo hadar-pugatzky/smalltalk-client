@@ -1,5 +1,5 @@
-<div class="deeplink">
-  <span class="dl-ico"
+<div class="deep-link">
+  <span class="deep-link-icon"
     ><svg
       app-icon
       name="link"
@@ -7,7 +7,7 @@
     ></svg
   ></span>
   <span
-    class="dl-url"
+    class="deep-link-url"
     dir="ltr"
   >
     @for (segment of $segments(); track $index; let index = $index; let last = $last) {
@@ -20,7 +20,7 @@
       }
     }
     @if ($parts().length) {
-      <span class="dl-q"
+      <span class="deep-link-query"
         >?
         @for (part of $parts(); track $index; let index = $index) {
           @if (index > 0) {
@@ -32,7 +32,7 @@
     }
   </span>
   <button
-    class="dl-copy"
+    class="deep-link-copy"
     (click)="copy()"
   >
     <svg

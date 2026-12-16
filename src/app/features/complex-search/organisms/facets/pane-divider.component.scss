@@ -1,5 +1,5 @@
 // from styles/organisms/complex-search
-.pdv {
+.pane-divider {
   flex: 0 0 14px;
   width: 14px;
   min-width: 0;
@@ -18,13 +18,13 @@
     flex-basis 0.18s ease,
     width 0.18s ease;
 }
-.pdv:hover {
+.pane-divider:hover {
   flex-basis: 18px;
   width: 18px;
   background: color-mix(in oklch, var(--c-accent) 18%, var(--c-surface-2));
   color: var(--c-accent);
 }
-.pdv-grip {
+.pane-divider-grip {
   width: 2px;
   height: 26px;
   border-radius: 2px;
@@ -33,11 +33,11 @@
     background 0.18s ease,
     height 0.18s ease;
 }
-.pdv:hover .pdv-grip {
+.pane-divider:hover .pane-divider-grip {
   background: var(--c-accent);
   height: 14px;
 }
-.pdv-ch {
+.pane-divider-chevron {
   display: grid;
   place-items: center;
   opacity: 0;
@@ -46,14 +46,14 @@
     opacity 0.18s ease,
     transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.pdv:hover .pdv-ch {
+.pane-divider:hover .pane-divider-chevron {
   opacity: 1;
   transform: none;
 }
-.pdv {
+.pane-divider {
   cursor: col-resize;
   touch-action: none;
 }
-.pdv.shut .pdv-ch {
+.pane-divider.shut .pane-divider-chevron {
   transform: rotate(180deg);
 }

@@ -38,10 +38,10 @@ export class WordChipsComponent {
   public readonly $focus = signal(false);
   public readonly $active = signal(0);
   public readonly $off = signal(false);
-  public readonly $capsuleQuery = computed(() => (this.$draft().startsWith('#') ? this.$draft().slice(1) : null));
-  public readonly $capsuleOn = computed(() => this.$focus() && this.$capsuleQuery() !== null && !this.$off());
+  public readonly $capsuleSearchTerm = computed(() => (this.$draft().startsWith('#') ? this.$draft().slice(1) : null));
+  public readonly $capsuleOn = computed(() => this.$focus() && this.$capsuleSearchTerm() !== null && !this.$off());
   public readonly suggest = new CapsuleSearch(
-    () => this.$capsuleQuery() || '',
+    () => this.$capsuleSearchTerm() || '',
     () => this.$capsuleOn(),
   );
   public readonly $items = computed<Capsule[]>(() => {
@@ -49,8 +49,8 @@ export class WordChipsComponent {
       return [];
     }
     const state = this.suggest.$state(),
-      query = this.$capsuleQuery()!;
-    return state.q === query ? state.items : Capsules.cached(query) || state.items;
+      searchTerm = this.$capsuleSearchTerm()!;
+    return state.q === searchTerm ? state.items : Capsules.cached(searchTerm) || state.items;
   });
   public readonly $activeIndex = computed(() => Math.min(this.$active(), Math.max(0, this.$items().length - 1)));
   public isCapsule = isCapsuleToken;
@@ -106,7 +106,7 @@ export class WordChipsComponent {
   }
   public onBlur(): void {
     this.$focus.set(false);
-    if (this.$capsuleQuery() === null) {
+    if (this.$capsuleSearchTerm() === null) {
       this.commit();
     }
   }

@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/message-types
-.pv-text {
+.preview-text {
   flex: 1 1 auto;
   margin: 0 70px 16px;
   overflow: auto;
@@ -16,20 +16,20 @@
   align-self: center;
   width: calc(100% - 140px);
 }
-.pv-text.log {
+.preview-text.log {
   background: #0f1419;
   color: #c9d1d9;
   font: 12px/1.65 var(--font-mono);
 }
-.pv-text .ln {
+.preview-text .line {
   display: flex;
   gap: 14px;
   padding: 0 18px;
 }
-.pv-text .ln:hover {
+.preview-text .line:hover {
   background: rgba(127, 127, 127, 0.1);
 }
-.pv-text .no {
+.preview-text .line-number {
   color: #9aa4aa;
   flex: 0 0 32px;
   text-align: end;
@@ -38,13 +38,13 @@
   user-select: none;
   padding-top: 2px;
 }
-.pv-text .tx {
+.preview-text .line-text {
   white-space: pre-wrap;
   word-break: break-word;
 }
-.pv-text .ln.err .tx {
+.preview-text .line.error .line-text {
   color: #ff7b72;
 }
-.pv-text .ln.warn .tx {
+.preview-text .line.warning .line-text {
   color: #e3b341;
 }

@@ -3,7 +3,7 @@
 }
 
 // from styles/pages/queues
-.qp-cb {
+.queue-column-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -14,10 +14,10 @@
   gap: 8px;
   scrollbar-width: none;
 }
-.qp-cb::-webkit-scrollbar {
+.queue-column-body::-webkit-scrollbar {
   display: none;
 }
-.qp-empty {
+.queue-empty {
   display: grid;
   place-items: center;
   gap: 6px;
@@ -26,7 +26,7 @@
   font-size: 13px;
   padding: 28px 14px;
 }
-.qp-card {
+.queue-card {
   position: relative;
   z-index: 1;
   background: var(--c-surface);
@@ -39,10 +39,10 @@
   cursor: pointer;
   min-width: 0;
 }
-.qp-card:hover {
+.queue-card:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.13);
 }
-.qp-dc {
+.queue-dense-card {
   background: var(--c-surface);
   border-radius: 8px;
   padding: 7px 10px;
@@ -53,32 +53,32 @@
   flex: 0 0 auto;
   min-width: 0;
 }
-.qp-dc:hover {
+.queue-dense-card:hover {
   background: var(--c-menu-hover);
 }
-.qp-vl {
+.queue-virtual-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
   flex: 0 0 auto;
   min-width: 0;
 }
-.sk-qc,
-.sk-qd {
+.skeleton-queue-card,
+.skeleton-queue-dense-card {
   cursor: default;
   pointer-events: none;
 }
-.sk-qc {
+.skeleton-queue-card {
   gap: 10px;
 }
-.sk-qd {
+.skeleton-queue-dense-card {
   gap: 6px;
 }
-.qp-cb-in {
+.queue-column-body-fade-in {
   animation: qpCbIn 0.18s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .qp-cb-in {
+  .queue-column-body-fade-in {
     animation: none;
   }
 }

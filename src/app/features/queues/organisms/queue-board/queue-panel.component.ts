@@ -133,7 +133,8 @@ export class QueuePanelComponent {
           const body = this._$body()?.nativeElement,
             highlight =
               body &&
-              ((body.querySelector('.qp-pm.hit:not(.done)') || body.querySelector('.qp-pm.hit')) as HTMLElement | null);
+              ((body.querySelector('.queue-panel-message.hit:not(.done)') ||
+                body.querySelector('.queue-panel-message.hit')) as HTMLElement | null);
           if (body && highlight) {
             body.scrollTop = highlight.offsetTop - body.offsetTop - 90;
           }

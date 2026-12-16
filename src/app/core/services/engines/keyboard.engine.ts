@@ -30,7 +30,7 @@ export function startKeyboard(): void {
   const after = (f, ms) => setTimeout(f, ms || 90);
 
   const GEN =
-    'button:not([disabled]),[role="button"],input:not([type="hidden"]):not([disabled]),select,textarea,a,.dd-app-item,[tabindex="0"]';
+    'button:not([disabled]),[role="button"],input:not([type="hidden"]):not([disabled]),select,textarea,a,.dropdown-app-item,[tabindex="0"]';
   const gen = (r) => {
     const l = $$(GEN, r).filter(vis),
       s = new Set(l);
@@ -53,8 +53,8 @@ export function startKeyboard(): void {
     {
       id: 'nav',
       label: 'ניווט',
-      root: () => $('.navdrawer'),
-      items: (r) => $$('.nd-item, .nd-sub', r),
+      root: () => $('.navigation-drawer'),
+      items: (r) => $$('.navigation-drawer-item, .navigation-drawer-sub', r),
       def: (l) => firstOn(l, 'on'),
     },
     {
@@ -62,10 +62,10 @@ export function startKeyboard(): void {
       label: 'סרגל עליון',
       axis: 'x',
       real: true,
-      root: () => $('.topbar'),
+      root: () => $('.top-bar'),
       items: (r) =>
         $$(
-          ':scope > .app-pick, :scope > .date-range, .gsearch input, .gs-inline .gsb, :scope > .icon-btn, :scope > button',
+          ':scope > .app-picker-trigger, :scope > .date-range, .global-search input, .global-search-inline .global-search-button, :scope > .icon-button, :scope > button',
           r,
         ).filter(vis),
       def: (l) =>
@@ -77,30 +77,30 @@ export function startKeyboard(): void {
     {
       id: 'usr',
       label: 'משתמשים',
-      root: () => $('.pane-list.su'),
-      items: (r) => $$('.su-p', r),
+      root: () => $('.pane-list.subjects'),
+      items: (r) => $$('.subject-row', r),
       def: (l) => firstOn(l, 'on'),
-      search: (r) => $('.su-srch input', r),
+      search: (r) => $('.subject-search input', r),
     },
     {
       id: 'chat',
       label: 'צ׳אטים',
-      root: () => $$('.fr-zone .pane-list:not(.su)').find(vis),
-      items: (r) => $$('.chat-row:not(.sk-row), .sec-tg', r),
+      root: () => $$('.pane-zone .pane-list:not(.subjects)').find(vis),
+      items: (r) => $$('.chat-row:not(.skeleton-row), .section-toggle', r),
       def: (l) => firstOn(l, 'active'),
       search: (r) => $('input', r),
     },
-    { id: 'fil', label: 'סינון', real: true, root: () => $('.frs'), items: gen },
+    { id: 'fil', label: 'סינון', real: true, root: () => $('.filter-sidebar'), items: gen },
     {
       id: 'convo',
       label: 'שיחה',
       root: () => {
-        const p = $('.pane-convo');
-        return p && $('.convo-scroll', p) ? p : null;
+        const p = $('.pane-conversation');
+        return p && $('.conversation-scroll', p) ? p : null;
       },
-      items: (r) => $$('.msg-row', r),
+      items: (r) => $$('.message-row', r),
       def: (l, r) => {
-        const sc = $('.convo-scroll', r);
+        const sc = $('.conversation-scroll', r);
         if (!sc) {
           return l.length - 1;
         }
@@ -114,20 +114,24 @@ export function startKeyboard(): void {
         return l.length - 1;
       },
     },
-    { id: 'det', label: 'פרטי צ׳אט', real: true, root: () => $('.det-slot.on'), items: gen },
+    { id: 'det', label: 'פרטי צ׳אט', real: true, root: () => $('.details-slot.on'), items: gen },
     {
       id: 'qb',
       label: 'תורים',
-      root: () => $('.qp-board'),
-      items: (r) => $$('.qp-card:not(.sk-qc), .qp-dc:not(.sk-qd), .qp-rail', r).filter(vis),
+      root: () => $('.queue-board'),
+      items: (r) =>
+        $$(
+          '.queue-card:not(.skeleton-queue-card), .queue-dense-card:not(.skeleton-queue-dense-card), .queue-rail',
+          r,
+        ).filter(vis),
       def: (l) =>
         Math.max(
           0,
           l.findIndex((el) => el.classList.contains('on')),
         ),
     },
-    { id: 'qpn', label: 'שיחה בתור', real: true, root: () => $('.qp-pn'), items: gen },
-    { id: 'page', label: 'עמוד', real: true, root: () => ($('.topbar') ? null : $('.main')), items: gen },
+    { id: 'qpn', label: 'שיחה בתור', real: true, root: () => $('.queue-panel'), items: gen },
+    { id: 'page', label: 'עמוד', real: true, root: () => ($('.top-bar') ? null : $('.main')), items: gen },
   ];
   const Z = Object.fromEntries(ZONES.map((z) => [z.id, z]));
   const S = { zone: null, idx: {}, key: {}, kb: false, pop: null, popIdx: -1, lastChat: undefined };
@@ -165,7 +169,7 @@ export function startKeyboard(): void {
     if (!cur) {
       return;
     }
-    const bd = $('.qp-board'),
+    const bd = $('.queue-board'),
       cols = $$('[data-qcol]', bd).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     let ci = cols.findIndex((c) => c.contains(cur)),
       y = cur.getBoundingClientRect().top,
@@ -213,7 +217,7 @@ export function startKeyboard(): void {
     return null;
   }
   function qbReveal(el) {
-    const bd = $('.qp-board'),
+    const bd = $('.queue-board'),
       col = el.closest('[data-qcol]');
     if (!bd || !col) {
       return;
@@ -321,18 +325,18 @@ export function startKeyboard(): void {
   function kbOn() {
     if (!S.kb) {
       S.kb = true;
-      document.body.classList.add('kb-on');
+      document.body.classList.add('keyboard-on');
     }
     sched();
   }
 
   /* ---------- popups (.dd dropdowns, context menus) ---------- */
   const popup = () => {
-    const p = $$('.ctx-menu,.dd').filter(vis);
+    const p = $$('.context-menu,.dropdown').filter(vis);
     return p[p.length - 1] || null;
   };
   const popItems = (p) =>
-    p.matches('.ctx-menu') ? $$('.ctx-item:not(.disabled)', p) : gen(p).filter((el) => !isField(el));
+    p.matches('.context-menu') ? $$('.context-menu-item:not(.disabled)', p) : gen(p).filter((el) => !isField(el));
   function closeDD() {
     document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
   }
@@ -358,7 +362,7 @@ export function startKeyboard(): void {
       l[S.popIdx].click();
       return;
     }
-    if (k === 'Escape' && p.matches('.dd')) {
+    if (k === 'Escape' && p.matches('.dropdown')) {
       stop(e);
       kbOn();
       closeDD();
@@ -418,7 +422,7 @@ export function startKeyboard(): void {
     );
   }
   function openAtt(row) {
-    const a = $('.att:not(.locked), .doc-peek, .pbtn:not([disabled])', row);
+    const a = $('.attachment:not(.locked), .document-peek, .play-button:not([disabled])', row);
     if (a) {
       a.click();
     } else {
@@ -426,7 +430,7 @@ export function startKeyboard(): void {
     }
   }
   function pageConvo(d) {
-    const sc = $('.pane-convo .convo-scroll');
+    const sc = $('.pane-conversation .conversation-scroll');
     if (!sc) {
       return;
     }
@@ -449,7 +453,7 @@ export function startKeyboard(): void {
     }
   }
   function focusGlobal() {
-    const i = $('.topbar .gsearch input');
+    const i = $('.top-bar .global-search input');
     if (!i) {
       toast('החיפוש הגלובלי זמין בעמוד הראשי');
       return;
@@ -465,7 +469,7 @@ export function startKeyboard(): void {
     const id = ensureZone();
     if (id === 'convo') {
       if (st().chatSearchOpen) {
-        const i = $('.chat-srch input');
+        const i = $('.chat-search input');
         i && (i.focus(), i.select());
       } else {
         disp({ type: 'TOGGLE_CHAT_SEARCH' });
@@ -524,7 +528,7 @@ export function startKeyboard(): void {
       fireCtx($('.bubble', el) || el);
     } else if (id === 'qb') {
       el.click();
-      if (!el.classList.contains('qp-rail')) {
+      if (!el.classList.contains('queue-rail')) {
         after(() => root('qpn') && setZone('qpn'), 180);
       }
     } else {
@@ -534,7 +538,7 @@ export function startKeyboard(): void {
   function altMap(e) {
     const c = e.code;
     if (e.shiftKey) {
-      return c === 'KeyC' ? msgCopy : c === 'KeyL' ? () => clickSel('.topbar [title^="קישור לחיפוש"]') : null;
+      return c === 'KeyC' ? msgCopy : c === 'KeyL' ? () => clickSel('.top-bar [title^="קישור לחיפוש"]') : null;
     }
     switch (c) {
       case 'KeyP':
@@ -547,21 +551,21 @@ export function startKeyboard(): void {
         return zoneSearch;
       case 'KeyX':
         return () => {
-          if (!$('.topbar')) {
+          if (!$('.top-bar')) {
             disp({ type: 'SET', page: 'chats' });
           }
           disp({ type: st().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' });
         };
       case 'KeyV':
-        return () => clickSel('.gs-inline .gsb:first-child');
+        return () => clickSel('.global-search-inline .global-search-button:first-child');
       case 'KeyA':
-        return () => clickSel('.topbar .app-pick');
+        return () => clickSel('.top-bar .app-picker-trigger');
       case 'KeyD':
-        return () => clickSel('.topbar .date-range');
+        return () => clickSel('.top-bar .date-range');
       case 'KeyO':
         return () => (st().activeChat ? disp({ type: 'TOGGLE_DETAILS' }) : toast('פתחו צ׳אט קודם'));
       case 'KeyT':
-        return () => clickSel('.convo-head [title^="תרגום"], .qp-pn [title^="תרגום"]');
+        return () => clickSel('.conversation-head [title^="תרגום"], .queue-panel [title^="תרגום"]');
       case 'KeyE':
         return qSeen;
       case 'KeyM':
@@ -582,7 +586,7 @@ export function startKeyboard(): void {
   }
 
   function qSeen() {
-    const b = $('.qp-pn .qp-seenall');
+    const b = $('.queue-panel .queue-seen-all');
     if (b && vis(b)) {
       b.click();
       return;
@@ -590,7 +594,7 @@ export function startKeyboard(): void {
     if (S.zone === 'qb') {
       const l = items('qb'),
         el = l[curIdx('qb', l)],
-        ok = el && $('.qp-okb', el);
+        ok = el && $('.queue-mark-seen-button', el);
       if (ok) {
         ok.click();
         return;
@@ -622,7 +626,7 @@ export function startKeyboard(): void {
     }
     if (id === 'chat' && (k === 'ArrowLeft' || k === 'ArrowRight')) {
       const el = l[i],
-        tg = el && el.classList.contains('chat-row') && $('.ss-tg', el);
+        tg = el && el.classList.contains('chat-row') && $('.smart-summary-toggle', el);
       if (tg) {
         stop(e);
         kbOn();
@@ -637,7 +641,7 @@ export function startKeyboard(): void {
       return;
     }
     if (id === 'qpn' && k === 'Escape') {
-      const x = $('.qp-pn [title^="סגור"]');
+      const x = $('.queue-panel [title^="סגור"]');
       if (x) {
         stop(e);
         kbOn();
@@ -687,7 +691,7 @@ export function startKeyboard(): void {
     }
     const el = l[i],
       nativeBtn = z.real && document.activeElement === el && el.matches('button,a[href]');
-    if (id === 'top' && k === 'ArrowDown' && el.matches('.app-pick,.date-range')) {
+    if (id === 'top' && k === 'ArrowDown' && el.matches('.app-picker-trigger,.date-range')) {
       stop(e);
       kbOn();
       el.click();
@@ -875,7 +879,7 @@ export function startKeyboard(): void {
     if (p !== S.pop) {
       const had = S.pop;
       S.pop = p;
-      S.popIdx = p && S.kb && p.matches('.ctx-menu') ? 0 : -1;
+      S.popIdx = p && S.kb && p.matches('.context-menu') ? 0 : -1;
       if (!p && had && S.kb && S.zone && Z[S.zone].real) {
         const l = items(S.zone),
           i = curIdx(S.zone, l);
@@ -980,10 +984,10 @@ export function startKeyboard(): void {
             return;
           }
           const lab = x.k.replace('Alt+Shift+', '⇧').replace('Alt+', '');
-          h += `<span class="kb-hint" style="top:${Math.max(2, r.top - 9)}px;left:${Math.max(2, r.left - 7)}px">${esc(lab)}</span>`;
+          h += `<span class="keyboard-hint" style="top:${Math.max(2, r.top - 9)}px;left:${Math.max(2, r.left - 7)}px">${esc(lab)}</span>`;
         }),
     );
-    h += `<div class="kb-legend"><b>Alt</b> + אות להפעלה <i></i> <span class="kbd">Tab</span> מעבר בין אזורים <i></i> <span class="kbd">Alt+P</span> פקודות <i></i> <span class="kbd">Alt+/</span> כל הקיצורים</div>`;
+    h += `<div class="keyboard-legend"><b>Alt</b> + אות להפעלה <i></i> <span class="keyboard-key">Tab</span> מעבר בין אזורים <i></i> <span class="keyboard-key">Alt+P</span> פקודות <i></i> <span class="keyboard-key">Alt+/</span> כל הקיצורים</div>`;
     K.hints.innerHTML = h;
     K.hints.classList.add('on');
   }
@@ -1020,7 +1024,12 @@ export function startKeyboard(): void {
     ['עמודים', 'עמוד התורים', 'Alt+3', go('queues')],
     ['עזרה', 'כל קיצורי המקלדת', 'Alt+/', () => H.show()],
     ['עזרה', 'סיור מודרך במערכת', '', () => window.STTour && STTour.basics()],
-    ['עזרה', 'סיור ועזרה — נושאים ומה חדש', '', () => window.STTour && STTour.hub(document.querySelector('.tour-btn'))],
+    [
+      'עזרה',
+      'סיור ועזרה — נושאים ומה חדש',
+      '',
+      () => window.STTour && STTour.hub(document.querySelector('.tour-button-trigger')),
+    ],
   ].map(([g, label, k, run]) => ({ g, label, k, run }));
   const P = { open: false, i: 0, list: [] };
   P.build = (q) => {
@@ -1089,17 +1098,17 @@ export function startKeyboard(): void {
     P.list.forEach((c, i) => {
       if (c.g !== g) {
         g = c.g;
-        h += `<div class="kp-g">${esc(g)}</div>`;
+        h += `<div class="command-palette-group">${esc(g)}</div>`;
       }
-      h += `<div class="kp-it${i === P.i ? ' on' : ''}" data-i="${i}"><span class="kp-l">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span>${c.k ? `<span class="kbd">${esc(c.k)}</span>` : ''}</div>`;
+      h += `<div class="command-palette-item${i === P.i ? ' on' : ''}" data-i="${i}"><span class="command-palette-label">${esc(c.label)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span>${c.k ? `<span class="keyboard-key">${esc(c.k)}</span>` : ''}</div>`;
     });
-    K.plist.innerHTML = h || '<div class="kp-empty">אין תוצאות</div>';
-    const on = $('.kp-it.on', K.plist);
+    K.plist.innerHTML = h || '<div class="command-palette-empty">אין תוצאות</div>';
+    const on = $('.command-palette-item.on', K.plist);
     on && ensureVisible(on);
   };
   P.paint = () => {
-    $$('.kp-it', K.plist).forEach((el) => el.classList.toggle('on', +el.dataset.i === P.i));
-    const on = $('.kp-it.on', K.plist);
+    $$('.command-palette-item', K.plist).forEach((el) => el.classList.toggle('on', +el.dataset.i === P.i));
+    const on = $('.command-palette-item.on', K.plist);
     on && ensureVisible(on);
   };
   P.show = () => {
@@ -1107,7 +1116,7 @@ export function startKeyboard(): void {
     P.open = true;
     P.prev = document.activeElement;
     K.pal.classList.add('on');
-    document.documentElement.classList.add('kb-modal');
+    document.documentElement.classList.add('keyboard-modal');
     K.pin.value = '';
     P.i = 0;
     P.render();
@@ -1116,7 +1125,7 @@ export function startKeyboard(): void {
   P.close = () => {
     P.open = false;
     K.pal.classList.remove('on');
-    H.open || document.documentElement.classList.remove('kb-modal');
+    H.open || document.documentElement.classList.remove('keyboard-modal');
     if (P.prev && P.prev.isConnected && P.prev !== document.body) {
       P.prev.focus();
     } else {
@@ -1160,22 +1169,22 @@ export function startKeyboard(): void {
   const kbdHTML = (k) =>
     k
       .split(/\+(?=.)/)
-      .map((p) => `<span class="kbd">${esc(p)}</span>`)
+      .map((p) => `<span class="keyboard-key">${esc(p)}</span>`)
       .join('<i>+</i>');
   H.show = () => {
     P.open && P.close();
-    K.help.querySelector('.kh-body').innerHTML = SPEC.map(
+    K.help.querySelector('.keyboard-help-body').innerHTML = SPEC.map(
       (g) =>
-        `<section><h4>${esc(g.g)}</h4>${g.items.map((it) => `<div class="kh-r"><span class="kh-d">${esc(it.d)}</span><span class="kh-k">${it.k.map(kbdHTML).join('<em>/</em>')}</span></div>`).join('')}</section>`,
+        `<section><h4>${esc(g.g)}</h4>${g.items.map((it) => `<div class="keyboard-help-row"><span class="keyboard-help-description">${esc(it.d)}</span><span class="keyboard-help-keys">${it.k.map(kbdHTML).join('<em>/</em>')}</span></div>`).join('')}</section>`,
     ).join('');
     H.open = true;
     K.help.classList.add('on');
-    document.documentElement.classList.add('kb-modal');
+    document.documentElement.classList.add('keyboard-modal');
   };
   H.close = () => {
     H.open = false;
     K.help.classList.remove('on');
-    P.open || document.documentElement.classList.remove('kb-modal');
+    P.open || document.documentElement.classList.remove('keyboard-modal');
   };
   H.toggle = () => (H.open ? H.close() : H.show());
 
@@ -1183,34 +1192,34 @@ export function startKeyboard(): void {
   function init() {
     const r = document.createElement('div');
     r.id = 'kb-root';
-    r.innerHTML = `<div class="kb-bar"></div><div class="kb-lbl"></div><div class="kb-hints"></div>
-<div class="kb-pal"><div class="kp-box" role="dialog" aria-label="לוח פקודות"><div class="kp-in"><input placeholder="הקלידו פקודה, משתמש, צ׳אט או טקסט לחיפוש…" /><span class="kbd">Esc</span></div><div class="kp-list"></div>
-<div class="kp-ft"><span><span class="kbd">↑↓</span> בחירה</span><span><span class="kbd">Enter</span> הפעלה</span><span><span class="kbd">Alt+/</span> כל הקיצורים</span></div></div></div>
-<div class="kb-help"><div class="kh-box" role="dialog" aria-label="קיצורי מקלדת"><div class="kh-h"><b>קיצורי מקלדת</b><span>כל הקיצורים עובדים גם במקלדת עברית</span><a href="Keyboard Shortcuts.html" target="_blank">מסמך מלא</a><button class="kh-x" title="סגור (Esc)">✕</button></div><div class="kh-body"></div></div></div>`;
+    r.innerHTML = `<div class="keyboard-bar"></div><div class="keyboard-label"></div><div class="keyboard-hints"></div>
+<div class="command-palette"><div class="command-palette-box" role="dialog" aria-label="לוח פקודות"><div class="command-palette-input"><input placeholder="הקלידו פקודה, משתמש, צ׳אט או טקסט לחיפוש…" /><span class="keyboard-key">Esc</span></div><div class="command-palette-list"></div>
+<div class="command-palette-footer"><span><span class="keyboard-key">↑↓</span> בחירה</span><span><span class="keyboard-key">Enter</span> הפעלה</span><span><span class="keyboard-key">Alt+/</span> כל הקיצורים</span></div></div></div>
+<div class="keyboard-help"><div class="keyboard-help-box" role="dialog" aria-label="קיצורי מקלדת"><div class="keyboard-help-header"><b>קיצורי מקלדת</b><span>כל הקיצורים עובדים גם במקלדת עברית</span><a href="Keyboard Shortcuts.html" target="_blank">מסמך מלא</a><button class="keyboard-help-close" title="סגור (Esc)">✕</button></div><div class="keyboard-help-body"></div></div></div>`;
     document.body.appendChild(r);
     K = {
       root: r,
-      bar: $('.kb-bar', r),
-      lbl: $('.kb-lbl', r),
-      hints: $('.kb-hints', r),
-      pal: $('.kb-pal', r),
-      pin: $('.kb-pal input', r),
-      plist: $('.kp-list', r),
-      help: $('.kb-help', r),
+      bar: $('.keyboard-bar', r),
+      lbl: $('.keyboard-label', r),
+      hints: $('.keyboard-hints', r),
+      pal: $('.command-palette', r),
+      pin: $('.command-palette input', r),
+      plist: $('.command-palette-list', r),
+      help: $('.keyboard-help', r),
     };
     K.pin.addEventListener('input', () => {
       P.i = 0;
       P.render();
     });
     K.plist.addEventListener('mousemove', (e) => {
-      const it = e.target.closest('.kp-it');
+      const it = e.target.closest('.command-palette-item');
       if (it && +it.dataset.i !== P.i) {
         P.i = +it.dataset.i;
         P.paint();
       }
     });
     K.plist.addEventListener('click', (e) => {
-      const it = e.target.closest('.kp-it');
+      const it = e.target.closest('.command-palette-item');
       if (it) {
         P.run(+it.dataset.i);
       }
@@ -1221,7 +1230,7 @@ export function startKeyboard(): void {
       }
     });
     const lock = (e) => {
-      const sc = e.target.closest && e.target.closest('.kp-list,.kh-body');
+      const sc = e.target.closest && e.target.closest('.command-palette-list,.keyboard-help-body');
       if (!sc) {
         e.preventDefault();
         return;
@@ -1238,7 +1247,7 @@ export function startKeyboard(): void {
       el.addEventListener(
         'touchmove',
         (e) => {
-          if (!(e.target.closest && e.target.closest('.kp-list,.kh-body'))) {
+          if (!(e.target.closest && e.target.closest('.command-palette-list,.keyboard-help-body'))) {
             e.preventDefault();
           }
         },
@@ -1246,7 +1255,7 @@ export function startKeyboard(): void {
       );
     });
     K.help.addEventListener('mousedown', (e) => {
-      if (e.target === K.help || e.target.closest('.kh-x')) {
+      if (e.target === K.help || e.target.closest('.keyboard-help-close')) {
         H.close();
       }
     });
@@ -1267,7 +1276,7 @@ export function startKeyboard(): void {
         }
         if (S.kb) {
           S.kb = false;
-          document.body.classList.remove('kb-on');
+          document.body.classList.remove('keyboard-on');
         }
         const z = zoneOf(e.target);
         if (z) {

@@ -10,7 +10,7 @@ import { capsuleMarkParts } from '@core/domain/capsule-text.util';
   templateUrl: './capsule-mark.component.html',
 })
 export class CapsuleMarkComponent {
-  public readonly $query = input('', { alias: 'query' });
+  public readonly $searchTerm = input('', { alias: 'searchTerm' });
   public readonly $name = input('', { alias: 'name' });
-  public readonly $parts = computed(() => capsuleMarkParts(this.$query(), this.$name()));
+  public readonly $parts = computed(() => capsuleMarkParts(this.$searchTerm(), this.$name()));
 }

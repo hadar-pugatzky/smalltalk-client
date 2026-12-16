@@ -3,55 +3,55 @@
 }
 
 // from styles/organisms/top-bar
-.gs-t {
+.global-search-token {
   font-weight: inherit;
   border-radius: 5px;
   padding: 0;
   margin: 0;
 }
-.gs-not {
+.global-search-not {
   color: #a3252b;
   background: color-mix(in oklch, #d13b42 18%, transparent);
   box-shadow: none;
 }
-.gs-nlfield {
+.global-search-parsed-field {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   white-space: nowrap;
 }
-.gs-nlfield .gs-fk {
+.global-search-parsed-field .global-search-field-key {
   font-style: normal;
   color: oklch(0.42 0.13 265);
   font-weight: 600;
 }
-.gs-nlfrom {
+.global-search-parsed-from {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding-inline-start: 2px;
 }
-.gs-nlbar .gs-miss {
+.global-search-parsed-bar .global-search-missing {
   color: var(--c-text-3);
   border: 1px dashed var(--c-border);
   background: none;
 }
-.gs-nlterm.miss {
+.global-search-parsed-term.missing {
   opacity: 0.5;
   border-style: dashed;
 }
-.gs-misshint {
+.global-search-missing-hint {
   color: var(--c-text-3);
   font-size: 11.5px;
   margin-inline-start: 4px;
 }
-.gs-nlbar .gs-t {
+.global-search-parsed-bar .global-search-token {
   padding: 1px 5px;
   margin: 0 2px;
   box-shadow: none;
   font-weight: 700;
 }
-.gs-nlbar {
+.global-search-parsed-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -62,23 +62,23 @@
   border-bottom: 1px solid var(--c-border);
   background: var(--c-surface-2);
 }
-.gs-nlbar .gs-t {
+.global-search-parsed-bar .global-search-token {
   font-size: 11.5px;
 }
-.gs-nlterm {
+.global-search-parsed-term {
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   border-radius: 5px;
   padding: 1px 6px;
   color: var(--c-text);
 }
-.gs-nlterm.neg {
+.global-search-parsed-term.negated {
   text-decoration: line-through;
   color: var(--c-text-3);
 }
 
 // from styles/organisms/global-search
-.gs-panel {
+.global-search-panel {
   position: absolute;
   top: 52px;
   inset-inline: 0;
@@ -94,7 +94,7 @@
   z-index: 60;
   animation: pop 0.12s ease;
 }
-.gs-head {
+.global-search-head {
   padding: 10px 16px;
   font-size: 12.5px;
   color: var(--c-text-2);
@@ -105,42 +105,42 @@
   gap: 4px 10px;
   justify-content: space-between;
 }
-.gs-results {
+.global-search-results {
   overflow-y: auto;
 }
-.gs-res {
+.global-search-result {
   display: flex;
   gap: 13px;
   padding: 11px 16px;
   cursor: pointer;
   align-items: flex-start;
 }
-.gs-res.gs-on {
+.global-search-result.global-search-active {
   background: var(--c-surface-2);
 }
-.gs-res .gr-body {
+.global-search-result .global-result-body {
   flex: 1 1 auto;
   min-width: 0;
 }
-.gs-res .gr-top {
+.global-search-result .global-result-top {
   display: flex;
   align-items: baseline;
   gap: 8px;
 }
-.gs-res .gr-chat {
+.global-search-result .global-result-chat {
   font-weight: 600;
   font-size: 14.5px;
 }
-.gs-res .gr-app {
+.global-search-result .global-result-app {
   font-size: 11px;
   color: var(--c-text-3);
 }
-.gs-res .gr-time {
+.global-search-result .global-result-time {
   font-size: 11px;
   color: var(--c-text-2);
   margin-inline-start: auto;
 }
-.gs-res .gr-text {
+.global-search-result .global-result-text {
   font-size: 13.5px;
   color: var(--c-text-2);
   margin-top: 2px;
@@ -150,12 +150,12 @@
   min-width: 0;
   white-space: nowrap;
 }
-.gs-res .gr-text > .gr-sender,
-.gs-res .gr-text > .gs-srcmark {
+.global-search-result .global-result-text > .global-result-sender,
+.global-search-result .global-result-text > .global-search-source-mark {
   flex-shrink: 0;
   unicode-bidi: isolate;
 }
-.gs-res .gr-snip {
+.global-search-result .global-result-snippet {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -164,11 +164,11 @@
   unicode-bidi: isolate;
   text-align: start;
 }
-.gs-res .gr-sender {
+.global-search-result .global-result-sender {
   font-weight: 600;
   color: var(--c-text);
 }
-.gs-srcmark {
+.global-search-source-mark {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -181,14 +181,14 @@
   border-radius: 4px;
   padding: 3px 5px;
 }
-.gs-empty {
+.global-search-empty {
   padding: 40px;
   text-align: center;
   color: var(--c-text-2);
 }
 
 // from styles/base/helpers
-.kbd {
+.keyboard-key {
   font-family: var(--font-mono);
   font-size: 11px;
   background: var(--c-surface-2);
@@ -199,7 +199,7 @@
 }
 
 // from styles/molecules/multi-app
-.gs-file {
+.global-search-file {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -214,7 +214,7 @@
   vertical-align: middle;
   white-space: nowrap;
 }
-.gs-file-nm {
+.global-search-file-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -222,7 +222,7 @@
 }
 
 // from styles/organisms/complex-search
-.gs-hint {
+.global-search-hint {
   font-size: 11.5px;
   color: var(--c-text-3);
   display: flex;
@@ -231,13 +231,13 @@
   white-space: nowrap;
 }
 @media (max-width: 1100px) {
-  .gs-hint .gs-hint-l {
+  .global-search-hint .global-search-hint-line {
     display: none;
   }
 }
 
 // from styles/organisms/subject-pane
-.su-noapp {
+.subject-no-app {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -249,7 +249,7 @@
 }
 
 // from styles/atoms/skeleton
-.gs-ld {
+.global-search-loading {
   display: inline-flex;
   align-items: center;
   gap: 7px;

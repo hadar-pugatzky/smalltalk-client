@@ -1,12 +1,12 @@
 @let chat = $chat();
-<div class="pane-convo">
+<div class="pane-conversation">
   <div
-    class="convo-wall"
+    class="conversation-wall"
     [class.off]="!$state().wallpaper"
   ></div>
 
   <!-- header -->
-  <div class="convo-head">
+  <div class="conversation-head">
     <div
       app-avatar
       [name]="chat.title"
@@ -22,20 +22,20 @@
         $event.target === $event.currentTarget && $event.preventDefault();
         $event.target === $event.currentTarget && $any($event.currentTarget).click()
       "
-      class="ttl-wrap"
+      class="conversation-title-wrap"
       (click)="store.dispatch({ type: 'TOGGLE_DETAILS' })"
     >
-      <div class="ttl">
-        @if ($peer()) {
+      <div class="conversation-title">
+        @if ($peerId()) {
           <app-person-name
-            [id]="$peer()!"
+            [personId]="$peerId()!"
             [text]="peerText()"
           />
         } @else {
           {{ chat.title }}
         }
       </div>
-      <div class="sub">
+      <div class="subtitle">
         @if (chat.type === 'group' && $onlineNames().length > 0) {
           {{ chat.participants.length }} משתתפים · <span class="on">{{ $onlineNames().length }} מחוברים</span>
         } @else {
@@ -45,7 +45,7 @@
     </div>
     <div class="head-actions">
       <button
-        class="icon-btn"
+        class="icon-button"
         title="חיפוש בצ׳אט"
         (click)="store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' })"
       >
@@ -60,7 +60,7 @@
         style="position: relative"
       >
         <button
-          class="icon-btn"
+          class="icon-button"
           title="תרגום"
           (click)="$translationOpen.set(!$translationOpen())"
           [style.color]="$state().transOn ? 'var(--c-accent)' : null"
@@ -74,7 +74,7 @@
         </button>
         @if ($translationOpen()) {
           <div
-            class="dd"
+            class="dropdown"
             style="position: absolute; top: 44px; inset-inline-end: 0; width: 240px; padding: 7px"
           >
             <div style="padding: 6px 10px 8px; font-size: 12px; color: var(--c-text-2); font-weight: 600">
@@ -83,7 +83,7 @@
             @for (translator of corpus.translators; track translator.id) {
               <button
                 type="button"
-                class="dd-app-item btn-reset btn-fill"
+                class="dropdown-app-item button-reset button-fill"
                 [class.on]="$state().transOn && $state().transId === translator.id"
                 (click)="pickTranslation(translator.id)"
               >
@@ -94,7 +94,7 @@
                     [size]="16"
                   ></svg></span
                 ><span
-                  class="nm"
+                  class="item-name"
                   style="font-size: 13.5px"
                   >{{ translator.name }}</span
                 >
@@ -103,7 +103,7 @@
             <div style="height: 1px; background: var(--c-border); margin: 6px 4px"></div>
             <button
               type="button"
-              class="dd-app-item btn-reset btn-fill"
+              class="dropdown-app-item button-reset button-fill"
               [class.on]="!$state().transOn"
               (click)="pickTranslation(null)"
             >
@@ -114,7 +114,7 @@
                   [size]="16"
                 ></svg></span
               ><span
-                class="nm"
+                class="item-name"
                 style="font-size: 13.5px"
                 >טקסט מקור</span
               >
@@ -123,7 +123,7 @@
         }
       </div>
       <button
-        class="icon-btn"
+        class="icon-button"
         title="פרטי צ׳אט"
         (click)="store.dispatch({ type: 'TOGGLE_DETAILS' })"
       >
@@ -138,7 +138,7 @@
 
   <!-- in-chat search -->
   @if ($state().chatSearchOpen) {
-    <div class="chat-srch">
+    <div class="chat-search">
       <svg
         app-icon
         name="search"
@@ -152,8 +152,8 @@
         (input)="store.dispatch({ type: 'SET', chatSearch: $any($event.target).value })"
         (keydown)="searchKey($event)"
       />
-      <span class="nav-count">{{
-        $totalMatches() ? $currentMatch() + 1 + ' / ' + $totalMatches() : $search() ? 'אין' : '0'
+      <span class="navigation-count">{{
+        $totalMatches() ? $activeMatchIndex() + 1 + ' / ' + $totalMatches() : $searchTerm() ? 'אין' : '0'
       }}</span>
       <div class="arrows">
         <button
@@ -178,7 +178,7 @@
         </button>
       </div>
       <button
-        class="icon-btn"
+        class="icon-button"
         style="width: 32px; height: 32px"
         (click)="store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' })"
       >
@@ -196,13 +196,13 @@
     <div class="jump-veil">
       <app-skeleton-messages [rowCount]="7" />
       <div class="jump-pill">
-        <span class="hist-spin"></span>{{ $jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
+        <span class="history-spinner"></span>{{ $jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
       </div>
     </div>
   }
   <div
     #scroller
-    class="convo-scroll scroll"
+    class="conversation-scroll scroll"
     [class.jumping]="!!$jumping()"
     (scroll)="onScroll()"
     (wheel)="stopLand()"
@@ -215,11 +215,11 @@
       @if ($historyLeft() > 0) {
         <button
           type="button"
-          class="hist-bar btn-reset"
+          class="history-bar button-reset"
           (click)="loadOlder()"
         >
           @if ($historyBusy()) {
-            <span class="hist-spin"></span><span>טוען הודעות קודמות…</span>
+            <span class="history-spinner"></span><span>טוען הודעות קודמות…</span>
           } @else {
             <svg
               app-icon
@@ -234,7 +234,7 @@
       @if ($historyLeft() === 0 && $remaining().up > 0) {
         <button
           type="button"
-          class="load-bar btn-reset"
+          class="load-bar button-reset"
           (click)="extendBack()"
         >
           <svg
@@ -246,36 +246,36 @@
         </button>
       }
       @for (block of $model().blocks; track $index) {
-        <div class="day-sep">
+        <div class="day-separator">
           <span>{{ block.date }}</span>
         </div>
         @for (item of block.msgs; track item.m.id) {
           <app-message
             [message]="item.m"
             [chat]="chat"
-            [search]="$search()"
-            [currentMatch]="$currentMatch()"
-            [matchBase]="item.base"
+            [searchTerm]="$searchTerm()"
+            [activeMatchIndex]="$activeMatchIndex()"
+            [firstMatchIndex]="item.base"
             [complexSearchTerms]="$complexSearchTerms()"
-            [complexSearchCurrent]="
+            [isActiveComplexSearchResult]="
               $complexSearchShow() && $complexSearchRows()[$complexSearchIndex()]?.msg.id === item.m.id
             "
-            [smartSummaryMark]="smartSummaryMark(item.m.id)"
-            [translationOn]="$state().transOn"
-            [translationState]="translationState(item.m.id)"
-            [marked]="$state().markedMsg === item.m.id"
-            [rowRegistry]="messageElements"
-            (context)="messageContext.emit({ e: $event, m: item.m })"
-            (openAttachment)="openAttachment(item.m, $event)"
-            (jump)="jumpTo($event)"
-            (request)="store.dispatch({ type: 'REQUEST_FILE', name: $event?.name })"
+            [smartSummaryCategory]="smartSummaryCategory(item.m.id)"
+            [isTranslationEnabled]="$state().transOn"
+            [translationStatus]="translationStatus(item.m.id)"
+            [isHighlighted]="$state().markedMsg === item.m.id"
+            [messageRowElements]="messageElements"
+            (contextMenuOpened)="messageContext.emit({ e: $event, m: item.m })"
+            (attachmentOpened)="openAttachment(item.m, $event)"
+            (jumpToMessage)="jumpTo($event)"
+            (fileRequested)="store.dispatch({ type: 'REQUEST_FILE', name: $event?.name })"
           />
         }
       }
       @if ($remaining().down > 0) {
         <button
           type="button"
-          class="load-bar btn-reset"
+          class="load-bar button-reset"
           (click)="extendForwarded()"
         >
           <svg
@@ -290,7 +290,7 @@
   </div>
 
   <button
-    class="fab-top"
+    class="floating-button-top"
     [class.show]="$showFab()"
     title="לתחילת השיחה בטווח הנוכחי"
     (click)="jumpToRangeTop()"
@@ -301,19 +301,19 @@
       [size]="19"
     ></svg>
     @if ($historyLeft() > 0) {
-      <span class="fab-badge">{{ $historyLeft() }}</span>
+      <span class="floating-button-badge">{{ $historyLeft() }}</span>
     }
   </button>
 
-  @if ($smartSummaryNavigation() && !$search()) {
+  @if ($smartSummaryNavigation() && !$searchTerm()) {
     <app-smart-summary-pill [navigation]="$smartSummaryNavigation()" />
   }
 
-  @if (complexSearchMatches.$state().loading && !$pillOff() && !$search() && !$smartSummaryNavigation()) {
-    <div class="cx-pill"><app-skeleton-note text="מאתר התאמות…" /></div>
+  @if (complexSearchMatches.$state().loading && !$pillOff() && !$searchTerm() && !$smartSummaryNavigation()) {
+    <div class="complex-match-pill"><app-skeleton-note text="מאתר התאמות…" /></div>
   }
   @if ($complexSearchShow()) {
-    <div class="cx-pill">
+    <div class="complex-match-pill">
       <button
         title="התאמה קודמת"
         [disabled]="$complexSearchRows().length < 2"
@@ -325,7 +325,7 @@
           [size]="18"
         ></svg>
       </button>
-      <span class="cxp-n">{{ $complexSearchIndex() + 1 }} מתוך {{ $complexSearchRows().length }}</span>
+      <span class="complex-match-count">{{ $complexSearchIndex() + 1 }} מתוך {{ $complexSearchRows().length }}</span>
       <button
         title="התאמה הבאה"
         [disabled]="$complexSearchRows().length < 2"
@@ -337,18 +337,18 @@
           [size]="18"
         ></svg>
       </button>
-      <span class="cxp-sep"></span>
-      <span class="cxp-w">
+      <span class="complex-match-separator"></span>
+      <span class="complex-match-words">
         @if ($complexSearchHit().length) {
           @for (word of $complexSearchHit(); track word) {
-            <mark [class]="'hl term-' + termIndex(word)">{{ word }}</mark>
+            <mark [class]="'highlight term-' + termIndex(word)">{{ word }}</mark>
           }
         } @else {
-          <i class="cxp-none">התאמה לפי שדה (ללא מילה)</i>
+          <i class="complex-match-none">התאמה לפי שדה (ללא מילה)</i>
         }
       </span>
       <button
-        class="cxp-x"
+        class="complex-match-close"
         title="סגור ניווט התאמות"
         (click)="$pillOff.set(true)"
       >

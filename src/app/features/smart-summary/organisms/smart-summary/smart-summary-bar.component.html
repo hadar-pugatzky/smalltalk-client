@@ -1,20 +1,20 @@
-<div class="ss-bar">
+<div class="smart-summary-bar">
   <span
-    class="ss-bl"
+    class="smart-summary-label"
     [title]="'סיכום חכם · ' + $span() + ' · ← פתח · → סגור · ↑↓ מעבר בין צ׳אטים'"
-    ><span class="ss-ic"
+    ><span class="smart-summary-icon"
       ><svg
         app-icon
         name="spark"
         [size]="14"
       ></svg></span
-    ><span class="ss-tt">סיכום חכם</span
-    ><span class="ss-meta"
+    ><span class="smart-summary-title">סיכום חכם</span
+    ><span class="smart-summary-meta"
       ><i></i>{{ $days() === 1 ? 'היום' : $days() === 2 ? 'יומיים' : $days() + ' ימים' }}</span
     ></span
   >
   <button
-    class="ss-all"
+    class="smart-summary-all"
     [class.on]="$all()"
     (click)="toggleAll.emit(!$all())"
   >

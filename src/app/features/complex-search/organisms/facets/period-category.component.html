@@ -1,19 +1,19 @@
 @let context = $context();
-<div class="fr-cat">
+<div class="filter-category">
   @if (!$bare()) {
-    <div class="fr-cat-h">
+    <div class="filter-category-header">
       <svg
         app-icon
         name="calendar"
         [size]="13"
       ></svg
-      ><span class="fr-cl">תקופה</span>
-      <span class="fr-cnt">{{
+      ><span class="filter-category-label">תקופה</span>
+      <span class="filter-category-summary">{{
         context.pc.min ? formatDate(context.pc.min) + ' – ' + formatDate(context.pc.max) : 'אין נתונים'
       }}</span>
       @if ($on()) {
         <button
-          class="fr-mini"
+          class="filter-mini"
           (click)="set({ from: '', to: '' })"
         >
           <svg
@@ -26,7 +26,7 @@
       }
     </div>
   }
-  <div class="fr-range">
+  <div class="filter-range">
     <label
       ><span>מתאריך</span
       ><input
@@ -46,7 +46,7 @@
         (ngModelChange)="set({ to: $event })"
     /></label>
   </div>
-  <div class="fr-presets">
+  <div class="filter-presets">
     <button (click)="preset(1)">היום</button><button (click)="preset(3)">3 ימים</button
     ><button (click)="preset(7)">7 ימים</button>
     <button (click)="set({ from: context.pc.min, to: context.pc.max })">כל הטווח</button>

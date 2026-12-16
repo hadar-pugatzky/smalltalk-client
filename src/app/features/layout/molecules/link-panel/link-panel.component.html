@@ -1,11 +1,11 @@
 <div
-  class="dd dd-link"
+  class="dropdown dropdown-link"
   [style.top.px]="rect.bottom + 6"
   [style.left.px]="left"
   (appOutside)="closed.emit()"
 >
-  <div class="lk-h">קישור למצב הנוכחי</div>
-  <div class="lk-url">
+  <div class="link-panel-header">קישור למצב הנוכחי</div>
+  <div class="link-panel-url">
     <input
       readonly
       [value]="url"
@@ -22,20 +22,20 @@
     </button>
   </div>
   @if (rows.length) {
-    <div class="lk-rows">
+    <div class="link-panel-rows">
       @for (row of rows; track $index) {
-        <div class="lk-row">
+        <div class="link-panel-row">
           <svg
             app-icon
             [name]="row[0]"
             [size]="13"
           ></svg
-          ><span class="lk-k">{{ row[1] }}</span
-          ><bdi class="lk-v">{{ row[2] }}</bdi>
+          ><span class="link-panel-key">{{ row[1] }}</span
+          ><bdi class="link-panel-value">{{ row[2] }}</bdi>
         </div>
       }
     </div>
   } @else {
-    <div class="lk-empty">אין חיפוש פעיל · הקישור יפתח את המסך הראשי</div>
+    <div class="link-panel-empty">אין חיפוש פעיל · הקישור יפתח את המסך הראשי</div>
   }
 </div>

@@ -1,18 +1,18 @@
 <div
   appStopClick
-  class="ss-panel"
+  class="smart-summary-panel"
   [class.live]="!!$live()"
 >
   @if (!$ready()) {
     <ul
-      class="ss-ul ss-load"
+      class="smart-summary-list smart-summary-loading"
       [attr.aria-label]="'מסכם את ' + $span()"
     >
       @for (line of skeleton; track $index) {
-        <li class="ss-skli">
+        <li class="smart-summary-skeleton-line">
           @for (width of line; track $index) {
             <span
-              class="sk"
+              class="skeleton"
               [style.width]="width + '%'"
               style="height: 10px"
             ></span>
@@ -21,18 +21,18 @@
       }
     </ul>
   } @else if (!$sum().sents.length) {
-    <div class="ss-empty">אין פעילות ב{{ $days() > 2 ? '־' : '' }}{{ $span() }}</div>
+    <div class="smart-summary-empty">אין פעילות ב{{ $days() > 2 ? '־' : '' }}{{ $span() }}</div>
   } @else {
-    <ul class="ss-ul">
+    <ul class="smart-summary-list">
       @for (sentence of $sum().sents; track $index; let index = $index) {
         <!-- pointer-only hit area: keyboard users activate the inner .ss-s control (role=button, Enter) -->
         <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <li
-          [class.cur]="$currentSentence() === index"
+          [class.current]="$currentSentence() === index"
           (click)="go(index)"
         >
           <a
-            class="ss-s"
+            class="smart-summary-sentence"
             role="button"
             tabindex="0"
             [title]="'מעבר להודעות שעליהן מבוסס המשפט (' + sentence.ids.length + ')'"
@@ -42,6 +42,6 @@
         </li>
       }
     </ul>
-    <div class="ss-foot">{{ $sum().msgs }} מקורות · {{ $span() }}</div>
+    <div class="smart-summary-footer">{{ $sum().msgs }} מקורות · {{ $span() }}</div>
   }
 </div>

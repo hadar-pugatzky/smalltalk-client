@@ -1,5 +1,5 @@
 <button
-  [class]="'pdv pdv-' + $side() + ($open() ? '' : ' shut')"
+  [class]="'pane-divider pane-divider-' + $side() + ($open() ? '' : ' shut')"
   [tabIndex]="$on() ? 0 : -1"
   (pointerdown)="down($event)"
   (pointermove)="move($event)"
@@ -12,8 +12,8 @@
   [style.pointer-events]="$on() ? 'auto' : 'none'"
   [title]="($open() ? titles[$side()] || 'צמצם' : 'הרחב') + ' · לחיצה או גרירה'"
 >
-  <span class="pdv-grip"></span
-  ><span class="pdv-ch"
+  <span class="pane-divider-grip"></span
+  ><span class="pane-divider-chevron"
     ><svg
       app-icon
       name="chevright"

@@ -22,15 +22,15 @@ export class FacetCategoryComponent {
   public readonly $context = input.required<FacetContext>({ alias: 'context' });
   public readonly $terms = input<string[]>([], { alias: 'terms' });
   public readonly $bare = input(false, { alias: 'bare' });
-  public readonly $look = signal('');
+  public readonly $searchTerm = signal('');
   public readonly $picked = computed<string[]>(() => this.$context().filters[this.$category().id] || []);
   public readonly $entries = computed<any[]>(() => this.$context().counts[this.$category().id] || []);
   public readonly $peopleRows = computed(() => {
-    const filter = this.$look().trim().toLowerCase(),
+    const searchTerm = this.$searchTerm().trim().toLowerCase(),
       facet = this.$category();
-    return filter
+    return searchTerm
       ? this.$entries().filter((entry) =>
-          (facet.label_for(entry.id) + ' ' + (facet.sub_for?.(entry.id) || '')).toLowerCase().includes(filter),
+          (facet.label_for(entry.id) + ' ' + (facet.sub_for?.(entry.id) || '')).toLowerCase().includes(searchTerm),
         )
       : this.$entries();
   });

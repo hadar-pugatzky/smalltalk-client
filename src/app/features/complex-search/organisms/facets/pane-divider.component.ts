@@ -56,7 +56,7 @@ export class PaneDividerComponent {
       return;
     }
     const parent = (this._host.nativeElement as HTMLElement).parentElement,
-      zone = parent && parent.classList.contains('fr-zone') ? parent : null;
+      zone = parent && parent.classList.contains('pane-zone') ? parent : null;
     const targetRect = target.getBoundingClientRect(),
       buttonRect = button.getBoundingClientRect();
     this._drag = {
@@ -85,7 +85,7 @@ export class PaneDividerComponent {
         return;
       }
       drag.moved = true;
-      document.body.classList.add('pdv-dragging');
+      document.body.classList.add('pane-divider-dragging');
     }
     const width = Math.max(this.$minWidth(), Math.min(this.$maxWidth(), drag.w0 - deltaX));
     drag.w = width;
@@ -95,7 +95,7 @@ export class PaneDividerComponent {
     }
     const cut = this.$minWidth() + 110,
       isArm = this.$open() ? width < cut : width >= cut;
-    drag.btn.classList.toggle('arm', isArm);
+    drag.btn.classList.toggle('armed', isArm);
     drag.arm = isArm;
   }
   public up(): void {
@@ -104,7 +104,7 @@ export class PaneDividerComponent {
     if (!drag) {
       return;
     }
-    drag.btn.classList.remove('arm');
+    drag.btn.classList.remove('armed');
     if (!drag.moved) {
       this.toggle();
       return;
@@ -112,7 +112,7 @@ export class PaneDividerComponent {
     const isOpen = this.$open(),
       keep = isOpen ? !drag.arm : drag.arm;
     if (!keep) {
-      document.body.classList.remove('pdv-dragging');
+      document.body.classList.remove('pane-divider-dragging');
     }
     drag.tgt.style.cssText = drag.sv[0];
     if (drag.zone) {
@@ -123,7 +123,7 @@ export class PaneDividerComponent {
       if (!isOpen) {
         this.toggle();
       }
-      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('pdv-dragging')));
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('pane-divider-dragging')));
     } else if (isOpen) {
       this.toggle();
     }

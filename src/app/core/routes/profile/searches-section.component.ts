@@ -33,22 +33,22 @@ export class SearchesSectionComponent {
   public range = (count: number) => Array.from({ length: count }, (_, index) => index);
   public readonly $scope = signal<'mine' | 'team'>('mine');
   public readonly $favoriteOnly = signal(false);
-  public readonly $queryText = signal('');
+  public readonly $searchTerm = signal('');
   public readonly $teamPins = signal<string[]>([]);
   public readonly $activeQueueCount = computed(
     () => (this.store.$state().queues || []).filter((queue: any) => queue.active).length,
   );
   public readonly $rows = computed<any[]>(() => {
     const isMine = this.$scope() !== 'team',
-      text = this.$queryText().trim(),
+      searchTerm = this.$searchTerm().trim(),
       pins = this.$teamPins(),
       isFavorite = this.$favoriteOnly();
     return (isMine ? this.store.$state().savedSearches : TEAM_SEARCHES)
       .filter((search: any) => !isFavorite || (isMine ? !!search.pinned : pins.includes(search.id)))
-      .filter((search: any) => !text || (search.name + ' ' + (search.note || '')).includes(text));
+      .filter((search: any) => !searchTerm || (search.name + ' ' + (search.note || '')).includes(searchTerm));
   });
   public readonly $resetKey = computed(
-    () => this.$scope() + '|' + this.$favoriteOnly() + '|' + this.$queryText().trim(),
+    () => this.$scope() + '|' + this.$favoriteOnly() + '|' + this.$searchTerm().trim(),
   );
   public readonly infinite = new Infinite<any>(
     () => this.$rows(),

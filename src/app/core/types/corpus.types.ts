@@ -150,7 +150,7 @@ export type CorpusDto = {
 
 /**
  * In-memory corpus shared by the whole client (the prototype's `window.STData`).
- * Filled once at startup from `/api/bootstrap` (see CorpusService) and then read
+ * Filled once at startup from `/api/v1/bootstrap` (see CorpusService) and then read
  * synchronously everywhere — the corpus is read-only investigative data.
  */
 export type Db = {

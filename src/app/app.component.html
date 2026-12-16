@@ -37,17 +37,17 @@
         >
           <div
             [class]="
-              'fr-zone ' +
+              'pane-zone ' +
               (cxOn
-                ? 'cx' + (resOpen && filOpen ? ' both' : !resOpen && !filOpen ? ' none' : '')
-                : 'plain usr' + (usrOpen ? ' wide' : ''))
+                ? 'complex-layout' + (resOpen && filOpen ? ' both' : !resOpen && !filOpen ? ' none' : '')
+                : 'plain users' + (usrOpen ? ' wide' : ''))
             "
             [style.flex]="layout.isUsrFill ? '1 1 auto' : (cxOn ? '0 0 ' : '0 1 ') + layout.zoneW + 'px'"
             [style.width]="layout.isUsrFill ? 'auto' : layout.zoneW + 'px'"
           >
             @if (!cxOn) {
               <div
-                class="fr-slot"
+                class="pane-slot"
                 [style.flex]="'0 0 ' + layout.usrW + 'px'"
                 [style.width.px]="layout.usrW"
               >
@@ -60,8 +60,8 @@
                   (pick)="store.$userOpen.set(true)"
                 />
                 <div
-                  class="fr-pane"
-                  [class.fr-off]="!usrOpen"
+                  class="pane"
+                  [class.pane-closed]="!usrOpen"
                   [style.min-width.px]="paneMin(usrOpen, 'usr', layout.usrW)"
                 >
                   <app-subject-list />
@@ -77,7 +77,7 @@
               }
             }
             <div
-              class="fr-slot"
+              class="pane-slot"
               [class.is-rail]="!cxOn && !chatOpen"
               [style.flex]="cxOn ? '0 0 ' + layout.resW + 'px' : !chatOpen ? '0 0 42px' : '0 1 ' + layout.chatW + 'px'"
               [style.width.px]="cxOn ? layout.resW : !chatOpen ? 42 : layout.chatW"
@@ -103,8 +103,8 @@
                 />
               }
               <div
-                class="fr-pane"
-                [class.fr-off]="!(cxOn ? resOpen : chatOpen)"
+                class="pane"
+                [class.pane-closed]="!(cxOn ? resOpen : chatOpen)"
                 [style.min-width.px]="
                   cxOn ? paneMin(resOpen, 'res', layout.resW) : paneMin(chatOpen, 'chat', layout.chatW)
                 "
@@ -132,7 +132,7 @@
                 />
               }
               <div
-                class="fr-slot"
+                class="pane-slot"
                 [style.flex]="'0 0 ' + layout.filW + 'px'"
                 [style.width.px]="layout.filW"
               >
@@ -145,8 +145,8 @@
                   (pick)="store.setPanes(false, true)"
                 />
                 <div
-                  class="fr-pane"
-                  [class.fr-off]="!filOpen"
+                  class="pane"
+                  [class.pane-closed]="!filOpen"
                   [style.min-width.px]="paneMin(filOpen, 'fil', layout.filW)"
                 >
                   <app-facet-sidebar (apply)="store.applyDraft()" />
@@ -175,8 +175,8 @@
                 (fileContext)="openFileMenu($event.e, $event.g)"
             /></app-details-slot>
           } @else {
-            <div class="pane-convo">
-              <div class="convo-empty">
+            <div class="pane-conversation">
+              <div class="conversation-empty">
                 <div class="big">
                   <svg
                     app-icon
@@ -220,7 +220,7 @@
   @if ($nicknameEdit(); as ne) {
     @for (editKey of [ne.id + ne.t]; track editKey) {
       <app-nickname-editor
-        [id]="ne.id"
+        [personId]="ne.id"
         [rect]="ne.rect"
         (closed)="$nicknameEdit.set(null)"
       />

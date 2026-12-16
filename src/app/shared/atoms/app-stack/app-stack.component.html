@@ -9,18 +9,18 @@
   ></div>
 } @else {
   <span
-    class="apst"
+    class="app-stack"
     [style.--s]="$size() + 'px'"
   >
-    @for (appId of $list().slice(0, 4); track appId) {
+    @for (appId of $appIds().slice(0, 4); track appId) {
       <i
         [style.background]="app(appId).color"
         [title]="app(appId).name"
         >{{ app(appId).letter }}</i
       >
     }
-    @if ($list().length > 4) {
-      <i class="more">+{{ $list().length - 4 }}</i>
+    @if ($appIds().length > 4) {
+      <i class="more">+{{ $appIds().length - 4 }}</i>
     }
   </span>
 }

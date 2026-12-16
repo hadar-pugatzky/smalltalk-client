@@ -1,8 +1,8 @@
 @let message = $message();
 @if (message.call) {
-  <div class="call-att">
+  <div class="call-attachment">
     <span
-      class="cico"
+      class="call-icon"
       [class.missed]="message.call.missed"
       ><svg
         app-icon
@@ -11,13 +11,13 @@
       ></svg
     ></span>
     <div>
-      <div class="ct">{{ $callLabel() }}</div>
-      <div class="cs">{{ message.call.missed ? 'לא נענתה' : message.call.dur }}</div>
+      <div class="call-title">{{ $callLabel() }}</div>
+      <div class="call-status">{{ message.call.missed ? 'לא נענתה' : message.call.dur }}</div>
     </div>
   </div>
 } @else if (message.poll) {
-  <div class="poll-att">
-    <div class="pq">
+  <div class="poll-attachment">
+    <div class="poll-question">
       <svg
         app-icon
         name="poll"
@@ -27,21 +27,21 @@
     </div>
     @for (option of message.poll.opts; track $index) {
       <div
-        class="po"
+        class="panel-open"
         [class.top]="option.n === $pollMax()"
       >
-        <div class="pl">
+        <div class="poll-label">
           <span dir="auto">{{ translate(option.t) }}</span><b>{{ option.n }}</b>
         </div>
-        <div class="pb"><i [style.width]="(option.n / $pollTotal()) * 100 + '%'"></i></div>
+        <div class="poll-bar"><i [style.width]="(option.n / $pollTotal()) * 100 + '%'"></i></div>
       </div>
     }
-    <div class="pf">{{ $pollTotal() }} הצבעות · סקר</div>
+    <div class="poll-footer">{{ $pollTotal() }} הצבעות · סקר</div>
   </div>
 } @else if (message.loc) {
-  <div [class]="'loc-att' + ($locationState() !== 'present' ? ' off rq-' + $locationState() : '')">
-    <div class="lmap">
-      <span class="lpin"
+  <div [class]="'location-attachment' + ($locationState() !== 'present' ? ' off request-' + $locationState() : '')">
+    <div class="location-map">
+      <span class="location-pin"
         ><svg
           app-icon
           name="location"
@@ -49,7 +49,7 @@
         ></svg
       ></span>
       @if (message.loc.live) {
-        <span class="llive">מיקום חי · 15 דק׳</span>
+        <span class="location-live">מיקום חי · 15 דק׳</span>
       }
       @if ($locationState() !== 'present') {
         <app-request-center
@@ -59,15 +59,15 @@
         />
       }
     </div>
-    <div class="lmeta">
+    <div class="location-meta">
       <div
-        class="ln"
+        class="line"
         dir="auto"
       >
         {{ translate(message.loc.name) }}
       </div>
       <div
-        class="la"
+        class="location-address"
         dir="auto"
       >
         {{ translate(message.loc.addr) }}
@@ -75,8 +75,8 @@
     </div>
   </div>
 } @else if (message.contact) {
-  <div class="ct-att">
-    <div class="ctr">
+  <div class="contact-attachment">
+    <div class="contact-card">
       <div
         app-avatar
         [name]="message.contact.name"
@@ -86,19 +86,19 @@
       ></div>
       <div>
         <div
-          class="cn"
+          class="contact-name"
           dir="auto"
         >
           {{ message.contact.name }}
         </div>
-        <div class="cp">{{ message.contact.phone }}</div>
+        <div class="contact-phone">{{ message.contact.phone }}</div>
       </div>
     </div>
-    <div class="cta">כרטיס איש קשר</div>
+    <div class="contact-label">כרטיס איש קשר</div>
   </div>
 } @else if (message.link) {
   <a
-    class="link-att"
+    class="link-attachment"
     href="#"
     (click)="$event.preventDefault()"
     ><div class="lthumb">
@@ -108,21 +108,21 @@
         [size]="22"
       ></svg>
     </div>
-    <div class="lm">
-      <div class="ls">{{ message.link.site }}</div>
+    <div class="link-meta">
+      <div class="link-site">{{ message.link.site }}</div>
       <div
-        class="lt"
+        class="link-title"
         dir="auto"
       >
         {{ message.link.title }}
       </div>
       <div
-        class="ld"
+        class="loading"
         dir="auto"
       >
         {{ message.link.desc }}
       </div>
-      <div class="lu">{{ message.link.url }}</div>
+      <div class="link-url">{{ message.link.url }}</div>
     </div></a
   >
 }

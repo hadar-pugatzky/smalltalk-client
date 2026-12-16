@@ -1,24 +1,24 @@
 <div
   appStopClick
-  class="pv-video"
+  class="preview-video"
 >
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
   <div
-    class="pvv-screen"
+    class="preview-video-screen"
     [style.aspect-ratio]="$aspectRatio()"
     (click)="playback.toggle()"
   >
-    <div class="pvv-frame">
+    <div class="preview-video-frame">
       <svg
         app-icon
         name="video"
         [size]="46"
       ></svg
       ><span>{{ $item().name }}</span
-      ><span class="fr">frame {{ format(playback.$time()) }} · {{ floor(playback.$time() * 30) }}</span>
+      ><span class="frame">frame {{ format(playback.$time()) }} · {{ floor(playback.$time() * 30) }}</span>
     </div>
     @if (!playback.$on()) {
-      <div class="pvv-big">
+      <div class="preview-video-big-play">
         <svg
           app-icon
           name="play"
@@ -28,7 +28,7 @@
     }
     <div
       appStopClick
-      class="pvv-bar"
+      class="preview-video-bar"
     >
       <button (click)="playback.toggle()">
         <svg
@@ -37,9 +37,9 @@
           [size]="20"
         ></svg>
       </button>
-      <span class="tm">{{ format(playback.$time()) }} / {{ format(playback.total) }}</span>
+      <span class="video-time">{{ format(playback.$time()) }} / {{ format(playback.total) }}</span>
       <div
-        class="pvv-track"
+        class="preview-video-track"
         #bar
         (pointerdown)="seek($event)"
       >

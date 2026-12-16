@@ -1,31 +1,31 @@
 @let node = $node();
 @let many = node.children.length > 1;
 <div
-  [class]="'bgrp op-' + node.op + ($depth() === 0 ? ' root' : '')"
+  [class]="'bracket-group operator-' + node.op + ($depth() === 0 ? ' root' : '')"
   [attr.data-depth]="$depth()"
 >
-  <div class="bgrp-rail">
-    <span class="bgrp-line"></span>
+  <div class="bracket-group-rail">
+    <span class="bracket-group-line"></span>
     @if (many) {
       <button
-        class="bgrp-op"
+        class="bracket-group-operator"
         (click)="operator.emit({ k: 'upd', id: node.id, patch: { op: node.op === 'AND' ? 'OR' : 'AND' } })"
         title="החלף וגם/או"
       >
         {{ node.op === 'AND' ? 'וגם' : 'או' }}
       </button>
     }
-    <span class="bgrp-line"></span>
+    <span class="bracket-group-line"></span>
   </div>
-  <div class="bgrp-kids">
+  <div class="bracket-group-children">
     @if ($depth() > 0) {
-      <div class="bgrp-head">
-        <span class="bgrp-tag">קבוצה</span>
-        <span class="bgrp-hint">{{
+      <div class="bracket-group-head">
+        <span class="bracket-group-tag">קבוצה</span>
+        <span class="bracket-group-hint">{{
           many ? (node.op === 'AND' ? 'כל התנאים בקבוצה חייבים להתקיים' : 'מספיק שאחד מהם יתקיים') : 'תנאי יחיד'
         }}</span>
         <button
-          class="bgrp-rm"
+          class="bracket-group-remove"
           (click)="operator.emit({ k: 'rm', id: node.id })"
           title="הסר קבוצה"
         >
@@ -56,9 +56,9 @@
       }
     }
     @if (!node.children.length) {
-      <div class="bgrp-empty">קבוצה ריקה</div>
+      <div class="bracket-group-empty">קבוצה ריקה</div>
     }
-    <div class="bgrp-add">
+    <div class="bracket-group-add">
       <button (click)="operator.emit({ k: 'add', groupId: node.id, child: makeCondition() })">
         <svg
           app-icon

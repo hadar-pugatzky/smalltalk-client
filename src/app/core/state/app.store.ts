@@ -85,7 +85,7 @@ export class AppStore {
   public init(): void {
     const savedDefaultApp = readLocalStorage('st.defaultApp', 'none');
     const savedTimeZone = readLocalStorage<TimeZoneSetting>('st.tz', { mode: 'zone', zone: 'il', offset: 3 });
-    const savedSubject = readLocalStorage<string | null>('st.subject', null);
+    const savedSubjectId = readLocalStorage<string | null>('st.subject', null);
     const savedPinChats = readLocalStorage<string[]>('st.pinChats', []);
     const savedPinUsers = readLocalStorage<string[]>('st.pinUsers', []);
     const hashParams: Record<string, string> = {};
@@ -139,7 +139,7 @@ export class AppStore {
       listSearch: hashParams['ls'] || '',
       usrSearch: hashParams['us'] || '',
       activeChat: hashParamChat,
-      subjectId: hashParamSubject || (savedSubject && corpus.subjectById[savedSubject] ? savedSubject : null),
+      subjectId: hashParamSubject || (savedSubjectId && corpus.subjectById[savedSubjectId] ? savedSubjectId : null),
       detailsOpen: false,
       detailsWide: false,
       chatSearchOpen: !!(hashParamChat && hashParams['cs']),

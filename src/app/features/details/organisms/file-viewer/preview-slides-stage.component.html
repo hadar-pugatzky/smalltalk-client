@@ -1,10 +1,10 @@
 <div
   appStopClick
-  class="pv-slides"
+  class="preview-slides"
 >
-  <div class="pv-tools">
+  <div class="preview-toolbar">
     <button
-      class="pvt"
+      class="preview-tool-button"
       [disabled]="$current() === 0"
       (click)="$current.set($current() - 1)"
     >
@@ -14,9 +14,9 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-num">שקף {{ $current() + 1 }} / {{ $total() }}</span>
+    <span class="preview-tool-page-number">שקף {{ $current() + 1 }} / {{ $total() }}</span>
     <button
-      class="pvt"
+      class="preview-tool-button"
       [disabled]="$current() >= $total() - 1"
       (click)="$current.set($current() + 1)"
     >
@@ -27,15 +27,15 @@
       ></svg>
     </button>
     <span
-      class="pvt-kind"
+      class="preview-tool-kind"
       [style.background]="pptColor"
       >PPTX</span
     >
   </div>
-  <div class="pv-doc-body">
+  <div class="preview-document-body">
     <div
       appStopClick
-      class="pv-thumbs scroll"
+      class="preview-thumbnails scroll"
     >
       @for (slide of $slides(); track slide) {
         <div
@@ -46,12 +46,12 @@
             $event.target === $event.currentTarget && $event.preventDefault();
             $event.target === $event.currentTarget && $any($event.currentTarget).click()
           "
-          class="pv-thumb"
+          class="preview-thumbnail"
           [class.on]="slide === $current()"
           (click)="$current.set(slide)"
         >
           <div
-            class="pv-thumb-in"
+            class="preview-thumbnail-inner"
             style="width: 128px; height: 72px"
           >
             <div
@@ -77,11 +77,11 @@
       }
     </div>
     <div
-      class="pv-slide-main"
+      class="preview-slide-main"
       #main
     >
       <div
-        class="pv-slide-fit"
+        class="preview-slide-fit"
         [style.width.px]="800 * $scroller()"
         [style.height.px]="450 * $scroller()"
       >

@@ -3,7 +3,7 @@
 }
 
 // from styles/pages/profile
-.pfa-sel {
+.settings-select {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -15,32 +15,32 @@
   background: var(--c-surface);
   flex: 0 0 auto;
 }
-.pfa-sel:focus-within {
+.settings-select:focus-within {
   border-color: var(--c-accent);
 }
-.pfa-appbtn {
+.settings-app-button {
   font: inherit;
   font-size: 13px;
   color: var(--c-text);
   cursor: pointer;
   text-align: start;
 }
-.pfa-appbtn:hover {
+.settings-app-button:hover {
   border-color: var(--c-text-3);
 }
-.pfa-appbtn.on {
+.settings-app-button.on {
   border-color: var(--c-accent);
 }
-.pfa-appbtn .nm {
+.settings-app-button .item-name {
   font-weight: 500;
 }
-.pfa-appbtn .ct {
+.settings-app-button .count {
   flex: 1;
   color: var(--c-text-3);
   font-size: 12px;
 }
 @media (max-width: 700px) {
-  .pfa-sel {
+  .settings-select {
     width: 100%;
   }
 }

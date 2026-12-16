@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/conversation
-.deeplink {
+.deep-link {
   position: absolute;
   bottom: 0;
   inset-inline: 0;
@@ -15,10 +15,10 @@
   gap: 10px;
   padding: 7px 16px;
 }
-.deeplink .dl-ico {
+.deep-link .deep-link-icon {
   color: var(--c-text-2);
 }
-.deeplink .dl-url {
+.deep-link .deep-link-url {
   flex: 1 1 auto;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -27,7 +27,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.deeplink .dl-copy {
+.deep-link .deep-link-copy {
   color: var(--c-text-2);
   padding: 4px 8px;
   border-radius: 6px;
@@ -37,18 +37,18 @@
   gap: 5px;
   align-items: center;
 }
-.deeplink .dl-copy:hover {
+.deep-link .deep-link-copy:hover {
   background: var(--c-surface-3);
   color: var(--c-text);
 }
 
 // from styles/molecules/pin
-.dl-url {
+.deep-link-url {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dl-q {
+.deep-link-query {
   color: var(--c-text-2, #667781);
 }

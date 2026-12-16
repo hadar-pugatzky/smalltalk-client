@@ -1,9 +1,9 @@
 @let search = $savedSearch();
 @let app = corpus.appById[search.appId];
-<article class="sr">
-  <div class="sr-main">
+<article class="search-card">
+  <div class="search-card-main">
     <button
-      class="sv-star"
+      class="saved-star"
       [title]="$pinned() ? 'הסר מהמועדפים' : 'הוסף למועדפים'"
       (click)="pin.emit()"
     >
@@ -14,11 +14,11 @@
         [style.color]="$pinned() ? '#e9a53a' : 'var(--c-text-3)'"
       ></svg>
     </button>
-    <div class="sr-body">
-      <div class="sr-l1">
+    <div class="search-card-body">
+      <div class="search-card-first-line">
         @if ($rename()) {
           <form
-            class="sv-rename"
+            class="saved-rename"
             (submit)="$event.preventDefault(); doRename()"
           >
             <input
@@ -31,7 +31,7 @@
               (focus)="$any($event.target).select()"
             />
             <button
-              class="btn-run sm"
+              class="button-run small"
               type="submit"
               (mousedown)="$event.preventDefault()"
             >
@@ -40,7 +40,7 @@
           </form>
         } @else if ($mine()) {
           <button
-            class="sc-name editable"
+            class="search-card-name editable"
             title="לחץ לשינוי שם"
             (click)="startRename()"
           >
@@ -51,30 +51,31 @@
             ></svg>
           </button>
         } @else {
-          <span class="sc-name">{{ search.name }}</span>
+          <span class="search-card-name">{{ search.name }}</span>
         }
         <span
           [title]="app?.name"
           style="display: inline-flex"
           ><app-app-stack
-            [id]="search.appId"
+            [appKey]="search.appId"
             [size]="16"
         /></span>
         @if ($any(app)?.multi) {
-          <span class="sc-apps">{{ app?.name }}</span>
+          <span class="search-card-apps">{{ app?.name }}</span>
         }
-        <span class="sc-meta">
+        <span class="search-card-meta">
           @if ($owner(); as o) {
-            <span class="sc-own">{{ o.name }}</span><span class="sc-dot"></span>
+            <span class="search-card-owner">{{ o.name }}</span><span class="search-card-dot"></span>
           }
-          <span>{{ search.hits }} תוצאות</span><span class="sc-dot"></span><span>הורץ {{ search.lastRun }}</span>
+          <span>{{ search.hits }} תוצאות</span><span class="search-card-dot"></span
+          ><span>הורץ {{ search.lastRun }}</span>
         </span>
       </div>
       <app-search-chips [search]="search" />
     </div>
-    <div class="sr-acts">
+    <div class="search-card-actions">
       <button
-        class="btn-run sm"
+        class="button-run small"
         (click)="store.dispatch({ type: 'LOAD_SEARCH', search: search })"
       >
         <svg
@@ -85,7 +86,7 @@
         הרץ
       </button>
       <button
-        class="arow-b"
+        class="search-card-edit"
         title="ערוך"
         (click)="store.dispatch({ type: 'EDIT_SEARCH', search: search })"
       >
@@ -97,7 +98,7 @@
       </button>
       @if ($mine()) {
         <button
-          class="arow-b"
+          class="search-card-edit"
           title="שכפל"
           (click)="store.dispatch({ type: 'DUP_SEARCH', id: search.id })"
         >
@@ -108,7 +109,7 @@
           ></svg>
         </button>
         <button
-          class="arow-b danger"
+          class="search-card-edit danger"
           title="מחק חיפוש"
           (click)="store.dispatch({ type: 'DELETE_SEARCH', id: search.id })"
         >
@@ -120,7 +121,7 @@
         </button>
       } @else {
         <button
-          class="arow-b"
+          class="search-card-edit"
           title="שמור עותק אצלי"
           (click)="copyMine()"
         >
@@ -133,7 +134,7 @@
       }
     </div>
   </div>
-  <div class="sr-q">
+  <div class="search-card-queue">
     @if ($queue(); as q) {
       @if (q.active) {
         <app-switch
@@ -144,17 +145,17 @@
           name="queue"
           [size]="14"
         ></svg
-        ><span class="srq-t">תור פעיל</span><span>{{ $pendingCount() }} ממתינים</span>
+        ><span class="search-card-queue-title">תור פעיל</span><span>{{ $pendingCount() }} ממתינים</span>
         <div style="flex: 1"></div>
         <button
-          class="srq-go"
+          class="search-card-queue-open"
           (click)="store.dispatch({ type: 'OPEN_Q', q: q.id })"
         >
           פתח בעמוד התורים
         </button>
       } @else {
         <button
-          class="sr-add"
+          class="search-card-add-queue"
           (click)="toggleQueue()"
         >
           <svg
@@ -167,7 +168,7 @@
       }
     } @else {
       <button
-        class="sr-add"
+        class="search-card-add-queue"
         (click)="toggleQueue()"
       >
         <svg

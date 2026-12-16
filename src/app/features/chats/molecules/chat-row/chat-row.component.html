@@ -4,11 +4,11 @@
   class="chat-row"
   [class.active]="$active()"
   [class.pinned]="$pinned()"
-  [class.ss-open]="$smartSummaryOpen()"
+  [class.smart-summary-open]="$smartSummaryOpen()"
   (click)="pick.emit()"
   (contextmenu)="onContext($event)"
 >
-  <span class="av-rt"
+  <span class="avatar-read-ticks"
     ><div
       app-avatar
       [name]="$chat().title"
@@ -19,18 +19,18 @@
     <app-chat-read-ticks [chat]="$chat()"
   /></span>
   <div class="meta">
-    <div class="line1">
+    <div class="first-line">
       <span class="title">
-        @if ($query()) {
+        @if ($searchTerm()) {
           <app-highlight
             [text]="title()"
-            [query]="$query()"
+            [searchTerm]="$searchTerm()"
           />
         } @else {
           {{ title() }}
         }
-        @if ($peer()) {
-          <app-nickname-tag [id]="$peer()!" />
+        @if ($peerId()) {
+          <app-nickname-tag [personId]="$peerId()!" />
         }
       </span>
       <span
@@ -40,7 +40,7 @@
       >
       @if ($pinnable()) {
         <button
-          class="pin-btn"
+          class="pin-button"
           [class.on]="$pinned()"
           [title]="$pinned() ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
           (click)="$event.stopPropagation(); togglePin.emit()"
@@ -53,9 +53,9 @@
         </button>
       }
     </div>
-    <div class="line2">
+    <div class="second-line">
       <span
-        class="src"
+        class="source"
         [style.background]="$chat().app.color"
         [title]="$chat().app.name"
         >{{ $chat().app.letter }}</span
@@ -66,7 +66,7 @@
       }
       @if ($smartSummaryOn()) {
         <button
-          class="ss-tg"
+          class="smart-summary-toggle"
           [class.on]="$smartSummaryOpen()"
           [title]="$smartSummaryOpen() ? 'סגור סיכום (→)' : 'פתח סיכום חכם (←)'"
           (click)="$event.stopPropagation(); smartSummaryToggle.emit()"

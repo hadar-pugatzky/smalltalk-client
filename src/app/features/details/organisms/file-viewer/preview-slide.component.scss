@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/message-types
-.pvs-slide {
+.preview-slide {
   width: 800px;
   height: 450px;
   background: #fff;
@@ -15,7 +15,7 @@
   flex-direction: column;
   text-align: start;
 }
-.pvs-slide::before {
+.preview-slide::before {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -23,44 +23,44 @@
   width: 10px;
   background: oklch(0.55 0.12 var(--sh));
 }
-.pvs-slide.title {
+.preview-slide.title {
   justify-content: center;
   background: oklch(0.28 0.05 var(--sh));
   color: #fff;
 }
-.pvs-slide.title::before {
+.preview-slide.title::before {
   display: none;
 }
-.pvs-kicker {
+.preview-slide-kicker {
   font-size: 15px;
   letter-spacing: 0.08em;
   opacity: 0.7;
   margin-bottom: 14px;
 }
-.pvs-big {
+.preview-slide-big {
   font-size: 46px;
   font-weight: 800;
   line-height: 1.1;
   max-width: 88%;
 }
-.pvs-sub {
+.preview-slide-subtitle {
   margin-top: 18px;
   font: 500 15px var(--font-mono);
   opacity: 0.6;
 }
-.pvs-h {
+.preview-slide-heading {
   font-size: 32px;
   font-weight: 800;
   margin-bottom: 26px;
   color: oklch(0.4 0.1 var(--sh));
 }
-.pvs-body {
+.preview-slide-body {
   flex: 1;
   display: flex;
   gap: 30px;
   align-items: flex-start;
 }
-.pvs-chart {
+.preview-slide-chart {
   width: 260px;
   height: 220px;
   display: flex;
@@ -69,7 +69,7 @@
   border-bottom: 2px solid #ccd2d6;
   padding: 0 8px;
 }
-.pvs-img {
+.preview-slide-image {
   width: 260px;
   height: 220px;
   border-radius: 8px;
@@ -81,7 +81,7 @@
   font: 12px var(--font-mono);
   background: repeating-linear-gradient(45deg, #eef1f3, #eef1f3 12px, #e3e7ea 12px, #e3e7ea 24px);
 }
-.pvs-num {
+.preview-slide-number {
   position: absolute;
   bottom: 16px;
   inset-inline-end: 24px;

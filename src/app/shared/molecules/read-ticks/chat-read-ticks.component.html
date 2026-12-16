@@ -1,6 +1,6 @@
 @if ($loading()) {
   <span
-    class="rt rt-sk"
+    class="read-ticks read-ticks-skeleton"
     title="טוען סטטוס קריאה…"
     ><span
       app-skeleton
@@ -11,13 +11,13 @@
   ></span>
 } @else if ($status() === 'none') {
   <span
-    class="rt rt-none"
+    class="read-ticks read-ticks-none"
     [title]="$label()"
     ><svg app-tick></svg
   ></span>
 } @else {
   <button
-    [class]="'rt rt-' + $status()"
+    [class]="'read-ticks read-ticks-' + $status()"
     [title]="$label()"
     [attr.aria-label]="$label()"
     (click)="$event.stopPropagation(); $rect.set($any($event.currentTarget).getBoundingClientRect())"

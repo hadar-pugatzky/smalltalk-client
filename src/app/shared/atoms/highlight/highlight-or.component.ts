@@ -13,7 +13,7 @@ import { MultiHighlightComponent } from './multi-highlight.component';
 })
 export class HighlightOrComponent {
   public readonly $text = input('', { alias: 'text' });
-  public readonly $search = input('', { alias: 'search' });
+  public readonly $searchTerm = input('', { alias: 'searchTerm' });
   public readonly $current = input(-1, { alias: 'current' });
   public readonly $base = input(0, { alias: 'base' });
   public readonly $terms = input<string[]>([], { alias: 'terms' });

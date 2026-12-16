@@ -9,7 +9,7 @@ const toPixels = (value: number | string | undefined) =>
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'sk',
+    class: 'skeleton',
     '[class.circle]': '$circle()',
     '[class.dark]': '$dark()',
     '[style.width]': 'pixels($width())',

@@ -1,31 +1,31 @@
 <div
   appPortal
-  class="dd dd-app"
+  class="dropdown dropdown-apps"
   [style.top.px]="rect.bottom + 6"
   [style.right.px]="atLeastEight(viewportWidth - rect.right)"
   (pointerdown)="$event.stopPropagation()"
   (appOutside)="closed.emit()"
 >
-  <div class="dd-srch">
+  <div class="dropdown-search">
     <input
       autofocus
       placeholder="חיפוש אפליקציה…"
-      [ngModel]="$query()"
-      (ngModelChange)="$query.set($event)"
-      (keydown.enter)="$selected().length && apply()"
+      [ngModel]="$searchTerm()"
+      (ngModelChange)="$searchTerm.set($event)"
+      (keydown.enter)="$selectedAppIds().length && apply()"
     />
   </div>
-  @if (!$query()) {
+  @if (!$searchTerm()) {
     <button
       type="button"
-      class="dd-app-item btn-reset btn-fill"
+      class="dropdown-app-item button-reset button-fill"
       [class.on]="$allOn()"
-      (click)="$selected.set($allOn() ? [] : realIds)"
+      (click)="$selectedAppIds.set($allOn() ? [] : realIds)"
     >
       <span
-        class="ap-ck"
+        class="app-picker-check"
         [class.on]="$allOn()"
-        [class.mid]="!$allOn() && $selected().length"
+        [class.partial]="!$allOn() && $selectedAppIds().length"
       >
         @if ($allOn()) {
           <svg
@@ -33,7 +33,7 @@
             name="check"
             [size]="13"
           ></svg>
-        } @else if ($selected().length) {
+        } @else if ($selectedAppIds().length) {
           <i></i>
         }
       </span>
@@ -45,26 +45,26 @@
         square
         [fontSize]="13"
       ></div>
-      <span class="nm">כל האפליקציות</span>
-      <span class="ct">{{
-        $selected().length && !$allOn() ? $selected().length + ' מתוך ' + real.length : real.length
+      <span class="item-name">כל האפליקציות</span>
+      <span class="count">{{
+        $selectedAppIds().length && !$allOn() ? $selectedAppIds().length + ' מתוך ' + real.length : real.length
       }}</span>
     </button>
-    <div class="ap-sep"></div>
+    <div class="app-picker-separator"></div>
   }
-  <div class="ap-list scroll">
+  <div class="app-picker-list scroll">
     @for (app of infinite.$shown(); track app.id) {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
       <div
-        class="dd-app-item"
-        [class.on]="$selected().includes(app.id)"
+        class="dropdown-app-item"
+        [class.on]="$selectedAppIds().includes(app.id)"
         (click)="toggle(app.id)"
       >
         <span
-          class="ap-ck"
-          [class.on]="$selected().includes(app.id)"
+          class="app-picker-check"
+          [class.on]="$selectedAppIds().includes(app.id)"
         >
-          @if ($selected().includes(app.id)) {
+          @if ($selectedAppIds().includes(app.id)) {
             <svg
               app-icon
               name="check"
@@ -80,21 +80,21 @@
           square
           [fontSize]="13"
         ></div>
-        <span class="nm">{{ app.name }}</span>
+        <span class="item-name">{{ app.name }}</span>
         <button
-          class="ap-only"
+          class="app-picker-only"
           [title]="'הצג רק את ' + app.name"
           (click)="$event.stopPropagation(); pick.emit(app.id); closed.emit()"
         >
           רק זו
         </button>
-        <span class="ct">{{ userCount(app.id) }} משתמשים</span>
+        <span class="count">{{ userCount(app.id) }} משתמשים</span>
       </div>
     }
     <app-infinite-sentinel [infinite]="infinite" />
   </div>
-  <div class="ap-foot">
-    <div class="ap-note">
+  <div class="app-picker-footer">
+    <div class="app-picker-note">
       <svg
         app-icon
         name="info"
@@ -103,13 +103,13 @@
       ><span>אין חפיפה בין משתמשי האפליקציות. בבחירה מרובה כל משתמש, צ׳אט ותוצאה מסומנים באפליקציה שממנה הגיעו.</span>
     </div>
     <button
-      class="dd-apply"
-      [disabled]="!$selected().length"
+      class="dropdown-apply"
+      [disabled]="!$selectedAppIds().length"
       (click)="apply()"
     >
       {{ $label() }}
     </button>
-    <div class="ap-adm">
+    <div class="app-picker-admin">
       <svg
         app-icon
         name="shield"

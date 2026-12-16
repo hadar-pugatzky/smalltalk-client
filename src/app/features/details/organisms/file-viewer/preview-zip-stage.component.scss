@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/message-types
-.pv-zip {
+.preview-zip {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -17,14 +17,14 @@
   align-self: center;
   width: calc(100% - 140px);
 }
-.pvz-head {
+.preview-zip-header {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
   border-bottom: 1px solid var(--c-border);
 }
-.pvz-head .ficon {
+.preview-zip-header .file-icon {
   width: 48px;
   height: 48px;
   border-radius: 10px;
@@ -32,15 +32,15 @@
   place-items: center;
   color: #fff;
 }
-.pvz-name {
+.preview-zip-name {
   font-weight: 700;
   font-size: 15px;
 }
-.pvz-sub {
+.preview-zip-subtitle {
   font-size: 12.5px;
   color: var(--c-text-2);
 }
-.pvz-btn {
+.preview-zip-button {
   margin-inline-start: auto;
   background: var(--c-accent);
   color: #fff;
@@ -52,11 +52,11 @@
   gap: 6px;
   align-items: center;
 }
-.pvz-list {
+.preview-zip-list {
   flex: 1;
   overflow: auto;
 }
-.pvz-row {
+.preview-zip-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 90px 90px 100px;
   gap: 10px;
@@ -66,10 +66,10 @@
   cursor: pointer;
   align-items: center;
 }
-.pvz-row:hover {
+.preview-zip-row:hover {
   background: var(--c-surface-2);
 }
-.pvz-row.hd {
+.preview-zip-row.header {
   position: sticky;
   top: 0;
   background: var(--c-surface-2);
@@ -78,13 +78,13 @@
   color: var(--c-text-2);
   cursor: default;
 }
-.pvz-row .nm {
+.preview-zip-row .item-name {
   display: flex;
   gap: 8px;
   align-items: center;
   min-width: 0;
 }
-.pvz-row .mono {
+.preview-zip-row .monospace {
   font: 12px var(--font-mono);
   color: var(--c-text-2);
 }

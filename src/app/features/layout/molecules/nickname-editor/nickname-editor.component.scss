@@ -1,5 +1,5 @@
 // from styles/molecules/nicknames
-.nk-ed {
+.nickname-editor {
   position: fixed;
   z-index: 9999;
   background: var(--c-surface);
@@ -13,11 +13,11 @@
   gap: 10px;
   font-family: var(--font-ui);
 }
-.nk-ed-t {
+.nickname-editor-title {
   font-size: 13px;
   color: var(--c-text-2);
 }
-.nk-inp {
+.nickname-input {
   border: 2px solid var(--c-accent-2);
   border-radius: 8px;
   padding: 0 10px;
@@ -25,18 +25,18 @@
   align-items: center;
   gap: 6px;
 }
-.nk-inp.err {
+.nickname-input.error {
   border-color: #ea0038;
 }
-.nk-inp .c {
+.nickname-input .character-count {
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--c-text-3);
 }
-.nk-inp.err .c {
+.nickname-input.error .character-count {
   color: #ea0038;
 }
-.nk-help {
+.nickname-help {
   font-size: 12px;
   color: var(--c-text-2);
   display: flex;
@@ -44,14 +44,14 @@
   gap: 8px;
   line-height: 1.4;
 }
-.nk-help.err {
+.nickname-help.error {
   color: #ea0038;
 }
-.nk-avs {
+.nickname-avatars {
   display: flex;
   padding-inline-start: 6px;
 }
-.nk-warn {
+.nickname-warning {
   font-size: 12px;
   line-height: 1.45;
   background: #fff6d6;
@@ -59,12 +59,12 @@
   border-radius: 6px;
   padding: 7px 9px;
 }
-.nk-acts {
+.nickname-actions {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.nk-b {
+.nickname-button {
   border: 0;
   cursor: pointer;
   background: var(--c-accent);
@@ -75,16 +75,16 @@
   padding: 7px 14px;
   border-radius: 18px;
 }
-.nk-b:disabled {
+.nickname-button:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.nk-b.g {
+.nickname-button.ghost {
   background: none;
   color: var(--c-accent);
   padding: 7px 8px;
 }
-.nk-b.x {
+.nickname-button.remove {
   background: none;
   color: #ea0038;
   font-weight: 600;

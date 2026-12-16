@@ -38,7 +38,7 @@ export class SavedMenuComponent implements OnDestroy {
   public rect!: DOMRect;
   public right = 8;
   public readonly $tab = signal<'mine' | 'team'>('mine');
-  public readonly $query = signal('');
+  public readonly $searchTerm = signal('');
   public readonly $limit = signal(SAVED_SEARCH_PAGE);
   public readonly $loading = signal(false);
   public readonly $top = signal(0);
@@ -46,11 +46,11 @@ export class SavedMenuComponent implements OnDestroy {
   private _pinSnap = new Set<string>();
   private _timer: any = 0;
 
-  public readonly $normalizedQuery = computed(() => this.$query().trim().toLowerCase());
+  public readonly $normalizedSearchTerm = computed(() => this.$searchTerm().trim().toLowerCase());
   private _match = (savedSearches: SavedSearch[]) => {
-    const query = this.$normalizedQuery();
-    return query
-      ? savedSearches.filter((savedSearch) => (savedSearch.name || '').toLowerCase().includes(query))
+    const searchTerm = this.$normalizedSearchTerm();
+    return searchTerm
+      ? savedSearches.filter((savedSearch) => (savedSearch.name || '').toLowerCase().includes(searchTerm))
       : savedSearches;
   };
   public readonly $filteredMine = computed(() => this._match(this.store.$state().savedSearches));
@@ -115,7 +115,7 @@ export class SavedMenuComponent implements OnDestroy {
     this._reset();
   }
   public setQuery(value: string): void {
-    this.$query.set(value);
+    this.$searchTerm.set(value);
     this._reset();
   }
   public isPin = (savedSearch: SavedSearch) =>
@@ -130,15 +130,15 @@ export class SavedMenuComponent implements OnDestroy {
     }
   }
   public highlight(name: string): [string, string, string] | null {
-    const query = this.$normalizedQuery();
-    if (!query) {
+    const searchTerm = this.$normalizedSearchTerm();
+    if (!searchTerm) {
       return null;
     }
-    const found = name.toLowerCase().indexOf(query);
+    const found = name.toLowerCase().indexOf(searchTerm);
     if (found < 0) {
       return null;
     }
-    return [name.slice(0, found), name.slice(found, found + query.length), name.slice(found + query.length)];
+    return [name.slice(0, found), name.slice(found, found + searchTerm.length), name.slice(found + searchTerm.length)];
   }
   private _loadMore(): void {
     if (!this.$more() || this.$loading()) {

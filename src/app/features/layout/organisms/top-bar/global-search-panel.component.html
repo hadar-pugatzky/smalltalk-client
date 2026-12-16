@@ -1,7 +1,7 @@
 @if ($noApp()) {
-  <div class="gs-panel">
+  <div class="global-search-panel">
     <div
-      class="su-noapp"
+      class="subject-no-app"
       style="padding: 28px 16px"
     >
       <svg
@@ -13,17 +13,19 @@
     </div>
   </div>
 } @else {
-  <div class="gs-panel">
-    <div class="gs-head">
+  <div class="global-search-panel">
+    <div class="global-search-head">
       @if (loading()) {
-        <span class="gs-ld"><span class="sk-spin"></span> מחפש בכל ההודעות…</span>
+        <span class="global-search-loading"><span class="spinner"></span> מחפש בכל ההודעות…</span>
       } @else {
         <span>{{ $results().length }} תוצאות בכל ההודעות</span>
       }
-      <span class="gs-hint"><span class="kbd">Enter</span><span class="gs-hint-l">לכל התוצאות ברשימה</span></span>
+      <span class="global-search-hint"
+        ><span class="keyboard-key">Enter</span><span class="global-search-hint-line">לכל התוצאות ברשימה</span></span
+      >
     </div>
     @if ($parsed().has) {
-      <div class="gs-nlbar">
+      <div class="global-search-parsed-bar">
         <svg
           app-icon
           name="filter"
@@ -34,35 +36,35 @@
           @if (index > 0) {
             @if (term.miss) {
               <b
-                class="gs-t gs-miss"
+                class="global-search-token global-search-missing"
                 title="חסר תנאי — הקלד או / וגם / בלי כדי לחבר את השולח לשאר החיפוש"
                 >?</b
               >
             } @else {
-              <b [class]="'gs-t gs-' + (term.conn === 'or' ? 'or' : 'and')">{{
+              <b [class]="'global-search-token global-search-' + (term.conn === 'or' ? 'or' : 'and')">{{
                 term.conn === 'or' ? labels.or : labels.and
               }}</b>
             }
           }
           @if (term.neg) {
-            <b class="gs-t gs-not">{{ labels.not }}</b>
+            <b class="global-search-token global-search-not">{{ labels.not }}</b>
           }
           @if (term.cap) {
             <app-capsule-chip
-              [id]="term.cap"
-              size="sm"
+              [capsuleId]="term.cap"
+              size="small"
             />
           } @else if (term.fk) {
             <span
-              class="gs-nlterm gs-nlfield"
-              [class.neg]="term.neg"
-              ><i class="gs-fk">{{ fields[term.fk].label }}:</i>{{ term.w }}</span
+              class="global-search-parsed-term global-search-parsed-field"
+              [class.negated]="term.neg"
+              ><i class="global-search-field-key">{{ fields[term.fk].label }}:</i>{{ term.w }}</span
             >
           } @else if (term.from) {
             <span
-              class="gs-nlterm gs-nlfrom"
-              [class.neg]="term.neg"
-              [class.miss]="term.miss"
+              class="global-search-parsed-term global-search-parsed-from"
+              [class.negated]="term.neg"
+              [class.missing]="term.miss"
               ><div
                 app-avatar
                 [name]="people[term.from].name"
@@ -75,28 +77,28 @@
             >
           } @else {
             <span
-              class="gs-nlterm"
-              [class.neg]="term.neg"
-              [class.miss]="term.miss"
+              class="global-search-parsed-term"
+              [class.negated]="term.neg"
+              [class.missing]="term.miss"
               >{{ term.w }}</span
             >
           }
         }
         @if ($parsed().miss) {
-          <span class="gs-misshint">הקלד <b>או</b> / <b>וגם</b> / <b>בלי</b> ליד השולח</span>
+          <span class="global-search-missing-hint">הקלד <b>או</b> / <b>וגם</b> / <b>בלי</b> ליד השולח</span>
         }
       </div>
     }
     <div
       #results
-      class="gs-results scroll"
+      class="global-search-results scroll"
       style="position: relative"
     >
       @if (loading()) {
         <app-skeleton-global-search-rows [rowCount]="6" />
       }
       @if (!loading() && !$results().length) {
-        <div class="gs-empty">לא נמצאו הודעות התואמות “{{ $query() }}”</div>
+        <div class="global-search-empty">לא נמצאו הודעות התואמות “{{ $searchTerm() }}”</div>
       }
       @if (!loading()) {
         @for (result of infinite.$shown(); track result.msg.id; let index = $index) {
@@ -108,8 +110,8 @@
               $event.target === $event.currentTarget && $event.preventDefault();
               $event.target === $event.currentTarget && $any($event.currentTarget).click()
             "
-            class="gs-res"
-            [class.gs-on]="index === $keyboardIndex()"
+            class="global-search-result"
+            [class.global-search-active]="index === $keyboardIndex()"
             (click)="pick.emit(result)"
             (mousemove)="index !== $keyboardIndex() && hover.emit(index)"
           >
@@ -120,18 +122,18 @@
               [color]="result.chat.color"
               [size]="42"
             ></div>
-            <div class="gr-body">
-              <div class="gr-top">
-                <span class="gr-chat"
+            <div class="global-result-body">
+              <div class="global-result-top">
+                <span class="global-result-chat"
                   ><app-multi-highlight
                     [text]="result.chat.title"
                     [terms]="$chatTerms()"
                 /></span>
-                <span class="gr-app">{{ result.chat.app?.name }}</span>
-                <span class="gr-time">{{ result.day.date }} · {{ TIME_ZONE(result.msg.t) }}</span>
+                <span class="global-result-app">{{ result.chat.app?.name }}</span>
+                <span class="global-result-time">{{ result.day.date }} · {{ TIME_ZONE(result.msg.t) }}</span>
               </div>
-              <div class="gr-text">
-                <span class="gr-sender"
+              <div class="global-result-text">
+                <span class="global-result-sender"
                   ><app-multi-highlight
                     [text]="result.sender?.name?.split(' ')[0]"
                     [terms]="$senderTerms()"
@@ -139,7 +141,7 @@
                 </span>
                 @if (SOURCE[result.src]; as s) {
                   <span
-                    class="gs-srcmark"
+                    class="global-search-source-mark"
                     [title]="'ההתאמה נמצאה ' + s.t"
                     ><svg
                       app-icon
@@ -151,7 +153,7 @@
                 }
                 @if (result.msg.attach && $fileField()) {
                   <span
-                    class="gs-file"
+                    class="global-search-file"
                     [title]="kinds[result.msg.attach.kind] || result.msg.attach.kind"
                     ><svg
                       app-icon
@@ -159,7 +161,7 @@
                       [size]="12"
                     ></svg
                     ><span
-                      class="gs-file-nm"
+                      class="global-search-file-name"
                       dir="auto"
                       ><app-multi-highlight
                         [text]="result.msg.attach.name || kinds[result.msg.attach.kind] || result.msg.attach.kind"
@@ -174,7 +176,7 @@
                 }
                 @if (!(result.msg.attach && result.text === result.msg.attach.name && $fileField())) {
                   <span
-                    class="gr-snip"
+                    class="global-result-snippet"
                     dir="auto"
                     ><app-multi-highlight
                       [text]="result.text"

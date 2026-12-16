@@ -97,16 +97,16 @@ export class DetailsPaneComponent {
     return tab === 'files' ? (isAll ? 'אין קבצים' : 'אין קבצים במצב זה') : isAll ? 'אין מדיה' : 'אין מדיה במצב זה';
   });
 
-  public readonly $peer = computed(() => Nickname.dmPeer(this.$chat()));
+  public readonly $peerId = computed(() => Nickname.dmPeer(this.$chat()));
   public peerNickname(): boolean {
     Nickname.version();
-    const peer = this.$peer();
-    return !!peer && nicknameOn(peer) && Nickname.show;
+    const peerId = this.$peerId();
+    return !!peerId && nicknameOn(peerId) && Nickname.show;
   }
   public record() {
     Nickname.version();
-    const peer = this.$peer();
-    return peer ? Nickname.rec(peer) : null;
+    const peerId = this.$peerId();
+    return peerId ? Nickname.rec(peerId) : null;
   }
   public readonly $allParts = computed<any[]>(() => {
     const chat = this.$chat(),
@@ -132,7 +132,7 @@ export class DetailsPaneComponent {
     }
   }
   public editNickname(element: Element): void {
-    openNicknameEditor(this.$peer()!, element);
+    openNicknameEditor(this.$peerId()!, element);
   }
   public firstName = (id: string) => ((corpus.P[id] as any)?.name || '').split(' ')[0];
   public fileColor = (item: any) => (item.kind === 'location' ? '#e0453a' : fileKindColor(item.kind));

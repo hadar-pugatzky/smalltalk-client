@@ -12,14 +12,14 @@ import { AvatarComponent } from '../avatar/avatar.component';
   templateUrl: './app-stack.component.html',
 })
 export class AppStackComponent {
-  public readonly $id = input<string>('', { alias: 'id' });
+  public readonly $appKey = input<string>('', { alias: 'appKey' });
   public readonly $size = input(20, { alias: 'size' });
-  public readonly $list = computed(() => appList(this.$id()) || []);
+  public readonly $appIds = computed(() => appList(this.$appKey()) || []);
   public readonly $halfCount = computed(() => Math.round(this.$size() * 0.5));
   public readonly $single = computed(() => {
-    const list = appList(this.$id());
-    if (!list || list.length <= 1) {
-      return corpus.appById[list ? list[0] : this.$id()] || (corpus.appById as any).none;
+    const appIds = appList(this.$appKey());
+    if (!appIds || appIds.length <= 1) {
+      return corpus.appById[appIds ? appIds[0] : this.$appKey()] || (corpus.appById as any).none;
     }
     return null;
   });

@@ -10,11 +10,11 @@ import { Nickname, nicknameOn } from '@core/domain/nickname.util';
   templateUrl: './nickname-tag.component.html',
 })
 export class NicknameTagComponent {
-  public readonly $id = input<string>('', { alias: 'id' });
+  public readonly $personId = input<string>('', { alias: 'personId' });
   public readonly $size = input<number>(12, { alias: 'size' });
   public readonly $on = computed(() => {
     Nickname.version();
-    return nicknameOn(this.$id());
+    return nicknameOn(this.$personId());
   });
   public readonly $show = computed(() => {
     Nickname.version();

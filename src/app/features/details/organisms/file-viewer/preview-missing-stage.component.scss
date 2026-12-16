@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/message-types
-.pv-missing {
+.preview-missing {
   margin: auto;
   display: flex;
   flex-direction: column;
@@ -14,7 +14,7 @@
   max-width: 360px;
   padding: 24px;
 }
-.pvm-ic {
+.preview-missing-icon {
   width: 88px;
   height: 88px;
   border-radius: 18px;
@@ -24,25 +24,25 @@
   margin-bottom: 6px;
   background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 5px, transparent 5px 10px);
 }
-.pv-missing.u .pvm-ic {
+.preview-missing.unavailable .preview-missing-icon {
   filter: grayscale(1) brightness(0.7);
 }
-.pvm-name {
+.preview-missing-name {
   font-size: 17px;
   font-weight: 700;
   word-break: break-word;
 }
-.pvm-sub {
+.preview-missing-subtitle {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.6);
 }
-.pvm-msg {
+.preview-missing-message {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.8);
   line-height: 1.5;
   text-wrap: pretty;
 }
-.pvm-btn {
+.preview-missing-button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -57,7 +57,7 @@
   cursor: pointer;
   margin-top: 6px;
 }
-.pvm-tag {
+.preview-missing-tag {
   font-size: 13px;
   font-weight: 600;
   padding: 6px 12px;

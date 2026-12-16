@@ -3,10 +3,10 @@
 }
 
 // from styles/organisms/complex-search
-.wchips:focus-within {
+.word-chips:focus-within {
   border-color: var(--c-accent-2);
 }
-.wchip {
+.word-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -17,16 +17,16 @@
   background: var(--c-surface-3);
   color: var(--c-text);
 }
-.wchips.tone-must .wchip {
+.word-chips.tone-must .word-chip {
   background: color-mix(in srgb, var(--c-accent-2) 18%, transparent);
   color: var(--c-accent);
 }
-.wchips.tone-not .wchip {
+.word-chips.tone-not .word-chip {
   background: color-mix(in srgb, var(--c-danger) 15%, transparent);
   color: var(--c-danger);
   text-decoration: line-through;
 }
-.wchips.tone-opt .wchip {
+.word-chips.tone-opt .word-chip {
   background: color-mix(in srgb, #5b8def 18%, transparent);
   color: #3a6fd0;
 }

@@ -1,20 +1,20 @@
 <div
-  class="vpick"
+  class="value-picker"
   (appOutside)="$open.set(false)"
 >
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
   <div
-    class="vpick-field"
+    class="value-picker-field"
     (click)="$open.set(!$open())"
   >
     @if (!$selection().length) {
-      <span class="vph">{{ $placeholder() }}</span>
+      <span class="value-placeholder">{{ $placeholder() }}</span>
     }
     @for (option of $selection(); track option.id) {
-      <span class="wchip">
+      <span class="word-chip">
         @if (option.color) {
           <i
-            class="vdot"
+            class="value-dot"
             [style.background]="option.color"
           ></i>
         }
@@ -31,27 +31,27 @@
       app-icon
       name="chevdown"
       [size]="15"
-      class="vpick-chev"
+      class="value-picker-chevron"
     ></svg>
   </div>
   @if ($open()) {
-    <div class="vpick-menu scroll">
+    <div class="value-picker-menu scroll">
       <input
         #searchInput
-        class="vpick-srch"
-        [ngModel]="$query()"
-        (ngModelChange)="$query.set($event)"
+        class="value-picker-search"
+        [ngModel]="$searchTerm()"
+        (ngModelChange)="$searchTerm.set($event)"
         placeholder="סינון…"
         [attr.autofocus]="true"
       />
       @for (option of $list(); track option.id) {
         <button
           type="button"
-          class="vpick-item btn-reset btn-fill"
+          class="value-picker-item button-reset button-fill"
           [class.on]="$value().includes(option.id)"
           (click)="toggle(option.id)"
         >
-          <span class="vchk">
+          <span class="value-check">
             @if ($value().includes(option.id)) {
               <svg
                 app-icon
@@ -62,18 +62,18 @@
           </span>
           @if (option.color) {
             <i
-              class="vdot"
+              class="value-dot"
               [style.background]="option.color"
             ></i>
           }
-          <span class="vlbl">{{ option.label }}</span>
+          <span class="value-label">{{ option.label }}</span>
           @if (option.sub) {
-            <span class="vsub">{{ option.sub }}</span>
+            <span class="subtitle">{{ option.sub }}</span>
           }
         </button>
       }
       @if (!$list().length) {
-        <div class="vpick-empty">אין תוצאות</div>
+        <div class="value-picker-empty">אין תוצאות</div>
       }
     </div>
   }

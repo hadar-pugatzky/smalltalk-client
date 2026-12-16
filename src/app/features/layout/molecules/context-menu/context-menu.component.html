@@ -1,26 +1,26 @@
 <div
   appStopClick
   #menuElement
-  class="ctx-menu"
+  class="context-menu"
   [style.left.px]="$position().left"
   [style.top.px]="$position().top"
   [style.visibility]="$position().visible ? 'visible' : 'hidden'"
   (contextmenu)="$event.preventDefault()"
 >
   @if ($head()) {
-    <div class="ctx-head">{{ $head() }}</div>
+    <div class="context-menu-head">{{ $head() }}</div>
   }
   @for (item of $items(); track $index) {
     @if (item.sep) {
-      <div class="ctx-sep"></div>
+      <div class="context-menu-separator"></div>
     } @else {
       <button
-        class="ctx-item"
+        class="context-menu-item"
         [class.danger]="item.danger"
         [class.disabled]="item.disabled"
         (click)="pick(item)"
       >
-        <span class="ci"
+        <span class="context-menu-icon"
           ><svg
             app-icon
             [name]="item.icon"
@@ -29,7 +29,7 @@
         ></span>
         <span>{{ item.label }}</span>
         @if (item.shortcut) {
-          <span class="sc">{{ item.shortcut }}</span>
+          <span class="shortcut">{{ item.shortcut }}</span>
         }
       </button>
     }

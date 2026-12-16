@@ -1,24 +1,24 @@
 @let item = $item();
 <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
 <div
-  [class]="'gal-cell ' + item.state"
+  [class]="'gallery-cell ' + item.state"
   (click)="pick.emit()"
   (contextmenu)="context.emit($event)"
 >
   @if (!$media()) {
-    <div class="ph pdf">
+    <div class="placeholder pdf">
       <span
-        class="pdf-ic"
+        class="pdf-icon"
         [style.background]="item.kind === 'location' ? '#e0453a' : $color()"
         ><svg
           app-icon
           [name]="item.kind === 'location' ? 'location' : $icon()"
           [size]="20"
         ></svg></span
-      ><span class="pdf-lb">{{ $label() }}</span>
+      ><span class="pdf-label">{{ $label() }}</span>
     </div>
   } @else {
-    <div class="ph">
+    <div class="placeholder">
       <svg
         app-icon
         [name]="item.kind === 'video' ? 'video' : 'image'"
@@ -30,7 +30,7 @@
     <span class="gif-badge">GIF</span>
   }
   @if (item.kind === 'video') {
-    <span class="vid-badge"
+    <span class="video-badge"
       ><svg
         app-icon
         name="play"
@@ -40,7 +40,7 @@
   }
   @if (item.state === 'requestable') {
     <button
-      class="rq-ic gc-req"
+      class="request-icon gallery-cell-request"
       [attr.data-tip]="item.kind === 'location' ? 'בקש מיקום' : 'בקש קובץ'"
       (click)="$event.stopPropagation(); request.emit()"
     >
@@ -52,7 +52,7 @@
     </button>
   }
   @if (item.state === 'unavailable') {
-    <span class="gc-tip">לא ניתן לבקש את קובץ זה</span>
+    <span class="gallery-cell-tip">לא ניתן לבקש את קובץ זה</span>
   }
-  <div class="cap">{{ item.name }}</div>
+  <div class="caption">{{ item.name }}</div>
 </div>

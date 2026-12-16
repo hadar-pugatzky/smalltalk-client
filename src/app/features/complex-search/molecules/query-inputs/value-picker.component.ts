@@ -19,11 +19,11 @@ export class ValuePickerComponent {
   public readonly $placeholder = input('', { alias: 'placeholder' });
   public readonly change = output<string[]>();
   public readonly $open = signal(false);
-  public readonly $query = signal('');
+  public readonly $searchTerm = signal('');
   public readonly $selection = computed(() => this.$options().filter((option) => this.$value().includes(option.id)));
   public readonly $list = computed(() => {
-    const query = this.$query().toLowerCase();
-    return this.$options().filter((option) => option.label.toLowerCase().includes(query));
+    const searchTerm = this.$searchTerm().toLowerCase();
+    return this.$options().filter((option) => option.label.toLowerCase().includes(searchTerm));
   });
   public toggle(id: string): void {
     const value = this.$value();

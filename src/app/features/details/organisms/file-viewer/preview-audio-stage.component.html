@@ -1,12 +1,12 @@
 @let item = $item();
 <div
   appStopClick
-  class="pv-audio"
+  class="preview-audio"
 >
-  <div class="pva-card">
-    <div class="pva-top">
+  <div class="preview-audio-card">
+    <div class="preview-audio-top">
       @if ($music()) {
-        <div class="pva-cover">
+        <div class="preview-audio-cover">
           <svg
             app-icon
             name="music"
@@ -14,7 +14,7 @@
           ></svg>
         </div>
       } @else {
-        <div class="pva-av">
+        <div class="preview-audio-avatar">
           <div
             app-avatar
             [name]="$sender()?.name"
@@ -23,7 +23,7 @@
             [size]="72"
             [fontSize]="30"
           ></div>
-          <span class="mic"
+          <span class="microphone"
             ><svg
               app-icon
               name="mic"
@@ -32,12 +32,14 @@
           ></span>
         </div>
       }
-      <div class="pva-meta">
-        <div class="pva-title">{{ $music() ? title(item.name) : item.voice ? 'הודעה קולית' : title(item.name) }}</div>
-        <div class="pva-sub">
+      <div class="preview-audio-meta">
+        <div class="preview-audio-title">
+          {{ $music() ? title(item.name) : item.voice ? 'הודעה קולית' : title(item.name) }}
+        </div>
+        <div class="preview-audio-subtitle">
           {{ $music() ? item.artist || 'אמן לא ידוע' : ($sender()?.name || '') + ' · ' + TIME_ZONE(item.time) }}
         </div>
-        <div class="pva-tags">
+        <div class="preview-audio-tags">
           @if (!item.voice) {
             <span>{{ $music() ? 'MP3 · 320kbps' : 'AAC · 44.1kHz' }}</span>
           }
@@ -46,17 +48,17 @@
       </div>
     </div>
     <div
-      class="pva-wave"
+      class="preview-audio-wave"
       #wave
       (pointerdown)="seek($event)"
     >
-      <div class="wv">
+      <div class="waveform">
         @for (barHeight of $bars(); track $index) {
           <i [style.height]="barHeight + '%'"></i>
         }
       </div>
       <div
-        class="wv on"
+        class="waveform on"
         [style.clip-path]="'inset(0 ' + (100 - atMostHundred((playback.$time() / playback.total) * 100)) + '% 0 0)'"
       >
         @for (barHeight of $bars(); track $index) {
@@ -64,11 +66,11 @@
         }
       </div>
     </div>
-    <div class="pva-ctrl">
-      <span class="pva-time">{{ format(playback.$time()) }}</span>
-      <div class="pva-btns">
+    <div class="preview-audio-controls">
+      <span class="preview-audio-time">{{ format(playback.$time()) }}</span>
+      <div class="preview-audio-buttons">
         <button
-          class="pva-play"
+          class="preview-audio-play"
           (click)="playback.toggle()"
         >
           <svg
@@ -77,22 +79,22 @@
             [size]="28"
           ></svg></button
         ><button
-          class="pva-rate"
+          class="preview-audio-rate"
           title="מהירות"
           (click)="playback.cycle()"
         >
           {{ playback.$rate() }}×
         </button>
       </div>
-      <span class="pva-time">{{ format(playback.total) }}</span>
+      <span class="preview-audio-time">{{ format(playback.total) }}</span>
     </div>
   </div>
   @if ($segments().length) {
-    <div class="pva-trans scroll">
+    <div class="preview-audio-transcript scroll">
       @for (segment of $segments(); track $index; let index = $index) {
         <button
           type="button"
-          class="pva-seg btn-reset btn-fill"
+          class="preview-audio-segment button-reset button-fill"
           [class.on]="
             playback.$time() >= index * $segmentLength() &&
             playback.$time() < (index + 1) * $segmentLength() &&
@@ -100,14 +102,14 @@
           "
           (click)="playback.$time.set(index * $segmentLength())"
         >
-          <span class="ts">{{ format(index * $segmentLength()) }}</span>
+          <span class="timestamp">{{ format(index * $segmentLength()) }}</span>
           <div>
             <div dir="auto">{{ segment[0] }}</div>
             @if (segment[1] && $translation() === 'loading') {
-              <div class="trsk"></div>
+              <div class="translation-skeleton"></div>
             }
             @if (segment[1] && $translation() === 'on') {
-              <div class="tr">{{ segment[1] }}</div>
+              <div class="translation">{{ segment[1] }}</div>
             }
           </div>
         </button>

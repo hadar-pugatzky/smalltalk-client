@@ -3,13 +3,13 @@
 }
 
 // from styles/atoms/skeleton
-.sk-su {
+.skeleton-subject {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
 }
-.sk-su .sk-b {
+.skeleton-subject .skeleton-body {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;

@@ -2,8 +2,8 @@
   @let chat = $chat();
   @let queue = $queue();
   @let isGrp = chat.type === 'group';
-  <div class="qp-pn">
-    <div class="qp-pn-h">
+  <div class="queue-panel">
+    <div class="queue-panel-header">
       <div
         app-avatar
         [name]="chat.title"
@@ -12,14 +12,14 @@
         [size]="40"
         [square]="isGrp"
       ></div>
-      <div class="qp-pn-t">
+      <div class="queue-panel-title">
         <b>{{ chat.title }}</b><span
           >{{ corpus.appById[chat.appId]?.name || '' }} ·
           {{ isGrp ? 'קבוצה · ' + chat.participants.length + ' משתתפים' : 'שיחה פרטית' }}</span
         >
       </div>
       <button
-        class="qp-ib"
+        class="queue-icon-button"
         title="סגור"
         (click)="store.dispatch({ type: 'SET', qPanel: null })"
       >
@@ -30,9 +30,9 @@
         ></svg>
       </button>
     </div>
-    <div class="qp-pn-tb">
-      <span class="qp-qtag"><i [style.background]="queue.col"></i>{{ queue.name }}</span>
-      <span class="qp-mut">{{ $pend().length ? $pend().length + ' בתור' : 'הכול נצפה' }}</span>
+    <div class="queue-panel-toolbar">
+      <span class="queue-tag"><i [style.background]="queue.col"></i>{{ queue.name }}</span>
+      <span class="queue-muted">{{ $pend().length ? $pend().length + ' בתור' : 'הכול נצפה' }}</span>
       <div style="flex: 1"></div>
       @if ($foreign()) {
         <div
@@ -40,7 +40,7 @@
           (appOutside)="$translationOpen.set(false)"
         >
           <button
-            class="qp-ib"
+            class="queue-icon-button"
             title="תרגום"
             (click)="$translationOpen.set(!$translationOpen())"
             [style.color]="$translation() ? 'var(--c-accent)' : null"
@@ -54,7 +54,7 @@
           </button>
           @if ($translationOpen()) {
             <div
-              class="dd"
+              class="dropdown"
               style="position: absolute; top: 36px; inset-inline-end: 0; width: 240px; padding: 7px; z-index: 20"
             >
               <div style="padding: 6px 10px 8px; font-size: 12px; color: var(--c-text-2); font-weight: 600">
@@ -63,7 +63,7 @@
               @for (translator of corpus.translators; track translator.id) {
                 <button
                   type="button"
-                  class="dd-app-item btn-reset btn-fill"
+                  class="dropdown-app-item button-reset button-fill"
                   [class.on]="$translation() === translator.id"
                   (click)="$translation.set(translator.id); $translationOpen.set(false)"
                 >
@@ -74,7 +74,7 @@
                       [size]="16"
                     ></svg></span
                   ><span
-                    class="nm"
+                    class="item-name"
                     style="font-size: 13.5px"
                     >{{ translator.name }}</span
                   >
@@ -83,7 +83,7 @@
               <div style="height: 1px; background: var(--c-border); margin: 6px 4px"></div>
               <button
                 type="button"
-                class="dd-app-item btn-reset btn-fill"
+                class="dropdown-app-item button-reset button-fill"
                 [class.on]="!$translation()"
                 (click)="$translation.set(null); $translationOpen.set(false)"
               >
@@ -94,7 +94,7 @@
                     [size]="16"
                   ></svg></span
                 ><span
-                  class="nm"
+                  class="item-name"
                   style="font-size: 13.5px"
                   >טקסט מקור</span
                 >
@@ -104,7 +104,7 @@
         </div>
       }
       <button
-        class="qp-btn"
+        class="queue-button"
         (click)="openInChat()"
       >
         <svg
@@ -116,7 +116,7 @@
       </button>
       @if ($pend().length) {
         <button
-          class="qp-btn pri qp-seenall"
+          class="queue-button primary queue-seen-all"
           (click)="store.dispatch({ type: 'Q_SEEN', ids: $pendIds() })"
         >
           <svg
@@ -129,14 +129,14 @@
       }
     </div>
     <div
-      class="qp-pn-b scroll"
+      class="queue-panel-body scroll"
       #body
     >
       @for (row of $rows(); track row.k) {
         @switch (row.t) {
           @case ('more-b') {
             <button
-              class="qp-more"
+              class="queue-more"
               (click)="update('b')"
             >
               <svg
@@ -149,7 +149,7 @@
           }
           @case ('more-a') {
             <button
-              class="qp-more"
+              class="queue-more"
               (click)="update('a')"
             >
               <svg
@@ -162,36 +162,36 @@
           }
           @case ('gap') {
             <button
-              class="qp-gap"
+              class="queue-gap"
               (click)="openGap(row.s0)"
             >
               <span>{{ row.n }} הודעות ביניים · הצג</span>
             </button>
           }
           @case ('day') {
-            <div class="qp-day">{{ row.day }}</div>
+            <div class="queue-day">{{ row.day }}</div>
           }
           @default {
             @let message = row.m;
             @let item = $byMessage()[message.id];
             @let seen = item ? $seen()[item.id] : null;
             <div
-              class="qp-pm"
+              class="queue-panel-message"
               [class.out]="message.dir === 'out'"
               [class.hit]="!!item"
               [class.done]="!!seen"
             >
-              <div class="qp-bub">
+              <div class="queue-bubble">
                 @if (isGrp && message.dir !== 'out') {
-                  <div class="qp-who">
+                  <div class="queue-sender">
                     <app-person-name
-                      [id]="message.sender"
+                      [personId]="message.sender"
                       [noMenu]="true"
                     />
                   </div>
                 }
                 <div
-                  class="qp-txt"
+                  class="queue-text"
                   dir="auto"
                 >
                   @if (message.attach && !message.text) {
@@ -211,13 +211,13 @@
                   }
                 </div>
                 @if ($translation() && message.tr) {
-                  <div class="qp-trl">{{ message.tr }}</div>
+                  <div class="queue-translation">{{ message.tr }}</div>
                 }
-                <div class="qp-tm">{{ TIME_ZONE(message.t) }}</div>
+                <div class="queue-message-time">{{ TIME_ZONE(message.t) }}</div>
               </div>
               @if (item) {
                 @if (seen) {
-                  <div class="qp-hb dn">
+                  <div class="queue-seen-badge done">
                     <svg
                       app-icon
                       name="check"
@@ -225,16 +225,16 @@
                     ></svg
                     ><span>סומן {{ byName(seen.by) }} · {{ seen.at }}</span
                     ><button
-                      class="qp-lnk"
+                      class="queue-link"
                       (click)="store.dispatch({ type: 'Q_UNSEEN', id: item.id })"
                     >
                       החזר לתור
                     </button>
                   </div>
                 } @else {
-                  <div class="qp-hb">
+                  <div class="queue-seen-badge">
                     <span
-                      class="qp-ent"
+                      class="queue-entry"
                       [title]="entryFull(item)"
                       ><svg
                         app-icon
@@ -243,7 +243,7 @@
                       ></svg
                       >נכנס לתור {{ entry(item) }}</span
                     ><button
-                      class="qp-ok"
+                      class="queue-mark-seen"
                       (click)="store.dispatch({ type: 'Q_SEEN', ids: [item.id] })"
                     >
                       <svg
@@ -257,7 +257,7 @@
                 }
               }
               @if ($others()[message.id]; as oth) {
-                <div class="qp-oth">
+                <div class="queue-other-queues">
                   @for (otherItem of oth; track otherItem.id) {
                     <span><i [style.background]="otherItem.col"></i>גם בתור {{ otherItem.name }}</span>
                   }

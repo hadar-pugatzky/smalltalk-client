@@ -1,12 +1,12 @@
 // from styles/molecules/dropdowns
-.dd-app {
+.dropdown-apps {
   width: 320px;
   padding: 7px;
 }
-.dd-app .dd-srch {
+.dropdown-apps .dropdown-search {
   padding: 6px;
 }
-.dd-app-item {
+.dropdown-app-item {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -14,22 +14,22 @@
   border-radius: 8px;
   cursor: pointer;
 }
-.dd-app-item:hover {
+.dropdown-app-item:hover {
   background: var(--c-menu-hover);
 }
-.dd-app-item.on {
+.dropdown-app-item.on {
   background: var(--c-surface-2);
 }
-.dd-app-item .nm {
+.dropdown-app-item .item-name {
   flex: 1 1 auto;
   font-weight: 600;
   font-size: 14px;
 }
-.dd-app-item .ct {
+.dropdown-app-item .count {
   font-size: 12px;
   color: var(--c-text-2);
 }
-.dd-apply {
+.dropdown-apply {
   margin-top: 14px;
   width: 100%;
   height: 40px;
@@ -41,7 +41,7 @@
 }
 
 // from styles/molecules/multi-app
-.ap-ck {
+.app-picker-check {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
@@ -52,23 +52,23 @@
   color: #fff;
   background: var(--c-surface);
 }
-.ap-ck.on {
+.app-picker-check.on {
   background: var(--c-accent);
   border-color: var(--c-accent);
 }
-.ap-ck.mid {
+.app-picker-check.partial {
   border-color: var(--c-accent);
 }
-.ap-sep {
+.app-picker-separator {
   height: 1px;
   background: var(--c-border);
   margin: 3px 8px;
 }
-.ap-list {
+.app-picker-list {
   max-height: min(360px, 46vh);
   overflow: auto;
 }
-.ap-only {
+.app-picker-only {
   opacity: 0;
   flex: 0 0 auto;
   font-size: 11.5px;
@@ -77,18 +77,18 @@
   padding: 3px 8px;
   border-radius: 6px;
 }
-.dd-app-item:hover .ap-only {
+.dropdown-app-item:hover .app-picker-only {
   opacity: 1;
 }
-.ap-only:hover {
+.app-picker-only:hover {
   background: var(--c-surface);
 }
-.ap-foot {
+.app-picker-footer {
   margin-top: 4px;
   padding: 9px 6px 3px;
   border-top: 1px solid var(--c-border);
 }
-.ap-note {
+.app-picker-note {
   display: flex;
   gap: 7px;
   align-items: flex-start;
@@ -97,15 +97,15 @@
   color: var(--c-text-2);
   text-wrap: pretty;
 }
-.ap-foot .dd-apply {
+.app-picker-footer .dropdown-apply {
   margin-top: 9px;
   height: 38px;
 }
-.dd-apply:disabled {
+.dropdown-apply:disabled {
   opacity: 0.45;
   cursor: default;
 }
-.ap-adm {
+.app-picker-admin {
   display: flex;
   gap: 6px;
   align-items: center;

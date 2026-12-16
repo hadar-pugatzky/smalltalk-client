@@ -1,8 +1,8 @@
 export const RAIL_CLASSES: Record<string, string> = {
-  res: 'cxr-rail',
-  fil: 'frs-rail',
-  usr: 'usr-rail',
-  chat: 'usr-rail',
+  res: 'complex-results-rail',
+  fil: 'filter-sidebar-rail',
+  usr: 'users-rail',
+  chat: 'users-rail',
 };
 
 export const PANE_DIVIDER_TITLES: Record<string, string> = {

@@ -70,7 +70,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public readonly $dragging = signal<string | null>(null);
   public readonly $viewOpen = signal(false);
   public readonly $tick = signal(0);
-  public tabSwap: string | null = null;
+  public tabSwapQueueId: string | null = null;
   private _drag: string | null = null;
   private _sortTimers: Record<string, any> = {};
   private _interval: any;
@@ -152,7 +152,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     }
   }
   public setHistory(queueId: string, value: boolean): void {
-    this.tabSwap = queueId;
+    this.tabSwapQueueId = queueId;
     this.setConfig((queueConfig) => ({ hist: { ...(queueConfig.hist || {}), [queueId]: value } }));
   }
 
@@ -257,7 +257,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     const onWheel = (event: WheelEvent) => {
       const now = Date.now(),
         isHorizontal = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
-      const columnBody = (event.target as Element).closest?.('.qp-cb') || null;
+      const columnBody = (event.target as Element).closest?.('.queue-column-body') || null;
       if (now - wheelState.last > IDLE) {
         wheelState.mode = isHorizontal ? 'nh' : canScrollVertically(columnBody, event.deltaY) ? 'v' : 'h';
         wheelState.lockCb = columnBody;
@@ -277,7 +277,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
         return;
       }
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? board.clientWidth : 1);
-      if (!board.closest('.po')) {
+      if (!board.closest('.panel-open')) {
         board.scrollLeft -= delta;
         return;
       }

@@ -1,29 +1,29 @@
 <div
   appStopClick
-  class="pv-sheet"
+  class="preview-sheet"
 >
-  <div class="pv-tools">
-    <span class="pvt-ref">{{ letters[$selection()[1]] }}{{ $selection()[0] + 1 }}</span
-    ><span class="pvt-fx">fx</span
+  <div class="preview-toolbar">
+    <span class="preview-tool-cell-reference">{{ letters[$selection()[1]] }}{{ $selection()[0] + 1 }}</span
+    ><span class="preview-tool-formula">fx</span
     ><span
-      class="pvt-val"
+      class="preview-tool-value"
       dir="auto"
       >{{ $value() }}</span
     >
     <span
-      class="pvt-kind"
+      class="preview-tool-kind"
       [style.background]="$color()"
       >{{ $csv() ? 'CSV' : 'XLSX' }}</span
     >
   </div>
   <div
-    class="pv-grid scroll"
+    class="preview-grid scroll"
     [attr.dir]="$direction()"
   >
     <table>
       <thead>
         <tr>
-          <th class="rn"></th>
+          <th class="row-number"></th>
           @for (header of $data()[0]; track $index; let columnIndex = $index) {
             <th [class.on]="$selection()[1] === columnIndex">{{ letters[columnIndex] }}</th>
           }
@@ -31,9 +31,9 @@
       </thead>
       <tbody>
         @for (row of $data(); track $index; let rowIndex = $index) {
-          <tr [class.hdr]="rowIndex === 0">
+          <tr [class.header]="rowIndex === 0">
             <td
-              class="rn"
+              class="row-number"
               [class.on]="$selection()[0] === rowIndex"
             >
               {{ rowIndex + 1 }}
@@ -41,8 +41,8 @@
             @for (cell of row; track $index; let columnIndex = $index) {
               <td
                 dir="auto"
-                [class.sel]="$selection()[0] === rowIndex && $selection()[1] === columnIndex"
-                [class.num]="isNumber(cell)"
+                [class.selected]="$selection()[0] === rowIndex && $selection()[1] === columnIndex"
+                [class.numeric]="isNumber(cell)"
                 (click)="$selection.set([rowIndex, columnIndex])"
               >
                 {{ cell }}
@@ -53,7 +53,7 @@
       </tbody>
     </table>
   </div>
-  <div class="pv-tabs">
+  <div class="preview-tabs">
     @for (tab of $tabs(); track tab; let index = $index) {
       <button
         [class.on]="index === $tab()"

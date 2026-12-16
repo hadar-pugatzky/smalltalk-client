@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'av',
-    '[class.sq]': '$square()',
+    '[class.square]': '$square()',
     '[style.width.px]': '$size()',
     '[style.height.px]': '$size()',
     '[style.background]': '$color()',

@@ -1,10 +1,10 @@
 <div
-  class="dd dd-saved"
+  class="dropdown dropdown-saved"
   [style.top.px]="rect.bottom + 6"
   [style.right.px]="right"
   (appOutside)="closed.emit()"
 >
-  <div class="sv-tabs">
+  <div class="saved-tabs">
     <button
       [class.on]="$tab() === 'mine'"
       (click)="setTab('mine')"
@@ -18,7 +18,7 @@
       כלל החיפושים <span>{{ $filteredTeam().length }}</span>
     </button>
   </div>
-  <div class="sv-q">
+  <div class="saved-search-input">
     <svg
       app-icon
       name="search"
@@ -26,13 +26,13 @@
     ></svg>
     <input
       autofocus
-      [ngModel]="$query()"
+      [ngModel]="$searchTerm()"
       (ngModelChange)="setQuery($event)"
       placeholder="חיפוש לפי שם…"
     />
-    @if ($query()) {
+    @if ($searchTerm()) {
       <button
-        class="fr-sx"
+        class="filter-search-clear"
         (click)="setQuery('')"
       >
         <svg
@@ -44,10 +44,10 @@
     }
   </div>
   @if (!$all().length) {
-    <div class="cxs-empty">
+    <div class="saved-complex-empty">
       {{
-        $normalizedQuery()
-          ? 'לא נמצא חיפוש בשם “' + $query().trim() + '”'
+        $normalizedSearchTerm()
+          ? 'לא נמצא חיפוש בשם “' + $searchTerm().trim() + '”'
           : $tab() === 'mine'
             ? 'אין עדיין חיפושים שמורים'
             : 'אין חיפושים משותפים'
@@ -56,7 +56,7 @@
   } @else {
     <div
       #list
-      class="sv-vlist"
+      class="saved-virtual-list"
       [style.height.px]="$viewHeight()"
       (scroll)="onScroll($event)"
     >
@@ -69,13 +69,13 @@
             @let search = $all()[index];
             <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
             <div
-              class="cxs-row sv-vrow"
+              class="saved-complex-row saved-virtual-row"
               [style.top.px]="index * ROW_HEIGHT"
               title="הרץ את החיפוש"
               (click)="closed.emit(); store.dispatch({ type: 'LOAD_SEARCH', search: search })"
             >
               <button
-                class="sv-pin"
+                class="saved-pin"
                 [class.on]="isPin(search)"
                 [title]="isPin(search) ? 'הסר ממועדפים' : 'הוסף למועדפים'"
                 (click)="$event.stopPropagation(); togglePin(search)"
@@ -86,7 +86,7 @@
                   [size]="14"
                 ></svg>
               </button>
-              <span class="cxs-nm">
+              <span class="saved-complex-name">
                 @if (highlight(search.name); as h) {
                   {{ h[0] }}<mark>{{ h[1] }}</mark
                   >{{ h[2] }}
@@ -96,7 +96,7 @@
               </span>
               @if ($tab() === 'mine') {
                 <button
-                  class="cxw-b"
+                  class="complex-editor-button"
                   title="ערוך בחיפוש המורכב"
                   (click)="
                     $event.stopPropagation(); closed.emit(); store.dispatch({ type: 'EDIT_SEARCH', search: search })
@@ -110,7 +110,7 @@
                 </button>
               } @else {
                 <button
-                  class="cxw-b sv-dup"
+                  class="complex-editor-button saved-duplicate"
                   title="שכפל לחיפושים שלי"
                   (click)="
                     $event.stopPropagation();
@@ -129,11 +129,11 @@
             </div>
           } @else {
             <div
-              class="cxs-row cxs-sk sv-vrow"
+              class="saved-complex-row saved-complex-skeleton saved-virtual-row"
               [style.top.px]="index * ROW_HEIGHT"
             >
               <span
-                class="sv-skb"
+                class="saved-skeleton-bar"
                 [style.width]="40 + ((index * 37) % 45) + '%'"
               ></span>
             </div>
@@ -142,7 +142,7 @@
       </div>
     </div>
   }
-  <div class="cxs-foot">
+  <div class="saved-complex-footer">
     <button (click)="closed.emit(); store.dispatch({ type: 'OPEN_CX' })">
       <svg
         app-icon

@@ -42,7 +42,7 @@ export class SubjectListComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   public readonly sorts = SUBJECT_SORTS;
   public readonly $state = computed(() => this.store.$state());
-  public readonly $query = computed(() => this.$state().usrSearch || '');
+  public readonly $searchTerm = computed(() => this.$state().usrSearch || '');
   public readonly $sort = signal('recent');
   public readonly $noApp = computed(() => this.$state().appId === 'none');
   public readonly $multi = computed(() => appMulti(this.$state().appId));
@@ -69,16 +69,16 @@ export class SubjectListComponent implements OnDestroy {
   });
   public readonly $rows = computed(() => {
     Nickname.version();
-    const term = this.$query().trim().toLowerCase(),
+    const searchTerm = this.$searchTerm().trim().toLowerCase(),
       isMulti = this.$multi(),
       appFilter = this.$appFilter(),
       sort = this.$sort(),
       pins = this.$pins(),
       order = this._order;
     const list: any[] = (
-      term
+      searchTerm
         ? this.$pool().filter((subject: any) =>
-            (subject.name + ' ' + (subject.origName || '') + ' ' + subject.phone).toLowerCase().includes(term),
+            (subject.name + ' ' + (subject.origName || '') + ' ' + subject.phone).toLowerCase().includes(searchTerm),
           )
         : this.$pool().slice()
     ).filter((subject: any) => !(isMulti && appFilter.length) || appFilter.includes(subject.appIds[0]));
@@ -100,14 +100,14 @@ export class SubjectListComponent implements OnDestroy {
     return list;
   });
   public readonly $pinnedCount = computed(() => this.$rows().filter((row) => this.$pins().includes(row.id)).length);
-  private _queryLoading = searchSkeleton(() => this.$query());
+  private _searchTermLoading = searchSkeleton(() => this.$searchTerm());
   public readonly $loading = computed(
     () =>
       skeletonOwner(
         'usr',
         this.$state().appId + '|' + this.$sort() + '|' + JSON.stringify(this.$state().range || null),
         SKELETON_MILLISECONDS.usr,
-      ) || this._queryLoading(),
+      ) || this._searchTermLoading(),
   );
   public readonly $top = computed(() => Math.max(1, ...this.$pool().map((subject: any) => subject.nMsgs)));
   public readonly $selection = computed(() =>
@@ -116,7 +116,7 @@ export class SubjectListComponent implements OnDestroy {
   public readonly infinite = new Infinite<any>(
     () => this.$rows(),
     () =>
-      this.$query() +
+      this.$searchTerm() +
       '|' +
       this.$sort() +
       '|' +
@@ -144,21 +144,21 @@ export class SubjectListComponent implements OnDestroy {
     if (!this.$multi() || index < pinCount) {
       return null;
     }
-    const groupApp = rows[index]?.appIds[0];
-    return index === pinCount || rows[index - 1].appIds[0] !== groupApp ? corpus.appById[groupApp] : null;
+    const groupAppId = rows[index]?.appIds[0];
+    return index === pinCount || rows[index - 1].appIds[0] !== groupAppId ? corpus.appById[groupAppId] : null;
   }
   public groupCount = (id: string) =>
     this.$rows()
       .slice(this.$pinnedCount())
       .filter((row) => row.appIds[0] === id).length;
   public originalHit(subject: any): boolean {
-    const query = this.$query().trim().toLowerCase(),
+    const searchTerm = this.$searchTerm().trim().toLowerCase(),
       original = subject.origBase || '';
     return (
-      !!query &&
+      !!searchTerm &&
       !!subject.nick &&
-      !(subject.baseName || '').toLowerCase().includes(query) &&
-      original.toLowerCase().includes(query)
+      !(subject.baseName || '').toLowerCase().includes(searchTerm) &&
+      original.toLowerCase().includes(searchTerm)
     );
   }
   public menu(event: MouseEvent, id: string, pin: boolean): void {

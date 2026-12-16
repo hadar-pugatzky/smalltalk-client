@@ -15,17 +15,17 @@ import { AtInfiniteView } from '@shared/types/virtual-list.types';
   templateUrl: './capsule-suggest.component.html',
 })
 export class CapsuleSuggestComponent {
-  public readonly $query = input('', { alias: 'query' });
+  public readonly $searchTerm = input('', { alias: 'searchTerm' });
   public readonly $items = input<Capsule[]>([], { alias: 'items' });
   public readonly $loading = input(false, { alias: 'loading' });
   public readonly $active = input(0, { alias: 'active' });
   public readonly $classes = input('', { alias: 'className' });
   public readonly activeChange = output<number>();
   public readonly pick = output<Capsule>();
-  public readonly $queryShown = computed(() => (this.$query() || '').replace(/_/g, ' '));
+  public readonly $searchTermShown = computed(() => (this.$searchTerm() || '').replace(/_/g, ' '));
   private _infinite = new AtInfinite<Capsule>(
     () => this.$items(),
-    () => (this.$query() || '') + '|' + this.$items().length + '|' + (this.$items()[0] ? this.$items()[0].id : ''),
+    () => (this.$searchTerm() || '') + '|' + this.$items().length + '|' + (this.$items()[0] ? this.$items()[0].id : ''),
     12,
   );
   public readonly $view = computed<AtInfiniteView<Capsule>>(() => {

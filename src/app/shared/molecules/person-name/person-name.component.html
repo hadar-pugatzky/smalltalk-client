@@ -1,26 +1,26 @@
 <span
-  [class]="'pname' + ($classes() ? ' ' + $classes() : '')"
+  [class]="'person-name' + ($classes() ? ' ' + $classes() : '')"
   (mouseenter)="enter($event)"
   (mouseleave)="leave()"
   (contextmenu)="menu($event)"
 >
   <bdi>{{ label() }}</bdi><app-nickname-tag
-    [id]="$id()"
+    [personId]="$personId()"
     [size]="$tagSize()"
   />
 </span>
 @if ($tip(); as r) {
   <div
     appPortal
-    class="nk-tip"
+    class="nickname-tooltip"
     #tipEl
     [style.left.px]="$position().left"
     [style.top.px]="$position().top"
   >
     @if (show()) {
-      <span class="h"
+      <span class="tooltip-heading"
         ><i
-          class="nk-tag"
+          class="nickname-tag"
           style="width: 10px; height: 10px; opacity: 1"
         ></i>
         כינוי</span
@@ -32,9 +32,9 @@
         ></span
       >
     } @else {
-      <span class="h"
+      <span class="tooltip-heading"
         ><i
-          class="nk-tag o"
+          class="nickname-tag original"
           style="width: 10px; height: 10px; opacity: 1"
         ></i>
         יש כינוי</span
@@ -46,7 +46,7 @@
         ></span
       >
     }
-    <span class="m">ניתן {{ by() }} · {{ when() }}</span>
-    <span class="k">לחיצה ימנית לעריכה</span>
+    <span class="tooltip-meta">ניתן {{ by() }} · {{ when() }}</span>
+    <span class="hint">לחיצה ימנית לעריכה</span>
   </div>
 }

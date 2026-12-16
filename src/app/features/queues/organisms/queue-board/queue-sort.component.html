@@ -1,9 +1,9 @@
 <div
-  class="qp-sort"
+  class="queue-sort"
   (appOutside)="$open.set(false)"
 >
   <button
-    class="qp-sel"
+    class="queue-sort-button"
     [class.on]="$open()"
     (click)="$open.set(!$open())"
   >
@@ -16,19 +16,19 @@
   </button>
   @if ($open()) {
     <div
-      class="qp-sm"
+      class="queue-sort-menu"
       role="menu"
     >
-      <div class="qp-sm-h">מיון</div>
+      <div class="queue-menu-header">מיון</div>
       @for (option of $options(); track option[0]) {
         <button
           role="menuitemradio"
           [attr.aria-checked]="$value() === option[0]"
-          class="qp-sm-i"
+          class="queue-sort-item"
           [class.on]="$value() === option[0]"
           (click)="set.emit(option[0]); $open.set(false)"
         >
-          <span class="qp-sm-t"
+          <span class="queue-sort-text"
             ><b>{{ option[1] }}</b
             ><small>{{ option[2] }}</small></span
           >

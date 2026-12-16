@@ -32,11 +32,11 @@ export class CapsuleWordsComponent implements OnDestroy {
   public readonly width = 320;
   public top = 0;
   public right = 0;
-  public readonly $filter = signal('');
+  public readonly $searchTerm = signal('');
   public readonly $list = computed(() => {
-    const filter = this.$filter().trim().toLowerCase(),
+    const searchTerm = this.$searchTerm().trim().toLowerCase(),
       words = this.$capsule().words;
-    return filter ? words.filter((word) => word.toLowerCase().includes(filter)) : words;
+    return searchTerm ? words.filter((word) => word.toLowerCase().includes(searchTerm)) : words;
   });
   private _onMouseDown = (event: MouseEvent) => {
     const box = this._$box()?.nativeElement,

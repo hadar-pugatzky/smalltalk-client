@@ -1,39 +1,39 @@
 @if (!$infinite().loading && !$infinite().items.length) {
-  <div class="capsug-list scroll">
-    <div class="capsug-empty">{{ $empty() }}</div>
+  <div class="capsule-suggest-list scroll">
+    <div class="capsule-suggest-empty">{{ $empty() }}</div>
   </div>
 } @else {
   <div
     #scroller
-    class="capsug-list scroll vl"
+    class="capsule-suggest-list scroll virtual-list"
     [style.height.px]="$height()"
     (scroll)="onScroll($event)"
   >
     <div
-      class="vl-in"
+      class="virtual-list-inner"
       [style.height.px]="$rows() * $rowHeight()"
     >
       @for (index of $window(); track index < $itemCount() ? 'r' + index : 's' + index) {
         <div
-          class="vl-row"
+          class="virtual-list-row"
           [style.top.px]="index * $rowHeight()"
           [style.height.px]="$rowHeight()"
         >
           @if (index < $itemCount()) {
             <ng-container *ngTemplateOutlet="$row(); context: { $implicit: $infinite().items[index], i: index }" />
           } @else {
-            <div class="vl-sk">
+            <div class="virtual-list-skeleton">
               <span
-                class="sk circle"
+                class="skeleton circle"
                 style="width: 28px; height: 28px"
               ></span
               ><span
-                class="sk"
+                class="skeleton"
                 [style.width]="38 + ((index * 17) % 34) + '%'"
                 style="height: 10px"
               ></span
               ><span
-                class="sk"
+                class="skeleton"
                 style="width: 74px; height: 9px; margin-inline-start: auto"
               ></span>
             </div>

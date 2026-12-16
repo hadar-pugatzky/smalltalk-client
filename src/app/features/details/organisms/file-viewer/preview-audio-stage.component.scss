@@ -3,14 +3,14 @@
 }
 
 // from styles/organisms/message-types
-.pva-wave .wv {
+.preview-audio-wave .waveform {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.pv-audio {
+.preview-audio {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -20,20 +20,20 @@
   padding: 10px 70px 18px;
   overflow: auto;
 }
-.pva-card {
+.preview-audio-card {
   width: min(620px, 100%);
   background: rgba(255, 255, 255, 0.06);
   border-radius: 16px;
   padding: 22px 24px;
   color: #e9edef;
 }
-.pva-top {
+.preview-audio-top {
   display: flex;
   gap: 18px;
   align-items: center;
   margin-bottom: 22px;
 }
-.pva-cover {
+.preview-audio-cover {
   width: 96px;
   height: 96px;
   border-radius: 12px;
@@ -43,11 +43,11 @@
   background: linear-gradient(135deg, #c45fb0, #7d5ce0);
   flex: 0 0 auto;
 }
-.pva-av {
+.preview-audio-avatar {
   position: relative;
   flex: 0 0 auto;
 }
-.pva-av .mic {
+.preview-audio-avatar .microphone {
   position: absolute;
   bottom: -2px;
   inset-inline-end: -2px;
@@ -60,44 +60,44 @@
   place-items: center;
   border: 3px solid #1d262c;
 }
-.pva-title {
+.preview-audio-title {
   font-size: 18px;
   font-weight: 700;
 }
-.pva-sub {
+.preview-audio-subtitle {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.6);
   margin-top: 2px;
 }
-.pva-tags {
+.preview-audio-tags {
   display: flex;
   gap: 6px;
   margin-top: 8px;
 }
-.pva-wave {
+.preview-audio-wave {
   height: 72px;
   position: relative;
   direction: ltr;
   cursor: pointer;
 }
-.pva-ctrl {
+.preview-audio-controls {
   direction: ltr;
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 14px;
 }
-.pva-time {
+.preview-audio-time {
   font: 500 12.5px var(--font-mono);
   color: rgba(255, 255, 255, 0.7);
   min-width: 48px;
 }
-.pva-btns {
+.preview-audio-buttons {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.pva-play {
+.preview-audio-play {
   width: 56px;
   height: 56px;
   border-radius: 50%;
@@ -106,13 +106,13 @@
   display: grid;
   place-items: center;
 }
-.pva-play:hover {
+.preview-audio-play:hover {
   filter: brightness(1.1);
 }
-.pva-btns {
+.preview-audio-buttons {
   position: relative;
 }
-.pva-rate {
+.preview-audio-rate {
   position: absolute;
   left: calc(100% + 16px);
   top: 50%;
@@ -128,17 +128,17 @@
   justify-content: center;
   white-space: nowrap;
 }
-.pva-rate:hover {
+.preview-audio-rate:hover {
   background: rgba(255, 255, 255, 0.18);
 }
-.pva-trans {
+.preview-audio-transcript {
   width: min(620px, 100%);
   background: rgba(255, 255, 255, 0.04);
   border-radius: 12px;
   padding: 12px 14px;
   color: #e9edef;
 }
-.pva-seg {
+.preview-audio-segment {
   display: flex;
   gap: 12px;
   padding: 8px;
@@ -147,24 +147,24 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.pva-seg:hover {
+.preview-audio-segment:hover {
   background: rgba(255, 255, 255, 0.06);
 }
-.pva-seg.on {
+.preview-audio-segment.on {
   background: color-mix(in srgb, var(--c-accent-2) 22%, transparent);
 }
-.pva-seg .ts {
+.preview-audio-segment .timestamp {
   font: 500 11.5px var(--font-mono);
   color: var(--c-accent-2);
   padding-top: 3px;
   flex: 0 0 38px;
 }
-.pva-seg .tr {
+.preview-audio-segment .translation {
   color: rgba(255, 255, 255, 0.6);
   font-size: 13px;
   margin-top: 2px;
 }
-.pva-seg .trsk {
+.preview-audio-segment .translation-skeleton {
   height: 12px;
   width: 70%;
   margin-top: 6px;
@@ -174,10 +174,10 @@
   animation: pvTrSk 1s linear infinite;
 }
 @media (max-width: 900px) {
-  .pv-audio {
+  .preview-audio {
     padding-inline: 54px;
   }
 }
-.pva-wave {
+.preview-audio-wave {
   touch-action: none;
 }

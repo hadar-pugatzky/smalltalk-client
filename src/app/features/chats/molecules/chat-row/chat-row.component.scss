@@ -20,7 +20,7 @@
 .chat-row.active .meta {
   border-color: transparent;
 }
-.chat-row .line1 {
+.chat-row .first-line {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -43,7 +43,7 @@
   color: var(--c-unread);
   font-weight: 700;
 }
-.chat-row .line2 {
+.chat-row .second-line {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -69,7 +69,7 @@
   display: grid;
   place-items: center;
 }
-.chat-row .src {
+.chat-row .source {
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
@@ -82,7 +82,7 @@
 }
 
 // from styles/molecules/pin
-.pin-btn {
+.pin-button {
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
@@ -99,14 +99,14 @@
     color 0.14s ease;
   cursor: pointer;
 }
-.chat-row:hover .pin-btn {
+.chat-row:hover .pin-button {
   opacity: 1;
 }
-.pin-btn:hover {
+.pin-button:hover {
   color: var(--c-accent);
   background: var(--c-surface-3);
 }
-.pin-btn.on {
+.pin-button.on {
   opacity: 1;
   color: var(--c-accent);
 }
@@ -115,7 +115,7 @@
 }
 
 // from styles/molecules/read-receipts
-.av-rt {
+.avatar-read-ticks {
   position: relative;
   flex: 0 0 auto;
   display: block;
@@ -123,7 +123,7 @@
 }
 
 // from styles/organisms/smart-summary
-.ss-tg {
+.smart-summary-toggle {
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
@@ -140,18 +140,18 @@
     color 0.12s,
     background 0.12s;
 }
-.ss-tg:hover {
+.smart-summary-toggle:hover {
   background: var(--c-surface-3);
   color: var(--c-accent);
 }
-.ss-tg.on {
+.smart-summary-toggle.on {
   color: var(--c-accent);
   transform: rotate(-90deg);
 }
-.chat-row.ss-open .meta {
+.chat-row.smart-summary-open .meta {
   border-color: transparent;
 }
-.chat-row.ss-open::after {
+.chat-row.smart-summary-open::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -161,11 +161,11 @@
   background: color-mix(in oklch, var(--c-accent) 30%, var(--c-border));
   pointer-events: none;
 }
-.chat-row.ss-open.active::after {
+.chat-row.smart-summary-open.active::after {
   background: color-mix(in oklch, var(--c-accent) 55%, var(--c-border));
 }
 @container (max-width:300px) {
-  .chat-row.ss-open::after {
+  .chat-row.smart-summary-open::after {
     display: none;
   }
 }

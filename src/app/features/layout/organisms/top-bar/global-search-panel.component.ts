@@ -42,7 +42,7 @@ import { FILE_ICONS, GLOBAL_SEARCH_SOURCE } from '@features/layout/consts/top-ba
   templateUrl: './global-search-panel.component.html',
 })
 export class GlobalSearchPanelComponent implements OnDestroy {
-  public readonly $query = input('', { alias: 'query' });
+  public readonly $searchTerm = input('', { alias: 'searchTerm' });
   public readonly $parsed = input.required<NaturalLanguageParse>({ alias: 'parsed' });
   public readonly $results = input<GlobalSearchResult[]>([], { alias: 'results' });
   public readonly $keyboardIndex = input(-1, { alias: 'keyboardIndex' });
@@ -58,10 +58,10 @@ export class GlobalSearchPanelComponent implements OnDestroy {
   public readonly FILE_ICONS = FILE_ICONS;
   public readonly SOURCE = GLOBAL_SEARCH_SOURCE;
   public readonly TIME_ZONE = TIME_ZONE;
-  public readonly loading = searchSkeleton(() => this.$query());
+  public readonly loading = searchSkeleton(() => this.$searchTerm());
   public readonly infinite = new Infinite<GlobalSearchResult>(
     () => this.$results(),
-    () => this.$query(),
+    () => this.$searchTerm(),
     20,
   );
   private _fieldTerms = (fieldKey: string) =>

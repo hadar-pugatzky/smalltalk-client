@@ -223,28 +223,28 @@ export function evaluateNode(node: QueryNode, matchRecord: MatchRecord): boolean
 export function expressionTokens(node: QueryNode, out: ExpressionToken[] = [], depth = 0): ExpressionToken[] {
   if (node.type === 'cond') {
     if (conditionIsEmpty(node)) {
-      out.push({ t: '…', cls: 'ex-dim' });
+      out.push({ t: '…', cls: 'expression-dim' });
       return out;
     }
     const field = FIELDS[node.field];
     if (node.field === 'content') {
       const join = node.op === 'all' ? ' AND ' : ' OR ';
       if (node.op === 'none') {
-        out.push({ t: 'NOT', cls: 'ex-not' });
+        out.push({ t: 'NOT', cls: 'expression-not' });
       }
-      out.push({ t: '(', cls: 'ex-paren' });
+      out.push({ t: '(', cls: 'expression-parenthesis' });
       node.words.filter(Boolean).forEach((word, index) => {
         if (index) {
-          out.push({ t: join.trim(), cls: 'ex-op' });
+          out.push({ t: join.trim(), cls: 'expression-operator' });
         }
         if (isCapsuleToken(word)) {
           const capsule = Capsules.get(capsuleTokenId(word));
-          out.push({ t: '#' + (capsule ? capsule.name : '?'), cls: 'ex-term ex-cap' });
+          out.push({ t: '#' + (capsule ? capsule.name : '?'), cls: 'expression-term expression-capsule' });
           return;
         }
-        out.push({ t: node.op === 'phrase' ? `"${word}"` : word, cls: 'ex-term' });
+        out.push({ t: node.op === 'phrase' ? `"${word}"` : word, cls: 'expression-term' });
       });
-      out.push({ t: ')', cls: 'ex-paren' });
+      out.push({ t: ')', cls: 'expression-parenthesis' });
       return out;
     }
     const values =
@@ -260,26 +260,26 @@ export function expressionTokens(node: QueryNode, out: ExpressionToken[] = [], d
                 : ''
               : '';
     if (node.op === 'isNot' || node.op === 'hasNone') {
-      out.push({ t: 'NOT', cls: 'ex-not' });
+      out.push({ t: 'NOT', cls: 'expression-not' });
     }
     out.push({
       t: node.fk && NATURAL_LANGUAGE_FIELDS[node.fk] ? NATURAL_LANGUAGE_FIELDS[node.fk].label : field.label,
-      cls: 'ex-field',
+      cls: 'expression-field',
     });
     if (values) {
-      out.push({ t: ':', cls: 'ex-paren' });
-      out.push({ t: values, cls: 'ex-term' });
+      out.push({ t: ':', cls: 'expression-parenthesis' });
+      out.push({ t: values, cls: 'expression-term' });
     }
     return out;
   }
-  out.push({ t: '(', cls: 'ex-paren' });
+  out.push({ t: '(', cls: 'expression-parenthesis' });
   node.children.forEach((queryNode, index) => {
     if (index) {
-      out.push({ t: node.op, cls: 'ex-op' });
+      out.push({ t: node.op, cls: 'expression-operator' });
     }
     expressionTokens(queryNode, out, depth + 1);
   });
-  out.push({ t: ')', cls: 'ex-paren' });
+  out.push({ t: ')', cls: 'expression-parenthesis' });
   return out;
 }
 /* ---------- multi-term highlight segments (one color per term) ---------- */

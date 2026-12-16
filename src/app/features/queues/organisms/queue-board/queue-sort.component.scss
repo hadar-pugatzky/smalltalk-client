@@ -3,7 +3,7 @@
 }
 
 // from styles/pages/queues
-.qp-sel {
+.queue-sort-button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -16,23 +16,23 @@
   position: relative;
   cursor: pointer;
 }
-.qp-sel:hover {
+.queue-sort-button:hover {
   background: rgba(0, 0, 0, 0.05);
   color: var(--c-text);
 }
-.qp-sel {
+.queue-sort-button {
   border: 0;
   background: transparent;
   font-family: inherit;
 }
-.qp-sel.on {
+.queue-sort-button.on {
   background: rgba(0, 0, 0, 0.07);
   color: var(--c-text);
 }
-.qp-sort {
+.queue-sort {
   position: relative;
 }
-.qp-sm {
+.queue-sort-menu {
   position: absolute;
   top: calc(100% + 4px);
   inset-inline-end: 0;
@@ -51,13 +51,13 @@
   animation: qpSm 0.12s ease-out;
   white-space: normal;
 }
-.qp-sm-h {
+.queue-menu-header {
   font-size: 11px;
   font-weight: 700;
   color: var(--c-text-3);
   padding: 6px 10px 4px;
 }
-.qp-sm-i {
+.queue-sort-item {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -70,10 +70,10 @@
   cursor: pointer;
   color: var(--c-text);
 }
-.qp-sm-i:hover {
+.queue-sort-item:hover {
   background: var(--c-surface-2);
 }
-.qp-sm-t {
+.queue-sort-text {
   flex: 1;
   display: flex;
   flex-direction: column;

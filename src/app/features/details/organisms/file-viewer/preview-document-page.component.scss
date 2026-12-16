@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/message-types
-.pvd-page {
+.preview-document-page {
   width: 600px;
   height: 776px;
   background: #fff;
@@ -17,17 +17,17 @@
   overflow: hidden;
   text-align: start;
 }
-.pvd-page.word {
+.preview-document-page.word {
   font-family: Calibri, 'Segoe UI', var(--font-ui);
   font-size: 13px;
 }
-.pvd-page[dir='rtl'] {
+.preview-document-page[dir='rtl'] {
   font-family: 'David', 'Times New Roman', serif;
 }
-.pvd-page.word[dir='rtl'] {
+.preview-document-page.word[dir='rtl'] {
   font-family: Arial, var(--font-ui);
 }
-.pvd-head {
+.preview-document-header {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -35,7 +35,7 @@
   padding-bottom: 12px;
   margin-bottom: 22px;
 }
-.pvd-logo {
+.preview-document-logo {
   width: 40px;
   height: 40px;
   border-radius: 6px;
@@ -45,40 +45,40 @@
   place-items: center;
   font: 700 20px var(--font-ui);
 }
-.pvd-org {
+.preview-document-organization {
   font-weight: 700;
   font-size: 15px;
 }
-.pvd-small {
+.preview-document-small {
   font-size: 11px;
   color: #5d6a70;
 }
-.pvd-title {
+.preview-document-title {
   font-size: 22px;
   line-height: 1.25;
   margin: 0 0 16px;
   font-weight: 700;
 }
-.pvd-h2 {
+.preview-document-heading {
   font-size: 15px;
   margin: 14px 0 6px;
   font-weight: 700;
 }
-.pvd-tbl {
+.preview-document-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 11.5px;
   margin: 6px 0 14px;
   font-family: Arial, var(--font-ui);
 }
-.pvd-sign {
+.preview-document-signature {
   position: absolute;
   bottom: 70px;
   inset-inline: 58px;
   display: flex;
   justify-content: space-between;
 }
-.pvd-foot {
+.preview-document-footer {
   position: absolute;
   bottom: 22px;
   inset-inline: 0;

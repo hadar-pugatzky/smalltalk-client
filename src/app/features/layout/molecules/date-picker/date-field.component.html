@@ -1,7 +1,7 @@
-<div class="dfld">
-  <span class="dfld-l">{{ $label() }}</span>
+<div class="date-field">
+  <span class="date-field-label">{{ $label() }}</span>
   <button
-    class="dfld-btn"
+    class="date-field-button"
     [class.on]="$open()"
     (click)="toggle.emit()"
   >
@@ -12,10 +12,10 @@
     ></svg>
   </button>
   @if ($open()) {
-    <div [class]="'cal cal-' + $side()">
-      <div class="cal-h">
+    <div [class]="'calendar calendar-' + $side()">
+      <div class="calendar-header">
         <button
-          class="cal-nav"
+          class="calendar-navigation"
           [title]="$mode() === 'd' ? 'חודש קודם' : $mode() === 'm' ? 'שנה קודמת' : 'שנים קודמות'"
           (click)="navigationPrevious()"
         >
@@ -25,13 +25,13 @@
             [size]="16"
           ></svg>
         </button>
-        <div class="cal-ttl">
+        <div class="calendar-title">
           @if ($mode() === 'y') {
             <b>{{ $startYear() }}–{{ $startYear() + 11 }}</b>
           } @else {
             @if ($mode() === 'd') {
               <button
-                class="cal-tb"
+                class="calendar-title-button"
                 title="בחירת חודש"
                 (click)="$mode.set('m')"
               >
@@ -39,7 +39,7 @@
               </button>
             }
             <button
-              class="cal-tb"
+              class="calendar-title-button"
               title="בחירת שנה"
               (click)="$mode.set('y')"
             >
@@ -48,7 +48,7 @@
           }
         </div>
         <button
-          class="cal-nav"
+          class="calendar-navigation"
           [title]="$mode() === 'd' ? 'חודש הבא' : $mode() === 'm' ? 'שנה הבאה' : 'שנים הבאות'"
           [disabled]="$nextDisabled()"
           (click)="navigationNext()"
@@ -61,12 +61,12 @@
         </button>
       </div>
       @if ($mode() === 'm') {
-        <div class="cal-mg">
+        <div class="calendar-month-grid">
           @for (monthName of month; track monthName; let index = $index) {
             <button
-              class="cal-mi"
-              [class.sel]="index === $view().m"
-              [class.tdy]="$view().y === todayYear && index === time"
+              class="calendar-month"
+              [class.selected]="index === $view().m"
+              [class.today]="$view().y === todayYear && index === time"
               [disabled]="monthOff($view().y, index)"
               (click)="$view.set({ y: $view().y, m: index }); $mode.set('d')"
             >
@@ -76,12 +76,12 @@
         </div>
       }
       @if ($mode() === 'y') {
-        <div class="cal-mg">
+        <div class="calendar-month-grid">
           @for (year of $years(); track year) {
             <button
-              class="cal-mi"
-              [class.sel]="year === $view().y"
-              [class.tdy]="year === todayYear"
+              class="calendar-month"
+              [class.selected]="year === $view().y"
+              [class.today]="year === todayYear"
               [disabled]="yearOff(year)"
               (click)="
                 $view.set({ y: year, m: year === todayYear ? mathMin($view().m, time) : $view().m }); $mode.set('m')
@@ -93,9 +93,9 @@
         </div>
       }
       @if ($mode() === 'd') {
-        <div class="cal-g">
+        <div class="calendar-grid">
           @for (weekdayName of weekday; track weekdayName) {
-            <span class="cal-wd">{{ weekdayName }}</span>
+            <span class="calendar-weekday">{{ weekdayName }}</span>
           }
           @for (day of $cells(); track $index) {
             @if (!day) {
@@ -112,7 +112,7 @@
           }
         </div>
       }
-      <div class="cal-f"><button (click)="pickToday()">היום</button></div>
+      <div class="calendar-footer"><button (click)="pickToday()">היום</button></div>
     </div>
   }
 </div>

@@ -15,7 +15,7 @@ import { corpus } from '@core/data/corpus.db';
 })
 export class DefaultAppSelectComponent {
   public readonly corpus = corpus;
-  public readonly $value = input.required<string>({ alias: 'value' });
+  public readonly $appId = input.required<string>({ alias: 'appId' });
   public readonly pick = output<string>();
   public readonly $open = signal(false);
 }

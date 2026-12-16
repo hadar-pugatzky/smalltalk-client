@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/message-types
-.pv-tools {
+.preview-toolbar {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -15,7 +15,7 @@
   flex-wrap: wrap;
   max-width: calc(100% - 140px);
 }
-.pvt {
+.preview-tool-button {
   min-width: 32px;
   height: 32px;
   border-radius: 7px;
@@ -25,40 +25,40 @@
   font: 600 12px var(--font-mono);
   padding: 0 6px;
 }
-.pvt:hover:not(:disabled) {
+.preview-tool-button:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
 }
-.pvt:disabled {
+.preview-tool-button:disabled {
   opacity: 0.35;
   cursor: default;
 }
-.pvt-num {
+.preview-tool-page-number {
   font: 500 12.5px var(--font-mono);
   min-width: 56px;
   text-align: center;
   color: rgba(255, 255, 255, 0.85);
 }
-.pvt-kind {
+.preview-tool-kind {
   font: 700 10.5px/1 var(--font-mono);
   color: #fff;
   padding: 5px 7px;
   border-radius: 5px;
   margin-inline-start: 8px;
 }
-.pv-slides {
+.preview-slides {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 4px 70px 10px;
 }
-.pv-doc-body {
+.preview-document-body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   gap: 14px;
 }
-.pv-thumbs {
+.preview-thumbnails {
   width: 136px;
   flex: 0 0 136px;
   overflow: auto;
@@ -68,7 +68,7 @@
   align-items: center;
   padding: 4px 0;
 }
-.pv-thumb {
+.preview-thumbnail {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -77,7 +77,7 @@
   color: rgba(255, 255, 255, 0.55);
   font: 500 11px var(--font-mono);
 }
-.pv-thumb-in {
+.preview-thumbnail-inner {
   position: relative;
   overflow: hidden;
   border-radius: 3px;
@@ -85,13 +85,13 @@
   outline-offset: 2px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
-.pv-thumb.on .pv-thumb-in {
+.preview-thumbnail.on .preview-thumbnail-inner {
   outline-color: var(--c-accent-2);
 }
-.pv-thumb.on {
+.preview-thumbnail.on {
   color: #fff;
 }
-.pv-slide-main {
+.preview-slide-main {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
@@ -99,19 +99,19 @@
   place-items: center;
   overflow: hidden;
 }
-.pv-slide-fit {
+.preview-slide-fit {
   position: relative;
   overflow: hidden;
   border-radius: 4px;
   box-shadow: 0 14px 50px rgba(0, 0, 0, 0.5);
 }
 @media (max-width: 900px) {
-  .pv-thumbs {
+  .preview-thumbnails {
     display: none;
   }
 }
 @media (max-width: 900px) {
-  .pv-slides {
+  .preview-slides {
     padding-inline: 54px;
   }
 }

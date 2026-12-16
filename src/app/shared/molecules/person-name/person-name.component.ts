@@ -24,7 +24,7 @@ import { PortalDirective } from '@shared/atoms/portal/portal.directive';
   templateUrl: './person-name.component.html',
 })
 export class PersonNameComponent implements OnDestroy {
-  public readonly $id = input<string>('', { alias: 'id' });
+  public readonly $personId = input<string>('', { alias: 'personId' });
   public readonly $text = input<string | null>(null, { alias: 'text' });
   public readonly $classes = input<string>('', { alias: 'className' });
   public readonly $extra = input<any>(null, { alias: 'extra' });
@@ -41,12 +41,12 @@ export class PersonNameComponent implements OnDestroy {
     if (this.$text() != null) {
       return this.$text()!;
     }
-    const person: any = corpus.P[this.$id()] || corpus.subjectById[this.$id()];
-    return person ? person.name : this.$id();
+    const person: any = corpus.P[this.$personId()] || corpus.subjectById[this.$personId()];
+    return person ? person.name : this.$personId();
   }
   public show = () => Nickname.show;
-  public record = () => Nickname.rec(this.$id());
-  public original = () => Nickname.orig(this.$id());
+  public record = () => Nickname.rec(this.$personId());
+  public original = () => Nickname.orig(this.$personId());
   public by = () => {
     const nicknameRecord = this.record();
     return !nicknameRecord
@@ -61,7 +61,7 @@ export class PersonNameComponent implements OnDestroy {
   };
 
   public enter(event: MouseEvent): void {
-    if (!nicknameOn(this.$id())) {
+    if (!nicknameOn(this.$personId())) {
       return;
     }
     const target = event.currentTarget as HTMLElement;
@@ -70,7 +70,7 @@ export class PersonNameComponent implements OnDestroy {
       const rect = target.getBoundingClientRect();
       this.$tip.set(rect);
       requestAnimationFrame(() => {
-        const element = document.querySelector('body > .nk-tip') as HTMLElement;
+        const element = document.querySelector('body > .nickname-tooltip') as HTMLElement;
         if (!element) {
           return;
         }
@@ -93,7 +93,7 @@ export class PersonNameComponent implements OnDestroy {
       return;
     }
     this.leave();
-    openNameMenu(event, this.$id(), this.$extra());
+    openNameMenu(event, this.$personId(), this.$extra());
   }
   public ngOnDestroy(): void {
     clearTimeout(this._timer);

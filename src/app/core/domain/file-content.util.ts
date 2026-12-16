@@ -69,13 +69,13 @@ export const previewDragSeek = (event, element, callback) => {
     onUp = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      document.body.classList.remove('pv-dragging');
+      document.body.classList.remove('preview-dragging');
       shield.remove();
     };
   // full-screen layer: keeps the grabbing cursor over every element while scrubbing
-  shield.className = 'pv-drag-shield';
+  shield.className = 'preview-drag-shield';
   document.body.appendChild(shield);
-  document.body.classList.add('pv-dragging');
+  document.body.classList.add('preview-dragging');
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
 };

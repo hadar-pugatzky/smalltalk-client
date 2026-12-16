@@ -1,19 +1,19 @@
 @let state = store.$state();
 @let timeZone = state.tz;
-<div class="pg">
-  <div class="pg-body scroll">
-    <div class="pfa">
+<div class="profile-page">
+  <div class="profile-page-body scroll">
+    <div class="settings">
       <app-searches-section />
-      <div class="pfa-g">
-        <div class="pfa-gh">זמן</div>
-        <div class="pfa-grp">
-          <div class="pfa-row">
-            <div class="pfa-l">
+      <div class="settings-group">
+        <div class="settings-group-header">זמן</div>
+        <div class="settings-rows">
+          <div class="settings-row">
+            <div class="settings-label">
               <b>אזור זמן לתצוגה</b><span>כל השעות במערכת מוצגות לפי האזור שנבחר. ההמרה בקליינט בלבד.</span>
             </div>
             <div
-              class="pfa-sel"
-              [class.dis]="timeZone.mode === 'utc'"
+              class="settings-select"
+              [class.disabled]="timeZone.mode === 'utc'"
             >
               <select
                 [ngModel]="timeZone.mode === 'zone' ? timeZone.zone : ''"
@@ -31,11 +31,11 @@
               </select>
             </div>
           </div>
-          <div class="pfa-sub">
+          <div class="settings-sub">
             <b>{{ $clock() }}</b><span>הודעה שנשמרה ב־14:05 (UTC+3) תוצג כך · {{ timeZoneLabel(timeZone) }}</span>
           </div>
-          <div class="pfa-row">
-            <div class="pfa-l"><b>היסט UTC ידני</b><span>במקום אזור מוכר</span></div>
+          <div class="settings-row">
+            <div class="settings-label"><b>היסט UTC ידני</b><span>במקום אזור מוכר</span></div>
             @if (timeZone.mode === 'utc') {
               <div class="step">
                 <button (click)="setUtc(max(-12, timeZone.offset - 1))">−</button
@@ -50,18 +50,20 @@
           </div>
         </div>
       </div>
-      <div class="pfa-g">
-        <div class="pfa-gh">כניסה למערכת</div>
-        <div class="pfa-grp">
-          <div class="pfa-row">
-            <div class="pfa-l"><b>אפליקציה ברירת מחדל</b><span>נטענת בכל כניסה מחדש. נשמר במחשב שלך.</span></div>
+      <div class="settings-group">
+        <div class="settings-group-header">כניסה למערכת</div>
+        <div class="settings-rows">
+          <div class="settings-row">
+            <div class="settings-label">
+              <b>אפליקציה ברירת מחדל</b><span>נטענת בכל כניסה מחדש. נשמר במחשב שלך.</span>
+            </div>
             <app-default-app-select
-              [value]="state.defaultApp"
+              [appId]="state.defaultApp"
               (pick)="store.dispatch({ type: 'SET_DEFAULT_APP', appId: $event })"
             />
           </div>
-          <div class="pfa-row">
-            <div class="pfa-l">
+          <div class="settings-row">
+            <div class="settings-label">
               <b>פתיחת בונה החיפוש המורכב</b
               ><span>{{
                 state.cxAutoOpen
@@ -77,11 +79,11 @@
         </div>
       </div>
       @if (nickname.inGroup) {
-        <div class="pfa-g">
-          <div class="pfa-gh">כינויים</div>
-          <div class="pfa-grp">
-            <div class="pfa-row">
-              <div class="pfa-l">
+        <div class="settings-group">
+          <div class="settings-group-header">כינויים</div>
+          <div class="settings-rows">
+            <div class="settings-row">
+              <div class="settings-label">
                 <b>הצג כינויים</b
                 ><span>{{
                   nickname.show
@@ -96,7 +98,7 @@
                 (change)="nickname.setShow($event)"
               />
             </div>
-            <div class="pfa-sub mut">
+            <div class="settings-sub muted">
               קבוצת כינויים: {{ nickname.group.name }} · {{ nickname.group.members.length }} חברים · <kbd>Alt</kbd>+<kbd
                 >I</kbd
               >
@@ -104,11 +106,11 @@
           </div>
         </div>
       }
-      <div class="pfa-g">
-        <div class="pfa-gh">רשימת הצ׳אטים</div>
-        <div class="pfa-grp">
-          <div class="pfa-row">
-            <div class="pfa-l">
+      <div class="settings-group">
+        <div class="settings-group-header">רשימת הצ׳אטים</div>
+        <div class="settings-rows">
+          <div class="settings-row">
+            <div class="settings-label">
               <b>צמצום עמודות בבחירה</b
               ><span>{{
                 state.usrAutoCollapse
@@ -121,15 +123,15 @@
               (change)="store.dispatch({ type: 'SET_USR_COLLAPSE', on: $event })"
             />
           </div>
-          <div class="pfa-row">
-            <div class="pfa-l">
+          <div class="settings-row">
+            <div class="settings-label">
               <b>סיכום חכם</b
               ><span
                 >סיכום בנקודות מתחת לכל צ׳אט, על בסיס ההודעות
                 {{ state.smartSum ? 'מ' + smartSummarySpan(state.smartSum) : 'בטווח שתבחר' }}. סגור כברירת מחדל.</span
               >
             </div>
-            <div class="ss-seg">
+            <div class="smart-summary-segment">
               @for (option of SMART_SUMMARY_OPTIONS; track option.v) {
                 <button
                   [class.on]="state.smartSum === option.v"
@@ -141,24 +143,24 @@
             </div>
           </div>
           @if (state.smartSum > 0) {
-            <div class="pfa-sub mut">
+            <div class="settings-sub muted">
               <kbd>←</kbd> פתיחה <kbd>→</kbd> סגירה <kbd>↑</kbd><kbd>↓</kbd> מעבר בין צ׳אטים
             </div>
           }
         </div>
       </div>
-      <div class="pfa-g">
-        <div class="pfa-gh">קיצורי מקלדת</div>
-        <div class="pfa-grp">
+      <div class="settings-group">
+        <div class="settings-group-header">קיצורי מקלדת</div>
+        <div class="settings-rows">
           @for (shortcut of KEYS; track shortcut[0]) {
-            <div class="pfa-row">
-              <div class="pfa-l">
+            <div class="settings-row">
+              <div class="settings-label">
                 <b>{{ shortcut[0] }}</b>
               </div>
-              <span class="pfa-kbd">
+              <span class="settings-keys">
                 @for (combo of shortcut[1]; track $index; let comboIndex = $index) {
                   @if (comboIndex > 0) {
-                    <span class="pfa-or">/</span>
+                    <span class="settings-or">/</span>
                   }
                   @for (key of combo; track $index; let keyIndex = $index) {
                     @if (keyIndex > 0) {

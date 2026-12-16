@@ -1,36 +1,36 @@
 @let slide = $slide();
 @if (slide.title) {
   <div
-    class="pvs-slide title"
+    class="preview-slide title"
     [attr.dir]="$direction()"
     [style.--sh]="slide.hue"
   >
-    <div class="pvs-kicker">{{ slide.kicker }}</div>
-    <div class="pvs-big">{{ slide.big }}</div>
-    <div class="pvs-sub">09 · 2024</div>
+    <div class="preview-slide-kicker">{{ slide.kicker }}</div>
+    <div class="preview-slide-big">{{ slide.big }}</div>
+    <div class="preview-slide-subtitle">09 · 2024</div>
   </div>
 } @else {
   <div
-    class="pvs-slide"
+    class="preview-slide"
     [attr.dir]="$direction()"
     [style.--sh]="slide.hue"
   >
-    <div class="pvs-h">{{ slide.h }}</div>
-    <div [class]="'pvs-body v' + slide.variant">
+    <div class="preview-slide-heading">{{ slide.h }}</div>
+    <div [class]="'preview-slide-body v' + slide.variant">
       <ul>
         @for (bullet of slide.bullets; track $index) {
           <li>{{ bullet }}</li>
         }
       </ul>
       @if (slide.chart) {
-        <div class="pvs-chart">
+        <div class="preview-slide-chart">
           @for (barHeight of slide.chart; track $index) {
             <i [style.height]="barHeight + '%'"></i>
           }
         </div>
       }
       @if (slide.variant === 2) {
-        <div class="pvs-img">
+        <div class="preview-slide-image">
           <svg
             app-icon
             name="image"
@@ -40,6 +40,6 @@
         </div>
       }
     </div>
-    <div class="pvs-num">{{ slide.num }}</div>
+    <div class="preview-slide-number">{{ slide.num }}</div>
   </div>
 }

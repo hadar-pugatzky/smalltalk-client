@@ -3,11 +3,11 @@
 }
 
 // from styles/molecules/read-receipts
-.rt-none {
+.read-ticks-none {
   cursor: default;
   pointer-events: none;
 }
-.rt-sk {
+.read-ticks-skeleton {
   pointer-events: none;
   align-self: center;
 }

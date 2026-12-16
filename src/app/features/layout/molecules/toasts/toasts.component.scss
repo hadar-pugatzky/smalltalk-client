@@ -28,14 +28,14 @@
   gap: 10px;
   animation: toastin 0.2s ease;
 }
-.toast .tic {
+.toast .toast-icon {
   color: var(--c-accent);
   display: grid;
   place-items: center;
 }
 
 // from styles/molecules/nicknames
-.toast .toast-act {
+.toast .toast-action {
   margin-inline-start: 10px;
   border: 0;
   background: none;

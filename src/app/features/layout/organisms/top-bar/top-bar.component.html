@@ -1,11 +1,11 @@
 <div
-  class="topbar"
-  [class.tb-q]="$state().page === 'queues'"
+  class="top-bar"
+  [class.top-bar-queues]="$state().page === 'queues'"
 >
   @if ($showBrand()) {
     <button
       type="button"
-      class="brand btn-reset"
+      class="brand button-reset"
       title="איפוס הבחירה — כל האפליקציות, ללא משתמש וצ׳אט"
       (click)="store.dispatch({ type: 'RESET_ALL' })"
     >
@@ -19,7 +19,7 @@
       <div class="brand-name">Smalltalk</div>
     </button>
   }
-  <span class="tb-vsep"></span>
+  <span class="top-bar-separator"></span>
 
   <div
     role="button"
@@ -29,16 +29,16 @@
       $event.target === $event.currentTarget && $event.preventDefault();
       $event.target === $event.currentTarget && $any($event.currentTarget).click()
     "
-    class="app-pick"
+    class="app-picker-trigger"
     #appRef
     (click)="toggleDropdown('app')"
   >
     <app-app-stack
-      [id]="$state().appId"
+      [appKey]="$state().appId"
       [size]="24"
     />
     <span
-      class="lbl"
+      class="label"
       [title]="$appTitle()"
       >{{ $appLabel() }}</span
     >
@@ -52,28 +52,28 @@
 
   <button
     type="button"
-    class="date-range btn-reset"
+    class="date-range button-reset"
     #dateRef
     (click)="toggleDropdown('date')"
   >
-    <span class="ico"
+    <span class="icon"
       ><svg
         app-icon
         name="calendar"
         [size]="17"
       ></svg
     ></span>
-    <span class="rng">{{ $rangeLabel() }}</span>
+    <span class="range-label">{{ $rangeLabel() }}</span>
   </button>
 
-  <span class="tb-vsep"></span>
+  <span class="top-bar-separator"></span>
 
   <div
-    class="gsearch"
-    [class.nl]="$parsed().has"
+    class="global-search"
+    [class.parsed]="$parsed().has"
     #gsRef
   >
-    <span class="gs-ico"
+    <span class="global-search-icon"
       ><svg
         app-icon
         name="search"
@@ -82,26 +82,26 @@
     ></span>
     @if ($parsed().has) {
       <div
-        class="gs-mirror"
+        class="global-search-mirror"
         #gsMir
         aria-hidden="true"
       >
         @for (token of $parsed().tokens; track $index) {
           @if (token.kind === 'sp' || token.kind === 'word') {
-            <span class="gs-w">{{ token.t }}</span>
+            <span class="global-search-word">{{ token.t }}</span>
           } @else if (token.kind === 'cap') {
-            <span class="gs-t gs-cap gs-cap-tag">
+            <span class="global-search-token global-search-capsule global-search-capsule-tag">
               @for (part of capsuleParts(token.t); track $index; let partIndex = $index) {
                 @if (partIndex > 0) {
-                  <span class="gs-cap-us">_</span>
+                  <span class="global-search-capsule-underscore">_</span>
                 }
                 {{ part }}
               }
             </span>
           } @else if (token.kind === 'from') {
-            <span class="gs-t gs-from">{{ token.t }}</span>
+            <span class="global-search-token global-search-from">{{ token.t }}</span>
           } @else {
-            <span [class]="'gs-t gs-' + token.kind">{{ token.t }}</span>
+            <span [class]="'global-search-token global-search-' + token.kind">{{ token.t }}</span>
           }
         }
       </div>
@@ -110,7 +110,7 @@
       #gsIn
       data-gsearch
       placeholder="חיפוש בכל ההודעות, צ׳אטים ומשתמשים… (“משלוח או סופר”, : לשדה, # לכמוסה, @ לשולח)"
-      [value]="$globalSearch()"
+      [value]="$globalSearchTerm()"
       (focus)="onFocus($event)"
       (scroll)="syncMirror()"
       (select)="snapSelection($any($event.target))"
@@ -119,9 +119,9 @@
       (input)="onInput($event)"
       (keydown)="onKeyDown($event)"
     />
-    <span class="gs-inline">
+    <span class="global-search-inline">
       <button
-        class="gsb"
+        class="global-search-button"
         [class.on]="$dropdown() === 'saved'"
         #savedRef
         title="חיפושים שמורים — הרצה מהירה ועריכה"
@@ -134,12 +134,12 @@
           [size]="17"
         ></svg>
         @if ($state().savedSearches.length > 0) {
-          <span class="gsb-n">{{ $state().savedSearches.length }}</span>
+          <span class="global-search-button-count">{{ $state().savedSearches.length }}</span>
         }
       </button>
-      <span class="gsb-sep"></span>
+      <span class="global-search-button-separator"></span>
       <button
-        class="gsb"
+        class="global-search-button"
         [class.on]="$state().cxOpen"
         title="חיפוש מורכב — בונה שאילתות"
         (mousedown)="$event.preventDefault()"
@@ -151,33 +151,35 @@
           [size]="17"
         ></svg>
         @if ($state().cxRan) {
-          <span class="gsb-n acc">{{ $state().cxRan!.results.length }}</span>
+          <span class="global-search-button-count accent">{{ $state().cxRan!.results.length }}</span>
         }
       </button>
     </span>
 
     @if ($capsuleOn()) {
       <app-capsule-suggest
-        [query]="$capsuleContext()!.q"
+        [searchTerm]="$capsuleContext()!.q"
         [items]="$capsuleItems()"
         [loading]="$capsuleLoading()"
         [active]="$capsuleIndex()"
         (activeChange)="$capsuleActive.set($event)"
         (pick)="pickCapsule($event)"
-        className="capsug-gs"
+        className="capsule-suggest-global-search"
       />
     }
     @if ($atOn()) {
       <div
-        class="capsug capsug-preview capsug-gs atsug"
+        class="capsule-suggest capsule-suggest-preview capsule-suggest-global-search mention-suggest"
         (mousedown)="$event.preventDefault()"
       >
-        <div class="capsug-h">
-          <span class="capsug-hash atsug-at">&#64;</span>הודעות מאת
+        <div class="capsule-suggest-header">
+          <span class="capsule-suggest-hash mention-suggest-at">&#64;</span>הודעות מאת
           @if ($atContext()!.q) {
             · “{{ unquote($atContext()!.q) }}”
           }
-          <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+          <span class="capsule-suggest-keys"
+            ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+          >
         </div>
         <app-at-vlist
           [infinite]="$atView()"
@@ -199,7 +201,7 @@
               $event.target === $event.currentTarget && $event.preventDefault();
               $event.target === $event.currentTarget && $any($event.currentTarget).click()
             "
-            class="capsug-it"
+            class="capsule-suggest-item"
             [class.on]="i === $atIndex()"
             (mousemove)="i !== $atIndex() && $capsuleActive.set(i)"
             (click)="pickAt(p)"
@@ -212,15 +214,15 @@
               [size]="28"
               [fontSize]="12"
             ></div>
-            <span class="capsug-body"
-              ><span class="capsug-nm"
+            <span class="capsule-suggest-body"
+              ><span class="capsule-suggest-name"
                 ><app-capsule-mark
-                  [query]="$atContext()!.q"
+                  [searchTerm]="$atContext()!.q"
                   [name]="p.name" /></span
             ></span>
             @if (p.phone) {
               <span
-                class="capsug-n"
+                class="capsule-suggest-count"
                 dir="ltr"
                 >{{ p.phone }}</span
               >
@@ -231,37 +233,39 @@
     }
     @if ($fieldOn() && $fieldItems().length) {
       <div
-        class="capsug capsug-preview capsug-gs atsug"
+        class="capsule-suggest capsule-suggest-preview capsule-suggest-global-search mention-suggest"
         (mousedown)="$event.preventDefault()"
       >
-        <div class="capsug-h">
-          <span class="capsug-hash fsug-c">:</span>חיפוש לפי שדה
+        <div class="capsule-suggest-header">
+          <span class="capsule-suggest-hash field-suggest-colon">:</span>חיפוש לפי שדה
           @if ($fieldContext()!.q) {
             · “{{ $fieldContext()!.q }}”
           }
-          <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+          <span class="capsule-suggest-keys"
+            ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+          >
         </div>
         @for (field of $fieldItems(); track field; let index = $index) {
           <button
             type="button"
-            class="capsug-it btn-reset"
+            class="capsule-suggest-item button-reset"
             [class.on]="index === $fieldIndex()"
             (mousemove)="index !== $fieldIndex() && $capsuleActive.set(index)"
             (click)="pickField(field)"
           >
-            <span class="fsug-ic"
+            <span class="field-suggest-icon"
               ><svg
                 app-icon
                 [name]="fields[field].icon"
                 [size]="15"
               ></svg
             ></span>
-            <span class="capsug-body"
-              ><span class="capsug-nm">{{ fields[field].label }}</span></span
+            <span class="capsule-suggest-body"
+              ><span class="capsule-suggest-name">{{ fields[field].label }}</span></span
             >
-            <span class="capsug-n">{{ fields[field].hint }}</span>
+            <span class="capsule-suggest-count">{{ fields[field].hint }}</span>
             <span
-              class="fsug-tok"
+              class="field-suggest-token"
               dir="rtl"
               >:{{ fields[field].tok }}:</span
             >
@@ -271,17 +275,19 @@
     }
     @if ($valueOn()) {
       <div
-        class="capsug capsug-preview capsug-gs atsug"
+        class="capsule-suggest capsule-suggest-preview capsule-suggest-global-search mention-suggest"
         (mousedown)="$event.preventDefault()"
       >
-        <div class="capsug-h">
-          <span class="capsug-hash fsug-c">:</span>{{ fields[$valueContext()!.fk].label }}
+        <div class="capsule-suggest-header">
+          <span class="capsule-suggest-hash field-suggest-colon">:</span>{{ fields[$valueContext()!.fk].label }}
           @if ($valueContext()!.q) {
             · “{{ unquote($valueContext()!.q) }}”
           }
-          <span class="capsug-k"><span class="kbd">↑↓</span><span class="kbd">Enter</span></span>
+          <span class="capsule-suggest-keys"
+            ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+          >
         </div>
-        <div class="fsug-list scroll">
+        <div class="field-suggest-list scroll">
           @for (option of $valueItems(); track option.v + index; let index = $index) {
             <div
               role="button"
@@ -291,7 +297,7 @@
                 $event.target === $event.currentTarget && $event.preventDefault();
                 $event.target === $event.currentTarget && $any($event.currentTarget).click()
               "
-              class="capsug-it"
+              class="capsule-suggest-item"
               [class.on]="index === $valueIndex()"
               (mousemove)="index !== $valueIndex() && $capsuleActive.set(index)"
               (click)="pickValue(option)"
@@ -315,7 +321,7 @@
                   [fontSize]="12"
                 ></div>
               } @else {
-                <span class="fsug-ic"
+                <span class="field-suggest-icon"
                   ><svg
                     app-icon
                     [name]="fields[$valueContext()!.fk].icon"
@@ -323,15 +329,15 @@
                   ></svg
                 ></span>
               }
-              <span class="capsug-body"
-                ><span class="capsug-nm"
+              <span class="capsule-suggest-body"
+                ><span class="capsule-suggest-name"
                   ><app-capsule-mark
-                    [query]="unquote($valueContext()!.q)"
+                    [searchTerm]="unquote($valueContext()!.q)"
                     [name]="option.v" /></span
               ></span>
               @if (option.sub) {
                 <span
-                  class="capsug-n"
+                  class="capsule-suggest-count"
                   dir="auto"
                   >{{ option.sub }}</span
                 >
@@ -343,7 +349,7 @@
     }
     @if ($panelOn()) {
       <app-global-search-panel
-        [query]="$globalSearch()"
+        [searchTerm]="$globalSearchTerm()"
         [parsed]="$parsed()"
         [results]="$results()"
         [keyboardIndex]="$keyboard()"
@@ -354,17 +360,17 @@
     }
   </div>
 
-  <div class="topbar-spacer"></div>
+  <div class="top-bar-spacer"></div>
 
   <button
-    class="icon-btn tour-btn"
+    class="icon-button tour-button-trigger"
     title="סיור ועזרה — הכרת המערכת ומה חדש"
     (click)="tourHub($event)"
   >
-    <span class="tour-q">?</span>
+    <span class="tour-question">?</span>
   </button>
   <button
-    class="icon-btn"
+    class="icon-button"
     [class.on]="$dropdown() === 'link'"
     #linkRef
     (click)="toggleDropdown('link')"
@@ -380,7 +386,7 @@
   @if ($dropdown() === 'app') {
     <app-app-picker
       [anchor]="appRef"
-      [current]="$state().appId"
+      [currentAppId]="$state().appId"
       (pick)="store.dispatch({ type: 'SET_APP', appId: $event })"
       (closed)="$dropdown.set(null)"
     />

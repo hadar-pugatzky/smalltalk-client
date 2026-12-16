@@ -19,7 +19,7 @@
   inset-inline-start: 14px;
   font-size: 13px;
 }
-.pvt {
+.preview-tool-button {
   min-width: 32px;
   height: 32px;
   border-radius: 7px;
@@ -29,25 +29,25 @@
   font: 600 12px var(--font-mono);
   padding: 0 6px;
 }
-.pvt:hover:not(:disabled) {
+.preview-tool-button:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
 }
-.pvt:disabled {
+.preview-tool-button:disabled {
   opacity: 0.35;
   cursor: default;
 }
-.pvt.txt {
+.preview-tool-button.text {
   font-family: var(--font-ui);
   font-size: 12.5px;
   padding: 0 10px;
 }
-.pvt-num {
+.preview-tool-page-number {
   font: 500 12.5px var(--font-mono);
   min-width: 56px;
   text-align: center;
   color: rgba(255, 255, 255, 0.85);
 }
-.pv-image {
+.preview-image {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
@@ -58,7 +58,7 @@
   user-select: none;
   container-type: size;
 }
-.pvi-img {
+.preview-image-frame {
   max-width: 100cqw;
   max-height: 100cqh;
   height: 100cqh;
@@ -80,7 +80,7 @@
   position: relative;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
-.pvi-tools {
+.preview-image-tools {
   position: absolute;
   bottom: 14px;
   left: 50%;
@@ -95,7 +95,7 @@
   backdrop-filter: blur(4px);
 }
 @media (max-width: 900px) {
-  .pv-image {
+  .preview-image {
     padding-inline: 54px;
   }
 }

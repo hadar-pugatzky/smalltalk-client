@@ -1,16 +1,16 @@
-@let currentApp = corpus.appById[$value()];
+@let currentApp = corpus.appById[$appId()];
 <button
   #button
   type="button"
-  class="pfa-sel pfa-appbtn"
+  class="settings-select settings-app-button"
   [class.on]="$open()"
   (click)="$open.set(!$open())"
 >
   <app-app-stack
-    [id]="$value()"
+    [appKey]="$appId()"
     [size]="22"
-  /><span class="nm">{{ currentApp?.name }}</span>
-  <span class="ct">{{
+  /><span class="item-name">{{ currentApp?.name }}</span>
+  <span class="count">{{
     currentApp?.id === 'all'
       ? 'כל המקורות'
       : $any(currentApp)?.multi
@@ -27,7 +27,7 @@
 @if ($open()) {
   <app-app-picker
     [anchor]="button"
-    [current]="$value()"
+    [currentAppId]="$appId()"
     (pick)="pick.emit($event)"
     (closed)="$open.set(false)"
   />

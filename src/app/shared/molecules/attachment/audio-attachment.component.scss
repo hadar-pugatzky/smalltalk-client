@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/conversation
-.file-att {
+.file-attachment {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -15,7 +15,7 @@
   max-width: 100%;
   width: auto;
 }
-.audio-att {
+.audio-attachment {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -24,7 +24,7 @@
   background: transparent;
   padding: 4px 2px;
 }
-.audio-att .pbtn {
+.audio-attachment .play-button {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -34,14 +34,14 @@
   place-items: center;
   flex: 0 0 auto;
 }
-.audio-att .wave {
+.audio-attachment .wave {
   flex: 1 1 auto;
   height: 26px;
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.audio-att .adur {
+.audio-attachment .audio-duration {
   font-size: 11px;
   color: var(--c-text-2);
   font-variant-numeric: tabular-nums;
@@ -51,7 +51,7 @@
 .al.off {
   opacity: 0.62;
 }
-.arow {
+.audio-row {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -60,62 +60,62 @@
   border-radius: 8px;
   min-width: 0;
 }
-.arow:hover {
+.audio-row:hover {
   background: var(--c-surface);
 }
 
 // from styles/organisms/message-types
-.audio-att {
+.audio-attachment {
   width: 100%;
   min-width: min(300px, 100%);
   max-width: 100%;
   box-sizing: border-box;
 }
-.audio-att.off {
+.audio-attachment.off {
   opacity: 0.75;
 }
-.audio-att .pbtn {
+.audio-attachment .play-button {
   border: 0;
   cursor: pointer;
 }
-.audio-att .pbtn:disabled {
+.audio-attachment .play-button:disabled {
   background: var(--c-surface-3);
   color: var(--c-text-3);
   cursor: default;
 }
-.audio-att .acol {
+.audio-attachment .audio-column {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
-.audio-att .aname {
+.audio-attachment .audio-name {
   font-size: 12.5px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.audio-att .wave {
+.audio-attachment .wave {
   cursor: pointer;
   height: 30px;
   position: relative;
   direction: ltr;
 }
-.audio-att .wave .wv {
+.audio-attachment .wave .waveform {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.audio-att .arow {
+.audio-attachment .audio-row {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.audio-att .arate {
+.audio-attachment .audio-rate {
   font: 700 10.5px/1 var(--font-mono);
   padding: 3px 0;
   width: 34px;
@@ -126,7 +126,7 @@
   color: var(--c-text-2);
   margin-inline-start: auto;
 }
-.audio-att .aopen {
+.audio-attachment .audio-open {
   color: var(--c-text-2);
   display: grid;
   place-items: center;
@@ -134,10 +134,10 @@
   height: 22px;
   border-radius: 50%;
 }
-.audio-att .aopen:hover {
+.audio-attachment .audio-open:hover {
   background: color-mix(in srgb, var(--c-text) 8%, transparent);
 }
-.audio-att.music .mcover {
+.audio-attachment.music .music-cover {
   width: 44px;
   height: 44px;
   border-radius: 7px;
@@ -147,14 +147,14 @@
   color: #fff;
   background: #c45fb0;
 }
-.audio-att .wave {
+.audio-attachment .wave {
   touch-action: none;
 }
-.audio-att.rq-unavailable {
+.audio-attachment.request-unavailable {
   opacity: 1;
   filter: grayscale(1) brightness(0.88);
 }
-.rq-tip {
+.request-tip {
   position: absolute;
   top: 50%;
   left: 50%;

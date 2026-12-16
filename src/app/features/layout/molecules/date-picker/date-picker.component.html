@@ -1,5 +1,5 @@
 <div
-  class="dd dd-date"
+  class="dropdown dropdown-date"
   [style.top.px]="rect.bottom + 6"
   [style.right.px]="viewportWidth - rect.right"
   (appOutside)="closed.emit()"
@@ -20,7 +20,7 @@
   <div class="date-fields">
     <app-date-field
       label="מתאריך"
-      side="r"
+      side="right"
       [value]="$from()"
       [from]="$from()"
       [to]="$to()"
@@ -31,7 +31,7 @@
     />
     <app-date-field
       label="עד תאריך"
-      side="l"
+      side="left"
       [value]="$to()"
       [from]="$from()"
       [to]="$to()"
@@ -41,8 +41,8 @@
       (pick)="$to.set($event); $preset.set('custom'); $cal.set(null)"
     />
   </div>
-  <div class="dd-note">
-    <span class="nic"
+  <div class="dropdown-note">
+    <span class="note-icon"
       ><svg
         app-icon
         name="info"
@@ -51,7 +51,7 @@
     ><span>שינוי התאריכים יטען מחדש את המשתמשים, הצ׳אטים וההודעות לפי הטווח שנבחר.</span>
   </div>
   <button
-    class="dd-apply"
+    class="dropdown-apply"
     (click)="apply.emit({ from: $from(), to: $to(), preset: $preset() }); closed.emit()"
   >
     החל טווח

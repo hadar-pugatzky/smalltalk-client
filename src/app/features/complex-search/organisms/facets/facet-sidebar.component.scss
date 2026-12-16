@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/complex-search
-.fr-done {
+.filter-done {
   height: 30px;
   padding: 0 14px;
   border-radius: 9px;
@@ -13,7 +13,7 @@
   font-weight: 800;
   white-space: nowrap;
 }
-.fr-n {
+.filter-active-count {
   background: var(--c-accent);
   color: #fff;
   font-size: 11px;
@@ -22,7 +22,7 @@
   padding: 1px 7px;
   flex: 0 0 auto;
 }
-.fr-clear {
+.filter-clear {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--c-danger);
@@ -31,7 +31,7 @@
   gap: 4px;
   white-space: nowrap;
 }
-.frs {
+.filter-sidebar {
   flex: 0 0 268px;
   width: 268px;
   display: flex;
@@ -40,7 +40,7 @@
   border-inline-start: 1px solid var(--c-border);
   background: var(--c-surface-2);
 }
-.frs-h {
+.filter-sidebar-header {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -52,7 +52,7 @@
   border-bottom: 1px solid var(--c-border);
   background: var(--c-surface);
 }
-.frs-sum {
+.filter-sidebar-summary {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -62,10 +62,10 @@
   color: var(--c-text-2);
   border-bottom: 1px solid var(--c-border);
 }
-.frs-sum .fr-clear {
+.filter-sidebar-summary .filter-clear {
   margin-inline-start: auto;
 }
-.frs-body {
+.filter-sidebar-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -74,13 +74,13 @@
   gap: 14px;
   padding: 12px;
 }
-.frs-foot {
+.filter-sidebar-footer {
   flex: 0 0 auto;
   padding: 9px 12px;
   border-block-start: 1px solid var(--c-border);
   background: var(--c-surface);
 }
-.frs-foot .fr-done {
+.filter-sidebar-footer .filter-done {
   width: 100%;
   height: 34px;
   display: flex;
@@ -88,10 +88,10 @@
   justify-content: center;
   gap: 6px;
 }
-.frs {
+.filter-sidebar {
   flex: 0 1 268px;
   min-width: 0;
 }
-.frs {
+.filter-sidebar {
   transition: background 0.18s ease;
 }

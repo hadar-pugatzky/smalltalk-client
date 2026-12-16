@@ -1,5 +1,5 @@
 // from styles/molecules/capsules
-.capw {
+.capsule-words {
   position: fixed;
   z-index: 400;
   background: var(--c-surface);
@@ -12,13 +12,13 @@
   overflow: hidden;
   animation: pop 0.12s ease;
 }
-.capw-h {
+.capsule-words-header {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 11px 13px 9px;
 }
-.capw-ic {
+.capsule-words-icon {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
@@ -29,12 +29,12 @@
   color: var(--c-cap);
   font: 800 16px/1 var(--font-ui);
 }
-.capw-t {
+.capsule-words-title {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
-.capw-f {
+.capsule-words-footer {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -45,7 +45,7 @@
   background: var(--c-surface-2);
   color: var(--c-text-3);
 }
-.capw-list {
+.capsule-words-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -54,7 +54,7 @@
   border-top: 1px solid var(--c-border);
   overflow: auto;
 }
-.capw-w {
+.capsule-words-word {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--c-text);
@@ -62,14 +62,14 @@
   border-radius: 5px;
   padding: 2px 7px;
 }
-.capw-or {
+.capsule-words-or {
   font-style: normal;
   font-size: 10px;
   font-weight: 700;
   color: var(--c-cap);
   opacity: 0.75;
 }
-.capw-empty {
+.capsule-words-empty {
   font-size: 12.5px;
   color: var(--c-text-3);
 }

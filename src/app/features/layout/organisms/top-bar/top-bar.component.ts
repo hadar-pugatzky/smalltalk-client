@@ -92,7 +92,7 @@ export class TopBarComponent implements OnDestroy {
   private _previousCaret = 0;
 
   public readonly $state = computed(() => this.store.$state());
-  public readonly $globalSearch = computed(() => this.$state().gsearch);
+  public readonly $globalSearchTerm = computed(() => this.$state().gsearch);
   public readonly $globalSearchChats = computed(() => this.store.$searchChats() || this.store.$visibleChats());
   public readonly $currentApp = computed<any>(() => corpus.appById[this.$state().appId]);
   public readonly $appTitle = computed(() => {
@@ -114,13 +114,13 @@ export class TopBarComponent implements OnDestroy {
 
   /* ---- suggesters: #capsule → :field → :field:value → @person ---- */
   private _$inToken = computed(() =>
-    capsuleRanges(this.$globalSearch()).some((range) => this.$caret() > range.s && this.$caret() <= range.e),
+    capsuleRanges(this.$globalSearchTerm()).some((range) => this.$caret() > range.s && this.$caret() <= range.e),
   );
   public readonly $capsuleContext = computed(() =>
-    this._$inToken() ? null : capsuleContextAt(this.$globalSearch(), this.$caret()),
+    this._$inToken() ? null : capsuleContextAt(this.$globalSearchTerm(), this.$caret()),
   );
   public readonly $fieldContext = computed(() =>
-    this.$capsuleContext() ? null : fieldContextAt(this.$globalSearch(), this.$caret()),
+    this.$capsuleContext() ? null : fieldContextAt(this.$globalSearchTerm(), this.$caret()),
   );
   public readonly $fieldOn = computed(() => this.$globalSearchFocus() && !!this.$fieldContext() && !this.$capsuleOff());
   public readonly $fieldItems = computed(() => (this.$fieldOn() ? fieldSuggest(this.$fieldContext()!.q) : []));
@@ -128,7 +128,9 @@ export class TopBarComponent implements OnDestroy {
     Math.min(this.$capsuleActive(), Math.max(0, this.$fieldItems().length - 1)),
   );
   public readonly $valueContext = computed(() =>
-    this.$capsuleContext() || this.$fieldContext() ? null : fieldValueContextAt(this.$globalSearch(), this.$caret()),
+    this.$capsuleContext() || this.$fieldContext()
+      ? null
+      : fieldValueContextAt(this.$globalSearchTerm(), this.$caret()),
   );
   public readonly $valueItems = computed<any[]>(
     () =>
@@ -151,7 +153,7 @@ export class TopBarComponent implements OnDestroy {
   public readonly $atContext = computed(() =>
     this.$capsuleContext() || this.$fieldContext() || this.$valueContext() || this._$inToken()
       ? null
-      : atContextAt(this.$globalSearch(), this.$caret()),
+      : atContextAt(this.$globalSearchTerm(), this.$caret()),
   );
   public readonly $atOn = computed(() => this.$globalSearchFocus() && !!this.$atContext() && !this.$capsuleOff());
   public readonly $atAll = computed<any[]>(() => {
@@ -162,19 +164,19 @@ export class TopBarComponent implements OnDestroy {
     this.$globalSearchChats().forEach((chat) =>
       chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => seen.add(message.sender))),
     );
-    const query = this.$atContext()!.q.replace(/_/g, ' ').trim().toLowerCase();
+    const searchTerm = this.$atContext()!.q.replace(/_/g, ' ').trim().toLowerCase();
     return [...seen]
       .map((id) => corpus.P[id])
       .filter(
         (person: any) =>
           person &&
-          (!query ||
-            person.name.toLowerCase().includes(query) ||
-            (person.phone || '').replace(/\D/g, '').includes(query.replace(/\D/g, '') || '\u0000')),
+          (!searchTerm ||
+            person.name.toLowerCase().includes(searchTerm) ||
+            (person.phone || '').replace(/\D/g, '').includes(searchTerm.replace(/\D/g, '') || '\u0000')),
       )
       .sort(
         (first: any, second: any) =>
-          first.name.toLowerCase().indexOf(query) - second.name.toLowerCase().indexOf(query) ||
+          first.name.toLowerCase().indexOf(searchTerm) - second.name.toLowerCase().indexOf(searchTerm) ||
           first.name.localeCompare(second.name, 'he'),
       );
   });
@@ -210,9 +212,9 @@ export class TopBarComponent implements OnDestroy {
   );
 
   /* ---- results ---- */
-  public readonly $parsed = computed(() => parseNaturalLanguage(this.$globalSearch()));
+  public readonly $parsed = computed(() => parseNaturalLanguage(this.$globalSearchTerm()));
   public readonly $results = computed<GlobalSearchResult[]>(() => {
-    if (!this.$globalSearch().trim()) {
+    if (!this.$globalSearchTerm().trim()) {
       return [];
     }
     const parsed = this.$parsed(),
@@ -243,7 +245,7 @@ export class TopBarComponent implements OnDestroy {
       !this.$valueOn() &&
       !(this.$fieldOn() && this.$fieldItems().length) &&
       this.$globalSearchFocus() &&
-      !!this.$globalSearch().trim(),
+      !!this.$globalSearchTerm().trim(),
   );
 
   private _onSelectionChange = () => {
@@ -261,7 +263,7 @@ export class TopBarComponent implements OnDestroy {
     effect(() => {
       this.$capsuleActive();
       queueMicrotask(() =>
-        document.querySelectorAll('.capsug-it.on').forEach((element) => {
+        document.querySelectorAll('.capsule-suggest-item.on').forEach((element) => {
           const box = element.closest('.scroll');
           if (!box) {
             return;
@@ -335,14 +337,14 @@ export class TopBarComponent implements OnDestroy {
     this.$caret.set((event.target as HTMLInputElement).selectionStart || 0);
   }
   private _insertToken(context: { start: number; end: number }, token: string): void {
-    const text = this.$globalSearch(),
+    const text = this.$globalSearchTerm(),
       tail = text.slice(context.end);
     this._setGlobalSearch(text.slice(0, context.start) + token + (tail.startsWith(' ') ? '' : ' ') + tail);
     this._placeCaret(context.start + token.length + 1);
   }
   public pickField(field: string): void {
     const context = this.$fieldContext()!,
-      text = this.$globalSearch(),
+      text = this.$globalSearchTerm(),
       token = ':' + NATURAL_LANGUAGE_FIELDS[field].tok + ':';
     this._setGlobalSearch(text.slice(0, context.start) + token + text.slice(context.end).replace(/^:/, ''));
     this._placeCaret(context.start + token.length);
@@ -367,7 +369,7 @@ export class TopBarComponent implements OnDestroy {
   }
   public onInput(event: Event): void {
     const input = event.target as HTMLInputElement,
-      previous = this.$globalSearch(),
+      previous = this.$globalSearchTerm(),
       guarded = capsuleGuardEdit(previous, input.value);
     this._setGlobalSearch(guarded.v);
     this.$keyboard.set(-1);
@@ -517,8 +519,8 @@ export class TopBarComponent implements OnDestroy {
         this.pickResult(searchResult);
         this.$keyboard.set(-1);
         (event.target as HTMLElement).blur();
-      } else if (this.$globalSearch().trim()) {
-        this.store.dispatch({ type: 'RUN_TEXT', text: this.$globalSearch() });
+      } else if (this.$globalSearchTerm().trim()) {
+        this.store.dispatch({ type: 'RUN_TEXT', text: this.$globalSearchTerm() });
         this.$globalSearchFocus.set(false);
         (event.target as HTMLElement).blur();
       }
@@ -536,7 +538,7 @@ export class TopBarComponent implements OnDestroy {
         type: 'OPEN_CX_MESSAGE',
         chatId: searchResult.chat.id,
         msgId: searchResult.msg.id,
-        text: this.$globalSearch(),
+        text: this.$globalSearchTerm(),
       });
       this.$globalSearchFocus.set(false);
       return;
@@ -545,7 +547,7 @@ export class TopBarComponent implements OnDestroy {
       type: 'OPEN_MESSAGE',
       chatId: searchResult.chat.id,
       msgId: searchResult.msg.id,
-      query: this.$globalSearch(),
+      query: this.$globalSearchTerm(),
       fromGlobal: true,
     });
     this.$globalSearchFocus.set(false);
@@ -564,6 +566,6 @@ export class TopBarComponent implements OnDestroy {
     this._tour.hub(event.currentTarget as HTMLElement);
   }
   public capsuleParts = (token: string) => token.split('_');
-  public unquote = (query: string) => (query || '').replace(/_/g, ' ');
+  public unquote = (searchTerm: string) => (searchTerm || '').replace(/_/g, ' ');
   public haystack = messageHaystack;
 }

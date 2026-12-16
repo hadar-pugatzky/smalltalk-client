@@ -3,7 +3,7 @@
 }
 
 // from styles/pages/profile
-.sw {
+.switch {
   position: relative;
   width: 40px;
   height: 22px;
@@ -14,7 +14,7 @@
   padding: 0;
   flex: 0 0 auto;
 }
-.sw .knob {
+.switch .knob {
   position: absolute;
   top: 2px;
   inset-inline-end: 2px;
@@ -24,11 +24,11 @@
   background: var(--c-text-3);
   transition: 0.16s;
 }
-.sw.on {
+.switch.on {
   background: var(--c-accent);
   border-color: var(--c-accent);
 }
-.sw.on .knob {
+.switch.on .knob {
   inset-inline-end: 20px;
   background: #fff;
 }

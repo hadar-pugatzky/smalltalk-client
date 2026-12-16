@@ -1,33 +1,33 @@
 @let page = $page();
 <div
-  class="pvd-page"
+  class="preview-document-page"
   [class.word]="$word()"
   [attr.dir]="$direction()"
 >
   @for (block of page.blocks; track $index) {
     @switch (block.t) {
       @case ('head') {
-        <div class="pvd-head">
-          <div class="pvd-logo">{{ $any(block).logo }}</div>
+        <div class="preview-document-header">
+          <div class="preview-document-logo">{{ $any(block).logo }}</div>
           <div>
-            <div class="pvd-org">{{ $any(block).org }}</div>
-            <div class="pvd-small">{{ $any(block).ref }}</div>
+            <div class="preview-document-organization">{{ $any(block).org }}</div>
+            <div class="preview-document-small">{{ $any(block).ref }}</div>
           </div>
         </div>
       }
       @case ('title') {
-        <h1 class="pvd-title">{{ $any(block).text }}</h1>
+        <h1 class="preview-document-title">{{ $any(block).text }}</h1>
       }
       @case ('small') {
         <div
-          class="pvd-small"
+          class="preview-document-small"
           [style.margin-bottom.px]="$any(block).mb"
         >
           {{ $any(block).text }}
         </div>
       }
       @case ('h2') {
-        <h2 class="pvd-h2">{{ $any(block).text }}</h2>
+        <h2 class="preview-document-heading">{{ $any(block).text }}</h2>
       }
       @case ('p') {
         <p>
@@ -38,7 +38,7 @@
         </p>
       }
       @case ('table') {
-        <table class="pvd-tbl">
+        <table class="preview-document-table">
           <thead>
             <tr>
               <th>{{ page.L.item }}</th>
@@ -66,7 +66,7 @@
               <td colspan="3">{{ page.L.vat }}</td>
               <td>{{ round($any(block).sub * 0.17).toLocaleString() }}</td>
             </tr>
-            <tr class="tot">
+            <tr class="total">
               <td colspan="3">{{ page.L.total }}</td>
               <td>{{ round($any(block).sub * 1.17).toLocaleString() }}</td>
             </tr>
@@ -76,10 +76,10 @@
     }
   }
   @if (page.sign) {
-    <div class="pvd-sign">
+    <div class="preview-document-signature">
       <div><span></span>{{ page.L.sign }}</div>
       <div><span></span>{{ page.L.sign }}</div>
     </div>
   }
-  <div class="pvd-foot">{{ page.foot }}</div>
+  <div class="preview-document-footer">{{ page.foot }}</div>
 </div>

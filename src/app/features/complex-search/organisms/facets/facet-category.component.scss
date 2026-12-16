@@ -11,28 +11,28 @@
 // from styles/molecules/multi-app
 
 // from styles/organisms/complex-search
-.fr-cnt {
+.filter-category-summary {
   font-size: 11px;
   color: var(--c-text-3);
   white-space: nowrap;
 }
-.fr-cat {
+.filter-category {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.fr-cat-h {
+.filter-category-header {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--c-text-3);
 }
-.fr-pw {
+.filter-people-wrap {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
-.fr-srch {
+.filter-search {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -43,16 +43,16 @@
   background: var(--c-surface-2);
   color: var(--c-text-3);
 }
-.fr-srch:focus-within {
+.filter-search:focus-within {
   border-color: var(--c-accent);
 }
-.fr-pempty {
+.filter-people-empty {
   padding: 12px;
   text-align: center;
   font-size: 12px;
   color: var(--c-text-3);
 }
-.fr-people {
+.filter-people {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -63,7 +63,7 @@
   padding: 4px;
   background: var(--c-surface-2);
 }
-.fr-p {
+.filter-person {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -73,16 +73,16 @@
   text-align: start;
   width: 100%;
 }
-.fr-p:hover {
+.filter-person:hover {
   background: var(--c-surface-3);
 }
-.fr-p.on {
+.filter-person.on {
   background: color-mix(in oklch, var(--c-accent) 12%, transparent);
 }
-.fr-p.zero {
+.filter-person.zero {
   opacity: 0.45;
 }
-.fr-chk {
+.filter-check {
   width: 16px;
   height: 16px;
   border-radius: 5px;
@@ -92,17 +92,17 @@
   color: #fff;
   flex: 0 0 auto;
 }
-.fr-chk.on {
+.filter-check.on {
   background: var(--c-accent);
   border-color: var(--c-accent);
 }
-.fr-p-b {
+.filter-person-body {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
-.fr-p-n {
+.filter-person-name {
   font-size: 13px;
   font-weight: 700;
   color: var(--c-text);
@@ -110,14 +110,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.fr-p-s {
+.filter-person-sub {
   font-size: 10.5px;
   color: var(--c-text-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.fr-bar-w {
+.filter-bar {
   flex: 0 0 46px;
   height: 5px;
   border-radius: 3px;
@@ -125,12 +125,12 @@
   overflow: hidden;
   display: block;
 }
-.fr-terms {
+.filter-terms {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-.fr-term {
+.filter-term {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -142,44 +142,44 @@
   font-size: 13px;
   font-weight: 700;
 }
-.fr-term.term-0 {
+.filter-term.term-0 {
   background: #ffe600;
   color: #111b21;
 }
-.fr-term.term-1 {
+.filter-term.term-1 {
   background: #8ef6c4;
   color: #08301f;
 }
-.fr-term.term-2 {
+.filter-term.term-2 {
   background: #a8d4ff;
   color: #0a2540;
 }
-.fr-term.term-3 {
+.filter-term.term-3 {
   background: #ffc2e2;
   color: #3d0a26;
 }
-.fr-term.term-4 {
+.filter-term.term-4 {
   background: #ffd2a8;
   color: #40210a;
 }
-.fr-term.term-5 {
+.filter-term.term-5 {
   background: #d9c2ff;
   color: #260a40;
 }
-.fr-term {
+.filter-term {
   opacity: 0.62;
 }
-.fr-term:hover {
+.filter-term:hover {
   opacity: 0.85;
 }
-.fr-term.on {
+.filter-term.on {
   opacity: 1;
   border-color: currentColor;
 }
-.fr-term.zero {
+.filter-term.zero {
   opacity: 0.3;
 }
-.fr-term-n {
+.filter-term-count {
   font-size: 11px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -187,12 +187,12 @@
   border-radius: 999px;
   padding: 0 6px;
 }
-.fr-tiles {
+.filter-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
   gap: 6px;
 }
-.fr-tile {
+.filter-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -205,19 +205,19 @@
   cursor: pointer;
   min-width: 0;
 }
-.fr-tile:hover {
+.filter-tile:hover {
   border-color: var(--c-text-3);
   color: var(--c-text);
 }
-.fr-tile.on {
+.filter-tile.on {
   background: var(--c-accent);
   border-color: var(--c-accent);
   color: #fff;
 }
-.fr-tile.zero {
+.filter-tile.zero {
   opacity: 0.42;
 }
-.fr-tl {
+.filter-tile-label {
   font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
@@ -225,16 +225,16 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
-.fr-tn {
+.filter-tile-count {
   font-size: 11px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--c-text-3);
 }
-.fr-tile.on .fr-tn {
+.filter-tile.on .filter-tile-count {
   color: rgba(255, 255, 255, 0.8);
 }
-.fr-cn {
+.filter-entry-count {
   font-size: 11px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -244,15 +244,7 @@
   padding: 0 6px;
   flex: 0 0 auto;
 }
-.sv-entry.on {
-  background: var(--c-surface-3);
-  color: var(--c-text);
-}
 
 // from styles/pages/profile
-.da.on {
-  border-color: var(--c-accent);
-  background: color-mix(in oklch, var(--c-accent) 11%, transparent);
-}
 
 // from styles/pages/queues

@@ -3,23 +3,23 @@
 }
 
 // from styles/organisms/conversation
-.msg-row {
+.message-row {
   display: flex;
   max-width: 75%;
 }
 
 // from styles/atoms/skeleton
-.sk-conv {
+.skeleton-conversation {
   display: flex;
   flex-direction: column;
   gap: var(--msg-gap);
   padding: 6px 0;
 }
-.sk-day {
+.skeleton-day {
   align-self: center;
   margin: 6px 0;
 }
-.sk-bub {
+.skeleton-bubble {
   border-radius: var(--bubble-radius);
   padding: var(--bubble-pad);
   box-shadow: var(--bubble-shadow);
@@ -29,6 +29,6 @@
   gap: 7px;
   min-width: 120px;
 }
-.sk-bub .sk {
+.skeleton-bubble .skeleton {
   background: color-mix(in srgb, var(--c-text-3) 20%, transparent);
 }

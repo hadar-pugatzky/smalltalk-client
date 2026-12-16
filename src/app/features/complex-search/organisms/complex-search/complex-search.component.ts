@@ -20,7 +20,7 @@ import { QueryGroup, Query } from '@core/types/query.types';
 import { TreeOperator } from '@features/complex-search/types/query-builder.types';
 
 function complexSearchWindowAnchor() {
-  const inlineSearch = document.querySelector('.gs-inline');
+  const inlineSearch = document.querySelector('.global-search-inline');
   const parent = inlineSearch && inlineSearch.parentElement;
   if (!parent) {
     return { x: 24, y: 70, w: 640 };
@@ -49,7 +49,7 @@ function complexSearchWindowAnchor() {
 export class ComplexSearchComponent {
   public readonly store = inject(AppStore);
   /** the top-bar star/branch buttons toggle the window themselves, so they don't count as "outside" */
-  public readonly toggles = document.querySelector('.gs-inline');
+  public readonly toggles = document.querySelector('.global-search-inline');
   private _source: Query = this.store.$state().cx || defaultQuery(this.store.$state().appId);
   public readonly $tree = signal<QueryGroup>(this._source.tree);
   public readonly $box = signal(complexSearchWindowAnchor());

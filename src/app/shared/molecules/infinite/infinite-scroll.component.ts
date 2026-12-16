@@ -81,7 +81,7 @@ export class InfiniteSentinelComponent implements AfterViewInit, OnDestroy {
   }
   private _arm(): void {
     this._io?.disconnect();
-    const element = (this._host.nativeElement as HTMLElement).querySelector('.inf-sent');
+    const element = (this._host.nativeElement as HTMLElement).querySelector('.infinite-sentinel');
     if (!element) {
       return;
     }

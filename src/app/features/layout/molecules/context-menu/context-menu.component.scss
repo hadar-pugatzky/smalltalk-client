@@ -1,5 +1,5 @@
 // from styles/molecules/dropdowns
-.ctx-menu {
+.context-menu {
   position: fixed;
   z-index: 200;
   background: var(--c-menu);
@@ -10,7 +10,7 @@
   border: 1px solid var(--c-border);
   animation: pop 0.1s ease;
 }
-.ctx-item {
+.context-menu-item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -21,39 +21,39 @@
   width: 100%;
   text-align: start;
 }
-.ctx-item:hover {
+.context-menu-item:hover {
   background: var(--c-menu-hover);
 }
-.ctx-item.danger {
+.context-menu-item.danger {
   color: var(--c-danger);
 }
-.ctx-item .ci {
+.context-menu-item .context-menu-icon {
   color: var(--c-text-2);
   width: 18px;
   display: grid;
   place-items: center;
 }
-.ctx-item.danger .ci {
+.context-menu-item.danger .context-menu-icon {
   color: var(--c-danger);
 }
-.ctx-item .sc {
+.context-menu-item .shortcut {
   margin-inline-start: auto;
   font-size: 11px;
   color: var(--c-text-3);
   font-family: var(--font-mono);
 }
-.ctx-item.disabled {
+.context-menu-item.disabled {
   opacity: 0.4;
   cursor: default;
 }
-.ctx-sep {
+.context-menu-separator {
   height: 1px;
   background: var(--c-border);
   margin: 5px 6px;
 }
 
 // from styles/molecules/nicknames
-.ctx-head {
+.context-menu-head {
   padding: 4px 16px 8px;
   font-size: 12px;
   color: var(--c-text-2);

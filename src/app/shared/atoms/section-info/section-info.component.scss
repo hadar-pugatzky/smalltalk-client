@@ -3,7 +3,7 @@
 }
 
 // from styles/molecules/multi-app
-.sec-info {
+.section-info {
   position: static;
   display: inline-grid;
   place-items: center;
@@ -12,11 +12,11 @@
   border-radius: 50%;
   outline: none;
 }
-.sec-info:hover,
-.sec-info:focus-visible {
+.section-info:hover,
+.section-info:focus-visible {
   color: var(--c-accent);
 }
-.sec-tip {
+.section-tip {
   position: absolute;
   top: calc(100% + 2px);
   inset-inline: 12px;
@@ -39,8 +39,8 @@
     opacity 0.12s,
     transform 0.12s;
 }
-.sec-info:hover .sec-tip,
-.sec-info:focus-visible .sec-tip {
+.section-info:hover .section-tip,
+.section-info:focus-visible .section-tip {
   opacity: 1;
   transform: none;
 }

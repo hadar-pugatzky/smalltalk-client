@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/cx-builder
-.crow {
+.condition-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -15,23 +15,23 @@
   border-inline-start-width: 3px;
   border-inline-start-style: solid;
 }
-.crow.tone-must {
+.condition-row.tone-must {
   border-inline-start-color: var(--c-accent-2);
 }
-.crow.tone-not {
+.condition-row.tone-not {
   border-inline-start-color: var(--c-danger);
 }
-.crow.tone-opt {
+.condition-row.tone-opt {
   border-inline-start-color: #5b8def;
 }
-.crow-ic {
+.condition-row-icon {
   color: var(--c-text-3);
   flex: 0 0 auto;
   display: grid;
 }
-.crow-field,
-.crow-op,
-.crow-plain {
+.condition-row-field,
+.condition-row-operator,
+.condition-row-plain {
   height: 30px;
   border: 1px solid transparent;
   background: none;
@@ -46,29 +46,29 @@
   flex: 0 0 auto;
   cursor: pointer;
 }
-.crow-field:hover,
-.crow-op:hover,
-.crow-plain:hover {
+.condition-row-field:hover,
+.condition-row-operator:hover,
+.condition-row-plain:hover {
   border-color: var(--c-border-2);
 }
-.crow-field:focus,
-.crow-op:focus {
+.condition-row-field:focus,
+.condition-row-operator:focus {
   border-color: var(--c-accent);
 }
-.crow-op.tone-must {
+.condition-row-operator.tone-must {
   color: var(--c-accent);
 }
-.crow-op.tone-not {
+.condition-row-operator.tone-not {
   color: var(--c-danger);
 }
-.crow-op.tone-opt {
+.condition-row-operator.tone-opt {
   color: #3a6fd0;
 }
-.crow-val {
+.condition-row-value {
   flex: 1 1 140px;
   min-width: 110px;
 }
-.crow-x {
+.condition-row-remove {
   flex: 0 0 auto;
   width: 26px;
   height: 26px;
@@ -78,22 +78,22 @@
   place-items: center;
   opacity: 0;
 }
-.crow:hover .crow-x,
-.crow:focus-within .crow-x {
+.condition-row:hover .condition-row-remove,
+.condition-row:focus-within .condition-row-remove {
   opacity: 1;
 }
-.crow-x:hover:not(:disabled) {
+.condition-row-remove:hover:not(:disabled) {
   background: color-mix(in srgb, var(--c-danger) 14%, transparent);
   color: var(--c-danger);
 }
-.crow-x:disabled {
+.condition-row-remove:disabled {
   opacity: 0;
 }
-.crow-note {
+.condition-row-note {
   font-size: 12px;
   color: var(--c-text-3);
 }
-.crow-dates {
+.condition-row-dates {
   display: flex;
   gap: 6px;
 }

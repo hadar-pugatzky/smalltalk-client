@@ -3,14 +3,14 @@
 }
 
 // from styles/atoms/skeleton
-.sk-row {
+.skeleton-row {
   pointer-events: none;
   cursor: default;
 }
-.sk-row:hover {
+.skeleton-row:hover {
   background: transparent;
 }
-.sk-lines {
+.skeleton-lines {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;

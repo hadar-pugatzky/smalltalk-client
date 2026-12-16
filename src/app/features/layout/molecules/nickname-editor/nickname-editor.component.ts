@@ -28,7 +28,7 @@ import { NICKNAME_MAX } from '@features/layout/consts/nickname-editor.consts';
   styleUrl: './nickname-editor.component.scss',
 })
 export class NicknameEditorComponent implements OnInit, AfterViewInit {
-  public readonly $id = input.required<string>({ alias: 'id' });
+  public readonly $personId = input.required<string>({ alias: 'personId' });
   public readonly $rect = input.required<DOMRect>({ alias: 'rect' });
   public readonly closed = output<void>();
   private _toast = inject(ToastService);
@@ -46,7 +46,7 @@ export class NicknameEditorComponent implements OnInit, AfterViewInit {
   public readonly $over = computed(() => this.$trimmed().length > NICKNAME_MAX);
   public readonly $same = computed(() => !!this.record && this.$trimmed() === this.record.nickname);
   public readonly $duplicateId = computed(() =>
-    this.$trimmed() && !this.$over() && !this.$same() ? Nickname.dup(this.$id(), this.$trimmed()) : null,
+    this.$trimmed() && !this.$over() && !this.$same() ? Nickname.dup(this.$personId(), this.$trimmed()) : null,
   );
   public readonly $other = computed(
     () => !!this.record && this.record.setBy !== Nickname.me.id && !this.$same() && !this.$over(),
@@ -56,8 +56,8 @@ export class NicknameEditorComponent implements OnInit, AfterViewInit {
   public originalOf = (id: string) => Nickname.orig(id);
 
   public ngOnInit(): void {
-    this.record = Nickname.rec(this.$id());
-    this.original = Nickname.orig(this.$id());
+    this.record = Nickname.rec(this.$personId());
+    this.original = Nickname.orig(this.$personId());
     this.$draft.set(this.record ? this.record.nickname : '');
   }
   public ngAfterViewInit(): void {
@@ -84,9 +84,12 @@ export class NicknameEditorComponent implements OnInit, AfterViewInit {
   }
 
   public remove(): void {
-    const id = this.$id(),
-      nicknameRecord = Nickname.remove(id);
-    this._toast.push('הכינוי הוסר', 'check', { label: 'בטל', onClick: () => Nickname.restore(id, nicknameRecord) });
+    const personId = this.$personId(),
+      nicknameRecord = Nickname.remove(personId);
+    this._toast.push('הכינוי הוסר', 'check', {
+      label: 'בטל',
+      onClick: () => Nickname.restore(personId, nicknameRecord),
+    });
     this.closed.emit();
   }
   public save(): void {
@@ -106,7 +109,7 @@ export class NicknameEditorComponent implements OnInit, AfterViewInit {
       this.closed.emit();
       return;
     }
-    Nickname.set(this.$id(), text);
+    Nickname.set(this.$personId(), text);
     this._toast.push('הכינוי נשמר');
     this.closed.emit();
   }

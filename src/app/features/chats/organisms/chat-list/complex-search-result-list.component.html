@@ -1,6 +1,6 @@
 <div class="pane-list">
-  <div class="cxr-head">
-    <div class="cxr-top">
+  <div class="complex-results-head">
+    <div class="complex-results-top">
       <svg
         app-icon
         name="filter"
@@ -9,14 +9,14 @@
       תוצאות חיפוש מורכב
       @if ($state().cx?.name) {
         <span
-          class="cxr-name"
+          class="complex-results-name"
           [title]="$state().cx.name"
           >· {{ $state().cx.name }}</span
         >
       }
-      <div class="cxr-acts">
+      <div class="complex-results-actions">
         <button
-          class="cxr-b"
+          class="complex-results-button"
           title="העתק קישור"
           (click)="copyLink()"
         >
@@ -28,7 +28,7 @@
           העתק קישור
         </button>
         <button
-          class="cxr-b"
+          class="complex-results-button"
           title="ערוך שאילתה"
           (click)="store.dispatch({ type: 'OPEN_CX' })"
         >
@@ -40,7 +40,7 @@
           ערוך שאילתה
         </button>
         <button
-          class="cxr-b"
+          class="complex-results-button"
           title="נקה"
           (click)="store.dispatch({ type: 'CLEAR_CX' })"
         >
@@ -53,12 +53,12 @@
         </button>
       </div>
     </div>
-    <div class="cxr-sum">
+    <div class="complex-results-summary">
       @if ($loading()) {
-        <span class="cxs-run"
-          ><span class="sk-spin"></span>{{ $activeFilterCount() > 0 ? 'מסנן תוצאות…' : 'מחפש…'
+        <span class="complex-results-running"
+          ><span class="spinner"></span>{{ $activeFilterCount() > 0 ? 'מסנן תוצאות…' : 'מחפש…'
           }}<button
-            class="cxs-cancel"
+            class="complex-results-cancel"
             (click)="staged.cancel()"
           >
             <svg
@@ -79,18 +79,18 @@
           }
         </span>
         @if ($activeFilterCount() > 0) {
-          <span class="cxr-of">מתוך {{ $view().before }} לפני סינון</span>
+          <span class="complex-results-total">מתוך {{ $view().before }} לפני סינון</span>
         }
       }
     </div>
-    <div class="cxr-sort">
+    <div class="complex-results-sort">
       <svg
         app-icon
         name="sort"
         [size]="13"
       ></svg
-      ><span class="fr-cl">מיון</span>
-      <div class="fr-seg">
+      ><span class="filter-category-label">מיון</span>
+      <div class="filter-segment">
         @for (sort of sorts; track sort.id) {
           <button
             [class.on]="($state().cxSort || 'hits') === sort.id"
@@ -110,9 +110,9 @@
       />
     }
     @if ($view().phase === 'cancelled') {
-      <div class="empty-list cxs-msg">
+      <div class="empty-list complex-results-message">
         החיפוש בוטל.<button
-          class="cxr-b"
+          class="complex-results-button"
           (click)="staged.start()"
         >
           <svg
@@ -125,9 +125,9 @@
       </div>
     }
     @if ($view().phase === 'error') {
-      <div class="empty-list cxs-msg">
+      <div class="empty-list complex-results-message">
         החיפוש נכשל.<button
-          class="cxr-b"
+          class="complex-results-button"
           (click)="staged.start()"
         >
           <svg
@@ -152,28 +152,28 @@
       @for (item of $view().items; track item.chatId) {
         @let row = $view().rows[item.chatId];
         @if (!row) {
-          <div class="chat-row cxrow sk-row cxs-s2">
+          <div class="chat-row complex-result-row skeleton-row complex-result-skeleton">
             <span
               app-skeleton
               [width]="49"
               [height]="49"
               circle
             ></span>
-            <div class="sk-lines">
-              <div class="sk-l">
+            <div class="skeleton-lines">
+              <div class="skeleton-line">
                 <span
                   app-skeleton
                   [width]="skeletonWidth(item.n, ['52%', '40%', '62%'])"
                   [height]="13"
                 ></span
-                ><span class="g"></span
+                ><span class="grow"></span
                 ><span
                   app-skeleton
                   [width]="34"
                   [height]="10"
                 ></span>
               </div>
-              <div class="sk-l">
+              <div class="skeleton-line">
                 <span
                   app-skeleton
                   [width]="16"
@@ -185,13 +185,13 @@
                   [width]="skeletonWidth(item.n, ['70%', '58%', '80%'])"
                   [height]="11"
                 ></span
-                ><span class="g"></span><span class="badge">{{ item.n }}</span>
+                ><span class="grow"></span><span class="badge">{{ item.n }}</span>
               </div>
             </div>
           </div>
         } @else if (row.err) {
-          <div class="chat-row cxrow cxs-err">
-            <span class="cxs-err-i"
+          <div class="chat-row complex-result-row complex-results-error">
+            <span class="complex-results-error-icon"
               ><svg
                 app-icon
                 name="info"
@@ -199,10 +199,10 @@
               ></svg
             ></span>
             <div class="meta">
-              <div class="line1"><span class="title">לא ניתן לטעון את התוצאה</span></div>
-              <div class="line2">
+              <div class="first-line"><span class="title">לא ניתן לטעון את התוצאה</span></div>
+              <div class="second-line">
                 <button
-                  class="cxr-b"
+                  class="complex-results-button"
                   (click)="staged.retryRow(item.chatId)"
                 >
                   <svg
@@ -212,7 +212,7 @@
                   ></svg>
                   נסה שוב</button
                 ><span
-                  class="g"
+                  class="grow"
                   style="flex: 1"
                 ></span
                 ><span class="badge">{{ item.n }}</span>
@@ -229,7 +229,7 @@
               $event.target === $event.currentTarget && $event.preventDefault();
               $event.target === $event.currentTarget && $any($event.currentTarget).click()
             "
-            class="chat-row cxrow"
+            class="chat-row complex-result-row"
             [class.active]="$state().activeChat === chat.id"
             (click)="store.dispatch({ type: 'OPEN_CX_CHAT', chatId: chat.id, msgId: row.msgId })"
           >
@@ -241,21 +241,21 @@
               [size]="49"
             ></div>
             <div class="meta">
-              <div class="line1">
+              <div class="first-line">
                 <span class="title">{{ chat.title }}</span><app-chat-read-ticks [chat]="chat" /><span class="time">{{
                   TIME_ZONE(row.t)
                 }}</span>
               </div>
-              <div class="line2">
+              <div class="second-line">
                 <span
-                  class="src"
+                  class="source"
                   [style.background]="chat.app.color"
                   [title]="chat.app.name"
                   >{{ chat.app.letter }}</span
                 >
                 @if (row.src === 'vt' || row.src === 'vtTr') {
                   <span
-                    class="cx-trmark"
+                    class="complex-result-translation-mark"
                     title="ההתאמה נמצאה בתמלול הקלטה"
                     ><svg
                       app-icon
@@ -266,7 +266,7 @@
                 }
                 @if (row.src === 'tr' || row.src === 'vtTr') {
                   <span
-                    class="cx-trmark"
+                    class="complex-result-translation-mark"
                     title="ההתאמה נמצאה בתרגום"
                     ><svg
                       app-icon
@@ -277,7 +277,7 @@
                 }
                 @if (row.src === 'fc') {
                   <span
-                    class="cx-trmark"
+                    class="complex-result-translation-mark"
                     title="ההתאמה נמצאה בתוכן קובץ"
                     ><svg
                       app-icon
@@ -286,13 +286,13 @@
                     ></svg
                   ></span>
                 }
-                <span class="preview cx-snip"
+                <span class="preview complex-result-snippet"
                   ><app-multi-highlight
                     [text]="row.snippet"
                     [terms]="$terms()"
                 /></span>
                 @if (row.attach && row.src !== 'fc') {
-                  <span class="cx-clip"
+                  <span class="complex-result-clip"
                     ><svg
                       app-icon
                       name="file"
@@ -309,7 +309,7 @@
       @if ($view().next != null) {
         <div
           #sent
-          class="inf-sent"
+          class="infinite-sentinel"
         >
           @if ($view().more) {
             <app-skeleton-chat-rows

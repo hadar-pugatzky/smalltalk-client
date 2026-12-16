@@ -1,7 +1,7 @@
-@if ($search()) {
+@if ($searchTerm()) {
   <app-highlight
     [text]="$text()"
-    [query]="$search()"
+    [searchTerm]="$searchTerm()"
     [current]="$current()"
     [base]="$base()"
   />

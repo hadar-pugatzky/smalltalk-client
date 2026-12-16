@@ -20,7 +20,7 @@ import { Chat } from '@core/types/corpus.types';
 export class ChatRowComponent {
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $active = input(false, { alias: 'active' });
-  public readonly $query = input('', { alias: 'query' });
+  public readonly $searchTerm = input('', { alias: 'searchTerm' });
   public readonly $pinned = input(false, { alias: 'pinned' });
   public readonly $pinnable = input(true, { alias: 'pinnable' });
   public readonly $smartSummaryOn = input(false, { alias: 'smartSummaryOn' });
@@ -35,10 +35,10 @@ export class ChatRowComponent {
   }
   public readonly smartSummaryToggle = output<void>();
   public readonly TIME_ZONE = TIME_ZONE;
-  public readonly $peer = computed(() => Nickname.dmPeer(this.$chat()));
+  public readonly $peerId = computed(() => Nickname.dmPeer(this.$chat()));
   public title(): string {
     Nickname.version();
-    const peer = this.$peer();
-    return peer && nicknameOn(peer) && Nickname.show ? (corpus.P[peer] as any).baseName : this.$chat().title;
+    const peerId = this.$peerId();
+    return peerId && nicknameOn(peerId) && Nickname.show ? (corpus.P[peerId] as any).baseName : this.$chat().title;
   }
 }

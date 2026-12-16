@@ -3,7 +3,7 @@
 }
 
 // from styles/molecules/dropdowns
-.dd-app-item {
+.dropdown-app-item {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -11,25 +11,25 @@
   border-radius: 8px;
   cursor: pointer;
 }
-.dd-app-item:hover {
+.dropdown-app-item:hover {
   background: var(--c-menu-hover);
 }
-.dd-app-item.on {
+.dropdown-app-item.on {
   background: var(--c-surface-2);
 }
-.dd-app-item .nm {
+.dropdown-app-item .item-name {
   flex: 1 1 auto;
   font-weight: 600;
   font-size: 14px;
 }
 
 // from styles/pages/queues
-.qp-mut {
+.queue-muted {
   font-size: 12.5px;
   color: var(--c-text-2);
   font-variant-numeric: tabular-nums;
 }
-.qp-ib {
+.queue-icon-button {
   width: 30px;
   height: 30px;
   border-radius: 7px;
@@ -41,11 +41,11 @@
   cursor: pointer;
   flex: 0 0 auto;
 }
-.qp-ib:hover {
+.queue-icon-button:hover {
   background: var(--c-surface-2);
   color: var(--c-text);
 }
-.qp-ent {
+.queue-entry {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -60,7 +60,7 @@
   flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
 }
-.qp-pn {
+.queue-panel {
   flex: 2 1 0;
   min-width: 0;
   display: flex;
@@ -68,20 +68,20 @@
   background: var(--c-surface);
   border-inline-start: 1px solid var(--c-border-2);
 }
-.qp-pn-h {
+.queue-panel-header {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 12px 10px 16px;
   border-bottom: 1px solid var(--c-border);
 }
-.qp-pn-t {
+.queue-panel-title {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
-.qp-pn-tb {
+.queue-panel-toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -89,7 +89,7 @@
   border-bottom: 1px solid var(--c-border);
   flex-wrap: wrap;
 }
-.qp-qtag {
+.queue-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -97,7 +97,7 @@
   font-weight: 700;
   color: var(--c-text-2);
 }
-.qp-btn {
+.queue-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -113,15 +113,15 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.qp-btn:hover {
+.queue-button:hover {
   background: var(--c-surface-2);
 }
-.qp-btn.pri {
+.queue-button.primary {
   background: var(--c-accent);
   border-color: var(--c-accent);
   color: #fff;
 }
-.qp-pn-b {
+.queue-panel-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -131,7 +131,7 @@
   flex-direction: column;
   gap: 6px;
 }
-.qp-day {
+.queue-day {
   align-self: center;
   font-size: 11.5px;
   background: var(--c-surface);
@@ -141,17 +141,17 @@
   margin: 4px 0;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
 }
-.qp-pm {
+.queue-panel-message {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
   flex: 0 0 auto;
 }
-.qp-pm.out {
+.queue-panel-message.out {
   align-items: flex-end;
 }
-.qp-bub {
+.queue-bubble {
   max-width: 70%;
   background: var(--c-bubble-in);
   border-radius: 9px;
@@ -161,45 +161,45 @@
   color: var(--c-text);
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
 }
-.qp-pm.out .qp-bub {
+.queue-panel-message.out .queue-bubble {
   background: var(--c-bubble-out);
 }
-.qp-who {
+.queue-sender {
   white-space: nowrap;
   font-size: 12px;
   font-weight: 700;
   color: var(--c-accent);
   margin-bottom: 1px;
 }
-.qp-txt {
+.queue-text {
   unicode-bidi: plaintext;
   text-align: start;
   display: flex;
   gap: 5px;
   align-items: flex-start;
 }
-.qp-tm {
+.queue-message-time {
   font-size: 10.5px;
   color: var(--c-text-3);
   text-align: end;
   margin-top: 1px;
 }
-.qp-trl {
+.queue-translation {
   font-size: 12.5px;
   color: var(--c-text-2);
   border-top: 1px dashed var(--c-border-2);
   margin-top: 4px;
   padding-top: 3px;
 }
-.qp-pm.hit .qp-bub {
+.queue-panel-message.hit .queue-bubble {
   box-shadow:
     0 0 0 2px #f5c400,
     0 1px 1px rgba(0, 0, 0, 0.06);
 }
-.qp-pm.done .qp-bub {
+.queue-panel-message.done .queue-bubble {
   box-shadow: 0 0 0 1.5px var(--c-border-2);
 }
-.qp-hb {
+.queue-seen-badge {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -211,16 +211,16 @@
   max-width: 100%;
   flex-wrap: wrap;
 }
-.qp-hb .qp-ent {
+.queue-seen-badge .queue-entry {
   background: rgba(255, 255, 255, 0.7);
 }
-.qp-hb.dn {
+.queue-seen-badge.done {
   background: rgba(255, 255, 255, 0.8);
   padding: 4px 8px;
   color: var(--c-accent);
   font-weight: 600;
 }
-.qp-ok {
+.queue-mark-seen {
   height: 26px;
   padding: 0 9px;
   border-radius: 7px;
@@ -235,12 +235,12 @@
   align-items: center;
   cursor: pointer;
 }
-.qp-ok:hover {
+.queue-mark-seen:hover {
   background: var(--c-accent);
   color: #fff;
   border-color: var(--c-accent);
 }
-.qp-lnk {
+.queue-link {
   border: 0;
   background: transparent;
   color: var(--c-accent);
@@ -250,13 +250,13 @@
   cursor: pointer;
   padding: 0 4px;
 }
-.qp-oth {
+.queue-other-queues {
   display: flex;
   gap: 10px;
   font-size: 11.5px;
   color: var(--c-text-2);
 }
-.qp-more {
+.queue-more {
   align-self: center;
   height: 28px;
   padding: 0 12px;
@@ -274,10 +274,10 @@
   flex: 0 0 auto;
   margin: 4px 0;
 }
-.qp-more:hover {
+.queue-more:hover {
   color: var(--c-accent);
 }
-.qp-gap {
+.queue-gap {
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -292,12 +292,12 @@
   padding: 6px 0;
   flex: 0 0 auto;
 }
-.qp-gap:before,
-.qp-gap:after {
+.queue-gap:before,
+.queue-gap:after {
   content: '';
   flex: 1;
   border-top: 1.5px dashed #b9b2a6;
 }
-.qp-gap:hover {
+.queue-gap:hover {
   color: var(--c-accent);
 }

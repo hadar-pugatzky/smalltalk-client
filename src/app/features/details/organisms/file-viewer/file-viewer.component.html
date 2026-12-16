@@ -4,7 +4,7 @@
   @let missing = cur.state && cur.state !== 'present';
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
   <div
-    class="viewer pv"
+    class="viewer preview"
     (mousedown)="down = $event.target"
     (click)="backgroundClick($event)"
   >
@@ -19,18 +19,18 @@
         [color]="sender?.color"
         [size]="38"
       ></div>
-      <div class="vmeta">
-        <div class="vname">
+      <div class="viewer-meta">
+        <div class="viewer-name">
           <bdi>{{ cur.name }}</bdi>
         </div>
-        <div class="vsub">
+        <div class="subtitle">
           {{ sender?.name }} · {{ $day() ? $day() + ' · ' : '' }}{{ TIME_ZONE(cur.time) }} · {{ cur.size }} ·
           {{ $clampedIndex() + 1 }} מתוך
           {{ $items().length }}
         </div>
       </div>
       <button
-        class="vbtn"
+        class="viewer-button"
         [class.on]="$info()"
         title="פרטי קובץ"
         (click)="$info.set(!$info())"
@@ -43,7 +43,7 @@
       </button>
       @if (cur.msgId) {
         <button
-          class="vbtn"
+          class="viewer-button"
           title="עבור להודעה בצ׳אט"
           (click)="gotoMessage(cur)"
         >
@@ -55,7 +55,7 @@
         </button>
       }
       <button
-        class="vbtn"
+        class="viewer-button"
         [title]="missing ? 'הקובץ אינו זמין להורדה' : 'הורדה'"
         [disabled]="missing"
         (click)="store.dispatch({ type: 'TOAST', text: 'מוריד את ' + cur.name })"
@@ -67,7 +67,7 @@
         ></svg>
       </button>
       <button
-        class="vbtn"
+        class="viewer-button"
         title="סגור (Esc)"
         (click)="close()"
       >
@@ -78,8 +78,8 @@
         ></svg>
       </button>
     </div>
-    <div class="pv-body">
-      <div class="pv-main">
+    <div class="preview-body">
+      <div class="preview-main">
         @for (currentKey of [cur]; track currentKey.id) {
           @if (missing) {
             <app-preview-missing-stage
@@ -134,7 +134,7 @@
         }
         @if ($items().length > 1 && $clampedIndex() > 0) {
           <button
-            class="viewer-nav prev"
+            class="viewer-nav previous"
             (click)="$event.stopPropagation(); setIndex($clampedIndex() - 1)"
           >
             <svg
@@ -174,11 +174,11 @@
       @for (item of $items(); track item.id; let index = $index) {
         <button
           type="button"
-          class="btn-reset"
+          class="button-reset"
           [class]="
-            'vthumb pvk' +
+            'viewer-thumbnail preview-kind' +
             (index === $clampedIndex() ? ' on' : '') +
-            (item.state && item.state !== 'present' ? ' st-' + item.state : '')
+            (item.state && item.state !== 'present' ? ' state-' + item.state : '')
           "
           (click)="setIndex(index)"
           [title]="
@@ -187,7 +187,7 @@
           "
         >
           <div
-            class="ph"
+            class="placeholder"
             [style.background]="isMedia(item.kind) ? null : kindColor(item.kind)"
             [style.color]="isMedia(item.kind) ? null : '#fff'"
           >
@@ -198,10 +198,10 @@
             ></svg>
           </div>
           @if (!isMedia(item.kind)) {
-            <span class="ext">{{ extension(item.name).slice(0, 4) }}</span>
+            <span class="extension">{{ extension(item.name).slice(0, 4) }}</span>
           }
           @if (item.state === 'requestable') {
-            <span class="vt-st"
+            <span class="viewer-state"
               ><svg
                 app-icon
                 [name]="REQUEST"

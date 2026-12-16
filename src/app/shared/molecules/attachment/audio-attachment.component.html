@@ -1,9 +1,13 @@
 <div
-  [class]="'file-att audio-att' + ($music() ? ' music' : '') + ($present() ? '' : ' off rq-' + $attachment().state)"
+  [class]="
+    'file-attachment audio-attachment' +
+    ($music() ? ' music' : '') +
+    ($present() ? '' : ' off request-' + $attachment().state)
+  "
   (contextmenu)="context.emit($event)"
 >
   @if ($music()) {
-    <div class="mcover">
+    <div class="music-cover">
       <svg
         app-icon
         name="music"
@@ -12,11 +16,11 @@
     </div>
   }
   @if ($attachment().state === 'unavailable') {
-    <span class="rq-tip">לא ניתן לבקש את קובץ זה</span>
+    <span class="request-tip">לא ניתן לבקש את קובץ זה</span>
   } @else {
     <button
-      class="pbtn"
-      [class.rq-ic]="!$present()"
+      class="play-button"
+      [class.request-icon]="!$present()"
       [attr.data-tip]="$present() ? null : $tip()"
       (click)="$present() ? toggle() : request.emit()"
     >
@@ -27,9 +31,9 @@
       ></svg>
     </button>
   }
-  <div class="acol">
+  <div class="audio-column">
     @if (!$attachment().voice) {
-      <div class="aname">
+      <div class="audio-name">
         <bdi>{{ $music() ? $attachment().name.replace(extension, '') : $attachment().name }}</bdi>
         @if ($music() && $attachment().artist) {
           <span> · {{ $attachment().artist }}</span>
@@ -41,13 +45,13 @@
       #wave
       (pointerdown)="seek($event)"
     >
-      <div class="wv">
+      <div class="waveform">
         @for (barHeight of $bars(); track $index) {
           <i [style.height]="atMostHundred(barHeight) + '%'"></i>
         }
       </div>
       <div
-        class="wv on"
+        class="waveform on"
         [style.clip-path]="'inset(0 ' + (100 - atMostHundred(($time() / $total()) * 100)) + '% 0 0)'"
       >
         @for (barHeight of $bars(); track $index) {
@@ -55,11 +59,11 @@
         }
       </div>
     </div>
-    <div class="arow">
-      <span class="adur">{{ $time() > 0 ? format($time()) : $attachment().dur || '0:14' }}</span>
+    <div class="audio-row">
+      <span class="audio-duration">{{ $time() > 0 ? format($time()) : $attachment().dur || '0:14' }}</span>
       @if ($present()) {
         <button
-          class="arate"
+          class="audio-rate"
           (click)="cycleRate()"
         >
           {{ $rate() }}×
@@ -67,7 +71,7 @@
       }
       @if ($present()) {
         <button
-          class="aopen"
+          class="audio-open"
           title="פתח בתצוגה מקדימה"
           (click)="open.emit()"
         >

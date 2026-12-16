@@ -1,10 +1,10 @@
 @let item = $item();
 <div
   appStopClick
-  [class]="'pv-missing ' + ($request() ? 'r' : 'u')"
+  [class]="'preview-missing ' + ($request() ? 'requestable' : 'unavailable')"
 >
   <div
-    class="pvm-ic"
+    class="preview-missing-icon"
     [style.background-color]="$media() ? 'rgba(255,255,255,.1)' : $color()"
   >
     <svg
@@ -14,18 +14,18 @@
     ></svg>
   </div>
   <div
-    class="pvm-name"
+    class="preview-missing-name"
     dir="auto"
   >
     {{ item.name }}
   </div>
-  <div class="pvm-sub">{{ $label() }} · {{ item.size }}</div>
-  <div class="pvm-msg">
+  <div class="preview-missing-subtitle">{{ $label() }} · {{ item.size }}</div>
+  <div class="preview-missing-message">
     {{ $request() ? 'הקובץ לא הורד למכשיר עדיין. ניתן לשלוח בקשה לקבלתו.' : 'הקובץ אינו זמין ולא ניתן לבקש אותו.' }}
   </div>
   @if ($request()) {
     <button
-      class="pvm-btn"
+      class="preview-missing-button"
       (click)="request.emit()"
     >
       <svg
@@ -36,6 +36,6 @@
       >בקש קובץ
     </button>
   } @else {
-    <span class="pvm-tag">לא ניתן לבקש</span>
+    <span class="preview-missing-tag">לא ניתן לבקש</span>
   }
 </div>

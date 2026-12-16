@@ -1,12 +1,12 @@
 <div
-  class="qp-cb scroll"
-  [class.qp-cb-in]="$fade()"
+  class="queue-column-body scroll"
+  [class.queue-column-body-fade-in]="$fade()"
   (scroll)="onScroll($event)"
 >
   @if ($loading()) {
     <ng-container *ngTemplateOutlet="skeleton; context: { n: $dense() ? 8 : 4 }" />
   } @else if ($groups().length) {
-    <div class="qp-vl">
+    <div class="queue-virtual-list">
       @for (group of infinite.$shown(); track keyOf(group)) {
         <div [attr.data-vk]="keyOf(group)">
           <ng-container *ngTemplateOutlet="$card(); context: { $implicit: group }" />
@@ -17,7 +17,7 @@
       <ng-container *ngTemplateOutlet="skeleton; context: { n: 2 }" /><app-skeleton-note text="טוען עוד…" />
     }
   } @else {
-    <div class="qp-empty">
+    <div class="queue-empty">
       <svg
         app-icon
         [name]="$empty() ? 'queue' : 'check'"
@@ -31,17 +31,17 @@
   #skeleton
   let-n="n"
 >
-  <div class="qp-vl">
+  <div class="queue-virtual-list">
     @for (index of range(n); track index) {
       @if ($dense()) {
-        <div class="qp-dc sk-qd">
-          <div class="sk-l">
+        <div class="queue-dense-card skeleton-queue-dense-card">
+          <div class="skeleton-line">
             <span
               app-skeleton
               [width]="skeletonWidth(index, ['48%', '36%', '56%'])"
               [height]="12"
             ></span
-            ><span class="g"></span
+            ><span class="grow"></span
             ><span
               app-skeleton
               [width]="44"
@@ -55,8 +55,8 @@
           ></span>
         </div>
       } @else {
-        <div class="qp-card sk-qc">
-          <div class="sk-l">
+        <div class="queue-card skeleton-queue-card">
+          <div class="skeleton-line">
             <span
               app-skeleton
               [width]="24"
@@ -68,7 +68,7 @@
               [width]="skeletonWidth(index, ['42%', '34%', '50%'])"
               [height]="12"
             ></span
-            ><span class="g"></span
+            ><span class="grow"></span
             ><span
               app-skeleton
               [width]="34"
@@ -85,13 +85,13 @@
             [width]="skeletonWidth(index, ['64%', '78%', '52%'])"
             [height]="13"
           ></span>
-          <div class="sk-l">
+          <div class="skeleton-line">
             <span
               app-skeleton
               [width]="74"
               [height]="10"
             ></span
-            ><span class="g"></span
+            ><span class="grow"></span
             ><span
               app-skeleton
               [width]="56"

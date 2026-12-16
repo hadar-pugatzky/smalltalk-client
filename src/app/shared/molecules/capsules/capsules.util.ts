@@ -12,20 +12,20 @@ export class CapsuleSearch {
   constructor(getQuery: () => string, enabled: () => boolean) {
     const live = { n: 0 };
     effect(() => {
-      const query = getQuery();
+      const searchTerm = getQuery();
       if (!enabled()) {
         return;
       }
-      const hit = Capsules.cached(query);
+      const hit = Capsules.cached(searchTerm);
       if (hit) {
-        this.$state.set({ q: query, items: hit, loading: false });
+        this.$state.set({ q: searchTerm, items: hit, loading: false });
         return;
       }
       const ticket = ++live.n;
       this.$state.update((state) => ({ ...state, loading: true }));
-      Capsules.search(query).then((items) => {
+      Capsules.search(searchTerm).then((items) => {
         if (ticket === live.n) {
-          this.$state.set({ q: query, items, loading: false });
+          this.$state.set({ q: searchTerm, items, loading: false });
         }
       });
     });

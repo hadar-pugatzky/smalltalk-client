@@ -1,5 +1,5 @@
-<div class="ss-pill">
-  <div class="ssp-nav">
+<div class="smart-summary-pill">
+  <div class="summary-pill-navigation">
     <button
       title="הודעה קודמת"
       [disabled]="$navigation().items.length < 2"
@@ -11,7 +11,7 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="ssp-n">{{ $navigation().i + 1 }} / {{ $navigation().items.length }}</span>
+    <span class="summary-pill-count">{{ $navigation().i + 1 }} / {{ $navigation().items.length }}</span>
     <button
       title="הודעה הבאה"
       [disabled]="$navigation().items.length < 2"
@@ -24,8 +24,8 @@
       ></svg>
     </button>
   </div>
-  <div class="ssp-b">
-    <div class="ssp-h">
+  <div class="summary-pill-body">
+    <div class="summary-pill-header">
       <svg
         app-icon
         name="spark"
@@ -34,10 +34,10 @@
       משפט {{ $item().s + 1 }} מתוך {{ $navigation().sents.length
       }}<span>· מקור {{ $itemIndex() + 1 }}/{{ $sameSentenceItems().length }}</span>
     </div>
-    <div class="ssp-s">{{ $navigation().sents[$item().s] }}</div>
+    <div class="summary-pill-sentence">{{ $navigation().sents[$item().s] }}</div>
   </div>
   <button
-    class="ssp-x"
+    class="summary-pill-close"
     title="סגור ניווט סיכום"
     (click)="store.dispatch({ type: 'SS_CLOSE' })"
   >

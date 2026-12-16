@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/complex-search
-.wchip {
+.word-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -14,11 +14,11 @@
   background: var(--c-surface-3);
   color: var(--c-text);
 }
-.vpick {
+.value-picker {
   position: relative;
   min-width: 0;
 }
-.vpick-field {
+.value-picker-field {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -31,7 +31,7 @@
   cursor: pointer;
   position: relative;
 }
-.vpick-chev {
+.value-picker-chevron {
   position: absolute;
   inset-inline-start: 7px;
   top: 50%;
@@ -40,21 +40,21 @@
   pointer-events: none;
   display: grid;
 }
-.vpick-field:hover {
+.value-picker-field:hover {
   border-color: var(--c-text-3);
 }
-.vph {
+.value-placeholder {
   font-size: 13px;
   color: var(--c-text-3);
 }
-.vdot {
+.value-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   flex: 0 0 auto;
   display: inline-block;
 }
-.vpick-menu {
+.value-picker-menu {
   position: absolute;
   top: calc(100% + 4px);
   inset-inline: 0;
@@ -67,7 +67,7 @@
   overflow-y: auto;
   padding: 6px;
 }
-.vpick-srch {
+.value-picker-search {
   width: 100%;
   height: 32px;
   border: none;
@@ -79,7 +79,7 @@
   margin-bottom: 4px;
   font-size: 13px;
 }
-.vpick-item {
+.value-picker-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -87,13 +87,13 @@
   border-radius: 7px;
   cursor: pointer;
 }
-.vpick-item:hover {
+.value-picker-item:hover {
   background: var(--c-menu-hover);
 }
-.vpick-item.on {
+.value-picker-item.on {
   background: color-mix(in srgb, var(--c-accent-2) 12%, transparent);
 }
-.vchk {
+.value-check {
   width: 16px;
   height: 16px;
   border-radius: 4px;
@@ -103,11 +103,11 @@
   color: #fff;
   flex: 0 0 auto;
 }
-.vpick-item.on .vchk {
+.value-picker-item.on .value-check {
   background: var(--c-accent);
   border-color: var(--c-accent);
 }
-.vlbl {
+.value-label {
   flex: 1 1 auto;
   font-size: 13.5px;
   font-weight: 600;
@@ -115,11 +115,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.vsub {
+.subtitle {
   font-size: 11px;
   color: var(--c-text-3);
 }
-.vpick-empty {
+.value-picker-empty {
   padding: 14px;
   text-align: center;
   color: var(--c-text-3);

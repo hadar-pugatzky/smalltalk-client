@@ -2,13 +2,13 @@
   appStopClick
   appPortal
   #popoverElement
-  class="readpop"
+  class="read-popover"
   [style.left.px]="$position().left"
   [style.top.px]="$position().top"
   (contextmenu)="$event.preventDefault()"
 >
-  <div class="rp-head">
-    <span class="rp-t"
+  <div class="read-popover-head">
+    <span class="read-popover-title"
       ><svg
         app-tick
         double
@@ -24,13 +24,13 @@
       }
     </span>
     @if ($subtitle()) {
-      <span class="rp-s">{{ $loading() ? 'טוען את רשימת הקוראים…' : $subtitle() }}</span>
+      <span class="read-popover-subtitle">{{ $loading() ? 'טוען את רשימת הקוראים…' : $subtitle() }}</span>
     }
   </div>
-  <div class="rp-list">
+  <div class="read-popover-list">
     @if ($loading()) {
       @for (index of $skeletonRows(); track index) {
-        <div class="rp-row rp-sk">
+        <div class="read-popover-row read-popover-skeleton">
           <span
             app-skeleton
             [width]="28"
@@ -38,7 +38,7 @@
             circle
           ></span>
           <div
-            class="rp-b"
+            class="read-popover-body"
             style="gap: 5px"
           >
             <span
@@ -62,7 +62,7 @@
     } @else {
       @for (row of $rows(); track row.id) {
         <div
-          class="rp-row"
+          class="read-popover-row"
           [class.me]="row.me"
         >
           <div
@@ -72,16 +72,16 @@
             [color]="row.color"
             [size]="28"
           ></div>
-          <div class="rp-b">
-            <span class="rp-n"
+          <div class="read-popover-body">
+            <span class="read-popover-name"
               >{{ row.name }}
               @if (row.me) {
-                <i class="rp-you">אתה</i>
+                <i class="read-popover-you">אתה</i>
               }</span
-            ><span class="rp-r">{{ row.role }}</span>
+            ><span class="read-popover-role">{{ row.role }}</span>
           </div>
           @if (row.time) {
-            <span class="rp-time">
+            <span class="read-popover-time">
               @if (row.next) {
                 <i>למחרת </i>
               }

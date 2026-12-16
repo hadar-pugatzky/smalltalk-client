@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { indexesOf } from '@core/domain/text-scan.util';
 import { HighlightPart } from '@shared/types/highlight.types';
 
-/** split `text` on case-insensitive occurrences of `query`; matches carry a running index from `base` */
-export function highlightParts(text: string, query: string, base = 0): HighlightPart[] {
-  if (!query || !text) {
+/** split `text` on case-insensitive occurrences of `searchTerm`; matches carry a running index from `base` */
+export function highlightParts(text: string, searchTerm: string, base = 0): HighlightPart[] {
+  if (!searchTerm || !text) {
     return [{ t: text || '' }];
   }
-  const needle = query.trim();
+  const needle = searchTerm.trim();
   if (!needle) {
     return [{ t: text }];
   }
@@ -26,11 +26,11 @@ export function highlightParts(text: string, query: string, base = 0): Highlight
   }
   return out;
 }
-export function countMatches(text: string, query: string): number {
-  if (!query || !text) {
+export function countMatches(text: string, searchTerm: string): number {
+  if (!searchTerm || !text) {
     return 0;
   }
-  const needle = query.trim().toLowerCase();
+  const needle = searchTerm.trim().toLowerCase();
   if (!needle) {
     return 0;
   }
@@ -47,8 +47,8 @@ export function countMatches(text: string, query: string): number {
 })
 export class HighlightComponent {
   public readonly $text = input<string>('', { alias: 'text' });
-  public readonly $query = input<string>('', { alias: 'query' });
+  public readonly $searchTerm = input<string>('', { alias: 'searchTerm' });
   public readonly $current = input<number>(-1, { alias: 'current' });
   public readonly $base = input<number>(0, { alias: 'base' });
-  public readonly $parts = computed(() => highlightParts(this.$text(), this.$query(), this.$base()));
+  public readonly $parts = computed(() => highlightParts(this.$text(), this.$searchTerm(), this.$base()));
 }

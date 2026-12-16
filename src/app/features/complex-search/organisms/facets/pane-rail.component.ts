@@ -18,5 +18,5 @@ export class PaneRailComponent {
   public readonly $icon = input('panel', { alias: 'icon' });
   public readonly $hidden = input(false, { alias: 'hidden' });
   public readonly pick = output<void>();
-  public readonly $classes = computed(() => RAIL_CLASSES[this.$kind()] || 'cxr-rail');
+  public readonly $classes = computed(() => RAIL_CLASSES[this.$kind()] || 'complex-results-rail');
 }

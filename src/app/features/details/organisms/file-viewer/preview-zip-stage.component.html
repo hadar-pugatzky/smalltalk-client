@@ -1,10 +1,10 @@
 <div
   appStopClick
-  class="pv-zip"
+  class="preview-zip"
 >
-  <div class="pvz-head">
+  <div class="preview-zip-header">
     <div
-      class="ficon"
+      class="file-icon"
       [style.background]="zipColor"
     >
       <svg
@@ -14,14 +14,14 @@
       ></svg>
     </div>
     <div>
-      <div class="pvz-name">{{ $attachment().name }}</div>
-      <div class="pvz-sub">
+      <div class="preview-zip-name">{{ $attachment().name }}</div>
+      <div class="preview-zip-subtitle">
         {{ $fileCount() }} קבצים · {{ $attachment().size }} דחוס · {{ formatKilobytes($total()) }} לא דחוס · ZIP
         (Deflate)
       </div>
     </div>
     <button
-      class="pvz-btn"
+      class="preview-zip-button"
       (click)="toast('מחלץ את ' + $attachment().name)"
     >
       <svg
@@ -32,15 +32,15 @@
       חלץ הכל
     </button>
   </div>
-  <div class="pvz-list scroll">
-    <div class="pvz-row hd"><span>שם</span><span>נתיב</span><span>גודל</span><span>שונה</span></div>
+  <div class="preview-zip-list scroll">
+    <div class="preview-zip-row header"><span>שם</span><span>נתיב</span><span>גודל</span><span>שונה</span></div>
     @for (row of $rows(); track $index; let index = $index) {
       <button
         type="button"
-        class="pvz-row btn-reset"
+        class="preview-zip-row button-reset"
         (click)="toast('מחלץ ופותח: ' + row.nm)"
       >
-        <span class="nm"
+        <span class="item-name"
           ><i [style.color]="kindColor(row.e)"
             ><svg
               app-icon
@@ -49,8 +49,10 @@
             ></svg></i
           ><bdi>{{ row.nm }}</bdi></span
         >
-        <span class="mono">{{ row.folder || '/' }}</span><span class="mono">{{ formatKilobytes(row.kb) }}</span
-        ><span class="mono">{{ padTwo(1 + (index % 12)) }}.09.2024</span>
+        <span class="monospace">{{ row.folder || '/' }}</span><span class="monospace">{{
+          formatKilobytes(row.kb)
+        }}</span
+        ><span class="monospace">{{ padTwo(1 + (index % 12)) }}.09.2024</span>
       </button>
     }
   </div>

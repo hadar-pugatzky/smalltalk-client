@@ -1,6 +1,6 @@
 <div
   appStopClick
-  class="pv-image"
+  class="preview-image"
   (wheel)="onWheel($event)"
   (mousedown)="drag = [$event.clientX - $pan()[0], $event.clientY - $pan()[1]]"
   (mousemove)="move($event)"
@@ -10,7 +10,7 @@
   (dblclick)="$zoom.set($zoom() > 1 ? 1 : 2)"
 >
   <div
-    class="pvi-img"
+    class="preview-image-frame"
     [style.aspect-ratio]="$aspectRatio()"
     [style.transform]="
       'translate(' + $pan()[0] + 'px,' + $pan()[1] + 'px) scale(' + $zoom() + ') rotate(' + $rotation() + 'deg)'
@@ -26,9 +26,9 @@
       <span class="gif-badge big">GIF</span>
     }
   </div>
-  <div class="pvi-tools">
+  <div class="preview-image-tools">
     <button
-      class="pvt"
+      class="preview-tool-button"
       (click)="$zoom.set(max(0.4, +($zoom() - 0.25).toFixed(2)))"
     >
       <svg
@@ -37,9 +37,9 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-num">{{ round($zoom() * 100) }}%</span>
+    <span class="preview-tool-page-number">{{ round($zoom() * 100) }}%</span>
     <button
-      class="pvt"
+      class="preview-tool-button"
       (click)="$zoom.set(min(5, +($zoom() + 0.25).toFixed(2)))"
     >
       <svg
@@ -49,7 +49,7 @@
       ></svg>
     </button>
     <button
-      class="pvt"
+      class="preview-tool-button"
       title="סובב"
       (click)="$rotation.set($rotation() + 90)"
     >
@@ -60,7 +60,7 @@
       ></svg>
     </button>
     <button
-      class="pvt txt"
+      class="preview-tool-button text"
       (click)="reset()"
     >
       איפוס

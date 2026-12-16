@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/details-pane
-.gal-cell .ph {
+.gallery-cell .placeholder {
   width: 100%;
   height: 100%;
   background: repeating-linear-gradient(
@@ -17,7 +17,7 @@
   place-items: center;
   color: var(--c-text-3);
 }
-.gal-cell .cap {
+.gallery-cell .caption {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
@@ -30,7 +30,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.gal-cell .vid-badge {
+.gallery-cell .video-badge {
   position: absolute;
   top: 5px;
   inset-inline-start: 5px;
@@ -50,7 +50,7 @@
   border-radius: 5px;
   letter-spacing: 0.04em;
 }
-.gal-cell .gc-req {
+.gallery-cell .gallery-cell-request {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -66,14 +66,14 @@
   border: 0;
   cursor: pointer;
 }
-.gal-cell .gc-req[data-tip]::after {
+.gallery-cell .gallery-cell-request[data-tip]::after {
   top: auto;
   bottom: calc(100% + 6px);
   white-space: nowrap;
   z-index: 3;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.gc-tip {
+.gallery-cell-tip {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -93,7 +93,7 @@
   width: max-content;
   max-width: 90%;
 }
-.gal-cell .ph.pdf {
+.gallery-cell .placeholder.pdf {
   background: var(--c-surface-2);
   display: flex;
   flex-direction: column;
@@ -103,7 +103,7 @@
   padding-bottom: 14px;
   box-sizing: border-box;
 }
-.gal-cell .pdf-ic {
+.gallery-cell .pdf-icon {
   width: 34px;
   height: 40px;
   border-radius: 5px;
@@ -111,7 +111,7 @@
   place-items: center;
   color: #fff;
 }
-.gal-cell .pdf-lb {
+.gallery-cell .pdf-label {
   font-size: 10px;
   font-weight: 700;
   color: var(--c-text-3);

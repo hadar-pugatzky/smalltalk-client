@@ -3,17 +3,17 @@
 }
 
 // from styles/organisms/conversation
-.msg-row {
+.message-row {
   display: flex;
   max-width: 75%;
 }
-.trans .ttext.vt-clamp {
+.text-panel .text-panel-text.voice-transcript-clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.trans .vt-more {
+.text-panel .voice-transcript-more {
   display: block;
   width: max-content;
   margin-top: 2px;
@@ -23,10 +23,10 @@
   text-decoration: none;
   cursor: pointer;
 }
-.trans .vt-more:hover {
+.text-panel .voice-transcript-more:hover {
   text-decoration: underline;
 }
-.trans .tfrom.vt-from {
+.text-panel .translated-from.voice-transcript-from {
   display: flex;
   float: none;
   position: static;
@@ -34,7 +34,7 @@
   width: max-content;
   margin: 6px 0 0;
 }
-.att-ntr {
+.attachment-name-translation {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -42,50 +42,50 @@
   color: var(--c-text-2);
   margin: 2px 2px 4px;
 }
-.trans.vt {
+.text-panel.voice-transcript {
   border-top: 0;
   margin-top: 4px;
   padding-top: 0;
 }
-.trans.fc {
+.text-panel.file-content {
   width: 0;
   min-width: 100%;
   box-sizing: border-box;
   animation: fcGrow 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
-.trans.fc .ttext {
+.text-panel.file-content .text-panel-text {
   font-size: 13px;
   color: var(--c-text-2);
 }
-.trans.fc .ttext.fc-pg {
+.text-panel.file-content .text-panel-text.file-content-page {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
-.trans.fc .ttext.fc-pg.fc-ex {
+.text-panel.file-content .text-panel-text.file-content-page.file-content-expanded {
   display: block;
   -webkit-line-clamp: none;
   overflow: visible;
 }
-.trans.fc .fc-n {
+.text-panel.file-content .file-content-unit {
   unicode-bidi: isolate;
 }
-.trans.fc .fc-pg + .fc-pg {
+.text-panel.file-content .file-content-page + .file-content-page {
   margin-top: 4px;
 }
-.trans.fc .fc-n {
+.text-panel.file-content .file-content-unit {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--c-text-3);
   margin-inline-end: 6px;
 }
-.trans {
+.text-panel {
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px dashed var(--c-border-2);
 }
-.trans .tlabel {
+.text-panel .text-panel-label {
   font-size: 11px;
   color: var(--c-accent);
   font-weight: 700;
@@ -94,14 +94,14 @@
   gap: 5px;
   margin-bottom: 2px;
 }
-.trans .ttext {
+.text-panel .text-panel-text {
   color: var(--c-text);
   direction: rtl;
   text-align: right;
 }
 
 // from styles/organisms/complex-search
-.trans .tmatch {
+.text-panel .text-panel-match {
   margin-inline-start: 6px;
   font-size: 10.5px;
   font-weight: 800;
@@ -112,11 +112,11 @@
 }
 
 // from styles/atoms/skeleton
-.tsk-txt {
+.text-shimmer {
   user-select: none;
   pointer-events: none;
 }
-.tfrom {
+.translated-from {
   float: right;
   display: inline-flex;
   align-items: center;
@@ -130,7 +130,7 @@
 }
 
 // from styles/organisms/message-types
-.fwd {
+.forwarded {
   font-size: 12px;
   color: var(--c-text-2);
   font-style: italic;
@@ -148,12 +148,12 @@
   cursor: pointer;
   min-width: 160px;
 }
-.quote .qn {
+.quote .quote-name {
   font-size: 12.5px;
   font-weight: 700;
   color: var(--qc, var(--c-accent));
 }
-.quote .qt {
+.quote .quote-text {
   font-size: 13px;
   color: var(--c-text-2);
   overflow: hidden;
@@ -164,7 +164,7 @@
   gap: 4px;
   align-items: center;
 }
-.txt.deleted {
+.text.deleted {
   color: var(--c-text-2);
   font-style: italic;
   display: flex;

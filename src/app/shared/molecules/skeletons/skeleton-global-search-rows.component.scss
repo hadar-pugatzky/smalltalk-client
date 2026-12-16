@@ -3,7 +3,7 @@
 }
 
 // from styles/organisms/global-search
-.gs-res {
+.global-search-result {
   display: flex;
   gap: 13px;
   padding: 11px 16px;
@@ -12,23 +12,23 @@
 }
 
 // from styles/atoms/skeleton
-.sk-row {
+.skeleton-row {
   pointer-events: none;
   cursor: default;
 }
-.sk-row:hover {
+.skeleton-row:hover {
   background: transparent;
 }
-.sk-lines {
+.skeleton-lines {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
-.gs-res.sk-row {
+.global-search-result.skeleton-row {
   cursor: default;
 }
-.gs-res.sk-row:hover {
+.global-search-result.skeleton-row:hover {
   background: transparent;
 }

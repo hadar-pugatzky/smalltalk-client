@@ -239,14 +239,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
           this.store.set({ chatSearchOpen: true });
         }
         requestAnimationFrame(() => {
-          const input = document.querySelector<HTMLInputElement>('.chat-srch input');
+          const input = document.querySelector<HTMLInputElement>('.chat-search input');
           if (input) {
             input.focus();
             input.select();
           }
         });
       } else {
-        const input = document.querySelector<HTMLInputElement>('.gsearch input');
+        const input = document.querySelector<HTMLInputElement>('.global-search input');
         if (input) {
           input.focus();
           input.select();

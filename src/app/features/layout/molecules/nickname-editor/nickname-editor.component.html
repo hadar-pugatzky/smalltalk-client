@@ -1,20 +1,20 @@
 <div
   appPortal
   #box
-  class="nk-ed"
+  class="nickname-editor"
   [style.left.px]="$position().left"
   [style.top.px]="$position().top"
   (contextmenu)="$event.stopPropagation()"
 >
-  <div class="nk-ed-t">
+  <div class="nickname-editor-title">
     {{ record ? 'עריכת כינוי ל־' : 'כינוי ל־'
     }}<b
       ><bdi>{{ original }}</bdi></b
     >
   </div>
   <div
-    class="nk-inp"
-    [class.err]="$over()"
+    class="nickname-input"
+    [class.error]="$over()"
   >
     <input
       #nicknameInput
@@ -25,15 +25,15 @@
       maxlength="64"
       (keydown.enter)="$event.preventDefault(); save()"
     />
-    <span class="c">{{ $trimmed().length }}/{{ max }}</span>
+    <span class="character-count">{{ $trimmed().length }}/{{ max }}</span>
   </div>
   @if ($over()) {
-    <div class="nk-help err">
+    <div class="nickname-help error">
       <span>עד {{ max }} תווים</span>
     </div>
   }
   @if ($other()) {
-    <div class="nk-warn">
+    <div class="nickname-warning">
       הכינוי הנוכחי
       <b
         >״<bdi>{{ record!.nickname }}</bdi
@@ -43,7 +43,7 @@
     </div>
   }
   @if ($duplicateId()) {
-    <div class="nk-warn">
+    <div class="nickname-warning">
       ״<bdi>{{ $trimmed() }}</bdi
       >״ הוא כבר הכינוי של
       <b
@@ -52,8 +52,8 @@
     </div>
   }
   @if (!$other() && !$duplicateId() && !$over()) {
-    <div class="nk-help">
-      <span class="nk-avs">
+    <div class="nickname-help">
+      <span class="nickname-avatars">
         @for (member of teamMembers; track member.id) {
           <span
             [style.background]="member.color"
@@ -64,10 +64,10 @@
       ><span>יוצג לכל {{ group.members.length }} החברים ב״{{ group.name }}״</span>
     </div>
   }
-  <div class="nk-acts">
+  <div class="nickname-actions">
     @if (record) {
       <button
-        class="nk-b x"
+        class="nickname-button remove"
         (click)="remove()"
       >
         הסר כינוי
@@ -75,13 +75,13 @@
     }
     <span style="flex: 1"></span>
     <button
-      class="nk-b g"
+      class="nickname-button ghost"
       (click)="closed.emit()"
     >
       ביטול
     </button>
     <button
-      class="nk-b"
+      class="nickname-button"
       [disabled]="$over() || (!$trimmed() && !record)"
       (click)="save()"
     >

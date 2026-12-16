@@ -3,19 +3,19 @@
 }
 
 // from styles/molecules/dropdowns
-.dfld {
+.date-field {
   flex: 1;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
-.dfld-l {
+.date-field-label {
   font-size: 12px;
   color: var(--c-text-2);
   font-weight: 600;
 }
-.dfld-btn {
+.date-field-button {
   height: 38px;
   display: flex;
   align-items: center;
@@ -33,14 +33,14 @@
     border-color 0.12s,
     box-shadow 0.12s;
 }
-.dfld-btn:hover {
+.date-field-button:hover {
   border-color: var(--c-text-3);
 }
-.dfld-btn.on {
+.date-field-button.on {
   border-color: var(--c-accent);
   box-shadow: none;
 }
-.cal {
+.calendar {
   position: absolute;
   top: calc(100% + 6px);
   z-index: 5;
@@ -52,13 +52,13 @@
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   animation: calin 0.12s ease-out;
 }
-.cal-h {
+.calendar-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 8px;
 }
-.cal-nav {
+.calendar-navigation {
   width: 30px;
   height: 30px;
   border-radius: 8px;
@@ -66,74 +66,74 @@
   place-items: center;
   color: var(--c-text-2);
 }
-.cal-nav:hover:not(:disabled) {
+.calendar-navigation:hover:not(:disabled) {
   background: var(--c-surface-2);
   color: var(--c-text);
 }
-.cal-nav:disabled {
+.calendar-navigation:disabled {
   opacity: 0.3;
   cursor: default;
 }
-.cal-ttl {
+.calendar-title {
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.cal-tb {
+.calendar-title-button {
   font-size: 14px;
   font-weight: 700;
   color: var(--c-text);
   padding: 4px 8px;
   border-radius: 6px;
 }
-.cal-tb:hover {
+.calendar-title-button:hover {
   background: var(--c-surface-2);
   color: var(--c-accent);
 }
-.cal-mg {
+.calendar-month-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 4px 0;
 }
-.cal-mi {
+.calendar-month {
   height: 44px;
   font-size: 13px;
   color: var(--c-text);
   border-radius: 8px;
   font-variant-numeric: tabular-nums;
 }
-.cal-mi:hover:not(:disabled) {
+.calendar-month:hover:not(:disabled) {
   background: var(--c-surface-2);
 }
-.cal-mi:disabled {
+.calendar-month:disabled {
   color: var(--c-text-3);
   opacity: 0.45;
   cursor: default;
 }
-.cal-mi.tdy {
+.calendar-month.today {
   color: var(--c-accent);
   font-weight: 700;
 }
-.cal-mi.sel,
-.cal-mi.sel:hover {
+.calendar-month.selected,
+.calendar-month.selected:hover {
   background: var(--c-accent);
   color: #fff;
   font-weight: 700;
 }
-.cal-g {
+.calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   row-gap: 2px;
 }
-.cal-wd {
+.calendar-weekday {
   text-align: center;
   font-size: 11px;
   font-weight: 600;
   color: var(--c-text-3);
   padding: 4px 0 6px;
 }
-.cal-f {
+.calendar-footer {
   display: flex;
   justify-content: flex-start;
   margin-top: 8px;

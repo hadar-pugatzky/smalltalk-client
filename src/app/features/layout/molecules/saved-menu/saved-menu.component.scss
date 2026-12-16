@@ -1,5 +1,5 @@
 // from styles/molecules/multi-app
-.sv-pin {
+.saved-pin {
   flex: 0 0 22px;
   width: 22px;
   height: 22px;
@@ -16,22 +16,22 @@
     opacity 0.12s,
     color 0.12s;
 }
-.sv-vrow:hover .sv-pin,
-.sv-pin:focus-visible {
+.saved-virtual-row:hover .saved-pin,
+.saved-pin:focus-visible {
   opacity: 0.6;
 }
-// outranks .sv-vrow:hover .sv-pin
-.sv-vrow .sv-pin.sv-pin:hover {
+// outranks .saved-virtual-row:hover .saved-pin
+.saved-virtual-row .saved-pin.saved-pin:hover {
   opacity: 1;
   background: var(--c-surface-2);
 }
-.sv-pin.on {
+.saved-pin.on {
   opacity: 1;
   color: #e9a53a;
 }
 
 // from styles/organisms/complex-search
-.cxw-b {
+.complex-editor-button {
   width: 28px;
   height: 28px;
   border-radius: 8px;
@@ -40,11 +40,11 @@
   color: var(--c-text-2);
   flex: 0 0 auto;
 }
-.cxw-b:hover {
+.complex-editor-button:hover {
   background: var(--c-surface-3);
   color: var(--c-text);
 }
-.cxs-row {
+.saved-complex-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -53,18 +53,18 @@
   cursor: pointer;
   color: var(--c-text-2);
 }
-.cxs-row.cxs-sk {
+.saved-complex-row.saved-complex-skeleton {
   cursor: default;
   padding-block: 11px;
 }
-.cxs-row.cxs-sk:hover {
+.saved-complex-row.saved-complex-skeleton:hover {
   background: none;
 }
-.cxs-row:hover {
+.saved-complex-row:hover {
   background: var(--c-surface-3);
   color: var(--c-text);
 }
-.cxs-nm {
+.saved-complex-name {
   flex: 1 1 auto;
   min-width: 0;
   font-size: 13px;
@@ -74,20 +74,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cxs-empty {
+.saved-complex-empty {
   padding: 14px;
   text-align: center;
   font-size: 12.5px;
   color: var(--c-text-3);
 }
-.dd-saved {
+.dropdown-saved {
   width: 330px;
   max-width: calc(100vw - 16px);
   padding: 6px;
   display: flex;
   flex-direction: column;
 }
-.sv-tabs {
+.saved-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 3px;
@@ -96,12 +96,12 @@
   border-radius: 9px;
   margin-bottom: 6px;
 }
-.sv-tabs button.on {
+.saved-tabs button.on {
   background: var(--c-surface);
   color: var(--c-text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
-.sv-q {
+.saved-search-input {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -112,40 +112,40 @@
   color: var(--c-text-3);
   margin-bottom: 4px;
 }
-.sv-q:focus-within {
+.saved-search-input:focus-within {
   border-color: var(--c-accent);
 }
-.sv-vlist {
+.saved-virtual-list {
   overflow-y: auto;
   overscroll-behavior: contain;
   margin-top: 2px;
 }
-.sv-vrow {
+.saved-virtual-row {
   position: absolute;
   inset-inline: 0;
   height: 36px;
   padding-block: 0;
 }
-.sv-skb {
+.saved-skeleton-bar {
   height: 10px;
   border-radius: 5px;
   background: var(--c-surface-3);
   animation: svPulse 1s ease-in-out infinite alternate;
 }
-.dd-saved .sv-dup {
+.dropdown-saved .saved-duplicate {
   color: var(--c-accent);
 }
-.dd-saved .cxs-row {
+.dropdown-saved .saved-complex-row {
   color: var(--c-text-2);
 }
-.dd-saved .cxs-foot {
+.dropdown-saved .saved-complex-footer {
   border-top: 1px solid var(--c-border);
   margin-top: 5px;
   padding-top: 5px;
 }
 
 // from styles/pages/profile
-.sv-q {
+.saved-search-input {
   font-size: 11px;
   color: var(--c-text-2);
   background: var(--c-surface);

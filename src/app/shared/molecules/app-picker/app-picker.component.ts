@@ -19,48 +19,48 @@ import { AppSource } from '@core/types/corpus.types';
 })
 export class AppPickerComponent implements OnDestroy {
   public readonly $anchor = input.required<HTMLElement>({ alias: 'anchor' });
-  public readonly $current = input.required<string>({ alias: 'current' });
+  public readonly $currentAppId = input.required<string>({ alias: 'currentAppId' });
   public readonly pick = output<string>();
   public readonly closed = output<void>();
   public rect!: DOMRect;
   public viewportWidth = innerWidth;
   public readonly real: AppSource[] = corpus.apps.filter((appSource) => appSource.id !== 'all');
   public readonly realIds = this.real.map((appSource) => appSource.id);
-  public readonly $query = signal('');
-  public readonly $selected = signal<string[]>([]);
+  public readonly $searchTerm = signal('');
+  public readonly $selectedAppIds = signal<string[]>([]);
   public readonly $list = computed(() =>
-    this.real.filter((appSource) => appSource.name.toLowerCase().includes(this.$query().toLowerCase())),
+    this.real.filter((appSource) => appSource.name.toLowerCase().includes(this.$searchTerm().toLowerCase())),
   );
-  public readonly $allOn = computed(() => this.$selected().length === this.real.length);
+  public readonly $allOn = computed(() => this.$selectedAppIds().length === this.real.length);
   public readonly infinite = new Infinite<AppSource>(
     () => this.$list(),
-    () => this.$query(),
+    () => this.$searchTerm(),
     12,
   );
   public readonly $label = computed(() => {
-    const selected = this.$selected();
-    return !selected.length
+    const selectedAppIds = this.$selectedAppIds();
+    return !selectedAppIds.length
       ? 'בחר לפחות אפליקציה אחת'
       : this.$allOn()
         ? 'הצג את כל האפליקציות'
-        : selected.length === 1
-          ? 'הצג את ' + corpus.appById[selected[0]].name
-          : 'הצג ' + selected.length + ' אפליקציות יחד';
+        : selectedAppIds.length === 1
+          ? 'הצג את ' + corpus.appById[selectedAppIds[0]].name
+          : 'הצג ' + selectedAppIds.length + ' אפליקציות יחד';
   });
   public atLeastEight = (value: number) => Math.max(8, value);
   public ngOnInit(): void {
     this.rect = this.$anchor().getBoundingClientRect();
-    const currentList = appList(this.$current());
-    this.$selected.set(currentList === null ? this.realIds : currentList);
+    const currentList = appList(this.$currentAppId());
+    this.$selectedAppIds.set(currentList === null ? this.realIds : currentList);
   }
   public toggle(id: string): void {
-    this.$selected.update((selected) =>
-      selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
+    this.$selectedAppIds.update((selectedAppIds) =>
+      selectedAppIds.includes(id) ? selectedAppIds.filter((appId) => appId !== id) : [...selectedAppIds, id],
     );
   }
   public userCount = (id: string) => corpus.subjects.filter((subject: any) => subject.appIds.includes(id)).length;
   public apply(): void {
-    this.pick.emit(this.$allOn() ? 'all' : appKey(this.$selected()));
+    this.pick.emit(this.$allOn() ? 'all' : appKey(this.$selectedAppIds()));
     this.closed.emit();
   }
   public ngOnDestroy(): void {

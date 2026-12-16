@@ -1,10 +1,10 @@
-<div class="pv-doc">
+<div class="preview-document">
   <div
     appStopClick
-    class="pv-tools"
+    class="preview-toolbar"
   >
     <button
-      class="pvt"
+      class="preview-tool-button"
       [class.on]="$thumbs()"
       title="תצוגת עמודים"
       (click)="$thumbs.set(!$thumbs())"
@@ -15,9 +15,9 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-sep"></span>
+    <span class="preview-tool-separator"></span>
     <button
-      class="pvt"
+      class="preview-tool-button"
       title="עמוד קודם"
       [disabled]="$current() === 0"
       (click)="go($current() - 1)"
@@ -28,9 +28,9 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-num">{{ $current() + 1 }} / {{ $total() }}</span>
+    <span class="preview-tool-page-number">{{ $current() + 1 }} / {{ $total() }}</span>
     <button
-      class="pvt"
+      class="preview-tool-button"
       title="עמוד הבא"
       [disabled]="$current() >= $total() - 1"
       (click)="go($current() + 1)"
@@ -41,9 +41,9 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-sep"></span>
+    <span class="preview-tool-separator"></span>
     <button
-      class="pvt"
+      class="preview-tool-button"
       title="הקטן"
       (click)="zoomBy(-0.15, 0.5)"
     >
@@ -53,9 +53,9 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="pvt-num">{{ round($zoom() * 100) }}%</span>
+    <span class="preview-tool-page-number">{{ round($zoom() * 100) }}%</span>
     <button
-      class="pvt"
+      class="preview-tool-button"
       title="הגדל"
       (click)="zoomBy(0.15, 2.5)"
     >
@@ -66,22 +66,22 @@
       ></svg>
     </button>
     <button
-      class="pvt txt"
+      class="preview-tool-button text"
       (click)="fit()"
     >
       התאם לרוחב
     </button>
     <span
-      class="pvt-kind"
+      class="preview-tool-kind"
       [style.background]="$color()"
       >{{ $word() ? 'DOCX' : 'PDF' }}</span
     >
   </div>
-  <div class="pv-doc-body">
+  <div class="preview-document-body">
     @if ($thumbs()) {
       <div
         appStopClick
-        class="pv-thumbs scroll"
+        class="preview-thumbnails scroll"
       >
         @for (page of $pages(); track page) {
           <div
@@ -92,12 +92,12 @@
               $event.target === $event.currentTarget && $event.preventDefault();
               $event.target === $event.currentTarget && $any($event.currentTarget).click()
             "
-            class="pv-thumb"
+            class="preview-thumbnail"
             [class.on]="page === $current()"
             (click)="go(page)"
           >
             <div
-              class="pv-thumb-in"
+              class="preview-thumbnail-inner"
               [style.width.px]="pageWidth * 0.17"
               [style.height.px]="pageHeight * 0.17"
             >
@@ -121,7 +121,7 @@
       </div>
     }
     <div
-      class="pv-pages scroll"
+      class="preview-pages scroll"
       #scroller
       (scroll)="onScroll()"
     >
@@ -129,7 +129,7 @@
         <div
           appStopClick
           #pageElement
-          class="pv-page-wrap"
+          class="preview-page-wrap"
           [style.width.px]="pageWidth * $zoom()"
           [style.height.px]="pageHeight * $zoom()"
         >
