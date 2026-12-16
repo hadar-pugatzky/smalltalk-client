@@ -1,0 +1,44 @@
+<span
+  #anchor
+  style="display: none"
+></span>
+@if ($loading()) {
+  <span
+    class="read-ticks read-ticks-skeleton"
+    title="טוען סטטוס קריאה…"
+    ><span
+      app-skeleton
+      [width]="15"
+      [height]="9"
+      [radius]="4"
+    ></span
+  ></span>
+} @else if ($status() === 'none') {
+  <span
+    class="read-ticks read-ticks-none"
+    [title]="$label()"
+    ><svg app-tick></svg
+  ></span>
+} @else {
+  <button
+    [class]="'read-ticks read-ticks-' + $status()"
+    [title]="$label()"
+    [attr.aria-label]="$label()"
+    (click)="$event.stopPropagation(); $rect.set($any($event.currentTarget).getBoundingClientRect())"
+  >
+    <svg
+      app-tick
+      double
+    ></svg>
+  </button>
+  @if ($rect(); as r) {
+    <app-read-popover
+      [rect]="r"
+      (closed)="$rect.set(null)"
+      [loadKey]="'m:' + $chatId() + ':' + $messageId()"
+      [title]="'נקרא על ידי ' + $list().length"
+      subtitle="לפי שעת הקריאה"
+      [rows]="$rows()"
+    />
+  }
+}

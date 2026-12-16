@@ -1,0 +1,98 @@
+<div
+  appStopClick
+  appPortal
+  #popoverElement
+  class="read-popover"
+  [style.left.px]="$position().left"
+  [style.top.px]="$position().top"
+  (contextmenu)="$event.preventDefault()"
+>
+  <div class="read-popover-head">
+    <span class="read-popover-title"
+      ><svg
+        app-tick
+        double
+      ></svg>
+      @if ($loading()) {
+        <span
+          app-skeleton
+          [width]="92"
+          [height]="12"
+        ></span>
+      } @else {
+        {{ $title() }}
+      }
+    </span>
+    @if ($subtitle()) {
+      <span class="read-popover-subtitle">{{ $loading() ? 'טוען את רשימת הקוראים…' : $subtitle() }}</span>
+    }
+  </div>
+  <div class="read-popover-list">
+    @if ($loading()) {
+      @for (index of $skeletonRows(); track index) {
+        <div class="read-popover-row read-popover-skeleton">
+          <span
+            app-skeleton
+            [width]="28"
+            [height]="28"
+            circle
+          ></span>
+          <div
+            class="read-popover-body"
+            style="gap: 5px"
+          >
+            <span
+              app-skeleton
+              [width]="[96, 74, 110][index % 3]"
+              [height]="11"
+            ></span
+            ><span
+              app-skeleton
+              [width]="[60, 82, 52][index % 3]"
+              [height]="9"
+            ></span>
+          </div>
+          <span
+            app-skeleton
+            [width]="30"
+            [height]="10"
+          ></span>
+        </div>
+      }
+    } @else {
+      @for (row of $rows(); track row.id) {
+        <div
+          class="read-popover-row"
+          [class.me]="row.me"
+        >
+          <div
+            app-avatar
+            [name]="row.name"
+            [letter]="row.letter"
+            [color]="row.color"
+            [size]="28"
+          ></div>
+          <div class="read-popover-body">
+            <span class="read-popover-name"
+              >{{ row.name }}
+              @if (row.me) {
+                <i class="read-popover-you">אתה</i>
+              }</span
+            ><span class="read-popover-role">{{ row.role }}</span>
+          </div>
+          @if (row.time) {
+            <span class="read-popover-time">
+              @if (row.next) {
+                <i>למחרת </i>
+              }
+              {{ row.time }}</span
+            >
+          }
+        </div>
+      }
+    }
+  </div>
+  @if (!$loading()) {
+    <ng-content />
+  }
+</div>

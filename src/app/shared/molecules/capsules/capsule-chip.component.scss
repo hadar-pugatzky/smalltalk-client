@@ -1,0 +1,83 @@
+:host {
+  display: contents;
+}
+
+// from styles/organisms/complex-search
+
+// from styles/molecules/capsules
+.capsule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 100%;
+  user-select: none;
+  transition:
+    box-shadow 0.12s,
+    background 0.12s;
+  white-space: nowrap;
+}
+.capsule-chip-hash {
+  font: 800 13px/1 var(--font-ui);
+  opacity: 0.8;
+}
+.capsule-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.capsule-chip-count {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  line-height: 15px;
+}
+.capsule-chip-remove {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  opacity: 0.6;
+  color: inherit;
+}
+.capsule-chip-remove:hover {
+  opacity: 1;
+  background: color-mix(in oklch, currentColor 14%, transparent);
+}
+.capsule-chip:not(:has(.capsule-chip-remove)) {
+  padding-inline-end: 5px;
+}
+.capsule-chip-tag {
+  background: var(--c-cap-soft);
+  color: var(--c-cap);
+}
+.capsule-chip-tag .capsule-chip-count {
+  background: var(--c-cap);
+  color: #fff;
+}
+.capsule-chip-tag:hover,
+.capsule-chip-tag.open {
+  box-shadow: 0 0 0 1.5px var(--c-cap-line);
+}
+.capsule-chip-outline.open {
+  border-style: solid;
+  border-color: var(--c-cap);
+}
+.capsule-chip-stack.open {
+  background: color-mix(in oklch, var(--c-cap) 88%, #000);
+}
+.capsule-chip-missing {
+  color: var(--c-text-3);
+  background: var(--c-surface-2);
+}
+.capsule-chip-hash {
+  display: inline-flex;
+  align-items: center;
+}

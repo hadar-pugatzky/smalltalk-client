@@ -1,0 +1,200 @@
+:host {
+  display: contents;
+}
+
+// from styles/molecules/multi-app
+.search-card-apps {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--c-text-2);
+}
+
+// from styles/organisms/complex-search
+.button-run {
+  height: 42px;
+  border-radius: 10px;
+  background: var(--c-accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 0 14px;
+}
+.button-run:hover {
+  background: var(--c-accent-2);
+}
+.button-run.small {
+  height: 32px;
+  font-size: 12.5px;
+}
+
+// from styles/pages/profile
+.saved-star {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.saved-rename {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+.search-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+.search-card-main > .saved-star {
+  margin-top: 1px;
+  flex: 0 0 auto;
+}
+.search-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.search-card-first-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.search-card-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  min-width: 0;
+  white-space: nowrap;
+}
+.search-card-owner {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-card-name.editable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--c-text);
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border-radius: 6px;
+  cursor: text;
+  max-width: 100%;
+}
+.search-card-name.editable:hover {
+  background: var(--c-surface-3);
+}
+.search-card-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--c-border-2);
+  flex: 0 0 auto;
+}
+.search-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.search-card-edit {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--c-text-3);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.search-card-edit:hover {
+  border-color: var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-accent);
+}
+.search-card-edit.danger:hover {
+  border-color: #d9483f;
+  color: #d9483f;
+}
+.search-card-add-queue {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  margin-inline: -8px;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  color: var(--c-text-3);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.search-card-add-queue:hover {
+  color: var(--c-accent);
+  background: var(--c-surface-3);
+}
+@media (max-width: 760px) {
+  .search-card-actions {
+    width: 100%;
+    padding-inline-start: 30px;
+  }
+}
+
+// from styles/pages/queues
+.search-card-queue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 10px;
+  border-top: 1px dashed var(--c-border);
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+.search-card-queue .search-card-queue-title {
+  font-weight: 700;
+  color: var(--c-text);
+}
+.search-card-queue .search-card-queue-open {
+  border: 0;
+  background: transparent;
+  color: var(--c-accent);
+  font: inherit;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}

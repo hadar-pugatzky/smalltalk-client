@@ -1,0 +1,183 @@
+@let search = $savedSearch();
+@let app = corpus.appById[search.appId];
+<article class="search-card">
+  <div class="search-card-main">
+    <button
+      class="saved-star"
+      [title]="$pinned() ? 'הסר מהמועדפים' : 'הוסף למועדפים'"
+      (click)="pin.emit()"
+    >
+      <svg
+        app-icon
+        name="star"
+        [size]="16"
+        [style.color]="$pinned() ? '#e9a53a' : 'var(--c-text-3)'"
+      ></svg>
+    </button>
+    <div class="search-card-body">
+      <div class="search-card-first-line">
+        @if ($rename()) {
+          <form
+            class="saved-rename"
+            (submit)="$event.preventDefault(); doRename()"
+          >
+            <input
+              #renameInput
+              [ngModel]="$nameDraft()"
+              (ngModelChange)="$nameDraft.set($event)"
+              name="nm"
+              (blur)="$rename.set(false)"
+              (keydown.escape)="$rename.set(false)"
+              (focus)="$any($event.target).select()"
+            />
+            <button
+              class="button-run small"
+              type="submit"
+              (mousedown)="$event.preventDefault()"
+            >
+              שמור
+            </button>
+          </form>
+        } @else if ($mine()) {
+          <button
+            class="search-card-name editable"
+            title="לחץ לשינוי שם"
+            (click)="startRename()"
+          >
+            <span>{{ search.name }}</span><svg
+              app-icon
+              name="edit"
+              [size]="13"
+            ></svg>
+          </button>
+        } @else {
+          <span class="search-card-name">{{ search.name }}</span>
+        }
+        <span
+          [title]="app?.name"
+          style="display: inline-flex"
+          ><app-app-stack
+            [appKey]="search.appId"
+            [size]="16"
+        /></span>
+        @if ($any(app)?.multi) {
+          <span class="search-card-apps">{{ app?.name }}</span>
+        }
+        <span class="search-card-meta">
+          @if ($owner(); as o) {
+            <span class="search-card-owner">{{ o.name }}</span><span class="search-card-dot"></span>
+          }
+          <span>{{ search.hits }} תוצאות</span><span class="search-card-dot"></span
+          ><span>הורץ {{ search.lastRun }}</span>
+        </span>
+      </div>
+      <app-search-chips [search]="search" />
+    </div>
+    <div class="search-card-actions">
+      <button
+        class="button-run small"
+        (click)="store.dispatch({ type: 'LOAD_SEARCH', search: search })"
+      >
+        <svg
+          app-icon
+          name="search"
+          [size]="14"
+        ></svg>
+        הרץ
+      </button>
+      <button
+        class="search-card-edit"
+        title="ערוך"
+        (click)="store.dispatch({ type: 'EDIT_SEARCH', search: search })"
+      >
+        <svg
+          app-icon
+          name="edit"
+          [size]="15"
+        ></svg>
+      </button>
+      @if ($mine()) {
+        <button
+          class="search-card-edit"
+          title="שכפל"
+          (click)="store.dispatch({ type: 'DUP_SEARCH', id: search.id })"
+        >
+          <svg
+            app-icon
+            name="copy"
+            [size]="15"
+          ></svg>
+        </button>
+        <button
+          class="search-card-edit danger"
+          title="מחק חיפוש"
+          (click)="store.dispatch({ type: 'DELETE_SEARCH', id: search.id })"
+        >
+          <svg
+            app-icon
+            name="trash"
+            [size]="15"
+          ></svg>
+        </button>
+      } @else {
+        <button
+          class="search-card-edit"
+          title="שמור עותק אצלי"
+          (click)="copyMine()"
+        >
+          <svg
+            app-icon
+            name="copy"
+            [size]="15"
+          ></svg>
+        </button>
+      }
+    </div>
+  </div>
+  <div class="search-card-queue">
+    @if ($queue(); as q) {
+      @if (q.active) {
+        <app-switch
+          [on]="true"
+          (change)="toggleQueue()"
+        /><svg
+          app-icon
+          name="queue"
+          [size]="14"
+        ></svg
+        ><span class="search-card-queue-title">תור פעיל</span><span>{{ $pendingCount() }} ממתינים</span>
+        <div style="flex: 1"></div>
+        <button
+          class="search-card-queue-open"
+          (click)="store.dispatch({ type: 'OPEN_Q', q: q.id })"
+        >
+          פתח בעמוד התורים
+        </button>
+      } @else {
+        <button
+          class="search-card-add-queue"
+          (click)="toggleQueue()"
+        >
+          <svg
+            app-icon
+            name="queue"
+            [size]="13"
+          ></svg>
+          הפעל מחדש את התור
+        </button>
+      }
+    } @else {
+      <button
+        class="search-card-add-queue"
+        (click)="toggleQueue()"
+      >
+        <svg
+          app-icon
+          name="queue"
+          [size]="13"
+        ></svg>
+        הפעל תור על החיפוש
+      </button>
+    }
+  </div>
+</article>

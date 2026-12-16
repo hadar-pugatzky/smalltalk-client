@@ -1,0 +1,511 @@
+@let config = $config();
+<div
+  class="queues"
+  [class.dense]="config.dense"
+>
+  @if ($activeQueues().length) {
+    <div
+      class="queue-wrap"
+      [class.panel-open]="!!$panel()"
+      [class.single-column]="$columns().length === 1"
+    >
+      <div
+        class="queue-board"
+        #board
+        (dragover)="boardOver($event)"
+        (drop)="boardDrop($event)"
+      >
+        @for (queue of $columns(); track queue.id) {
+          @let pending = pendOf(queue.id);
+          @let insertSide =
+            $over() && $over()!.split(':')[0] === queue.id
+              ? $over()!.endsWith(':s')
+                ? ' insert-start'
+                : ' insert-end'
+              : '';
+          @let draggingClass = $dragging() === queue.id ? ' dragging' : '';
+          @if (config.col[queue.id]) {
+            <div
+              [attr.data-qcol]="queue.id"
+              [class]="'queue-column cz' + insertSide + draggingClass"
+            >
+              <button
+                class="queue-rail"
+                title="הרחב"
+                (click)="setColumn(queue.id, false)"
+              >
+                <b>{{ pending.length }}</b><i [style.background]="queue.col"></i><span>{{ queue.name }}</span>
+              </button>
+            </div>
+          } @else {
+            @let hist = !!(config.hist || {})[queue.id];
+            @let sort = config.sort[queue.id] || 'new';
+            @let history = historyOf(queue);
+            <div
+              [attr.data-qcol]="queue.id"
+              [class]="
+                'queue-column' + insertSide + draggingClass + ($panel() && $panel()!.q === queue.id ? ' active' : '')
+              "
+            >
+              <div
+                class="queue-column-header"
+                draggable="true"
+                (dragstart)="dragStart($event, queue.id)"
+                (dragend)="dragEnd()"
+              >
+                <span
+                  class="queue-grip"
+                  title="גרור לסידור"
+                  ><svg
+                    app-icon
+                    name="dots"
+                    [size]="14"
+                  ></svg
+                ></span>
+                <i
+                  class="queue-swatch"
+                  [style.background]="queue.col"
+                ></i
+                ><b>{{ queue.name }}</b
+                ><span class="queue-count">{{ pending.length }}</span>
+                <button
+                  class="queue-icon-button small"
+                  title="כווץ"
+                  (click)="setColumn(queue.id, true)"
+                >
+                  <svg
+                    app-icon
+                    name="minus"
+                    [size]="14"
+                  ></svg>
+                </button>
+              </div>
+              <div
+                class="queue-tabs"
+                role="tablist"
+              >
+                <button
+                  role="tab"
+                  [attr.aria-selected]="!hist"
+                  [class.on]="!hist"
+                  (click)="hist && setHistory(queue.id, false)"
+                >
+                  בתור<b>{{ pending.length }}</b>
+                </button>
+                <button
+                  role="tab"
+                  [attr.aria-selected]="hist"
+                  class="queue-history-tab"
+                  [class.on]="hist"
+                  (click)="!hist && setHistory(queue.id, true)"
+                >
+                  <svg
+                    app-icon
+                    name="check"
+                    [size]="12"
+                  ></svg
+                  >נראו<b>{{ history.length }}</b>
+                </button>
+              </div>
+              @if (!config.dense) {
+                <div class="queue-column-meta">
+                  <span>{{ owner(queue) }}</span>
+                  <div style="flex: 1"></div>
+                  @if (!hist && pending.length > 0) {
+                    <app-queue-sort
+                      [value]="sort"
+                      [grouped]="config.grouped"
+                      (set)="$event !== sort && setSort(queue.id, $event)"
+                    />
+                  }
+                </div>
+              }
+              @if (hist) {
+                <app-queue-column-body
+                  [groups]="history"
+                  [card]="hcardT"
+                  [dense]="config.dense"
+                  [fade]="tabSwapQueueId === queue.id"
+                  [loading]="queryLoad()"
+                  empty="עוד לא סומנו פריטים בתור הזה"
+                  [resetKey]="queue.id + '|h|' + config.dense"
+                />
+              } @else {
+                <app-queue-column-body
+                  [groups]="groups(queue.id)"
+                  [card]="cardT"
+                  [dense]="config.dense"
+                  [fade]="tabSwapQueueId === queue.id || $sortLoad()[queue.id] === false"
+                  [loading]="queryLoad() || !!$sortLoad()[queue.id]"
+                  [resetKey]="queue.id + '|' + sort + '|' + config.grouped + '|' + config.dense"
+                />
+              }
+            </div>
+          }
+        }
+      </div>
+      <div
+        class="queue-view"
+        (appOutside)="$viewOpen.set(false)"
+      >
+        @if ($viewOpen()) {
+          <div class="queue-view-menu">
+            <div class="queue-menu-header">תצוגה</div>
+            <button
+              type="button"
+              class="queue-toggle queue-group-toggle button-reset-inline"
+              (click)="setConfig({ grouped: !config.grouped })"
+            >
+              <span
+                class="queue-switch"
+                [class.on]="config.grouped"
+              ></span
+              >קבץ לפי צ׳אט
+            </button>
+            @if ($activeQueues().length > 1) {
+              <button
+                type="button"
+                class="queue-toggle button-reset-inline"
+                (click)="setConfig({ hideEmpty: !config.hideEmpty })"
+              >
+                <span
+                  class="queue-switch"
+                  [class.on]="config.hideEmpty"
+                ></span
+                >הסתר תורים ריקים
+              </button>
+            }
+            <div class="queue-segment">
+              <button
+                [class.on]="!config.dense"
+                (click)="config.dense && setConfig({ dense: false })"
+              >
+                רגיל</button
+              ><button
+                [class.on]="config.dense"
+                (click)="!config.dense && setConfig({ dense: true })"
+              >
+                צפוף
+              </button>
+            </div>
+          </div>
+        }
+        <button
+          class="queue-view-button"
+          [class.on]="$viewOpen()"
+          (click)="$viewOpen.set(!$viewOpen())"
+          title="אפשרויות תצוגה"
+        >
+          <svg
+            app-icon
+            name="sort"
+            [size]="15"
+          ></svg
+          >תצוגה
+        </button>
+      </div>
+      @if ($panel(); as p) {
+        <app-queue-panel
+          [queueId]="p.q"
+          [chatId]="p.c"
+        />
+      }
+    </div>
+  } @else {
+    <div class="queue-none">
+      <svg
+        app-icon
+        name="queue"
+        [size]="40"
+      ></svg
+      ><b>אין תורים פעילים</b
+      ><span
+        >תור נפתח על חיפוש שמור. כל הודעה חדשה שמתאימה לחיפוש נכנסת אליו ונשארת עד שמישהו בצוות מסמן אותה כנראתה.</span
+      >
+      <button
+        class="queue-button primary"
+        (click)="store.dispatch({ type: 'SET', page: 'profile' })"
+      >
+        <svg
+          app-icon
+          name="plus"
+          [size]="14"
+        ></svg
+        >הפעל תור על חיפוש שמור
+      </button>
+    </div>
+  }
+</div>
+
+<ng-template
+  #okBtn
+  let-g
+>
+  <button
+    class="queue-mark-seen-button"
+    [title]="g.items.length > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+    (click)="$event.stopPropagation(); seenAll(g)"
+  >
+    <svg
+      app-icon
+      name="check"
+      [size]="14"
+    ></svg
+    >{{ $config().dense ? '' : g.items.length > 1 ? 'סמן הכול' : 'נראה' }}
+  </button>
+</ng-template>
+<ng-template
+  #cardT
+  let-g
+>
+  @if (cardModel(g); as v) {
+    @if ($config().dense) {
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+      <div
+        [attr.data-k]="v.k"
+        class="queue-dense-card"
+        [class.on]="isSelected(g)"
+        (click)="open(g)"
+      >
+        <div class="queue-dense-card-title">
+          <b>{{ $config().grouped ? v.c.title : name(v.i.sender) }}</b>
+          @if (v.n > 1) {
+            <span class="queue-dense-count">{{ v.n }}</span>
+          }
+          <div style="flex: 1"></div>
+          <span
+            class="queue-time"
+            [title]="entryFull(v.i) + ' · נשלחה ' + TIME_ZONE(v.i.sent)"
+            ><svg
+              app-icon
+              name="queue"
+              [size]="11"
+            ></svg
+            >{{ entry(v.i) }}</span
+          >
+          <button
+            class="queue-mark-seen-button"
+            [title]="v.n > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+            (click)="$event.stopPropagation(); seenAll(g)"
+          >
+            <svg
+              app-icon
+              name="check"
+              [size]="14"
+            ></svg>
+          </button>
+        </div>
+        <div
+          class="queue-dense-card-snippet"
+          dir="auto"
+        >
+          <app-queue-panel-mark
+            [text]="messageText(v.m)"
+            [width]="v.i.hit"
+          />
+        </div>
+      </div>
+    } @else {
+      <div
+        [attr.data-k]="v.k"
+        [class]="'queue-stack-wrap stack-depth-' + min(v.n, 3)"
+      >
+        @if (v.n > 2) {
+          <i class="queue-stack-layer depth-2"></i>
+        }
+        @if (v.n > 1) {
+          <i class="queue-stack-layer depth-1"></i>
+        }
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+        <div
+          class="queue-card"
+          [class.on]="isSelected(g)"
+          (click)="open(g)"
+        >
+          <div class="queue-card-header">
+            <div
+              app-avatar
+              [name]="name(v.i.sender)"
+              [letter]="name(v.i.sender)[0]"
+              [color]="v.c.color"
+              [size]="24"
+            ></div>
+            <div class="queue-history-name">
+              <b
+                ><app-person-name
+                  [personId]="v.i.sender"
+                  [noMenu]="true"
+              /></b>
+              @if (v.c.type === 'group') {
+                <span>{{ v.c.title }}</span>
+              }
+            </div>
+            <span
+              class="queue-time"
+              title="זמן שליחה"
+              >{{ TIME_ZONE(v.i.sent) }}</span
+            >
+          </div>
+          <div
+            class="queue-card-big-text"
+            dir="auto"
+          >
+            <app-queue-panel-mark
+              [text]="messageText(v.m)"
+              [width]="v.i.hit"
+            />
+          </div>
+          <div class="queue-card-footer">
+            <span
+              class="queue-entry"
+              [title]="entryFull(v.i) + ' · נשלחה ' + TIME_ZONE(v.i.sent)"
+              ><svg
+                app-icon
+                name="queue"
+                [size]="12"
+              ></svg
+              ><span class="queue-entry-text">{{ entry(v.i) }}</span></span
+            >
+            @if (v.n > 1) {
+              <span class="queue-stack-count">+{{ v.n - 1 }} בצ׳אט</span>
+            }
+            <div style="flex: 1"></div>
+            <button
+              class="queue-mark-seen-button"
+              [title]="v.n > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
+              (click)="$event.stopPropagation(); seenAll(g)"
+            >
+              <svg
+                app-icon
+                name="check"
+                [size]="14"
+              ></svg
+              >{{ v.n > 1 ? 'סמן הכול' : 'נראה' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</ng-template>
+<ng-template
+  #hcardT
+  let-g
+>
+  @if (cardModel(g); as v) {
+    @let seen = $any($seenMap()[v.i.id] || {});
+    @if ($config().dense) {
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+      <div
+        [attr.data-k]="'h' + v.k"
+        class="queue-dense-card queue-history-card"
+        [class.on]="isSelected(g)"
+        (click)="open(g)"
+      >
+        <div class="queue-dense-card-title">
+          <b>{{ name(v.i.sender) }}</b>
+          <div style="flex: 1"></div>
+          <span class="queue-time"
+            ><span
+              class="queue-seen-by"
+              [title]="'סומן כנראה ע״י ' + byName(seen.by) + ' · ' + seen.at"
+              ><svg
+                app-icon
+                name="check"
+                [size]="12"
+              ></svg
+              ><span class="queue-entry-text">{{ byName(seen.by) }} · {{ seen.at }}</span></span
+            ></span
+          >
+          <button
+            class="queue-mark-seen-button"
+            title="החזר לתור"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
+          >
+            <svg
+              app-icon
+              name="queue"
+              [size]="14"
+            ></svg>
+          </button>
+        </div>
+        <div
+          class="queue-dense-card-snippet"
+          dir="auto"
+        >
+          <app-queue-panel-mark
+            [text]="messageText(v.m)"
+            [width]="v.i.hit"
+          />
+        </div>
+      </div>
+    } @else {
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+      <div
+        [attr.data-k]="'h' + v.k"
+        class="queue-card queue-history-card"
+        [class.on]="isSelected(g)"
+        (click)="open(g)"
+      >
+        <div class="queue-card-header">
+          <div
+            app-avatar
+            [name]="name(v.i.sender)"
+            [letter]="name(v.i.sender)[0]"
+            [color]="v.c.color"
+            [size]="24"
+          ></div>
+          <div class="queue-history-name">
+            <b
+              ><app-person-name
+                [personId]="v.i.sender"
+                [noMenu]="true"
+            /></b>
+            @if (v.c.type === 'group') {
+              <span>{{ v.c.title }}</span>
+            }
+          </div>
+          <span
+            class="queue-time"
+            title="זמן שליחה"
+            >{{ TIME_ZONE(v.i.sent) }}</span
+          >
+        </div>
+        <div
+          class="queue-card-big-text"
+          dir="auto"
+        >
+          <app-queue-panel-mark
+            [text]="messageText(v.m)"
+            [width]="v.i.hit"
+          />
+        </div>
+        <div class="queue-card-footer">
+          <span
+            class="queue-seen-by"
+            [title]="'סומן כנראה ע״י ' + byName(seen.by) + ' · ' + seen.at"
+            ><svg
+              app-icon
+              name="check"
+              [size]="12"
+            ></svg
+            ><span class="queue-entry-text">{{ byName(seen.by) }} · {{ seen.at }}</span></span
+          >
+          <div style="flex: 1"></div>
+          <button
+            class="queue-mark-seen-button"
+            title="החזר לתור"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'Q_UNSEEN', id: v.i.id })"
+          >
+            <svg
+              app-icon
+              name="queue"
+              [size]="14"
+            ></svg
+            >החזר לתור
+          </button>
+        </div>
+      </div>
+    }
+  }
+</ng-template>

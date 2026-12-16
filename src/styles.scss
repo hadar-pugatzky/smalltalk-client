@@ -1,7 +1,7 @@
-/* Smalltalk — global styles.
-   Order: fonts → Smalltalk tokens + component partials (original cascade) → ng-zorro bridge → queues page.
-   ng-zorro's variable build is loaded before this file (angular.json), so the bridge below re-skins it. */
+/* Smalltalk — global styles: only what CLAUDE.md allows globally.
+   Fonts, CSS variables (tokens) and the ng-zorro bridge. ng-zorro's variable build is loaded before this
+   file (angular.json), so the bridge re-skins it. Component styles live next to each component; rules no
+   single component owns are in app.component.scss (ViewEncapsulation.None). */
 @use 'fonts';
-@use 'index';
+@use 'base/tokens';
 @use 'zorro-bridge';
-@use 'pages/queues';

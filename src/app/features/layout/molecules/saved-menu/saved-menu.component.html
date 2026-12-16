@@ -1,0 +1,163 @@
+<div
+  class="dropdown dropdown-saved"
+  [style.top.px]="rect.bottom + 6"
+  [style.right.px]="right"
+  (appOutside)="closed.emit()"
+>
+  <div class="saved-tabs">
+    <button
+      [class.on]="$tab() === 'mine'"
+      (click)="setTab('mine')"
+    >
+      שלי <span>{{ $filteredMine().length }}</span>
+    </button>
+    <button
+      [class.on]="$tab() === 'team'"
+      (click)="setTab('team')"
+    >
+      כלל החיפושים <span>{{ $filteredTeam().length }}</span>
+    </button>
+  </div>
+  <div class="saved-search-input">
+    <svg
+      app-icon
+      name="search"
+      [size]="14"
+    ></svg>
+    <input
+      autofocus
+      [ngModel]="$searchTerm()"
+      (ngModelChange)="setQuery($event)"
+      placeholder="חיפוש לפי שם…"
+    />
+    @if ($searchTerm()) {
+      <button
+        class="filter-search-clear"
+        (click)="setQuery('')"
+      >
+        <svg
+          app-icon
+          name="close"
+          [size]="13"
+        ></svg>
+      </button>
+    }
+  </div>
+  @if (!$all().length) {
+    <div class="saved-complex-empty">
+      {{
+        $normalizedSearchTerm()
+          ? 'לא נמצא חיפוש בשם “' + $searchTerm().trim() + '”'
+          : $tab() === 'mine'
+            ? 'אין עדיין חיפושים שמורים'
+            : 'אין חיפושים משותפים'
+      }}
+    </div>
+  } @else {
+    <div
+      #list
+      class="saved-virtual-list"
+      [style.height.px]="$viewHeight()"
+      (scroll)="onScroll($event)"
+    >
+      <div
+        [style.height.px]="$total() * ROW_HEIGHT"
+        style="position: relative"
+      >
+        @for (index of $window(); track index) {
+          @if (index < $shown()) {
+            @let search = $all()[index];
+            <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+            <div
+              class="saved-complex-row saved-virtual-row"
+              [style.top.px]="index * ROW_HEIGHT"
+              title="הרץ את החיפוש"
+              (click)="closed.emit(); store.dispatch({ type: 'LOAD_SEARCH', search: search })"
+            >
+              <button
+                class="saved-pin"
+                [class.on]="isPin(search)"
+                [title]="isPin(search) ? 'הסר ממועדפים' : 'הוסף למועדפים'"
+                (click)="$event.stopPropagation(); togglePin(search)"
+              >
+                <svg
+                  app-icon
+                  name="star"
+                  [size]="14"
+                ></svg>
+              </button>
+              <span class="saved-complex-name">
+                @if (highlight(search.name); as h) {
+                  {{ h[0] }}<mark>{{ h[1] }}</mark
+                  >{{ h[2] }}
+                } @else {
+                  {{ search.name }}
+                }
+              </span>
+              @if ($tab() === 'mine') {
+                <button
+                  class="complex-editor-button"
+                  title="ערוך בחיפוש המורכב"
+                  (click)="
+                    $event.stopPropagation(); closed.emit(); store.dispatch({ type: 'EDIT_SEARCH', search: search })
+                  "
+                >
+                  <svg
+                    app-icon
+                    name="edit"
+                    [size]="14"
+                  ></svg>
+                </button>
+              } @else {
+                <button
+                  class="complex-editor-button saved-duplicate"
+                  title="שכפל לחיפושים שלי"
+                  (click)="
+                    $event.stopPropagation();
+                    store.dispatch({ type: 'DUP_SEARCH', search: search });
+                    setQuery('');
+                    setTab('mine')
+                  "
+                >
+                  <svg
+                    app-icon
+                    name="copy"
+                    [size]="14"
+                  ></svg>
+                </button>
+              }
+            </div>
+          } @else {
+            <div
+              class="saved-complex-row saved-complex-skeleton saved-virtual-row"
+              [style.top.px]="index * ROW_HEIGHT"
+            >
+              <span
+                class="saved-skeleton-bar"
+                [style.width]="40 + ((index * 37) % 45) + '%'"
+              ></span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+  <div class="saved-complex-footer">
+    <button (click)="closed.emit(); store.dispatch({ type: 'OPEN_CX' })">
+      <svg
+        app-icon
+        name="plus"
+        [size]="15"
+      ></svg>
+      בנה חיפוש חדש ושמור אותו
+    </button>
+    <button (click)="closed.emit(); store.dispatch({ type: 'SET', page: 'profile' })">
+      <svg
+        app-icon
+        name="user"
+        [size]="15"
+      ></svg>
+      ניהול חיפושים ותורים
+    </button>
+  </div>
+</div>

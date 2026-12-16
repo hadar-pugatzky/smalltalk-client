@@ -1,0 +1,257 @@
+:host {
+  display: contents;
+}
+
+// from styles/organisms/top-bar
+.icon-button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--c-rail-icon);
+  transition: background 0.12s;
+  position: relative;
+}
+.icon-button:hover {
+  background: var(--c-surface-2);
+}
+
+// from styles/organisms/details-pane
+.pane-details {
+  width: 380px;
+  flex: 0 0 380px;
+  background: var(--c-surface);
+  border-inline-end: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  animation: slidein 0.2s ease;
+}
+.pane-details.wide {
+  width: 560px;
+  flex-basis: 560px;
+}
+.details-head {
+  height: 60px;
+  flex: 0 0 60px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+}
+.details-head .details-title {
+  font-weight: 600;
+  font-size: 16px;
+}
+.details-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+.details-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px 22px;
+  border-bottom: 8px solid var(--c-bg);
+}
+.details-hero .name {
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+.details-hero .users {
+  color: var(--c-text-2);
+  font-size: 14px;
+}
+.details-block {
+  padding: 16px 20px;
+  border-bottom: 8px solid var(--c-bg);
+}
+.gallery-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.gallery-tabs button.on {
+  background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
+  color: var(--c-accent);
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.pane-details.wide .gallery-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+.gallery-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gallery-file {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.gallery-file:hover {
+  background: var(--c-surface-2);
+}
+.gallery-file .file-row-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: 0 0 auto;
+}
+.gallery-file .file-row-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gallery-file .file-row-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gallery-file .file-row-size {
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+.participant-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.participant-row .participant-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.participant-row .participant-name {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.participant-row .participant-phone {
+  font-size: 12.5px;
+  color: var(--c-text-2);
+}
+
+// from styles/base/helpers
+.muted {
+  color: var(--c-text-2);
+}
+
+// from styles/organisms/message-types
+.gallery-state-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 0 12px;
+}
+.gallery-state-filter button.on {
+  background: var(--c-text);
+  border-color: var(--c-text);
+  color: var(--c-surface);
+}
+.gallery-file-tip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(17, 27, 33, 0.92);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 5px 8px;
+  border-radius: 6px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 5;
+  text-align: center;
+  width: max-content;
+  max-width: 90%;
+}
+.gallery-file.state-unavailable:hover .gallery-file-tip {
+  opacity: 1;
+}
+.gallery-file {
+  position: relative;
+}
+.gallery-file.state-unavailable {
+  cursor: default;
+  filter: grayscale(1) brightness(0.88);
+}
+.gallery-file.state-unavailable:hover {
+  background: none;
+}
+.gallery-file .gallery-file-request {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
+  color: var(--c-accent);
+  border: 0;
+  cursor: pointer;
+}
+.gallery-file .gallery-file-request[data-tip]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+// from styles/molecules/nicknames
+.nickname-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.nickname-field .label {
+  font-size: 12.5px;
+  color: var(--c-accent);
+  font-weight: 600;
+}
+.nickname-field .value {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nickname-field .add {
+  border: 0;
+  background: none;
+  color: var(--c-link);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+.nickname-field .add {
+  font-size: 14.5px;
+  text-align: start;
+}
+.nickname-field .tooltip-meta {
+  font-size: 12px;
+  color: var(--c-text-3);
+}

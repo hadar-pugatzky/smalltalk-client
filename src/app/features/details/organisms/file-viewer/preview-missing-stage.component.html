@@ -1,0 +1,41 @@
+@let item = $item();
+<div
+  appStopClick
+  [class]="'preview-missing ' + ($request() ? 'requestable' : 'unavailable')"
+>
+  <div
+    class="preview-missing-icon"
+    [style.background-color]="$media() ? 'rgba(255,255,255,.1)' : $color()"
+  >
+    <svg
+      app-icon
+      [name]="$icon()"
+      [size]="40"
+    ></svg>
+  </div>
+  <div
+    class="preview-missing-name"
+    dir="auto"
+  >
+    {{ item.name }}
+  </div>
+  <div class="preview-missing-subtitle">{{ $label() }} · {{ item.size }}</div>
+  <div class="preview-missing-message">
+    {{ $request() ? 'הקובץ לא הורד למכשיר עדיין. ניתן לשלוח בקשה לקבלתו.' : 'הקובץ אינו זמין ולא ניתן לבקש אותו.' }}
+  </div>
+  @if ($request()) {
+    <button
+      class="preview-missing-button"
+      (click)="request.emit()"
+    >
+      <svg
+        app-icon
+        [name]="REQUEST"
+        [size]="18"
+      ></svg
+      >בקש קובץ
+    </button>
+  } @else {
+    <span class="preview-missing-tag">לא ניתן לבקש</span>
+  }
+</div>

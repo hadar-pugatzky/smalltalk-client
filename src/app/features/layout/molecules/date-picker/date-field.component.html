@@ -1,0 +1,118 @@
+<div class="date-field">
+  <span class="date-field-label">{{ $label() }}</span>
+  <button
+    class="date-field-button"
+    [class.on]="$open()"
+    (click)="toggle.emit()"
+  >
+    <span>{{ $value() ? $valueParts()[2] + '.' + $valueParts()[1] + '.' + $valueParts()[0] : 'בחר תאריך' }}</span><svg
+      app-icon
+      name="calendar"
+      [size]="16"
+    ></svg>
+  </button>
+  @if ($open()) {
+    <div [class]="'calendar calendar-' + $side()">
+      <div class="calendar-header">
+        <button
+          class="calendar-navigation"
+          [title]="$mode() === 'd' ? 'חודש קודם' : $mode() === 'm' ? 'שנה קודמת' : 'שנים קודמות'"
+          (click)="navigationPrevious()"
+        >
+          <svg
+            app-icon
+            name="chevright"
+            [size]="16"
+          ></svg>
+        </button>
+        <div class="calendar-title">
+          @if ($mode() === 'y') {
+            <b>{{ $startYear() }}–{{ $startYear() + 11 }}</b>
+          } @else {
+            @if ($mode() === 'd') {
+              <button
+                class="calendar-title-button"
+                title="בחירת חודש"
+                (click)="$mode.set('m')"
+              >
+                {{ month[$view().m] }}
+              </button>
+            }
+            <button
+              class="calendar-title-button"
+              title="בחירת שנה"
+              (click)="$mode.set('y')"
+            >
+              {{ $view().y }}
+            </button>
+          }
+        </div>
+        <button
+          class="calendar-navigation"
+          [title]="$mode() === 'd' ? 'חודש הבא' : $mode() === 'm' ? 'שנה הבאה' : 'שנים הבאות'"
+          [disabled]="$nextDisabled()"
+          (click)="navigationNext()"
+        >
+          <svg
+            app-icon
+            name="chevleft"
+            [size]="16"
+          ></svg>
+        </button>
+      </div>
+      @if ($mode() === 'm') {
+        <div class="calendar-month-grid">
+          @for (monthName of month; track monthName; let index = $index) {
+            <button
+              class="calendar-month"
+              [class.selected]="index === $view().m"
+              [class.today]="$view().y === todayYear && index === time"
+              [disabled]="monthOff($view().y, index)"
+              (click)="$view.set({ y: $view().y, m: index }); $mode.set('d')"
+            >
+              {{ monthName }}
+            </button>
+          }
+        </div>
+      }
+      @if ($mode() === 'y') {
+        <div class="calendar-month-grid">
+          @for (year of $years(); track year) {
+            <button
+              class="calendar-month"
+              [class.selected]="year === $view().y"
+              [class.today]="year === todayYear"
+              [disabled]="yearOff(year)"
+              (click)="
+                $view.set({ y: year, m: year === todayYear ? mathMin($view().m, time) : $view().m }); $mode.set('m')
+              "
+            >
+              {{ year }}
+            </button>
+          }
+        </div>
+      }
+      @if ($mode() === 'd') {
+        <div class="calendar-grid">
+          @for (weekdayName of weekday; track weekdayName) {
+            <span class="calendar-weekday">{{ weekdayName }}</span>
+          }
+          @for (day of $cells(); track $index) {
+            @if (!day) {
+              <span></span>
+            } @else {
+              <button
+                [class]="dayClasses(day)"
+                [disabled]="dayOff(day)"
+                (click)="pick.emit(iso(day))"
+              >
+                {{ day }}
+              </button>
+            }
+          }
+        </div>
+      }
+      <div class="calendar-footer"><button (click)="pickToday()">היום</button></div>
+    </div>
+  }
+</div>

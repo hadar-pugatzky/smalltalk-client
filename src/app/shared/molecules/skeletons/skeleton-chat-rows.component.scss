@@ -1,0 +1,19 @@
+:host {
+  display: contents;
+}
+
+// from styles/atoms/skeleton
+.skeleton-row {
+  pointer-events: none;
+  cursor: default;
+}
+.skeleton-row:hover {
+  background: transparent;
+}
+.skeleton-lines {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}

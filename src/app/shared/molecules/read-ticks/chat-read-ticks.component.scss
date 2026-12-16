@@ -1,0 +1,13 @@
+:host {
+  display: contents;
+}
+
+// from styles/molecules/read-receipts
+.read-ticks-none {
+  cursor: default;
+  pointer-events: none;
+}
+.read-ticks-skeleton {
+  pointer-events: none;
+  align-self: center;
+}

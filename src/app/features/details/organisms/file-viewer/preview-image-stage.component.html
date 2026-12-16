@@ -1,0 +1,69 @@
+<div
+  appStopClick
+  class="preview-image"
+  (wheel)="onWheel($event)"
+  (mousedown)="drag = [$event.clientX - $pan()[0], $event.clientY - $pan()[1]]"
+  (mousemove)="move($event)"
+  (mouseup)="drag = null"
+  (mouseleave)="drag = null"
+  [style.cursor]="$zoom() > 1 ? 'grab' : 'zoom-in'"
+  (dblclick)="$zoom.set($zoom() > 1 ? 1 : 2)"
+>
+  <div
+    class="preview-image-frame"
+    [style.aspect-ratio]="$aspectRatio()"
+    [style.transform]="
+      'translate(' + $pan()[0] + 'px,' + $pan()[1] + 'px) scale(' + $zoom() + ') rotate(' + $rotation() + 'deg)'
+    "
+  >
+    <svg
+      app-icon
+      name="image"
+      [size]="52"
+    ></svg
+    ><span>{{ $item().name }}</span>
+    @if ($item().kind === 'gif') {
+      <span class="gif-badge big">GIF</span>
+    }
+  </div>
+  <div class="preview-image-tools">
+    <button
+      class="preview-tool-button"
+      (click)="$zoom.set(max(0.4, +($zoom() - 0.25).toFixed(2)))"
+    >
+      <svg
+        app-icon
+        name="zoomout"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="preview-tool-page-number">{{ round($zoom() * 100) }}%</span>
+    <button
+      class="preview-tool-button"
+      (click)="$zoom.set(min(5, +($zoom() + 0.25).toFixed(2)))"
+    >
+      <svg
+        app-icon
+        name="zoomin"
+        [size]="18"
+      ></svg>
+    </button>
+    <button
+      class="preview-tool-button"
+      title="סובב"
+      (click)="$rotation.set($rotation() + 90)"
+    >
+      <svg
+        app-icon
+        name="rotate"
+        [size]="18"
+      ></svg>
+    </button>
+    <button
+      class="preview-tool-button text"
+      (click)="reset()"
+    >
+      איפוס
+    </button>
+  </div>
+</div>

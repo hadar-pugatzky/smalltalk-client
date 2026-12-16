@@ -1,0 +1,209 @@
+<div class="pane-list subjects">
+  @if (!$noApp()) {
+    <div class="subject-head">
+      <div class="subject-top">
+        <svg
+          app-icon
+          name="user"
+          [size]="16"
+        ></svg>
+        בחירת משתמש
+        <div class="subject-actions">
+          @if ($selection()) {
+            <button
+              class="complex-results-button"
+              title="נקה בחירה"
+              (click)="store.dispatch({ type: 'CLEAR_SUBJECT' })"
+            >
+              <svg
+                app-icon
+                name="close"
+                [size]="13"
+              ></svg>
+              נקה בחירה
+            </button>
+          }
+        </div>
+      </div>
+      <div class="subject-search">
+        <svg
+          app-icon
+          name="search"
+          [size]="14"
+        ></svg>
+        <input
+          [value]="$searchTerm()"
+          (input)="setQuery($any($event.target).value)"
+          placeholder="חיפוש שם או מספר…"
+        />
+        @if ($searchTerm()) {
+          <button
+            class="filter-search-clear"
+            (click)="setQuery('')"
+          >
+            <svg
+              app-icon
+              name="close"
+              [size]="13"
+            ></svg>
+          </button>
+        }
+      </div>
+      <div class="subject-sort">
+        <svg
+          app-icon
+          name="sort"
+          [size]="13"
+        ></svg
+        ><span class="filter-category-label">מיון</span>
+        <div class="filter-segment">
+          @for (sort of sorts; track sort.id) {
+            <button
+              [class.on]="$sort() === sort.id"
+              (click)="$sort.set(sort.id)"
+            >
+              {{ sort.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+  <div class="list-scroll scroll">
+    @if ($loading() && !$noApp()) {
+      <app-skeleton-subject-rows [rowCount]="7" />
+    }
+    @if ($noApp()) {
+      <div class="subject-no-app">
+        <svg
+          app-icon
+          name="user"
+          [size]="30"
+        ></svg
+        ><b>לא נבחרה אפליקציה</b><span>בחר אפליקציה בסרגל העליון כדי לראות יעדים</span>
+      </div>
+    }
+    @if (!$loading() && !$noApp() && !$rows().length) {
+      <div class="empty-list">
+        {{ $searchTerm() ? 'אין יעד שתואם ל״' + $searchTerm() + '״' : 'אין יעדים נאספים באפליקציה הזו' }}
+      </div>
+    }
+    @if (!$loading()) {
+      @for (subject of infinite.$shown(); track subject.id; let index = $index) {
+        @let isActive = $state().subjectId === subject.id;
+        @let isPinned = $pins().includes(subject.id);
+        @let pinnedCount = $pinnedCount();
+        @if (pinnedCount > 0 && index === 0) {
+          <div class="section-label pin-label">
+            <svg
+              app-icon
+              name="pin"
+              [size]="12"
+            ></svg>
+            מוצמדים
+          </div>
+        }
+        @if (pinnedCount > 0 && index === pinnedCount && !$multi()) {
+          <div class="section-label">כל המשתמשים</div>
+        }
+        @if (groupHead(index); as g) {
+          <div class="section-label subject-app-section">
+            <i
+              class="app-badge"
+              [style.background]="g.color"
+              >{{ g.letter }}</i>{{ g.name }}<span>{{ groupCount(g.id) }} משתמשים</span>
+          </div>
+        }
+        <button
+          class="subject-row"
+          [class.on]="isActive"
+          [class.pinned]="isPinned"
+          (click)="store.dispatch({ type: 'PICK_SUBJECT', id: subject.id, toggle: true })"
+          (contextmenu)="menu($event, subject.id, isPinned)"
+        >
+          <span
+            class="subject-dot"
+            [class.on]="isActive"
+          >
+            @if (isActive) {
+              <svg
+                app-icon
+                name="check"
+                [size]="12"
+              ></svg>
+            }
+          </span>
+          <div
+            app-avatar
+            [name]="subject.name"
+            [letter]="subject.letter"
+            [color]="subject.color"
+            [size]="34"
+          ></div>
+          <span class="subject-body">
+            <span class="subject-name"
+              ><app-person-name
+                [personId]="subject.id"
+                [text]="subject.baseName || subject.name"
+                className="subject-name-text"
+                noMenu
+              />
+              @if (subject.baseName) {
+                <bdi
+                  class="subject-id"
+                  dir="ltr"
+                  >({{ subject.id }})</bdi
+                >
+              }
+            </span>
+            <span class="subject-sub">
+              @if (originalHit(subject)) {
+                מקור:
+                <app-highlight
+                  [text]="subject.origBase"
+                  [searchTerm]="$searchTerm().trim()"
+                />
+                · {{ subject.phone }}
+              } @else {
+                {{ subject.phone }}
+              }
+            </span>
+            <span class="subject-bar"><i [style.width]="barWidth(subject) + '%'"></i></span>
+          </span>
+          <span class="subject-side">
+            <span class="subject-chat-count">{{ chatCountIn(subject) }}<small>צ׳אטים</small></span>
+            @if ($multi()) {
+              <span class="subject-apps">
+                @for (appId of subject.appIds; track appId) {
+                  <i
+                    [style.background]="app(appId).color"
+                    [title]="app(appId).name"
+                    >{{ app(appId).letter }}</i
+                  >
+                }
+              </span>
+            }
+          </span>
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pin inside the row button: a nested button is invalid HTML -->
+          <span
+            class="pin-button subject-pin"
+            [class.on]="isPinned"
+            [title]="isPinned ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
+            (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: subject.id })"
+            ><svg
+              app-icon
+              name="pin"
+              [size]="13"
+            ></svg
+          ></span>
+        </button>
+      }
+      @if (!$noApp()) {
+        <app-infinite-sentinel [infinite]="infinite"
+          ><app-skeleton-subject-rows [rowCount]="2"
+        /></app-infinite-sentinel>
+      }
+    }
+    <div style="height: 12px"></div>
+  </div>
+</div>

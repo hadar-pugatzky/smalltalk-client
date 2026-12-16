@@ -1,0 +1,454 @@
+@if ($state().cxRan) {
+  <app-complex-search-result-list />
+} @else {
+  <ng-template
+    #secHead
+    let-k="k"
+    let-label="label"
+    let-n="n"
+    let-tip="tip"
+  >
+    <div class="section-anchor"></div>
+    <div
+      (keydown.space)="
+        $event.target === $event.currentTarget && $event.preventDefault();
+        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+      "
+      class="section-label section-toggle"
+      [class.shut]="$sectionShut()[k]"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!$sectionShut()[k]"
+      (click)="toggleSection(k, $any($event.currentTarget).previousElementSibling)"
+      (keydown.enter)="$event.preventDefault(); toggleSection(k, $any($event.currentTarget).previousElementSibling)"
+    >
+      <span class="section-chevron"
+        ><svg
+          app-icon
+          name="chevdown"
+          [size]="14"
+        ></svg></span
+      >{{ label }}<span class="section-count">{{ n }}</span>
+      <span
+        appStopClick
+        style="display: contents"
+        ><app-section-info [tip]="tip"
+      /></span>
+    </div>
+  </ng-template>
+
+  <div class="pane-list">
+    @if ($subject()) {
+      <div class="subject-head">
+        <div class="subject-top">
+          <svg
+            app-icon
+            name="msgmatch"
+            [size]="16"
+          ></svg>
+          צ׳אטים
+          <div class="subject-actions">
+            <span class="subject-count">{{ $chats().length }}</span>
+          </div>
+        </div>
+        <div class="subject-search">
+          <svg
+            app-icon
+            name="search"
+            [size]="14"
+          ></svg>
+          <input
+            placeholder="חיפוש צ׳אט…"
+            [value]="$state().listSearch"
+            (input)="setSearch($any($event.target).value)"
+          />
+          @if ($state().listSearch) {
+            <button
+              class="filter-search-clear"
+              (click)="setSearch('')"
+            >
+              <svg
+                app-icon
+                name="close"
+                [size]="13"
+              ></svg>
+            </button>
+          }
+        </div>
+        <div class="subject-sort">
+          <svg
+            app-icon
+            name="filter"
+            [size]="13"
+          ></svg
+          ><span class="filter-category-label">הצג</span>
+          <div class="filter-segment">
+            <button
+              [class.on]="$filter() === 'all'"
+              (click)="$filter.set('all')"
+            >
+              הכל
+            </button>
+            <button
+              [class.on]="$filter() === 'groups'"
+              (click)="$filter.set('groups')"
+            >
+              קבוצות
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+    @if ($subject() && $smartSummaryDays() > 0 && !$savedSearch() && $chatMatches().length > 0) {
+      <app-smart-summary-bar
+        [days]="$smartSummaryDays()"
+        [openCount]="$smartSummaryOpenCount()"
+        [total]="$chatMatches().length"
+        (toggleAll)="smartSummaryAll($event)"
+      />
+    }
+    @if ($subject() && nicknameHidden()) {
+      <div class="nickname-banner">
+        <i
+          class="nickname-tag original"
+          style="width: 13px; height: 13px"
+        ></i
+        >הכינויים מוסתרים, מוצגים שמות מקוריים<button (click)="nickname.setShow(true)">הצג כינויים</button>
+      </div>
+    }
+    <div
+      class="list-scroll scroll sender-view-host"
+      #scroll
+    >
+      @for (viewKey of [$viewedSenderId() || 'res']; track viewKey) {
+        <div [class]="'sender-view-slide' + ($savedSearchDirection() ? ' sender-view-' + $savedSearchDirection() : '')">
+          @if (!$subject()) {
+            <div class="subject-no-app">
+              <svg
+                app-icon
+                [name]="$noApp() ? 'app' : 'user'"
+                [size]="30"
+              ></svg>
+              <b>{{ $noApp() ? 'לא נבחרה אפליקציה' : 'לא נבחר משתמש' }}</b>
+              <span>{{
+                $noApp()
+                  ? 'בחר אפליקציה בסרגל העליון כדי לראות צ׳אטים'
+                  : 'בחר משתמש בעמודה שלצד כדי לראות את הצ׳אטים שלו'
+              }}</span>
+            </div>
+          } @else if ($loading()) {
+            @if (!$searchTerm()) {
+              <app-skeleton-chat-rows
+                [rowCount]="8"
+                badge
+              />
+            } @else {
+              @for (
+                skeletonGroup of [
+                  [60, 5],
+                  [70, 3],
+                ];
+                track $index
+              ) {
+                <div class="section-label">
+                  <span
+                    app-skeleton
+                    [width]="14"
+                    [height]="14"
+                    [radius]="4"
+                  ></span
+                  ><span
+                    app-skeleton
+                    [width]="skeletonGroup[0]"
+                    [height]="11"
+                  ></span>
+                </div>
+                <app-skeleton-chat-rows [rowCount]="skeletonGroup[1]" />
+              }
+            }
+          } @else {
+            @if ($savedSearch(); as p) {
+              <div class="sender-view-head">
+                <button
+                  class="sender-back"
+                  title="חזרה לתוצאות"
+                  (click)="setSenderView(null)"
+                >
+                  <svg
+                    app-icon
+                    name="chevright"
+                    [size]="18"
+                  ></svg>
+                </button>
+                <div
+                  app-avatar
+                  [name]="p.name"
+                  [letter]="p.letter"
+                  [color]="p.color"
+                  [size]="34"
+                ></div>
+                <div class="sender-view-body">
+                  <b>{{ p.name }}</b><span>
+                    @if ($savedSearchLoading()) {
+                      טוען הודעות…
+                    } @else {
+                      {{ $senderMessages().length }} {{ $senderMessages().length === 1 ? 'הודעה' : 'הודעות' }} שנשלחו
+                    }
+                    · {{ p.phone }}</span
+                  >
+                </div>
+              </div>
+              @if ($savedSearchLoading()) {
+                <app-skeleton-chat-rows [rowCount]="7" />
+              } @else {
+                @for (
+                  savedSearch of savedSearchInfinite.$shown();
+                  track savedSearch.msg.id + index;
+                  let index = $index
+                ) {
+                  <button
+                    type="button"
+                    class="message-match button-reset button-fill"
+                    [class.active]="$state().markedMsg === savedSearch.msg.id"
+                    (click)="
+                      store.dispatch({
+                        type: 'OPEN_MESSAGE',
+                        chatId: savedSearch.chat.id,
+                        msgId: savedSearch.msg.id,
+                        query: '',
+                      })
+                    "
+                  >
+                    <div
+                      app-avatar
+                      [name]="savedSearch.chat.title"
+                      [letter]="savedSearch.chat.letter"
+                      [color]="savedSearch.chat.color"
+                      [size]="49"
+                    ></div>
+                    <div class="message-match-body">
+                      <div class="message-match-top">
+                        <span class="message-match-chat">{{ savedSearch.chat.title }}</span><span
+                          class="message-match-time"
+                          >{{ savedSearch.day.date }}</span
+                        >
+                      </div>
+                      <div class="message-match-text">{{ savedSearch.text }}</div>
+                    </div>
+                  </button>
+                }
+                <app-infinite-sentinel [infinite]="savedSearchInfinite"
+                  ><app-skeleton-chat-rows [rowCount]="2"
+                /></app-infinite-sentinel>
+                @if (!$senderMessages().length) {
+                  <div class="empty-list">אין הודעות מהמשתמש הזה בטווח שנבחר</div>
+                }
+              }
+            } @else {
+              @if ($searchTerm() && $chatMatches().length > 0) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    secHead;
+                    context: {
+                      k: 'chats',
+                      label: 'צ׳אטים',
+                      n: $chatMatches().length,
+                      tip: 'צ׳אטים ששם הצ׳אט או ההודעה האחרונה בהם תואמים לחיפוש',
+                    }
+                  "
+                />
+              }
+              @if (!($searchTerm() && $sectionShut()['chats'])) {
+                @for (chat of chatInfinite.$shown(); track chat.id; let index = $index) {
+                  @if (!$searchTerm() && $pinnedCount() > 0 && index === 0) {
+                    <div class="section-label pin-label">
+                      <svg
+                        app-icon
+                        name="pin"
+                        [size]="12"
+                      ></svg>
+                      מוצמדים
+                    </div>
+                  }
+                  @if (!$searchTerm() && $pinnedCount() > 0 && index === $pinnedCount()) {
+                    <div class="section-label">כל הצ׳אטים</div>
+                  }
+                  <app-chat-row
+                    [chat]="chat"
+                    [active]="$state().activeChat === chat.id"
+                    [searchTerm]="$searchTerm()"
+                    [pinned]="$pins().includes(chat.id)"
+                    (togglePin)="store.dispatch({ type: 'TOGGLE_PIN_CHAT', chatId: chat.id })"
+                    (pick)="store.dispatch({ type: 'OPEN_CHAT', chatId: chat.id, toggle: true })"
+                    [smartSummaryOn]="$smartSummaryOn()"
+                    [smartSummaryOpen]="$smartSummaryOpen().has(chat.id)"
+                    (smartSummaryToggle)="smartSummaryToggle(chat.id)"
+                  />
+                  @if ($smartSummaryOn() && $smartSummaryOpen().has(chat.id)) {
+                    <app-smart-summary-panel
+                      [chat]="chat"
+                      [days]="$smartSummaryDays()"
+                    />
+                  }
+                }
+                <app-infinite-sentinel [infinite]="chatInfinite"
+                  ><app-skeleton-chat-rows
+                    [rowCount]="2"
+                    badge
+                /></app-infinite-sentinel>
+              }
+              @if (!$chatMatches().length && !$searchTerm()) {
+                <div class="empty-list">אין צ׳אטים למשתמש הזה בטווח התאריכים שנבחר</div>
+              }
+
+              @if ($searchTerm() && $showUsers() && $userMatches().length > 0) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    secHead;
+                    context: {
+                      k: 'users',
+                      label: 'משתמשים',
+                      n: $userMatches().length,
+                      tip: 'משתתפים בצ׳אטים של הנבדק ששמם או מספר הטלפון שלהם תואמים לחיפוש · לחיצה מציגה את ההודעות שלהם',
+                    }
+                  "
+                />
+                @if (!$sectionShut()['users']) {
+                  @for (sender of userInfinite.$shown(); track sender.id) {
+                    <div
+                      role="button"
+                      tabindex="0"
+                      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+                      (keydown.space)="
+                        $event.target === $event.currentTarget && $event.preventDefault();
+                        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+                      "
+                      class="chat-row sender-match"
+                      (click)="setSenderView(sender.id)"
+                    >
+                      <div
+                        app-avatar
+                        [name]="sender.p.name"
+                        [letter]="sender.p.letter"
+                        [color]="sender.p.color"
+                        [size]="49"
+                      ></div>
+                      <div class="meta">
+                        <div class="first-line">
+                          <span class="title"
+                            ><app-highlight
+                              [text]="sender.p.name"
+                              [searchTerm]="$searchTerm()"
+                          /></span>
+                        </div>
+                        <div class="second-line">
+                          <span class="preview"
+                            >{{ sender.p.phone }} · {{ sender.n }}
+                            {{ sender.n === 1 ? 'הודעה התקבלה' : 'הודעות התקבלו' }}</span
+                          ><span
+                            class="badge sender-badge"
+                            [title]="sender.n + ' הודעות התקבלו מ' + sender.p.name"
+                            >{{ sender.n }}</span
+                          >
+                        </div>
+                        <span class="sender-chevron"
+                          ><svg
+                            app-icon
+                            name="chevleft"
+                            [size]="16"
+                          ></svg
+                        ></span>
+                      </div>
+                    </div>
+                  }
+                  <app-infinite-sentinel [infinite]="userInfinite"
+                    ><app-skeleton-chat-rows [rowCount]="2"
+                  /></app-infinite-sentinel>
+                }
+              }
+              @if ($searchTerm() && $showMessages() && $messageMatches().length > 0) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    secHead;
+                    context: {
+                      k: 'msgs',
+                      label: 'הודעות',
+                      n: $messageMatches().length,
+                      tip: 'הודעות מכל הצ׳אטים של הנבדק שמכילות את מילת החיפוש',
+                    }
+                  "
+                />
+                @if (!$sectionShut()['msgs']) {
+                  @for (message of messageInfinite.$shown(); track message.msg.id + index; let index = $index) {
+                    <div
+                      role="button"
+                      tabindex="0"
+                      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+                      (keydown.space)="
+                        $event.target === $event.currentTarget && $event.preventDefault();
+                        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+                      "
+                      class="message-match"
+                      (click)="
+                        store.dispatch({
+                          type: 'OPEN_MESSAGE',
+                          chatId: message.chat.id,
+                          msgId: message.msg.id,
+                          query: $state().listSearch,
+                        })
+                      "
+                    >
+                      <div
+                        app-avatar
+                        [name]="message.chat.title"
+                        [letter]="message.chat.letter"
+                        [color]="message.chat.color"
+                        [size]="49"
+                      ></div>
+                      <div class="message-match-body">
+                        <div class="message-match-top">
+                          <span class="message-match-chat">{{ message.chat.title }}</span><span
+                            class="message-match-time"
+                            >{{ message.day.date }}</span
+                          >
+                        </div>
+                        @if (message.src.label) {
+                          <span
+                            class="message-match-source"
+                            [class.has-kind]="message.src.kind"
+                            ><svg
+                              app-icon
+                              [name]="message.src.icon"
+                              [size]="12"
+                            ></svg
+                            >{{ message.src.label }}</span
+                          >
+                        }
+                        <div
+                          class="message-match-text"
+                          dir="auto"
+                        >
+                          <app-highlight
+                            [text]="message.text"
+                            [searchTerm]="$state().listSearch"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  <app-infinite-sentinel [infinite]="messageInfinite"
+                    ><app-skeleton-chat-rows [rowCount]="2"
+                  /></app-infinite-sentinel>
+                }
+              }
+              @if ($searchTerm() && !$chatMatches().length && !$userMatches().length && !$messageMatches().length) {
+                <div class="empty-list">לא נמצאו תוצאות עבור “{{ $state().listSearch }}”</div>
+              }
+            }
+          }
+          <div style="height: 12px"></div>
+        </div>
+      }
+    </div>
+  </div>
+}

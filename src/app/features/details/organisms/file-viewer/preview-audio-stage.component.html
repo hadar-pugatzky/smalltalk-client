@@ -1,0 +1,119 @@
+@let item = $item();
+<div
+  appStopClick
+  class="preview-audio"
+>
+  <div class="preview-audio-card">
+    <div class="preview-audio-top">
+      @if ($music()) {
+        <div class="preview-audio-cover">
+          <svg
+            app-icon
+            name="music"
+            [size]="44"
+          ></svg>
+        </div>
+      } @else {
+        <div class="preview-audio-avatar">
+          <div
+            app-avatar
+            [name]="$sender()?.name"
+            [letter]="$sender()?.letter"
+            [color]="$sender()?.color"
+            [size]="72"
+            [fontSize]="30"
+          ></div>
+          <span class="microphone"
+            ><svg
+              app-icon
+              name="mic"
+              [size]="16"
+            ></svg
+          ></span>
+        </div>
+      }
+      <div class="preview-audio-meta">
+        <div class="preview-audio-title">
+          {{ $music() ? title(item.name) : item.voice ? 'הודעה קולית' : title(item.name) }}
+        </div>
+        <div class="preview-audio-subtitle">
+          {{ $music() ? item.artist || 'אמן לא ידוע' : ($sender()?.name || '') + ' · ' + TIME_ZONE(item.time) }}
+        </div>
+        <div class="preview-audio-tags">
+          @if (!item.voice) {
+            <span>{{ $music() ? 'MP3 · 320kbps' : 'AAC · 44.1kHz' }}</span>
+          }
+          <span>{{ item.size }}</span>
+        </div>
+      </div>
+    </div>
+    <div
+      class="preview-audio-wave"
+      #wave
+      (pointerdown)="seek($event)"
+    >
+      <div class="waveform">
+        @for (barHeight of $bars(); track $index) {
+          <i [style.height]="barHeight + '%'"></i>
+        }
+      </div>
+      <div
+        class="waveform on"
+        [style.clip-path]="'inset(0 ' + (100 - atMostHundred((playback.$time() / playback.total) * 100)) + '% 0 0)'"
+      >
+        @for (barHeight of $bars(); track $index) {
+          <i [style.height]="barHeight + '%'"></i>
+        }
+      </div>
+    </div>
+    <div class="preview-audio-controls">
+      <span class="preview-audio-time">{{ format(playback.$time()) }}</span>
+      <div class="preview-audio-buttons">
+        <button
+          class="preview-audio-play"
+          (click)="playback.toggle()"
+        >
+          <svg
+            app-icon
+            [name]="playback.$on() ? 'pause' : 'play'"
+            [size]="28"
+          ></svg></button
+        ><button
+          class="preview-audio-rate"
+          title="מהירות"
+          (click)="playback.cycle()"
+        >
+          {{ playback.$rate() }}×
+        </button>
+      </div>
+      <span class="preview-audio-time">{{ format(playback.total) }}</span>
+    </div>
+  </div>
+  @if ($segments().length) {
+    <div class="preview-audio-transcript scroll">
+      @for (segment of $segments(); track $index; let index = $index) {
+        <button
+          type="button"
+          class="preview-audio-segment button-reset button-fill"
+          [class.on]="
+            playback.$time() >= index * $segmentLength() &&
+            playback.$time() < (index + 1) * $segmentLength() &&
+            playback.$time() > 0
+          "
+          (click)="playback.$time.set(index * $segmentLength())"
+        >
+          <span class="timestamp">{{ format(index * $segmentLength()) }}</span>
+          <div>
+            <div dir="auto">{{ segment[0] }}</div>
+            @if (segment[1] && $translation() === 'loading') {
+              <div class="translation-skeleton"></div>
+            }
+            @if (segment[1] && $translation() === 'on') {
+              <div class="translation">{{ segment[1] }}</div>
+            }
+          </div>
+        </button>
+      }
+    </div>
+  }
+</div>

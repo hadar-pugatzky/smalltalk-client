@@ -1,0 +1,16 @@
+<div
+  appStopClick
+  class="preview-text scroll"
+  [class.log]="$log()"
+  [attr.dir]="$log() ? 'ltr' : $direction()"
+>
+  @for (line of $lines(); track $index; let index = $index) {
+    <div
+      class="line"
+      [class.error]="line.includes('ERROR')"
+      [class.warning]="!line.includes('ERROR') && line.includes('WARN')"
+    >
+      <span class="line-number">{{ index + 1 }}</span><span class="line-text">{{ line }}</span>
+    </div>
+  }
+</div>

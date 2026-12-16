@@ -1,0 +1,250 @@
+:host {
+  display: contents;
+}
+
+// from styles/organisms/chat-list
+.chip.on {
+  background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
+  color: var(--c-accent);
+}
+
+// from styles/molecules/multi-app
+
+// from styles/organisms/complex-search
+.filter-category-summary {
+  font-size: 11px;
+  color: var(--c-text-3);
+  white-space: nowrap;
+}
+.filter-category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.filter-category-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c-text-3);
+}
+.filter-people-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.filter-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--c-border-2);
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  color: var(--c-text-3);
+}
+.filter-search:focus-within {
+  border-color: var(--c-accent);
+}
+.filter-people-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+.filter-people {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 172px;
+  overflow-y: auto;
+  border: 1px solid var(--c-border-2);
+  border-radius: 10px;
+  padding: 4px;
+  background: var(--c-surface-2);
+}
+.filter-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: start;
+  width: 100%;
+}
+.filter-person:hover {
+  background: var(--c-surface-3);
+}
+.filter-person.on {
+  background: color-mix(in oklch, var(--c-accent) 12%, transparent);
+}
+.filter-person.zero {
+  opacity: 0.45;
+}
+.filter-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid var(--c-border-2);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: 0 0 auto;
+}
+.filter-check.on {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+.filter-person-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.filter-person-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filter-person-sub {
+  font-size: 10.5px;
+  color: var(--c-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.filter-bar {
+  flex: 0 0 46px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--c-surface-3);
+  overflow: hidden;
+  display: block;
+}
+.filter-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 4px 6px 4px 9px;
+  border-radius: 7px;
+  border: 1.5px dashed transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+.filter-term.term-0 {
+  background: #ffe600;
+  color: #111b21;
+}
+.filter-term.term-1 {
+  background: #8ef6c4;
+  color: #08301f;
+}
+.filter-term.term-2 {
+  background: #a8d4ff;
+  color: #0a2540;
+}
+.filter-term.term-3 {
+  background: #ffc2e2;
+  color: #3d0a26;
+}
+.filter-term.term-4 {
+  background: #ffd2a8;
+  color: #40210a;
+}
+.filter-term.term-5 {
+  background: #d9c2ff;
+  color: #260a40;
+}
+.filter-term {
+  opacity: 0.62;
+}
+.filter-term:hover {
+  opacity: 0.85;
+}
+.filter-term.on {
+  opacity: 1;
+  border-color: currentColor;
+}
+.filter-term.zero {
+  opacity: 0.3;
+}
+.filter-term-count {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.14);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.filter-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 6px;
+}
+.filter-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--c-border-2);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  cursor: pointer;
+  min-width: 0;
+}
+.filter-tile:hover {
+  border-color: var(--c-text-3);
+  color: var(--c-text);
+}
+.filter-tile.on {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: #fff;
+}
+.filter-tile.zero {
+  opacity: 0.42;
+}
+.filter-tile-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.filter-tile-count {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-3);
+}
+.filter-tile.on .filter-tile-count {
+  color: rgba(255, 255, 255, 0.8);
+}
+.filter-entry-count {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-3);
+  background: var(--c-surface-3);
+  border-radius: 999px;
+  padding: 0 6px;
+  flex: 0 0 auto;
+}
+
+// from styles/pages/profile
+
+// from styles/pages/queues

@@ -1,0 +1,156 @@
+// from styles/molecules/multi-app
+.saved-pin {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  border-radius: 5px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--c-text-3);
+  opacity: 0;
+  transition:
+    opacity 0.12s,
+    color 0.12s;
+}
+.saved-virtual-row:hover .saved-pin,
+.saved-pin:focus-visible {
+  opacity: 0.6;
+}
+// outranks .saved-virtual-row:hover .saved-pin
+.saved-virtual-row .saved-pin.saved-pin:hover {
+  opacity: 1;
+  background: var(--c-surface-2);
+}
+.saved-pin.on {
+  opacity: 1;
+  color: #e9a53a;
+}
+
+// from styles/organisms/complex-search
+.complex-editor-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--c-text-2);
+  flex: 0 0 auto;
+}
+.complex-editor-button:hover {
+  background: var(--c-surface-3);
+  color: var(--c-text);
+}
+.saved-complex-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--c-text-2);
+}
+.saved-complex-row.saved-complex-skeleton {
+  cursor: default;
+  padding-block: 11px;
+}
+.saved-complex-row.saved-complex-skeleton:hover {
+  background: none;
+}
+.saved-complex-row:hover {
+  background: var(--c-surface-3);
+  color: var(--c-text);
+}
+.saved-complex-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--c-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saved-complex-empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--c-text-3);
+}
+.dropdown-saved {
+  width: 330px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.saved-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  background: var(--c-surface-3);
+  border-radius: 9px;
+  margin-bottom: 6px;
+}
+.saved-tabs button.on {
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.saved-search-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  color: var(--c-text-3);
+  margin-bottom: 4px;
+}
+.saved-search-input:focus-within {
+  border-color: var(--c-accent);
+}
+.saved-virtual-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 2px;
+}
+.saved-virtual-row {
+  position: absolute;
+  inset-inline: 0;
+  height: 36px;
+  padding-block: 0;
+}
+.saved-skeleton-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--c-surface-3);
+  animation: svPulse 1s ease-in-out infinite alternate;
+}
+.dropdown-saved .saved-duplicate {
+  color: var(--c-accent);
+}
+.dropdown-saved .saved-complex-row {
+  color: var(--c-text-2);
+}
+.dropdown-saved .saved-complex-footer {
+  border-top: 1px solid var(--c-border);
+  margin-top: 5px;
+  padding-top: 5px;
+}
+
+// from styles/pages/profile
+.saved-search-input {
+  font-size: 11px;
+  color: var(--c-text-2);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}

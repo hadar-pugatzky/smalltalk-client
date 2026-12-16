@@ -1,0 +1,12 @@
+@for (part of $parts(); track $index) {
+  @if (part.m) {
+    <mark
+      class="highlight"
+      [class.current]="$current() === part.idx"
+      [attr.data-hlidx]="part.idx"
+      >{{ part.t }}</mark
+    >
+  } @else {
+    {{ part.t }}
+  }
+}

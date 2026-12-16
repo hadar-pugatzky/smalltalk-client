@@ -1,0 +1,230 @@
+@let state = store.$state();
+@let paneWidths = store.$paneWidths();
+@let cxOn = store.$complexSearchOn();
+@let usrOpen = store.$userOpen();
+@let chatOpen = store.$chatOpen();
+@let resOpen = store.$resultsOpen();
+@let filOpen = store.$filtersOpen();
+@let layout = $lay();
+<div class="app app-row">
+  <app-navigation-drawer
+    [mini]="store.$navigationMini()"
+    [width]="paneWidths.nav"
+  />
+  <app-pane-divider
+    side="nav"
+    [open]="!store.$navigationMini()"
+    [always]="true"
+    [minWidth]="62"
+    [maxWidth]="360"
+    (resized)="store.setPaneWidths('nav', $event)"
+    (closed)="store.setNavigationMini(true)"
+    (opened)="store.setNavigationMini(false)"
+  />
+  <div class="app-col">
+    @if (!$onProfile()) {
+      <app-top-bar />
+    }
+    <div class="app-shell">
+      @if ($onProfile()) {
+        <div class="main"><app-profile-page /></div>
+      } @else if (state.page === 'queues') {
+        <div class="main"><app-queues-page /></div>
+      } @else {
+        <div
+          class="main"
+          #main
+        >
+          <div
+            [class]="
+              'pane-zone ' +
+              (cxOn
+                ? 'complex-layout' + (resOpen && filOpen ? ' both' : !resOpen && !filOpen ? ' none' : '')
+                : 'plain users' + (usrOpen ? ' wide' : ''))
+            "
+            [style.flex]="layout.isUsrFill ? '1 1 auto' : (cxOn ? '0 0 ' : '0 1 ') + layout.zoneW + 'px'"
+            [style.width]="layout.isUsrFill ? 'auto' : layout.zoneW + 'px'"
+          >
+            @if (!cxOn) {
+              <div
+                class="pane-slot"
+                [style.flex]="'0 0 ' + layout.usrW + 'px'"
+                [style.width.px]="layout.usrW"
+              >
+                <app-pane-rail
+                  kind="usr"
+                  icon="user"
+                  label="משתמשים"
+                  [hidden]="usrOpen"
+                  [count]="0"
+                  (pick)="store.$userOpen.set(true)"
+                />
+                <div
+                  class="pane"
+                  [class.pane-closed]="!usrOpen"
+                  [style.min-width.px]="paneMin(usrOpen, 'usr', layout.usrW)"
+                >
+                  <app-subject-list />
+                </div>
+              </div>
+              @if (usrOpen) {
+                <app-pane-divider
+                  side="usr"
+                  [open]="true"
+                  (closed)="store.$userOpen.set(false)"
+                  (resized)="store.setPaneWidths('usr', $event)"
+                />
+              }
+            }
+            <div
+              class="pane-slot"
+              [class.is-rail]="!cxOn && !chatOpen"
+              [style.flex]="cxOn ? '0 0 ' + layout.resW + 'px' : !chatOpen ? '0 0 42px' : '0 1 ' + layout.chatW + 'px'"
+              [style.width.px]="cxOn ? layout.resW : !chatOpen ? 42 : layout.chatW"
+              [style.min-width.px]="cxOn ? null : 0"
+            >
+              @if (cxOn) {
+                <app-pane-rail
+                  kind="res"
+                  icon="msgmatch"
+                  label="תוצאות"
+                  [hidden]="resOpen"
+                  [count]="state.cxRan?.results.length || 0"
+                  (pick)="store.$resultsOpen.set(true)"
+                />
+              } @else {
+                <app-pane-rail
+                  kind="chat"
+                  icon="msgmatch"
+                  label="צ׳אטים"
+                  [hidden]="chatOpen"
+                  [count]="store.$visibleChats().length"
+                  (pick)="store.$chatOpen.set(true)"
+                />
+              }
+              <div
+                class="pane"
+                [class.pane-closed]="!(cxOn ? resOpen : chatOpen)"
+                [style.min-width.px]="
+                  cxOn ? paneMin(resOpen, 'res', layout.resW) : paneMin(chatOpen, 'chat', layout.chatW)
+                "
+              >
+                @for (reloadKey of [store.$reload()]; track reloadKey) {
+                  <app-chat-list />
+                }
+              </div>
+            </div>
+            @if (!cxOn && chatOpen) {
+              <app-pane-divider
+                side="chat"
+                [open]="true"
+                (closed)="store.$chatOpen.set(false)"
+                (resized)="store.setPaneWidths('chat', $event)"
+              />
+            }
+            @if (cxOn) {
+              @if (resOpen) {
+                <app-pane-divider
+                  side="res"
+                  [open]="true"
+                  (closed)="store.$resultsOpen.set(false)"
+                  (resized)="store.setPaneWidths('res', $event)"
+                />
+              }
+              <div
+                class="pane-slot"
+                [style.flex]="'0 0 ' + layout.filW + 'px'"
+                [style.width.px]="layout.filW"
+              >
+                <app-pane-rail
+                  kind="fil"
+                  icon="filter"
+                  label="סינון"
+                  [count]="0"
+                  [hidden]="filOpen"
+                  (pick)="store.setPanes(false, true)"
+                />
+                <div
+                  class="pane"
+                  [class.pane-closed]="!filOpen"
+                  [style.min-width.px]="paneMin(filOpen, 'fil', layout.filW)"
+                >
+                  <app-facet-sidebar (apply)="store.applyDraft()" />
+                </div>
+              </div>
+              @if (filOpen) {
+                <app-pane-divider
+                  side="fil"
+                  [open]="true"
+                  (closed)="store.revertDraft(); store.$filtersOpen.set(false)"
+                  (resized)="store.setPaneWidths('fil', $event)"
+                />
+              }
+            }
+          </div>
+          @if (store.$activeChat(); as ac) {
+            <app-conversation
+              [chat]="ac"
+              (messageContext)="openMessageMenu($event.e, $event.m)"
+            />
+            <app-details-slot
+              [open]="state.detailsOpen"
+              [wide]="state.detailsWide"
+              ><app-details-pane
+                [chat]="ac"
+                (fileContext)="openFileMenu($event.e, $event.g)"
+            /></app-details-slot>
+          } @else {
+            <div class="pane-conversation">
+              <div class="conversation-empty">
+                <div class="big">
+                  <svg
+                    app-icon
+                    [name]="state.subjectId ? 'msgmatch' : 'user'"
+                    [size]="44"
+                  ></svg>
+                </div>
+                <h2>Smalltalk</h2>
+                <p>
+                  {{
+                    state.subjectId
+                      ? 'בחר צ׳אט מהרשימה כדי לצפות בהודעות של המשתמש שנבחר.'
+                      : 'בחר תחילה משתמש בעמודה השמאלית, ואז בחר את הצ׳אט שלו — או הרץ חיפוש מורכב על כל ההודעות.'
+                  }}
+                </p>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (state.cxOpen) {
+    @for (searchKey of [state.cxKey]; track searchKey) {
+      <app-complex-search />
+    }
+  }
+  @if (state.viewer) {
+    <app-file-viewer />
+  }
+  @if (context.$menu(); as m) {
+    <app-context-menu
+      [x]="m.x"
+      [y]="m.y"
+      [items]="m.items"
+      [head]="m.head"
+      (closed)="context.close()"
+    />
+  }
+  @if ($nicknameEdit(); as ne) {
+    @for (editKey of [ne.id + ne.t]; track editKey) {
+      <app-nickname-editor
+        [personId]="ne.id"
+        [rect]="ne.rect"
+        (closed)="$nicknameEdit.set(null)"
+      />
+    }
+  }
+  <app-toasts />
+</div>

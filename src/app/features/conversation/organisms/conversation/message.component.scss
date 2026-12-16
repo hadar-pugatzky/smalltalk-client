@@ -1,0 +1,178 @@
+:host {
+  display: contents;
+}
+
+// from styles/organisms/conversation
+.message-row {
+  display: flex;
+  max-width: 75%;
+}
+.text-panel .text-panel-text.voice-transcript-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.text-panel .voice-transcript-more {
+  display: block;
+  width: max-content;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+.text-panel .voice-transcript-more:hover {
+  text-decoration: underline;
+}
+.text-panel .translated-from.voice-transcript-from {
+  display: flex;
+  float: none;
+  position: static;
+  clear: both;
+  width: max-content;
+  margin: 6px 0 0;
+}
+.attachment-name-translation {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--c-text-2);
+  margin: 2px 2px 4px;
+}
+.text-panel.voice-transcript {
+  border-top: 0;
+  margin-top: 4px;
+  padding-top: 0;
+}
+.text-panel.file-content {
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  animation: fcGrow 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.text-panel.file-content .text-panel-text {
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+.text-panel.file-content .text-panel-text.file-content-page {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.text-panel.file-content .text-panel-text.file-content-page.file-content-expanded {
+  display: block;
+  -webkit-line-clamp: none;
+  overflow: visible;
+}
+.text-panel.file-content .file-content-unit {
+  unicode-bidi: isolate;
+}
+.text-panel.file-content .file-content-page + .file-content-page {
+  margin-top: 4px;
+}
+.text-panel.file-content .file-content-unit {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--c-text-3);
+  margin-inline-end: 6px;
+}
+.text-panel {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--c-border-2);
+}
+.text-panel .text-panel-label {
+  font-size: 11px;
+  color: var(--c-accent);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+.text-panel .text-panel-text {
+  color: var(--c-text);
+  direction: rtl;
+  text-align: right;
+}
+
+// from styles/organisms/complex-search
+.text-panel .text-panel-match {
+  margin-inline-start: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--c-accent);
+  background: color-mix(in oklch, var(--c-accent) 14%, transparent);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+// from styles/atoms/skeleton
+.text-shimmer {
+  user-select: none;
+  pointer-events: none;
+}
+.translated-from {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--c-text-3);
+  white-space: nowrap;
+  margin-top: 2px;
+  position: relative;
+  top: 5px;
+}
+
+// from styles/organisms/message-types
+.forwarded {
+  font-size: 12px;
+  color: var(--c-text-2);
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+.quote {
+  border-inline-start: 4px solid var(--qc, var(--c-accent));
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
+  border-radius: 6px;
+  padding: 5px 9px;
+  margin: 1px -2px 5px;
+  cursor: pointer;
+  min-width: 160px;
+}
+.quote .quote-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--qc, var(--c-accent));
+}
+.quote .quote-text {
+  font-size: 13px;
+  color: var(--c-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 280px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.text.deleted {
+  color: var(--c-text-2);
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.meta-row .edited {
+  font-size: 11px;
+  color: var(--c-text-3);
+  margin-inline-end: 4px;
+}

@@ -1,0 +1,136 @@
+@let category = $category();
+<div class="filter-category">
+  @if (!$bare()) {
+    <div class="filter-category-header">
+      <svg
+        app-icon
+        [name]="category.icon"
+        [size]="13"
+      ></svg
+      ><span class="filter-category-label">{{ category.label }}</span
+      ><span class="filter-category-summary">{{ $entries().length }}</span>
+      @if ($picked().length > 1) {
+        <app-mode-segment
+          [category]="category.id"
+          [modes]="$context().modes"
+        />
+      }
+    </div>
+  }
+  @if ($bare() && $picked().length > 1) {
+    <div class="filter-category-header">
+      <span class="filter-category-label">{{ $picked().length }} נבחרו</span
+      ><app-mode-segment
+        [category]="category.id"
+        [modes]="$context().modes"
+      />
+    </div>
+  }
+
+  @if (category.ui === 'people') {
+    <div class="filter-people-wrap">
+      @if ($entries().length > 2) {
+        <div class="filter-search">
+          <svg
+            app-icon
+            name="search"
+            [size]="14"
+          ></svg>
+          <input
+            [ngModel]="$searchTerm()"
+            (ngModelChange)="$searchTerm.set($event)"
+            [placeholder]="category.id === 'sender' ? 'חיפוש שם שולח…' : 'חיפוש צ׳אט או קבוצה…'"
+          />
+          @if ($searchTerm()) {
+            <button
+              class="filter-search-clear"
+              (click)="$searchTerm.set('')"
+            >
+              <svg
+                app-icon
+                name="close"
+                [size]="13"
+              ></svg>
+            </button>
+          }
+        </div>
+      }
+      <div class="filter-people scroll">
+        @if (!$peopleRows().length) {
+          <div class="filter-people-empty">אין התאמה ל״{{ $searchTerm() }}״</div>
+        }
+        @for (entry of $peopleRows(); track entry.id) {
+          @let isPicked = $picked().includes(entry.id);
+          <button
+            class="filter-person"
+            [class.on]="isPicked"
+            [class.zero]="entry.n === 0 && !isPicked"
+            (click)="toggle(entry.id)"
+          >
+            <span
+              class="filter-check"
+              [class.on]="isPicked"
+            >
+              @if (isPicked) {
+                <svg
+                  app-icon
+                  name="check"
+                  [size]="12"
+                ></svg>
+              }
+            </span>
+            <div
+              app-avatar
+              [name]="category.label_for(entry.id)"
+              [letter]="category.letter_for ? category.letter_for(entry.id) : null"
+              [color]="category.color_for?.(entry.id)"
+              [size]="28"
+            ></div>
+            <span class="filter-person-body"
+              ><span class="filter-person-name">{{ category.label_for(entry.id) }}</span
+              ><span class="filter-person-sub">{{ category.sub_for?.(entry.id) }}</span></span
+            >
+            <span class="filter-bar"><i [style.width]="barWidth(entry.n) + '%'"></i></span>
+            <span class="filter-entry-count">{{ entry.n }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+  @if (category.ui === 'terms') {
+    <div class="filter-terms">
+      @for (entry of $entries(); track entry.id) {
+        @let isPicked = $picked().includes(entry.id);
+        <button
+          [class]="'filter-term term-' + (termIndex(entry.id) % 6)"
+          [class.on]="isPicked"
+          [class.zero]="entry.n === 0 && !isPicked"
+          (click)="toggle(entry.id)"
+        >
+          <span class="filter-term-word">{{ entry.id }}</span><span class="filter-term-count">{{ entry.n }}</span>
+        </button>
+      }
+    </div>
+  }
+  @if (category.ui === 'tiles') {
+    <div class="filter-tiles">
+      @for (entry of $entries(); track entry.id) {
+        @let isPicked = $picked().includes(entry.id);
+        <button
+          class="filter-tile"
+          [class.on]="isPicked"
+          [class.zero]="entry.n === 0 && !isPicked"
+          (click)="toggle(entry.id)"
+        >
+          <svg
+            app-icon
+            [name]="attachment(entry.id).icon"
+            [size]="18"
+          ></svg
+          ><span class="filter-tile-label">{{ attachment(entry.id).label }}</span
+          ><span class="filter-tile-count">{{ entry.n }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>

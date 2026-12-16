@@ -1,0 +1,45 @@
+<div class="deep-link">
+  <span class="deep-link-icon"
+    ><svg
+      app-icon
+      name="link"
+      [size]="16"
+    ></svg
+  ></span>
+  <span
+    class="deep-link-url"
+    dir="ltr"
+  >
+    @for (segment of $segments(); track $index; let index = $index; let last = $last) {
+      @if (last) {
+        <b>/{{ segment }}</b>
+      } @else if (index === 0) {
+        {{ segment }}
+      } @else {
+        /{{ segment }}
+      }
+    }
+    @if ($parts().length) {
+      <span class="deep-link-query"
+        >?
+        @for (part of $parts(); track $index; let index = $index) {
+          @if (index > 0) {
+            &amp;
+          }
+          {{ part[0] }}=<b>{{ part[2] ? part[1].slice(0, 10) + '…' : part[1] }}</b>
+        }
+      </span>
+    }
+  </span>
+  <button
+    class="deep-link-copy"
+    (click)="copy()"
+  >
+    <svg
+      app-icon
+      name="copy"
+      [size]="14"
+    ></svg>
+    העתק קישור
+  </button>
+</div>

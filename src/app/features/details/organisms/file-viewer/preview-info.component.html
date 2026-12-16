@@ -1,0 +1,43 @@
+<div
+  appStopClick
+  class="preview-info scroll"
+>
+  <div class="preview-info-header">פרטי קובץ</div>
+  <div
+    class="preview-info-name"
+    dir="auto"
+  >
+    {{ $item().name }}
+  </div>
+  @for (row of $model().rows; track row[0]) {
+    <div class="preview-info-row">
+      <span>{{ row[0] }}</span><b dir="auto">{{ row[1] }}</b>
+    </div>
+  }
+  @if ($model().aLang; as al) {
+    <button
+      class="preview-info-translate-button"
+      [class.on]="$translation() === 'on'"
+      [disabled]="$translation() === 'loading'"
+      (click)="toggleTranslation.emit()"
+    >
+      <svg
+        app-icon
+        name="translate"
+        [size]="16"
+      ></svg
+      >{{
+        $translation() === 'on'
+          ? 'הסתר תרגום'
+          : $translation() === 'loading'
+            ? 'מתרגם…'
+            : al === 'he'
+              ? 'תרגום תמלול לאנגלית'
+              : 'תרגום תמלול לעברית'
+      }}
+    </button>
+  }
+  <div class="preview-info-row column">
+    <span>SHA-256</span><code>{{ $model().hex }}</code>
+  </div>
+</div>

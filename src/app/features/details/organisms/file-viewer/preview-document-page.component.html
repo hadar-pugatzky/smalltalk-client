@@ -1,0 +1,85 @@
+@let page = $page();
+<div
+  class="preview-document-page"
+  [class.word]="$word()"
+  [attr.dir]="$direction()"
+>
+  @for (block of page.blocks; track $index) {
+    @switch (block.t) {
+      @case ('head') {
+        <div class="preview-document-header">
+          <div class="preview-document-logo">{{ $any(block).logo }}</div>
+          <div>
+            <div class="preview-document-organization">{{ $any(block).org }}</div>
+            <div class="preview-document-small">{{ $any(block).ref }}</div>
+          </div>
+        </div>
+      }
+      @case ('title') {
+        <h1 class="preview-document-title">{{ $any(block).text }}</h1>
+      }
+      @case ('small') {
+        <div
+          class="preview-document-small"
+          [style.margin-bottom.px]="$any(block).mb"
+        >
+          {{ $any(block).text }}
+        </div>
+      }
+      @case ('h2') {
+        <h2 class="preview-document-heading">{{ $any(block).text }}</h2>
+      }
+      @case ('p') {
+        <p>
+          @if ($any(block).n) {
+            <b>{{ $any(block).n }}</b>
+          }
+          {{ $any(block).text }}
+        </p>
+      }
+      @case ('table') {
+        <table class="preview-document-table">
+          <thead>
+            <tr>
+              <th>{{ page.L.item }}</th>
+              <th>{{ page.L.qty }}</th>
+              <th>{{ page.L.price }}</th>
+              <th>{{ page.L.sum }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of $any(block).rows; track $index) {
+              <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td>{{ row[2].toLocaleString() }}</td>
+                <td>{{ row[3].toLocaleString() }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3">{{ page.L.sub }}</td>
+              <td>{{ $any(block).sub.toLocaleString() }}</td>
+            </tr>
+            <tr>
+              <td colspan="3">{{ page.L.vat }}</td>
+              <td>{{ round($any(block).sub * 0.17).toLocaleString() }}</td>
+            </tr>
+            <tr class="total">
+              <td colspan="3">{{ page.L.total }}</td>
+              <td>{{ round($any(block).sub * 1.17).toLocaleString() }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      }
+    }
+  }
+  @if (page.sign) {
+    <div class="preview-document-signature">
+      <div><span></span>{{ page.L.sign }}</div>
+      <div><span></span>{{ page.L.sign }}</div>
+    </div>
+  }
+  <div class="preview-document-footer">{{ page.foot }}</div>
+</div>

@@ -1,27 +1,27 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { hydrateCorpus } from '../data/db';
-import { CorpusDto } from '../models/corpus.models';
-import { Caps } from '../domain/capsules';
-import { Nick } from '../domain/nick';
-import { enrichCorpus } from '../domain/file-content';
+import { hydrateCorpus } from '../data/corpus.db';
+import { Capsules } from '../domain/capsules.util';
+import { Nickname } from '../domain/nickname.util';
+import { enrichCorpus } from '../domain/file-content.util';
 import { AppStore } from '../state/app.store';
+import { CorpusDto } from '../types/corpus.types';
 
 /** Loads the read-only corpus + capsule list and initialises the client state. */
 @Injectable({ providedIn: 'root' })
 export class CorpusService {
-  private http = inject(HttpClient);
-  private store = inject(AppStore);
+  private _http = inject(HttpClient);
+  private _store = inject(AppStore);
 
-  async boot(): Promise<void> {
+  public async boot(): Promise<void> {
     const [dto] = await Promise.all([
-      firstValueFrom(this.http.get<CorpusDto>('/api/bootstrap')),
-      Caps.init(this.http),
+      firstValueFrom(this._http.get<CorpusDto>('/api/bootstrap')),
+      Capsules.init(this._http),
     ]);
     hydrateCorpus(dto);
-    Nick.init();
+    Nickname.init();
     enrichCorpus();
-    this.store.init();
+    this._store.init();
   }
 }

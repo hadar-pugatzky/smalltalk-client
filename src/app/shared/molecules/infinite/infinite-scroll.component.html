@@ -1,0 +1,7 @@
+@if ($infinite().$more()) {
+  <div class="infinite-sentinel">
+    @if ($infinite().$busy()) {
+      <ng-content /><app-skeleton-note text="טוען עוד…" />
+    }
+  </div>
+}

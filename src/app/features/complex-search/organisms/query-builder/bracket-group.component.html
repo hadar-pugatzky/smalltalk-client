@@ -1,0 +1,82 @@
+@let node = $node();
+@let many = node.children.length > 1;
+<div
+  [class]="'bracket-group operator-' + node.op + ($depth() === 0 ? ' root' : '')"
+  [attr.data-depth]="$depth()"
+>
+  <div class="bracket-group-rail">
+    <span class="bracket-group-line"></span>
+    @if (many) {
+      <button
+        class="bracket-group-operator"
+        (click)="operator.emit({ k: 'upd', id: node.id, patch: { op: node.op === 'AND' ? 'OR' : 'AND' } })"
+        title="החלף וגם/או"
+      >
+        {{ node.op === 'AND' ? 'וגם' : 'או' }}
+      </button>
+    }
+    <span class="bracket-group-line"></span>
+  </div>
+  <div class="bracket-group-children">
+    @if ($depth() > 0) {
+      <div class="bracket-group-head">
+        <span class="bracket-group-tag">קבוצה</span>
+        <span class="bracket-group-hint">{{
+          many ? (node.op === 'AND' ? 'כל התנאים בקבוצה חייבים להתקיים' : 'מספיק שאחד מהם יתקיים') : 'תנאי יחיד'
+        }}</span>
+        <button
+          class="bracket-group-remove"
+          (click)="operator.emit({ k: 'rm', id: node.id })"
+          title="הסר קבוצה"
+        >
+          <svg
+            app-icon
+            name="close"
+            [size]="13"
+          ></svg>
+        </button>
+      </div>
+    }
+    @for (child of node.children; track child.id) {
+      @if (child.type === 'group') {
+        <app-bracket-group
+          [node]="$any(child)"
+          [depth]="$depth() + 1"
+          [scopeChats]="$scopeChats()"
+          (operator)="operator.emit($event)"
+        />
+      } @else {
+        <app-condition-row2
+          [node]="$any(child)"
+          [scopeChats]="$scopeChats()"
+          [canRemove]="many || $depth() > 0"
+          (patch)="operator.emit({ k: 'upd', id: child.id, patch: $event })"
+          (remove)="operator.emit({ k: 'rm', id: child.id })"
+        />
+      }
+    }
+    @if (!node.children.length) {
+      <div class="bracket-group-empty">קבוצה ריקה</div>
+    }
+    <div class="bracket-group-add">
+      <button (click)="operator.emit({ k: 'add', groupId: node.id, child: makeCondition() })">
+        <svg
+          app-icon
+          name="plus"
+          [size]="13"
+        ></svg>
+        תנאי
+      </button>
+      <button
+        (click)="operator.emit({ k: 'add', groupId: node.id, child: makeGroup(node.op === 'AND' ? 'OR' : 'AND') })"
+      >
+        <svg
+          app-icon
+          name="plus"
+          [size]="13"
+        ></svg>
+        קבוצה
+      </button>
+    </div>
+  </div>
+</div>

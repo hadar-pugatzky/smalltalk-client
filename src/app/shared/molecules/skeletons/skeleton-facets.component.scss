@@ -1,0 +1,25 @@
+:host {
+  display: contents;
+}
+
+// from styles/atoms/skeleton
+.skeleton-filter-group {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skeleton-filter-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skeleton-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.skeleton-filter-option .grow {
+  flex: 1 1 auto;
+}

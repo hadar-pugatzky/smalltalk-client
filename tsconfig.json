@@ -24,7 +24,8 @@
     "baseUrl": "./",
     "paths": {
       "@core/*": ["src/app/core/*"],
-      "@ui/*": ["src/app/ui/*"],
+      "@features/*": ["src/app/features/*"],
+      "@shared/*": ["src/app/shared/*"],
       "@mock/*": ["src/mock-server/*"]
     }
   },

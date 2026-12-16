@@ -1,0 +1,414 @@
+<div
+  class="top-bar"
+  [class.top-bar-queues]="$state().page === 'queues'"
+>
+  @if ($showBrand()) {
+    <button
+      type="button"
+      class="brand button-reset"
+      title="איפוס הבחירה — כל האפליקציות, ללא משתמש וצ׳אט"
+      (click)="store.dispatch({ type: 'RESET_ALL' })"
+    >
+      <div class="brand-mark">
+        <svg
+          app-icon
+          name="globe"
+          [size]="20"
+        ></svg>
+      </div>
+      <div class="brand-name">Smalltalk</div>
+    </button>
+  }
+  <span class="top-bar-separator"></span>
+
+  <div
+    role="button"
+    tabindex="0"
+    (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+    (keydown.space)="
+      $event.target === $event.currentTarget && $event.preventDefault();
+      $event.target === $event.currentTarget && $any($event.currentTarget).click()
+    "
+    class="app-picker-trigger"
+    #appRef
+    (click)="toggleDropdown('app')"
+  >
+    <app-app-stack
+      [appKey]="$state().appId"
+      [size]="24"
+    />
+    <span
+      class="label"
+      [title]="$appTitle()"
+      >{{ $appLabel() }}</span
+    >
+    <svg
+      app-icon
+      name="chevdown"
+      [size]="16"
+      style="color: var(--c-text-2)"
+    ></svg>
+  </div>
+
+  <button
+    type="button"
+    class="date-range button-reset"
+    #dateRef
+    (click)="toggleDropdown('date')"
+  >
+    <span class="icon"
+      ><svg
+        app-icon
+        name="calendar"
+        [size]="17"
+      ></svg
+    ></span>
+    <span class="range-label">{{ $rangeLabel() }}</span>
+  </button>
+
+  <span class="top-bar-separator"></span>
+
+  <div
+    class="global-search"
+    [class.parsed]="$parsed().has"
+    #gsRef
+  >
+    <span class="global-search-icon"
+      ><svg
+        app-icon
+        name="search"
+        [size]="18"
+      ></svg
+    ></span>
+    @if ($parsed().has) {
+      <div
+        class="global-search-mirror"
+        #gsMir
+        aria-hidden="true"
+      >
+        @for (token of $parsed().tokens; track $index) {
+          @if (token.kind === 'sp' || token.kind === 'word') {
+            <span class="global-search-word">{{ token.t }}</span>
+          } @else if (token.kind === 'cap') {
+            <span class="global-search-token global-search-capsule global-search-capsule-tag">
+              @for (part of capsuleParts(token.t); track $index; let partIndex = $index) {
+                @if (partIndex > 0) {
+                  <span class="global-search-capsule-underscore">_</span>
+                }
+                {{ part }}
+              }
+            </span>
+          } @else if (token.kind === 'from') {
+            <span class="global-search-token global-search-from">{{ token.t }}</span>
+          } @else {
+            <span [class]="'global-search-token global-search-' + token.kind">{{ token.t }}</span>
+          }
+        }
+      </div>
+    }
+    <input
+      #gsIn
+      data-gsearch
+      placeholder="חיפוש בכל ההודעות, צ׳אטים ומשתמשים… (“משלוח או סופר”, : לשדה, # לכמוסה, @ לשולח)"
+      [value]="$globalSearchTerm()"
+      (focus)="onFocus($event)"
+      (scroll)="syncMirror()"
+      (select)="snapSelection($any($event.target))"
+      (click)="trackCaret($event)"
+      (keyup)="onKeyUp($event)"
+      (input)="onInput($event)"
+      (keydown)="onKeyDown($event)"
+    />
+    <span class="global-search-inline">
+      <button
+        class="global-search-button"
+        [class.on]="$dropdown() === 'saved'"
+        #savedRef
+        title="חיפושים שמורים — הרצה מהירה ועריכה"
+        (mousedown)="$event.preventDefault()"
+        (click)="savedClick()"
+      >
+        <svg
+          app-icon
+          name="star"
+          [size]="17"
+        ></svg>
+        @if ($state().savedSearches.length > 0) {
+          <span class="global-search-button-count">{{ $state().savedSearches.length }}</span>
+        }
+      </button>
+      <span class="global-search-button-separator"></span>
+      <button
+        class="global-search-button"
+        [class.on]="$state().cxOpen"
+        title="חיפוש מורכב — בונה שאילתות"
+        (mousedown)="$event.preventDefault()"
+        (click)="complexSearchClick()"
+      >
+        <svg
+          app-icon
+          name="branch"
+          [size]="17"
+        ></svg>
+        @if ($state().cxRan) {
+          <span class="global-search-button-count accent">{{ $state().cxRan!.results.length }}</span>
+        }
+      </button>
+    </span>
+
+    @if ($capsuleOn()) {
+      <app-capsule-suggest
+        [searchTerm]="$capsuleContext()!.q"
+        [items]="$capsuleItems()"
+        [loading]="$capsuleLoading()"
+        [active]="$capsuleIndex()"
+        (activeChange)="$capsuleActive.set($event)"
+        (pick)="pickCapsule($event)"
+        className="capsule-suggest-global-search"
+      />
+    }
+    @if ($atOn()) {
+      <div
+        class="capsule-suggest capsule-suggest-preview capsule-suggest-global-search mention-suggest"
+        (mousedown)="$event.preventDefault()"
+      >
+        <div class="capsule-suggest-header">
+          <span class="capsule-suggest-hash mention-suggest-at">&#64;</span>הודעות מאת
+          @if ($atContext()!.q) {
+            · “{{ unquote($atContext()!.q) }}”
+          }
+          <span class="capsule-suggest-keys"
+            ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+          >
+        </div>
+        <app-at-vlist
+          [infinite]="$atView()"
+          [rowHeight]="42"
+          [active]="$atIndex()"
+          empty="אין משתמש בשם הזה"
+          [row]="atRow"
+        />
+        <ng-template
+          #atRow
+          let-p
+          let-i="i"
+        >
+          <div
+            role="button"
+            tabindex="0"
+            (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+            (keydown.space)="
+              $event.target === $event.currentTarget && $event.preventDefault();
+              $event.target === $event.currentTarget && $any($event.currentTarget).click()
+            "
+            class="capsule-suggest-item"
+            [class.on]="i === $atIndex()"
+            (mousemove)="i !== $atIndex() && $capsuleActive.set(i)"
+            (click)="pickAt(p)"
+          >
+            <div
+              app-avatar
+              [name]="p.name"
+              [letter]="p.letter"
+              [color]="p.color"
+              [size]="28"
+              [fontSize]="12"
+            ></div>
+            <span class="capsule-suggest-body"
+              ><span class="capsule-suggest-name"
+                ><app-capsule-mark
+                  [searchTerm]="$atContext()!.q"
+                  [name]="p.name" /></span
+            ></span>
+            @if (p.phone) {
+              <span
+                class="capsule-suggest-count"
+                dir="ltr"
+                >{{ p.phone }}</span
+              >
+            }
+          </div>
+        </ng-template>
+      </div>
+    }
+    @if ($fieldOn() && $fieldItems().length) {
+      <div
+        class="capsule-suggest capsule-suggest-preview capsule-suggest-global-search mention-suggest"
+        (mousedown)="$event.preventDefault()"
+      >
+        <div class="capsule-suggest-header">
+          <span class="capsule-suggest-hash field-suggest-colon">:</span>חיפוש לפי שדה
+          @if ($fieldContext()!.q) {
+            · “{{ $fieldContext()!.q }}”
+          }
+          <span class="capsule-suggest-keys"
+            ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+          >
+        </div>
+        @for (field of $fieldItems(); track field; let index = $index) {
+          <button
+            type="button"
+            class="capsule-suggest-item button-reset"
+            [class.on]="index === $fieldIndex()"
+            (mousemove)="index !== $fieldIndex() && $capsuleActive.set(index)"
+            (click)="pickField(field)"
+          >
+            <span class="field-suggest-icon"
+              ><svg
+                app-icon
+                [name]="fields[field].icon"
+                [size]="15"
+              ></svg
+            ></span>
+            <span class="capsule-suggest-body"
+              ><span class="capsule-suggest-name">{{ fields[field].label }}</span></span
+            >
+            <span class="capsule-suggest-count">{{ fields[field].hint }}</span>
+            <span
+              class="field-suggest-token"
+              dir="rtl"
+              >:{{ fields[field].tok }}:</span
+            >
+          </button>
+        }
+      </div>
+    }
+    @if ($valueOn()) {
+      <div
+        class="capsule-suggest capsule-suggest-preview capsule-suggest-global-search mention-suggest"
+        (mousedown)="$event.preventDefault()"
+      >
+        <div class="capsule-suggest-header">
+          <span class="capsule-suggest-hash field-suggest-colon">:</span>{{ fields[$valueContext()!.fk].label }}
+          @if ($valueContext()!.q) {
+            · “{{ unquote($valueContext()!.q) }}”
+          }
+          <span class="capsule-suggest-keys"
+            ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+          >
+        </div>
+        <div class="field-suggest-list scroll">
+          @for (option of $valueItems(); track option.v + index; let index = $index) {
+            <div
+              role="button"
+              tabindex="0"
+              (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+              (keydown.space)="
+                $event.target === $event.currentTarget && $event.preventDefault();
+                $event.target === $event.currentTarget && $any($event.currentTarget).click()
+              "
+              class="capsule-suggest-item"
+              [class.on]="index === $valueIndex()"
+              (mousemove)="index !== $valueIndex() && $capsuleActive.set(index)"
+              (click)="pickValue(option)"
+            >
+              @if (option.person) {
+                <div
+                  app-avatar
+                  [name]="option.person.name"
+                  [letter]="option.person.letter"
+                  [color]="option.person.color"
+                  [size]="28"
+                  [fontSize]="12"
+                ></div>
+              } @else if (option.chat) {
+                <div
+                  app-avatar
+                  [name]="option.chat.title"
+                  [letter]="option.chat.letter"
+                  [color]="option.chat.color"
+                  [size]="28"
+                  [fontSize]="12"
+                ></div>
+              } @else {
+                <span class="field-suggest-icon"
+                  ><svg
+                    app-icon
+                    [name]="fields[$valueContext()!.fk].icon"
+                    [size]="15"
+                  ></svg
+                ></span>
+              }
+              <span class="capsule-suggest-body"
+                ><span class="capsule-suggest-name"
+                  ><app-capsule-mark
+                    [searchTerm]="unquote($valueContext()!.q)"
+                    [name]="option.v" /></span
+              ></span>
+              @if (option.sub) {
+                <span
+                  class="capsule-suggest-count"
+                  dir="auto"
+                  >{{ option.sub }}</span
+                >
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @if ($panelOn()) {
+      <app-global-search-panel
+        [searchTerm]="$globalSearchTerm()"
+        [parsed]="$parsed()"
+        [results]="$results()"
+        [keyboardIndex]="$keyboard()"
+        (hover)="$keyboard.set($event)"
+        (pick)="pickResult($event)"
+        [noApp]="$state().appId === 'none'"
+      />
+    }
+  </div>
+
+  <div class="top-bar-spacer"></div>
+
+  <button
+    class="icon-button tour-button-trigger"
+    title="סיור ועזרה — הכרת המערכת ומה חדש"
+    (click)="tourHub($event)"
+  >
+    <span class="tour-question">?</span>
+  </button>
+  <button
+    class="icon-button"
+    [class.on]="$dropdown() === 'link'"
+    #linkRef
+    (click)="toggleDropdown('link')"
+    title="קישור לחיפוש הנוכחי"
+  >
+    <svg
+      app-icon
+      name="link"
+      [size]="20"
+    ></svg>
+  </button>
+
+  @if ($dropdown() === 'app') {
+    <app-app-picker
+      [anchor]="appRef"
+      [currentAppId]="$state().appId"
+      (pick)="store.dispatch({ type: 'SET_APP', appId: $event })"
+      (closed)="$dropdown.set(null)"
+    />
+  }
+  @if ($dropdown() === 'date') {
+    <app-date-picker
+      [anchor]="dateRef"
+      [range]="$state().range"
+      (apply)="store.dispatch({ type: 'SET_RANGE', range: $event })"
+      (closed)="$dropdown.set(null)"
+    />
+  }
+  @if ($dropdown() === 'link') {
+    <app-link-panel
+      [anchor]="linkRef"
+      (closed)="$dropdown.set(null)"
+    />
+  }
+  @if ($dropdown() === 'saved') {
+    <app-saved-menu
+      [anchor]="savedRef"
+      (closed)="$dropdown.set(null)"
+    />
+  }
+</div>

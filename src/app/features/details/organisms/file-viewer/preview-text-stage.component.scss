@@ -1,0 +1,50 @@
+:host {
+  display: contents;
+}
+
+// from styles/organisms/message-types
+.preview-text {
+  flex: 1 1 auto;
+  margin: 0 70px 16px;
+  overflow: auto;
+  background: #fbfbf8;
+  color: #1d2529;
+  border-radius: 8px;
+  padding: 16px 0;
+  font: 13.5px/1.7 var(--font-ui);
+  max-width: 960px;
+  align-self: center;
+  width: calc(100% - 140px);
+}
+.preview-text.log {
+  background: #0f1419;
+  color: #c9d1d9;
+  font: 12px/1.65 var(--font-mono);
+}
+.preview-text .line {
+  display: flex;
+  gap: 14px;
+  padding: 0 18px;
+}
+.preview-text .line:hover {
+  background: rgba(127, 127, 127, 0.1);
+}
+.preview-text .line-number {
+  color: #9aa4aa;
+  flex: 0 0 32px;
+  text-align: end;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  user-select: none;
+  padding-top: 2px;
+}
+.preview-text .line-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.preview-text .line.error .line-text {
+  color: #ff7b72;
+}
+.preview-text .line.warning .line-text {
+  color: #e3b341;
+}

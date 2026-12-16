@@ -1,0 +1,64 @@
+<div
+  [class]="'capsule-suggest capsule-suggest-preview ' + $classes()"
+  (mousedown)="$event.preventDefault()"
+>
+  <div class="capsule-suggest-header">
+    <span class="capsule-suggest-hash"
+      ><svg
+        app-icon
+        name="potion"
+        [size]="14"
+      ></svg></span
+    >כמוסות
+    @if ($searchTerm()) {
+      · “{{ $searchTermShown() }}”
+    }
+    @if ($view().loading) {
+      <span class="spinner capsule-suggest-spinner"></span>
+    }
+    <span class="capsule-suggest-keys"
+      ><span class="keyboard-key">↑↓</span><span class="keyboard-key">Enter</span></span
+    >
+  </div>
+  <app-at-vlist
+    [infinite]="$view()"
+    [rowHeight]="42"
+    [active]="$active()"
+    empty="אין כמוסה בשם הזה"
+    [row]="rowT"
+  />
+  <ng-template
+    #rowT
+    let-c
+    let-i="i"
+  >
+    <div
+      role="button"
+      tabindex="0"
+      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+      (keydown.space)="
+        $event.target === $event.currentTarget && $event.preventDefault();
+        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+      "
+      class="capsule-suggest-item"
+      [class.on]="i === $active()"
+      (mousemove)="i !== $active() && activeChange.emit(i)"
+      (click)="pick.emit(c)"
+    >
+      <span class="capsule-suggest-icon"
+        ><svg
+          app-icon
+          name="potion"
+          [size]="16"
+        ></svg
+      ></span>
+      <span class="capsule-suggest-body"
+        ><span class="capsule-suggest-name"
+          ><app-capsule-mark
+            [searchTerm]="$searchTerm()"
+            [name]="c.name" /></span
+      ></span>
+      <span class="capsule-suggest-count">{{ c.words.length }} מילים</span>
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,46 @@
+:host {
+  display: contents;
+}
+
+// from styles/pages/profile
+.settings-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  width: 250px;
+  padding: 0 10px;
+  border: 1px solid var(--c-border-2);
+  border-radius: 8px;
+  background: var(--c-surface);
+  flex: 0 0 auto;
+}
+.settings-select:focus-within {
+  border-color: var(--c-accent);
+}
+.settings-app-button {
+  font: inherit;
+  font-size: 13px;
+  color: var(--c-text);
+  cursor: pointer;
+  text-align: start;
+}
+.settings-app-button:hover {
+  border-color: var(--c-text-3);
+}
+.settings-app-button.on {
+  border-color: var(--c-accent);
+}
+.settings-app-button .item-name {
+  font-weight: 500;
+}
+.settings-app-button .count {
+  flex: 1;
+  color: var(--c-text-3);
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .settings-select {
+    width: 100%;
+  }
+}

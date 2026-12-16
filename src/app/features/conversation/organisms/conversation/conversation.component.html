@@ -1,0 +1,365 @@
+@let chat = $chat();
+<div class="pane-conversation">
+  <div
+    class="conversation-wall"
+    [class.off]="!$state().wallpaper"
+  ></div>
+
+  <!-- header -->
+  <div class="conversation-head">
+    <div
+      app-avatar
+      [name]="chat.title"
+      [letter]="chat.letter"
+      [color]="chat.color"
+      [size]="40"
+    ></div>
+    <div
+      role="button"
+      tabindex="0"
+      (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+      (keydown.space)="
+        $event.target === $event.currentTarget && $event.preventDefault();
+        $event.target === $event.currentTarget && $any($event.currentTarget).click()
+      "
+      class="conversation-title-wrap"
+      (click)="store.dispatch({ type: 'TOGGLE_DETAILS' })"
+    >
+      <div class="conversation-title">
+        @if ($peerId()) {
+          <app-person-name
+            [personId]="$peerId()!"
+            [text]="peerText()"
+          />
+        } @else {
+          {{ chat.title }}
+        }
+      </div>
+      <div class="subtitle">
+        @if (chat.type === 'group' && $onlineNames().length > 0) {
+          {{ chat.participants.length }} משתתפים · <span class="on">{{ $onlineNames().length }} מחוברים</span>
+        } @else {
+          {{ $subtitleText() }}
+        }
+      </div>
+    </div>
+    <div class="head-actions">
+      <button
+        class="icon-button"
+        title="חיפוש בצ׳אט"
+        (click)="store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' })"
+      >
+        <svg
+          app-icon
+          name="search"
+          [size]="20"
+        ></svg>
+      </button>
+      <div
+        #transRef
+        style="position: relative"
+      >
+        <button
+          class="icon-button"
+          title="תרגום"
+          (click)="$translationOpen.set(!$translationOpen())"
+          [style.color]="$state().transOn ? 'var(--c-accent)' : null"
+          [style.background]="$state().transOn ? 'color-mix(in srgb, var(--c-accent-2) 14%, transparent)' : null"
+        >
+          <svg
+            app-icon
+            name="translate"
+            [size]="20"
+          ></svg>
+        </button>
+        @if ($translationOpen()) {
+          <div
+            class="dropdown"
+            style="position: absolute; top: 44px; inset-inline-end: 0; width: 240px; padding: 7px"
+          >
+            <div style="padding: 6px 10px 8px; font-size: 12px; color: var(--c-text-2); font-weight: 600">
+              בחר מתרגם
+            </div>
+            @for (translator of corpus.translators; track translator.id) {
+              <button
+                type="button"
+                class="dropdown-app-item button-reset button-fill"
+                [class.on]="$state().transOn && $state().transId === translator.id"
+                (click)="pickTranslation(translator.id)"
+              >
+                <span style="color: var(--c-accent)"
+                  ><svg
+                    app-icon
+                    name="translate"
+                    [size]="16"
+                  ></svg></span
+                ><span
+                  class="item-name"
+                  style="font-size: 13.5px"
+                  >{{ translator.name }}</span
+                >
+              </button>
+            }
+            <div style="height: 1px; background: var(--c-border); margin: 6px 4px"></div>
+            <button
+              type="button"
+              class="dropdown-app-item button-reset button-fill"
+              [class.on]="!$state().transOn"
+              (click)="pickTranslation(null)"
+            >
+              <span style="color: var(--c-text-2)"
+                ><svg
+                  app-icon
+                  name="chat"
+                  [size]="16"
+                ></svg></span
+              ><span
+                class="item-name"
+                style="font-size: 13.5px"
+                >טקסט מקור</span
+              >
+            </button>
+          </div>
+        }
+      </div>
+      <button
+        class="icon-button"
+        title="פרטי צ׳אט"
+        (click)="store.dispatch({ type: 'TOGGLE_DETAILS' })"
+      >
+        <svg
+          app-icon
+          name="info"
+          [size]="21"
+        ></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- in-chat search -->
+  @if ($state().chatSearchOpen) {
+    <div class="chat-search">
+      <svg
+        app-icon
+        name="search"
+        [size]="18"
+        style="color: var(--c-text-2)"
+      ></svg>
+      <input
+        autofocus
+        placeholder="חיפוש בתוך הצ׳אט…"
+        [value]="$state().chatSearch"
+        (input)="store.dispatch({ type: 'SET', chatSearch: $any($event.target).value })"
+        (keydown)="searchKey($event)"
+      />
+      <span class="navigation-count">{{
+        $totalMatches() ? $activeMatchIndex() + 1 + ' / ' + $totalMatches() : $searchTerm() ? 'אין' : '0'
+      }}</span>
+      <div class="arrows">
+        <button
+          [disabled]="!$totalMatches()"
+          (click)="stepMatch(-1)"
+        >
+          <svg
+            app-icon
+            name="chevup"
+            [size]="18"
+          ></svg>
+        </button>
+        <button
+          [disabled]="!$totalMatches()"
+          (click)="stepMatch(1)"
+        >
+          <svg
+            app-icon
+            name="chevdown"
+            [size]="18"
+          ></svg>
+        </button>
+      </div>
+      <button
+        class="icon-button"
+        style="width: 32px; height: 32px"
+        (click)="store.dispatch({ type: 'TOGGLE_CHAT_SEARCH' })"
+      >
+        <svg
+          app-icon
+          name="close"
+          [size]="18"
+        ></svg>
+      </button>
+    </div>
+  }
+
+  <!-- messages -->
+  @if ($jumping()) {
+    <div class="jump-veil">
+      <app-skeleton-messages [rowCount]="7" />
+      <div class="jump-pill">
+        <span class="history-spinner"></span>{{ $jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
+      </div>
+    </div>
+  }
+  <div
+    #scroller
+    class="conversation-scroll scroll"
+    [class.jumping]="!!$jumping()"
+    (scroll)="onScroll()"
+    (wheel)="stopLand()"
+    (touchstart)="stopLand()"
+    [style.padding-top.px]="$state().chatSearchOpen ? 66 : null"
+  >
+    @if ($loading()) {
+      <app-skeleton-messages [rowCount]="7" />
+    } @else {
+      @if ($historyLeft() > 0) {
+        <button
+          type="button"
+          class="history-bar button-reset"
+          (click)="loadOlder()"
+        >
+          @if ($historyBusy()) {
+            <span class="history-spinner"></span><span>טוען הודעות קודמות…</span>
+          } @else {
+            <svg
+              app-icon
+              name="chevup"
+              [size]="16"
+            ></svg
+            ><span>גלול למעלה לטעינת {{ $historyLeft() < HISTORY_BATCH ? $historyLeft() : HISTORY_BATCH }} הודעות</span>
+          }
+          <span class="pill">{{ $historyLeft() }} נותרו בטווח</span>
+        </button>
+      }
+      @if ($historyLeft() === 0 && $remaining().up > 0) {
+        <button
+          type="button"
+          class="load-bar button-reset"
+          (click)="extendBack()"
+        >
+          <svg
+            app-icon
+            name="chevup"
+            [size]="18"
+          ></svg
+          ><span>תחילת הטווח הנוכחי · הרחב חודש אחורה</span><span class="pill">{{ $remaining().up }} מעבר לטווח</span>
+        </button>
+      }
+      @for (block of $model().blocks; track $index) {
+        <div class="day-separator">
+          <span>{{ block.date }}</span>
+        </div>
+        @for (item of block.msgs; track item.m.id) {
+          <app-message
+            [message]="item.m"
+            [chat]="chat"
+            [searchTerm]="$searchTerm()"
+            [activeMatchIndex]="$activeMatchIndex()"
+            [firstMatchIndex]="item.base"
+            [complexSearchTerms]="$complexSearchTerms()"
+            [isActiveComplexSearchResult]="
+              $complexSearchShow() && $complexSearchRows()[$complexSearchIndex()]?.msg.id === item.m.id
+            "
+            [smartSummaryCategory]="smartSummaryCategory(item.m.id)"
+            [isTranslationEnabled]="$state().transOn"
+            [translationStatus]="translationStatus(item.m.id)"
+            [isHighlighted]="$state().markedMsg === item.m.id"
+            [messageRowElements]="messageElements"
+            (contextMenuOpened)="messageContext.emit({ e: $event, m: item.m })"
+            (attachmentOpened)="openAttachment(item.m, $event)"
+            (jumpToMessage)="jumpTo($event)"
+            (fileRequested)="store.dispatch({ type: 'REQUEST_FILE', name: $event?.name })"
+          />
+        }
+      }
+      @if ($remaining().down > 0) {
+        <button
+          type="button"
+          class="load-bar button-reset"
+          (click)="extendForwarded()"
+        >
+          <svg
+            app-icon
+            name="chevdown"
+            [size]="18"
+          ></svg
+          ><span>טען הודעות חדשות יותר</span><span class="pill">{{ $remaining().down }} מעבר לטווח</span>
+        </button>
+      }
+    }
+  </div>
+
+  <button
+    class="floating-button-top"
+    [class.show]="$showFab()"
+    title="לתחילת השיחה בטווח הנוכחי"
+    (click)="jumpToRangeTop()"
+  >
+    <svg
+      app-icon
+      name="arrowup"
+      [size]="19"
+    ></svg>
+    @if ($historyLeft() > 0) {
+      <span class="floating-button-badge">{{ $historyLeft() }}</span>
+    }
+  </button>
+
+  @if ($smartSummaryNavigation() && !$searchTerm()) {
+    <app-smart-summary-pill [navigation]="$smartSummaryNavigation()" />
+  }
+
+  @if (complexSearchMatches.$state().loading && !$pillOff() && !$searchTerm() && !$smartSummaryNavigation()) {
+    <div class="complex-match-pill"><app-skeleton-note text="מאתר התאמות…" /></div>
+  }
+  @if ($complexSearchShow()) {
+    <div class="complex-match-pill">
+      <button
+        title="התאמה קודמת"
+        [disabled]="$complexSearchRows().length < 2"
+        (click)="complexSearchGo(-1)"
+      >
+        <svg
+          app-icon
+          name="chevright"
+          [size]="18"
+        ></svg>
+      </button>
+      <span class="complex-match-count">{{ $complexSearchIndex() + 1 }} מתוך {{ $complexSearchRows().length }}</span>
+      <button
+        title="התאמה הבאה"
+        [disabled]="$complexSearchRows().length < 2"
+        (click)="complexSearchGo(1)"
+      >
+        <svg
+          app-icon
+          name="chevleft"
+          [size]="18"
+        ></svg>
+      </button>
+      <span class="complex-match-separator"></span>
+      <span class="complex-match-words">
+        @if ($complexSearchHit().length) {
+          @for (word of $complexSearchHit(); track word) {
+            <mark [class]="'highlight term-' + termIndex(word)">{{ word }}</mark>
+          }
+        } @else {
+          <i class="complex-match-none">התאמה לפי שדה (ללא מילה)</i>
+        }
+      </span>
+      <button
+        class="complex-match-close"
+        title="סגור ניווט התאמות"
+        (click)="$pillOff.set(true)"
+      >
+        <svg
+          app-icon
+          name="close"
+          [size]="15"
+        ></svg>
+      </button>
+    </div>
+  }
+
+  <app-deep-link [chat]="chat" />
+</div>

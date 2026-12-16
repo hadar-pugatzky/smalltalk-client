@@ -1,0 +1,7 @@
+@for (segment of $segments(); track $index) {
+  @if (segment.term != null) {
+    <mark [class]="'highlight term-' + segment.term">{{ segment.t }}</mark>
+  } @else {
+    {{ segment.t }}
+  }
+}

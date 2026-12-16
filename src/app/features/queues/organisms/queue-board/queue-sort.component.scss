@@ -1,0 +1,81 @@
+:host {
+  display: contents;
+}
+
+// from styles/pages/queues
+.queue-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-text-2);
+  position: relative;
+  cursor: pointer;
+}
+.queue-sort-button:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--c-text);
+}
+.queue-sort-button {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+}
+.queue-sort-button.on {
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--c-text);
+}
+.queue-sort {
+  position: relative;
+}
+.queue-sort-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 30;
+  min-width: 190px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  box-shadow:
+    0 8px 24px -6px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.06);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  animation: qpSm 0.12s ease-out;
+  white-space: normal;
+}
+.queue-menu-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-text-3);
+  padding: 6px 10px 4px;
+}
+.queue-sort-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--c-text);
+}
+.queue-sort-item:hover {
+  background: var(--c-surface-2);
+}
+.queue-sort-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}

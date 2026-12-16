@@ -1,0 +1,17 @@
+// from styles/organisms/conversation
+mark.highlight {
+  background: var(--hl);
+  color: var(--hl-text);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+mark.highlight.current {
+  box-shadow: 0 0 0 2px var(--c-accent-2);
+}
+
+// from styles/organisms/complex-search
+mark.highlight[class*='term-'] {
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+}

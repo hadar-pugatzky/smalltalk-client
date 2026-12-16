@@ -1,0 +1,17 @@
+<button
+  [class]="$classes()"
+  (click)="pick.emit()"
+  [title]="'הצג ' + $label()"
+  [style.display]="$hidden() ? 'none' : 'flex'"
+  style="flex: 1 1 auto; width: auto; min-width: 0"
+>
+  <svg
+    app-icon
+    [name]="$icon()"
+    [size]="17"
+  ></svg>
+  @if ($count() > 0) {
+    <span class="filter-active-count">{{ $count() }}</span>
+  }
+  <span [class]="$classes() + '-title'">{{ $label() }}</span>
+</button>

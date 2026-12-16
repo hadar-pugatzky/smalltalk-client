@@ -1,0 +1,43 @@
+<div class="skeleton-conversation">
+  <div class="skeleton-day">
+    <span
+      app-skeleton
+      [width]="92"
+      [height]="24"
+      [radius]="8"
+    ></span>
+  </div>
+  @for (index of $rows(); track index) {
+    @if (index === $halfCount()) {
+      <div class="skeleton-day">
+        <span
+          app-skeleton
+          [width]="76"
+          [height]="24"
+          [radius]="8"
+        ></span>
+      </div>
+    }
+    <div [class]="'message-row ' + bubble(index).dir">
+      <div
+        class="skeleton-bubble"
+        [style.width.px]="bubble(index).w"
+        style="max-width: 100%"
+      >
+        @for (width of bubble(index).lines; track $index) {
+          <span
+            app-skeleton
+            [width]="width"
+            [height]="11"
+          ></span>
+        }
+        <span
+          app-skeleton
+          [width]="38"
+          [height]="9"
+          style="align-self: flex-start; margin-top: 2px"
+        ></span>
+      </div>
+    </div>
+  }
+</div>

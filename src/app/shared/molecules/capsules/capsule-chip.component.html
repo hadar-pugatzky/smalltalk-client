@@ -1,0 +1,41 @@
+@if ($capsule(); as c) {
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+  <span
+    #ref
+    [class]="'capsule-chip capsule-chip-tag' + ($size() ? ' capsule-chip-' + $size() : '') + ($open() ? ' open' : '')"
+    title="כמוסה — לחץ להצגת המילים"
+    (click)="$event.stopPropagation(); $open.set(!$open())"
+  >
+    <span class="capsule-chip-hash"
+      ><svg
+        app-icon
+        name="potion"
+        [size]="13"
+      ></svg
+    ></span>
+    <bdi class="capsule-chip-name">{{ c.name }}</bdi>
+    <span class="capsule-chip-count">{{ c.words.length }}</span>
+    @if ($removable()) {
+      <button
+        class="capsule-chip-remove"
+        title="הסר כמוסה"
+        (click)="$event.stopPropagation(); remove.emit()"
+      >
+        <svg
+          app-icon
+          name="close"
+          [size]="11"
+        ></svg>
+      </button>
+    }
+  </span>
+  @if ($open()) {
+    <app-capsule-words
+      [capsule]="c"
+      [anchor]="ref"
+      (closed)="$open.set(false)"
+    />
+  }
+} @else {
+  <span class="capsule-chip capsule-chip-missing">#{{ $capsuleId() }}</span>
+}

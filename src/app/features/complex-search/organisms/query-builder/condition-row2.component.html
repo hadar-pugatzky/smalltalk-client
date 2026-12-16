@@ -1,0 +1,108 @@
+@let node = $node();
+<div [class]="'condition-row tone-' + $tone()">
+  <svg
+    app-icon
+    [name]="$field().icon"
+    [size]="14"
+    class="condition-row-icon"
+  ></svg>
+  <select
+    class="condition-row-field"
+    [ngModel]="node.field"
+    (ngModelChange)="setField($event)"
+  >
+    @for (field of fieldList; track field[0]) {
+      <option [value]="field[0]">{{ field[1].label }}</option>
+    }
+  </select>
+  <select
+    [class]="'condition-row-operator tone-' + $tone()"
+    [ngModel]="node.op"
+    (ngModelChange)="patch.emit({ op: $event })"
+  >
+    @for (operator of $operators(); track operator) {
+      <option [value]="operator">{{ OPERATORS[operator] }}</option>
+    }
+  </select>
+  <div class="condition-row-value">
+    @switch (node.field) {
+      @case ('content') {
+        <app-word-chips
+          [value]="node.words"
+          [tone]="$tone()"
+          (change)="setWords($event)"
+          [placeholder]="node.op === 'phrase' ? 'ביטוי מדויק + Enter' : 'מילה + Enter · # לכמוסה'"
+        />
+      }
+      @case ('sender') {
+        <app-value-picker
+          [options]="$senderOptions()"
+          [value]="node.values"
+          (change)="patch.emit({ values: $event })"
+          placeholder="בחר אנשי קשר…"
+        />
+      }
+      @case ('chat') {
+        <app-value-picker
+          [options]="$chatOptions()"
+          [value]="node.values"
+          (change)="patch.emit({ values: $event })"
+          placeholder="בחר צ׳אטים…"
+        />
+      }
+      @case ('language') {
+        <app-value-picker
+          [options]="langOptions"
+          [value]="node.values"
+          (change)="patch.emit({ values: $event })"
+          placeholder="בחר שפות…"
+        />
+      }
+      @case ('attachment') {
+        @if (node.op === 'kindIs') {
+          <select
+            class="condition-row-plain"
+            [ngModel]="node.kind"
+            (ngModelChange)="patch.emit({ kind: $event })"
+          >
+            @for (kind of kindList; track kind[0]) {
+              <option [value]="kind[0]">{{ kind[1] }}</option>
+            }
+          </select>
+        } @else {
+          <span class="condition-row-note">אין ערך להזין — התנאי שלם</span>
+        }
+      }
+      @case ('date') {
+        <div class="condition-row-dates">
+          @if (node.op === 'after' || node.op === 'between') {
+            <input
+              type="date"
+              [ngModel]="node.from"
+              (ngModelChange)="patch.emit({ from: $event })"
+            />
+          }
+          @if (node.op === 'before' || node.op === 'between') {
+            <input
+              type="date"
+              [ngModel]="node.to"
+              (ngModelChange)="patch.emit({ to: $event })"
+            />
+          }
+        </div>
+      }
+    }
+  </div>
+  <button
+    class="condition-row-remove"
+    (click)="remove.emit()"
+    [disabled]="!$canRemove()"
+    title="הסר תנאי"
+  >
+    <svg
+      app-icon
+      name="close"
+      [size]="14"
+    ></svg>
+  </button>
+</div>

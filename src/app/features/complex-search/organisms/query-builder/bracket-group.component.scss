@@ -1,0 +1,108 @@
+:host {
+  display: contents;
+}
+
+// from styles/organisms/complex-search
+
+// from styles/organisms/cx-builder
+.bracket-group {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.bracket-group-rail {
+  flex: 0 0 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 4px;
+}
+.bracket-group-line {
+  flex: 1 1 auto;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--c-border-2);
+  min-height: 8px;
+}
+.bracket-group.operator-AND > .bracket-group-rail .bracket-group-line {
+  background: color-mix(in oklch, var(--c-accent) 45%, transparent);
+}
+.bracket-group.operator-OR > .bracket-group-rail .bracket-group-line {
+  background: color-mix(in srgb, #5b8def 55%, transparent);
+}
+.bracket-group-operator {
+  margin-block: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bracket-group.operator-AND > .bracket-group-rail .bracket-group-operator {
+  background: color-mix(in oklch, var(--c-accent) 16%, transparent);
+  color: var(--c-accent);
+}
+.bracket-group.operator-OR > .bracket-group-rail .bracket-group-operator {
+  background: color-mix(in srgb, #5b8def 20%, transparent);
+  color: #3a6fd0;
+}
+.bracket-group-operator:hover {
+  filter: brightness(0.94);
+}
+.bracket-group-children {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.bracket-group:not(.root) > .bracket-group-children {
+  padding: 9px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: none;
+}
+.bracket-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bracket-group-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--c-text-3);
+  letter-spacing: 0.04em;
+}
+.bracket-group-hint {
+  font-size: 11.5px;
+  color: var(--c-text-3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bracket-group-remove {
+  margin-inline-start: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--c-text-3);
+}
+.bracket-group-remove:hover {
+  background: color-mix(in srgb, var(--c-danger) 14%, transparent);
+  color: var(--c-danger);
+}
+.bracket-group-empty {
+  font-size: 12.5px;
+  color: var(--c-text-3);
+  padding: 9px;
+  text-align: center;
+  border: 1px dashed var(--c-border-2);
+  border-radius: 9px;
+}
+.bracket-group-add {
+  display: flex;
+  gap: 6px;
+}

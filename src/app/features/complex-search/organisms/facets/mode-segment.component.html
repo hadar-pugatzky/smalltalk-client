@@ -1,0 +1,11 @@
+<div class="filter-mode">
+  @for (mode of MODES; track mode[0]) {
+    <button
+      [class.on]="$modes()[$category()] === mode[0]"
+      [title]="mode[0] === 'or' ? 'אחת מהאפשרויות' : 'צ׳אטים שבהם כל האפשרויות מופיעות'"
+      (click)="store.dispatch({ type: 'SET_CXMODE', cat: $category(), mode: mode[0] })"
+    >
+      {{ mode[1] }}
+    </button>
+  }
+</div>

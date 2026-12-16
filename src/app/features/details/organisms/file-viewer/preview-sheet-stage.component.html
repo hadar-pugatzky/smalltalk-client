@@ -1,0 +1,66 @@
+<div
+  appStopClick
+  class="preview-sheet"
+>
+  <div class="preview-toolbar">
+    <span class="preview-tool-cell-reference">{{ letters[$selection()[1]] }}{{ $selection()[0] + 1 }}</span
+    ><span class="preview-tool-formula">fx</span
+    ><span
+      class="preview-tool-value"
+      dir="auto"
+      >{{ $value() }}</span
+    >
+    <span
+      class="preview-tool-kind"
+      [style.background]="$color()"
+      >{{ $csv() ? 'CSV' : 'XLSX' }}</span
+    >
+  </div>
+  <div
+    class="preview-grid scroll"
+    [attr.dir]="$direction()"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th class="row-number"></th>
+          @for (header of $data()[0]; track $index; let columnIndex = $index) {
+            <th [class.on]="$selection()[1] === columnIndex">{{ letters[columnIndex] }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of $data(); track $index; let rowIndex = $index) {
+          <tr [class.header]="rowIndex === 0">
+            <td
+              class="row-number"
+              [class.on]="$selection()[0] === rowIndex"
+            >
+              {{ rowIndex + 1 }}
+            </td>
+            @for (cell of row; track $index; let columnIndex = $index) {
+              <td
+                dir="auto"
+                [class.selected]="$selection()[0] === rowIndex && $selection()[1] === columnIndex"
+                [class.numeric]="isNumber(cell)"
+                (click)="$selection.set([rowIndex, columnIndex])"
+              >
+                {{ cell }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="preview-tabs">
+    @for (tab of $tabs(); track tab; let index = $index) {
+      <button
+        [class.on]="index === $tab()"
+        (click)="$tab.set(index)"
+      >
+        {{ tab }}
+      </button>
+    }
+  </div>
+</div>

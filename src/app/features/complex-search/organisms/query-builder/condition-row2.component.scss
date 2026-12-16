@@ -1,0 +1,99 @@
+:host {
+  display: contents;
+}
+
+// from styles/organisms/cx-builder
+.condition-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  border-inline-start-width: 3px;
+  border-inline-start-style: solid;
+}
+.condition-row.tone-must {
+  border-inline-start-color: var(--c-accent-2);
+}
+.condition-row.tone-not {
+  border-inline-start-color: var(--c-danger);
+}
+.condition-row.tone-opt {
+  border-inline-start-color: #5b8def;
+}
+.condition-row-icon {
+  color: var(--c-text-3);
+  flex: 0 0 auto;
+  display: grid;
+}
+.condition-row-field,
+.condition-row-operator,
+.condition-row-plain {
+  height: 30px;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 7px;
+  padding: 0 6px;
+  color: var(--c-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+  min-width: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.condition-row-field:hover,
+.condition-row-operator:hover,
+.condition-row-plain:hover {
+  border-color: var(--c-border-2);
+}
+.condition-row-field:focus,
+.condition-row-operator:focus {
+  border-color: var(--c-accent);
+}
+.condition-row-operator.tone-must {
+  color: var(--c-accent);
+}
+.condition-row-operator.tone-not {
+  color: var(--c-danger);
+}
+.condition-row-operator.tone-opt {
+  color: #3a6fd0;
+}
+.condition-row-value {
+  flex: 1 1 140px;
+  min-width: 110px;
+}
+.condition-row-remove {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: var(--c-text-3);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+.condition-row:hover .condition-row-remove,
+.condition-row:focus-within .condition-row-remove {
+  opacity: 1;
+}
+.condition-row-remove:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-danger) 14%, transparent);
+  color: var(--c-danger);
+}
+.condition-row-remove:disabled {
+  opacity: 0;
+}
+.condition-row-note {
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+.condition-row-dates {
+  display: flex;
+  gap: 6px;
+}

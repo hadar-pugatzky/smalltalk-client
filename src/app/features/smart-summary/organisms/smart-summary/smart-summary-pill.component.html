@@ -1,0 +1,50 @@
+<div class="smart-summary-pill">
+  <div class="summary-pill-navigation">
+    <button
+      title="הודעה קודמת"
+      [disabled]="$navigation().items.length < 2"
+      (click)="store.dispatch({ type: 'SS_STEP', d: -1 })"
+    >
+      <svg
+        app-icon
+        name="chevright"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="summary-pill-count">{{ $navigation().i + 1 }} / {{ $navigation().items.length }}</span>
+    <button
+      title="הודעה הבאה"
+      [disabled]="$navigation().items.length < 2"
+      (click)="store.dispatch({ type: 'SS_STEP', d: 1 })"
+    >
+      <svg
+        app-icon
+        name="chevleft"
+        [size]="18"
+      ></svg>
+    </button>
+  </div>
+  <div class="summary-pill-body">
+    <div class="summary-pill-header">
+      <svg
+        app-icon
+        name="spark"
+        [size]="12"
+      ></svg>
+      משפט {{ $item().s + 1 }} מתוך {{ $navigation().sents.length
+      }}<span>· מקור {{ $itemIndex() + 1 }}/{{ $sameSentenceItems().length }}</span>
+    </div>
+    <div class="summary-pill-sentence">{{ $navigation().sents[$item().s] }}</div>
+  </div>
+  <button
+    class="summary-pill-close"
+    title="סגור ניווט סיכום"
+    (click)="store.dispatch({ type: 'SS_CLOSE' })"
+  >
+    <svg
+      app-icon
+      name="close"
+      [size]="15"
+    ></svg>
+  </button>
+</div>

@@ -1,0 +1,59 @@
+// from styles/organisms/complex-search
+.pane-divider {
+  flex: 0 0 14px;
+  width: 14px;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--c-surface-2);
+  color: var(--c-text-3);
+  border-inline-start: 1px solid var(--c-border);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    flex-basis 0.18s ease,
+    width 0.18s ease;
+}
+.pane-divider:hover {
+  flex-basis: 18px;
+  width: 18px;
+  background: color-mix(in oklch, var(--c-accent) 18%, var(--c-surface-2));
+  color: var(--c-accent);
+}
+.pane-divider-grip {
+  width: 2px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--c-border-2);
+  transition:
+    background 0.18s ease,
+    height 0.18s ease;
+}
+.pane-divider:hover .pane-divider-grip {
+  background: var(--c-accent);
+  height: 14px;
+}
+.pane-divider-chevron {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pane-divider:hover .pane-divider-chevron {
+  opacity: 1;
+  transform: none;
+}
+.pane-divider {
+  cursor: col-resize;
+  touch-action: none;
+}
+.pane-divider.shut .pane-divider-chevron {
+  transform: rotate(180deg);
+}

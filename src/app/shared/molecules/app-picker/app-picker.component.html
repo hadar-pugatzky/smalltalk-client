@@ -1,0 +1,121 @@
+<div
+  appPortal
+  class="dropdown dropdown-apps"
+  [style.top.px]="rect.bottom + 6"
+  [style.right.px]="atLeastEight(viewportWidth - rect.right)"
+  (pointerdown)="$event.stopPropagation()"
+  (appOutside)="closed.emit()"
+>
+  <div class="dropdown-search">
+    <input
+      autofocus
+      placeholder="חיפוש אפליקציה…"
+      [ngModel]="$searchTerm()"
+      (ngModelChange)="$searchTerm.set($event)"
+      (keydown.enter)="$selectedAppIds().length && apply()"
+    />
+  </div>
+  @if (!$searchTerm()) {
+    <button
+      type="button"
+      class="dropdown-app-item button-reset button-fill"
+      [class.on]="$allOn()"
+      (click)="$selectedAppIds.set($allOn() ? [] : realIds)"
+    >
+      <span
+        class="app-picker-check"
+        [class.on]="$allOn()"
+        [class.partial]="!$allOn() && $selectedAppIds().length"
+      >
+        @if ($allOn()) {
+          <svg
+            app-icon
+            name="check"
+            [size]="13"
+          ></svg>
+        } @else if ($selectedAppIds().length) {
+          <i></i>
+        }
+      </span>
+      <div
+        app-avatar
+        letter="∗"
+        color="#008069"
+        [size]="28"
+        square
+        [fontSize]="13"
+      ></div>
+      <span class="item-name">כל האפליקציות</span>
+      <span class="count">{{
+        $selectedAppIds().length && !$allOn() ? $selectedAppIds().length + ' מתוך ' + real.length : real.length
+      }}</span>
+    </button>
+    <div class="app-picker-separator"></div>
+  }
+  <div class="app-picker-list scroll">
+    @for (app of infinite.$shown(); track app.id) {
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+      <div
+        class="dropdown-app-item"
+        [class.on]="$selectedAppIds().includes(app.id)"
+        (click)="toggle(app.id)"
+      >
+        <span
+          class="app-picker-check"
+          [class.on]="$selectedAppIds().includes(app.id)"
+        >
+          @if ($selectedAppIds().includes(app.id)) {
+            <svg
+              app-icon
+              name="check"
+              [size]="13"
+            ></svg>
+          }
+        </span>
+        <div
+          app-avatar
+          [letter]="app.letter"
+          [color]="app.color"
+          [size]="28"
+          square
+          [fontSize]="13"
+        ></div>
+        <span class="item-name">{{ app.name }}</span>
+        <button
+          class="app-picker-only"
+          [title]="'הצג רק את ' + app.name"
+          (click)="$event.stopPropagation(); pick.emit(app.id); closed.emit()"
+        >
+          רק זו
+        </button>
+        <span class="count">{{ userCount(app.id) }} משתמשים</span>
+      </div>
+    }
+    <app-infinite-sentinel [infinite]="infinite" />
+  </div>
+  <div class="app-picker-footer">
+    <div class="app-picker-note">
+      <svg
+        app-icon
+        name="info"
+        [size]="14"
+      ></svg
+      ><span>אין חפיפה בין משתמשי האפליקציות. בבחירה מרובה כל משתמש, צ׳אט ותוצאה מסומנים באפליקציה שממנה הגיעו.</span>
+    </div>
+    <button
+      class="dropdown-apply"
+      [disabled]="!$selectedAppIds().length"
+      (click)="apply()"
+    >
+      {{ $label() }}
+    </button>
+    <div class="app-picker-admin">
+      <svg
+        app-icon
+        name="shield"
+        [size]="13"
+      ></svg>
+      מנהל — גישה לכל האפליקציות
+    </div>
+  </div>
+</div>

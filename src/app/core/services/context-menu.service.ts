@@ -1,20 +1,14 @@
 import { Injectable, signal } from '@angular/core';
+import { ContextMenuState } from '../types/ui.types';
 
-export interface MenuItem {
-  icon?: string;
-  label?: string;
-  shortcut?: string;
-  danger?: boolean;
-  disabled?: boolean;
-  sep?: boolean;
-  onClick?: () => void;
-}
-export interface ContextMenuState { x: number; y: number; items: MenuItem[]; head?: string; }
-
-/** One global right-click menu (rendered by <st-context-menu> in the shell). */
+/** One global right-click menu (rendered by <app-context-menu> in the shell). */
 @Injectable({ providedIn: 'root' })
 export class ContextMenuService {
-  readonly menu = signal<ContextMenuState | null>(null);
-  open(m: ContextMenuState): void { this.menu.set(m); }
-  close(): void { this.menu.set(null); }
+  public readonly $menu = signal<ContextMenuState | null>(null);
+  public open(contextMenuState: ContextMenuState): void {
+    this.$menu.set(contextMenuState);
+  }
+  public close(): void {
+    this.$menu.set(null);
+  }
 }

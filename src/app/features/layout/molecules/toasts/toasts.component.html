@@ -1,0 +1,21 @@
+<div class="toasts">
+  @for (toast of service.$toasts(); track toast.id) {
+    <div class="toast">
+      <span class="toast-icon"
+        ><svg
+          app-icon
+          [name]="toast.icon"
+          [size]="18"
+        ></svg></span
+      >{{ toast.text }}
+      @if (toast.action) {
+        <button
+          class="toast-action"
+          (click)="toast.action.onClick(); service.dismiss(toast.id)"
+        >
+          {{ toast.action.label }}
+        </button>
+      }
+    </div>
+  }
+</div>

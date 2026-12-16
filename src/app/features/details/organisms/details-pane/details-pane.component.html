@@ -1,0 +1,245 @@
+@let chat = $chat();
+<div
+  class="pane-details"
+  [class.wide]="$wide()"
+>
+  <div class="details-head">
+    @if ($wide()) {
+      <button
+        class="icon-button"
+        style="width: 34px; height: 34px"
+        title="הצר"
+        (click)="store.dispatch({ type: 'SET', detailsWide: false })"
+      >
+        <svg
+          app-icon
+          name="back"
+          [size]="20"
+        ></svg>
+      </button>
+    }
+    <span class="details-title">{{ $wide() ? 'גלריה' : 'פרטי צ׳אט' }}</span>
+    <div style="flex: 1"></div>
+    <button
+      class="icon-button"
+      style="width: 34px; height: 34px"
+      (click)="store.dispatch({ type: 'CLOSE_DETAILS' })"
+    >
+      <svg
+        app-icon
+        name="close"
+        [size]="20"
+      ></svg>
+    </button>
+  </div>
+
+  <div class="details-scroll scroll">
+    @if (!$wide()) {
+      <div class="details-hero">
+        <div
+          app-avatar
+          [name]="chat.title"
+          [letter]="chat.letter"
+          [color]="chat.color"
+          [size]="104"
+          [fontSize]="42"
+        ></div>
+        @if ($peerId(); as peerId) {
+          <div class="name">
+            <app-person-name
+              [personId]="peerId"
+              [text]="peerNickname() ? corpus.P[peerId].baseName : chat.title"
+              [tagSize]="15"
+            />
+          </div>
+          <div class="users">
+            {{ peerNickname() ? nickname.orig(peerId) + ' · ' : '' }}{{ corpus.P[peerId]?.phone }}
+          </div>
+        } @else {
+          <div class="name">{{ chat.title }}</div>
+          <div class="users">קבוצה · {{ chat.participants.length }} משתתפים</div>
+        }
+        <div
+          style="display: flex; gap: 8px; margin-top: 4px; align-items: center; color: var(--c-text-2); font-size: 13px"
+        >
+          <div
+            app-avatar
+            [letter]="chat.app.letter"
+            [color]="chat.app.color"
+            [size]="20"
+            square
+            [fontSize]="11"
+          ></div>
+          {{ chat.app.name }}
+        </div>
+      </div>
+    }
+
+    @if (!$wide() && $peerId() && nickname.inGroup) {
+      <div class="details-block nickname-field">
+        <span class="label">כינוי</span>
+        @if (record(); as r) {
+          <div class="value">
+            <bdi>{{ r.nickname }}</bdi><button (click)="editNickname($any($event.currentTarget).parentNode)">
+              ערוך
+            </button>
+          </div>
+          <span class="tooltip-meta"
+            >ניתן {{ r.setBy === nickname.me.id ? 'על ידך' : 'ע״י ' + nickname.member(r.setBy).name }} ·
+            {{ nickname.when(r.setAt) }}</span
+          >
+        } @else {
+          <button
+            class="add"
+            (click)="editNickname($any($event.currentTarget))"
+          >
+            + הוסף כינוי</button
+          ><span class="tooltip-meta">משותף ל״{{ nickname.group.name }}״ ({{ nickname.group.members.length }})</span>
+        }
+      </div>
+    }
+
+    <div class="details-block">
+      @if (!$wide()) {
+        <h4>
+          מדיה, קבצים וקישורים
+          <button
+            type="button"
+            class="button-reset-inline details-more"
+            (click)="store.dispatch({ type: 'SET', detailsWide: true })"
+          >
+            הצג הכל ›
+          </button>
+        </h4>
+      }
+      <div class="gallery-tabs">
+        <button
+          [class.on]="$tab() === 'all'"
+          (click)="$tab.set('all')"
+        >
+          הכל · {{ $mediaAll().length + $filesAll().length }}
+        </button>
+        <button
+          [class.on]="$tab() === 'gallery'"
+          (click)="$tab.set('gallery')"
+        >
+          גלריה · {{ $mediaAll().length }}
+        </button>
+        <button
+          [class.on]="$tab() === 'files'"
+          (click)="$tab.set('files')"
+        >
+          קבצים · {{ $filesAll().length }}
+        </button>
+      </div>
+      <div class="gallery-state-filter">
+        @for (stateFilter of STATE_FILTER; track stateFilter[0]) {
+          <button
+            [class.on]="$stateFilter() === stateFilter[0]"
+            (click)="$stateFilter.set(stateFilter[0])"
+          >
+            {{ stateFilter[1] }} <b>{{ count(stateFilter[0]) }}</b>
+          </button>
+        }
+      </div>
+
+      @if ($tab() !== 'files') {
+        <div class="gallery-grid">
+          @for (item of $mediaShown(); track item.id) {
+            <app-gallery-cell
+              [item]="item"
+              (pick)="item.state === 'present' && openFile(item)"
+              (request)="requestFile(item)"
+              (context)="fileContext.emit({ e: $event, g: item })"
+            />
+          }
+          @if (!$media().length) {
+            <div
+              class="muted"
+              style="grid-column: 1/-1; padding: 16px; text-align: center"
+            >
+              {{ $emptyMessage() }}
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="gallery-files">
+          @for (file of $files(); track file.id) {
+            <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+            <div
+              [class]="'gallery-file state-' + file.state"
+              (contextmenu)="file.kind !== 'location' && fileContext.emit({ e: $event, g: file })"
+              (click)="openFile(file)"
+            >
+              <div
+                class="file-row-icon"
+                [style.background]="fileColor(file)"
+              >
+                <svg
+                  app-icon
+                  [name]="fileIcon(file)"
+                  [size]="18"
+                ></svg>
+              </div>
+              <div class="file-row-meta">
+                <div class="file-row-name">
+                  <bdi>{{ file.name }}</bdi>
+                </div>
+                <div class="file-row-size">
+                  <bdi>{{ file.kind === 'location' ? 'מיקום · ' + file.size : file.size }}</bdi> ·
+                  {{ firstName(file.sender) }} ·
+                  {{ TIME_ZONE(file.time) }}
+                </div>
+              </div>
+              @if (file.state === 'requestable') {
+                <button
+                  class="request-icon gallery-file-request"
+                  [attr.data-tip]="file.kind === 'location' ? 'בקש מיקום' : 'בקש קובץ'"
+                  (click)="$event.stopPropagation(); requestFile(file)"
+                >
+                  <svg
+                    app-icon
+                    [name]="REQUEST"
+                    [size]="18"
+                  ></svg>
+                </button>
+              }
+              @if (file.state === 'unavailable') {
+                <span class="gallery-file-tip">לא ניתן לבקש את קובץ זה</span>
+              }
+            </div>
+          }
+          @if (!$files().length) {
+            <div
+              class="muted"
+              style="padding: 16px; text-align: center"
+            >
+              {{ $emptyMessage() }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (!$wide()) {
+      <div class="details-block">
+        <h4>{{ chat.type === 'group' ? 'משתתפים · ' + $allParts().length : 'אנשי קשר' }}</h4>
+        @for (person of $allParts(); track person.id) {
+          <div class="participant-row">
+            <div
+              app-avatar
+              [name]="person.name"
+              [letter]="person.letter"
+              [color]="person.color"
+              [size]="44"
+            ></div>
+            <div class="participant-meta">
+              <div class="participant-name"><app-person-name [personId]="person.id" /></div>
+              <div class="participant-phone">{{ partOriginal(person.id) }}{{ person.phone }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

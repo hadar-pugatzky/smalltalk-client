@@ -1,0 +1,52 @@
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+<div
+  #box
+  [class]="'word-chips tone-' + $tone()"
+  (click)="focusInput()"
+>
+  @for (word of $value(); track word) {
+    @if (isCapsule(word)) {
+      <app-capsule-chip
+        [capsuleId]="capsuleId(word)"
+        [removable]="true"
+        (remove)="removeWord(word)"
+      />
+    } @else {
+      <span class="word-chip"
+        >{{ word
+        }}<button (click)="$event.stopPropagation(); removeWord(word)">
+          <svg
+            app-icon
+            name="close"
+            [size]="11"
+          ></svg></button
+      ></span>
+    }
+  }
+  <input
+    #wordInput
+    [ngModel]="$draft()"
+    (ngModelChange)="$draft.set($event); $active.set(0); $off.set(false); $focus.set(true)"
+    [placeholder]="$value().length ? '' : $placeholder()"
+    (focus)="$focus.set(true)"
+    (keydown)="onKey($event)"
+    (blur)="onBlur()"
+  />
+  @if ($capsuleOn() && rect(); as r) {
+    <div appPortal>
+      <app-capsule-suggest
+        [searchTerm]="$capsuleSearchTerm() || ''"
+        [items]="$items()"
+        [loading]="suggest.$state().loading"
+        [active]="$activeIndex()"
+        (activeChange)="$active.set($event)"
+        (pick)="pickCapsule($event)"
+        className="capsule-suggest-float"
+        [style.position]="'fixed'"
+        [style.top.px]="r.bottom + 4"
+        [style.right.px]="windowWidth() - r.right"
+        [style.width.px]="suggestWidth(r)"
+      />
+    </div>
+  }
+</div>

@@ -1,0 +1,80 @@
+<div
+  class="value-picker"
+  (appOutside)="$open.set(false)"
+>
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+  <div
+    class="value-picker-field"
+    (click)="$open.set(!$open())"
+  >
+    @if (!$selection().length) {
+      <span class="value-placeholder">{{ $placeholder() }}</span>
+    }
+    @for (option of $selection(); track option.id) {
+      <span class="word-chip">
+        @if (option.color) {
+          <i
+            class="value-dot"
+            [style.background]="option.color"
+          ></i>
+        }
+        {{ option.label
+        }}<button (click)="$event.stopPropagation(); toggle(option.id)">
+          <svg
+            app-icon
+            name="close"
+            [size]="11"
+          ></svg></button
+      ></span>
+    }
+    <svg
+      app-icon
+      name="chevdown"
+      [size]="15"
+      class="value-picker-chevron"
+    ></svg>
+  </div>
+  @if ($open()) {
+    <div class="value-picker-menu scroll">
+      <input
+        #searchInput
+        class="value-picker-search"
+        [ngModel]="$searchTerm()"
+        (ngModelChange)="$searchTerm.set($event)"
+        placeholder="סינון…"
+        [attr.autofocus]="true"
+      />
+      @for (option of $list(); track option.id) {
+        <button
+          type="button"
+          class="value-picker-item button-reset button-fill"
+          [class.on]="$value().includes(option.id)"
+          (click)="toggle(option.id)"
+        >
+          <span class="value-check">
+            @if ($value().includes(option.id)) {
+              <svg
+                app-icon
+                name="check"
+                [size]="13"
+              ></svg>
+            }
+          </span>
+          @if (option.color) {
+            <i
+              class="value-dot"
+              [style.background]="option.color"
+            ></i>
+          }
+          <span class="value-label">{{ option.label }}</span>
+          @if (option.sub) {
+            <span class="subtitle">{{ option.sub }}</span>
+          }
+        </button>
+      }
+      @if (!$list().length) {
+        <div class="value-picker-empty">אין תוצאות</div>
+      }
+    </div>
+  }
+</div>

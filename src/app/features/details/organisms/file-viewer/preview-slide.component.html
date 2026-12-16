@@ -1,0 +1,45 @@
+@let slide = $slide();
+@if (slide.title) {
+  <div
+    class="preview-slide title"
+    [attr.dir]="$direction()"
+    [style.--sh]="slide.hue"
+  >
+    <div class="preview-slide-kicker">{{ slide.kicker }}</div>
+    <div class="preview-slide-big">{{ slide.big }}</div>
+    <div class="preview-slide-subtitle">09 · 2024</div>
+  </div>
+} @else {
+  <div
+    class="preview-slide"
+    [attr.dir]="$direction()"
+    [style.--sh]="slide.hue"
+  >
+    <div class="preview-slide-heading">{{ slide.h }}</div>
+    <div [class]="'preview-slide-body v' + slide.variant">
+      <ul>
+        @for (bullet of slide.bullets; track $index) {
+          <li>{{ bullet }}</li>
+        }
+      </ul>
+      @if (slide.chart) {
+        <div class="preview-slide-chart">
+          @for (barHeight of slide.chart; track $index) {
+            <i [style.height]="barHeight + '%'"></i>
+          }
+        </div>
+      }
+      @if (slide.variant === 2) {
+        <div class="preview-slide-image">
+          <svg
+            app-icon
+            name="image"
+            [size]="30"
+          ></svg
+          ><span>image</span>
+        </div>
+      }
+    </div>
+    <div class="preview-slide-number">{{ slide.num }}</div>
+  </div>
+}

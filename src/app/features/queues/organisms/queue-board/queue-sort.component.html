@@ -1,0 +1,46 @@
+<div
+  class="queue-sort"
+  (appOutside)="$open.set(false)"
+>
+  <button
+    class="queue-sort-button"
+    [class.on]="$open()"
+    (click)="$open.set(!$open())"
+  >
+    <svg
+      app-icon
+      name="sort"
+      [size]="13"
+    ></svg
+    ><span>{{ $current()[1] }}</span>
+  </button>
+  @if ($open()) {
+    <div
+      class="queue-sort-menu"
+      role="menu"
+    >
+      <div class="queue-menu-header">מיון</div>
+      @for (option of $options(); track option[0]) {
+        <button
+          role="menuitemradio"
+          [attr.aria-checked]="$value() === option[0]"
+          class="queue-sort-item"
+          [class.on]="$value() === option[0]"
+          (click)="set.emit(option[0]); $open.set(false)"
+        >
+          <span class="queue-sort-text"
+            ><b>{{ option[1] }}</b
+            ><small>{{ option[2] }}</small></span
+          >
+          @if ($value() === option[0]) {
+            <svg
+              app-icon
+              name="check"
+              [size]="15"
+            ></svg>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

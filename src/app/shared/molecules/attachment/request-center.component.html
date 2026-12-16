@@ -1,0 +1,17 @@
+@if ($state() !== 'requestable') {
+  <span class="request-tip">לא ניתן לבקש את קובץ זה</span>
+} @else {
+  <div class="request-center requestable">
+    <button
+      class="request-icon"
+      [attr.data-tip]="$tip()"
+      (click)="$event.stopPropagation(); request.emit()"
+    >
+      <svg
+        app-icon
+        [name]="REQUEST"
+        [size]="22"
+      ></svg>
+    </button>
+  </div>
+}

@@ -1,0 +1,243 @@
+@let editing = $editing();
+<div
+  class="complex-editor dropdown"
+  [style.left.px]="$box().x"
+  [style.top.px]="$box().y"
+  [style.width.px]="$box().w"
+  [style.max-height]="'calc(100vh - ' + ($box().y + 12) + 'px)'"
+  [outsideIgnore]="[toggles]"
+  (appOutside)="close()"
+>
+  <div class="complex-editor-head">
+    <div class="complex-editor-title">
+      <svg
+        app-icon
+        name="filter"
+        [size]="16"
+      ></svg>
+      {{ editing ? 'עריכת חיפוש שמור' : 'חיפוש מורכב' }}
+    </div>
+    @if (editing) {
+      <span class="complex-editor-editing"
+        ><svg
+          app-icon
+          name="star"
+          [size]="12"
+        ></svg>
+        {{ editing.name }}
+        <button
+          class="complex-editor-editing-close"
+          title="בטל בחירה — הפסק לערוך את החיפוש השמור"
+          (pointerdown)="$event.stopPropagation()"
+          (click)="$name.set(''); store.dispatch({ type: 'DETACH_SEARCH' })"
+        >
+          <svg
+            app-icon
+            name="close"
+            [size]="11"
+          ></svg></button
+      ></span>
+    }
+    @if ($hits() !== null) {
+      <span class="complex-editor-hits">{{ $hits() }} תוצאות</span>
+    }
+    <div style="flex: 1"></div>
+    <button
+      class="complex-editor-button"
+      title="העתק קישור לחיפוש"
+      (click)="copyLink()"
+    >
+      <svg
+        app-icon
+        name="link"
+        [size]="16"
+      ></svg>
+    </button>
+    <button
+      class="complex-editor-button"
+      title="סגור (Esc)"
+      (click)="close()"
+    >
+      <svg
+        app-icon
+        name="close"
+        [size]="16"
+      ></svg>
+    </button>
+  </div>
+
+  <div class="complex-editor-flow scroll">
+    <div class="complex-editor-tree">
+      <app-bracket-group
+        [node]="$tree()"
+        [depth]="0"
+        [scopeChats]="$scopeChats()"
+        (operator)="apply($event)"
+      />
+    </div>
+  </div>
+
+  @if ($savePanel(); as sp) {
+    <div class="saved-complex">
+      <div class="saved-complex-head">
+        <svg
+          app-icon
+          [name]="sp === 'list' ? 'star' : 'save'"
+          [size]="15"
+        ></svg>
+        {{ sp === 'list' ? 'טען חיפוש שמור' : editing ? 'עדכון או שמירה כחדש' : 'שמירת החיפוש' }}
+        <div style="flex: 1"></div>
+        <button
+          class="complex-editor-button"
+          (click)="$savePanel.set(null)"
+          title="סגור"
+        >
+          <svg
+            app-icon
+            name="close"
+            [size]="15"
+          ></svg>
+        </button>
+      </div>
+      @if (sp === 'save') {
+        <form
+          class="saved-complex-new"
+          (submit)="$event.preventDefault(); saveNew()"
+        >
+          <input
+            #nameInput
+            [ngModel]="$name()"
+            (ngModelChange)="$name.set($event)"
+            name="nm"
+            placeholder="שם לחיפוש הנוכחי…"
+            autofocus
+          />
+          @if (editing) {
+            <button
+              class="button-run small"
+              type="button"
+              (click)="update()"
+            >
+              <svg
+                app-icon
+                name="save"
+                [size]="14"
+              ></svg>
+              עדכן
+            </button>
+          }
+          <button
+            [class]="(editing ? 'button-ghost' : 'button-run') + ' small'"
+            type="submit"
+            [disabled]="!$name().trim()"
+          >
+            {{ editing ? 'שמור כחדש' : 'שמור' }}
+          </button>
+        </form>
+      } @else {
+        <div class="saved-complex-list scroll">
+          @if (!store.$state().savedSearches.length) {
+            <div class="saved-complex-empty">אין עדיין חיפושים שמורים</div>
+          }
+          @for (search of savedInfinite.$shown(); track search.id) {
+            <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+            <div
+              class="saved-complex-row"
+              [class.on]="editing && editing.id === search.id"
+              (click)="load(search)"
+              title="הרץ את החיפוש"
+            >
+              <svg
+                app-icon
+                [name]="search.pinned ? 'star' : 'filter'"
+                [size]="14"
+              ></svg>
+              <span class="saved-complex-name">{{ search.name }}</span><span class="saved-complex-meta"
+                >{{ search.hits }} תוצאות</span
+              >
+              <button
+                class="complex-editor-button"
+                title="טען לעריכה בבונה"
+                (click)="$event.stopPropagation(); editSearch(search)"
+              >
+                <svg
+                  app-icon
+                  [name]="editing && editing.id === search.id ? 'close' : 'edit'"
+                  [size]="14"
+                ></svg>
+              </button>
+            </div>
+          }
+          <app-infinite-sentinel [infinite]="savedInfinite">
+            @for (index of [0, 1, 2]; track index) {
+              <div class="saved-complex-row saved-complex-skeleton">
+                <span
+                  app-skeleton
+                  [width]="14"
+                  [height]="14"
+                  [radius]="4"
+                ></span
+                ><span
+                  app-skeleton
+                  [width]="[150, 190, 120][index]"
+                  [height]="12"
+                ></span
+                ><span style="flex: 1"></span
+                ><span
+                  app-skeleton
+                  [width]="46"
+                  [height]="10"
+                ></span
+                ><span
+                  app-skeleton
+                  [width]="22"
+                  [height]="22"
+                  [radius]="6"
+                ></span>
+              </div>
+            }
+          </app-infinite-sentinel>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="complex-editor-footer">
+    <button
+      class="button-run"
+      (click)="run()"
+    >
+      <svg
+        app-icon
+        name="search"
+        [size]="16"
+      ></svg>
+      הרץ חיפוש
+    </button>
+    <button
+      class="button-ghost"
+      [class.on]="$savePanel() === 'save'"
+      (click)="$savePanel.set($savePanel() === 'save' ? null : 'save')"
+      [title]="editing ? 'עדכן את החיפוש השמור' : 'שמור את החיפוש הנוכחי'"
+    >
+      <svg
+        app-icon
+        name="save"
+        [size]="15"
+      ></svg
+      ><span class="complex-editor-save-label">{{ editing ? 'עדכן' : 'שמור' }}</span>
+    </button>
+    <button
+      class="button-ghost"
+      (click)="reset()"
+      title="חיפוש חדש — נקה תנאים, תוצאות ובחירת חיפוש שמור"
+    >
+      <svg
+        app-icon
+        name="reset"
+        [size]="15"
+      ></svg
+      ><span class="complex-editor-save-label">חדש</span>
+    </button>
+  </div>
+</div>

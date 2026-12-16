@@ -1,0 +1,169 @@
+import { signal } from '@angular/core';
+import { corpus, readLocalStorage, writeLocalStorage } from '../data/corpus.db';
+import { Chat, Person } from '../types/corpus.types';
+import { NicknameRecord } from '../types/nickname.types';
+import { DAY, GROUP, STORAGE_KEY, SHOW_STORAGE_KEY, ME } from '../consts/nickname.consts';
+
+/**
+ * Nicknames — shared per nickname-group, keyed by unified personId.
+ * The group server is simulated with localStorage (as in the prototype).
+ * Applying a nickname rewrites the person's display fields in place, so every
+ * view that renders `person.name` picks it up on the next change detection.
+ */
+/* nickname records and the show/hide switch, loaded by init() */
+const state: { map: Record<string, NicknameRecord>; isShow: boolean } = { map: {}, isShow: true };
+const subs = new Set<() => void>();
+const pad = (value: number) => String(value).padStart(2, '0');
+
+const people = (id: string): Person[] => [corpus.P[id], corpus.subjectById[id]].filter(Boolean) as Person[];
+const capture = (person: any) => {
+  if (person._nk) {
+    return;
+  }
+  person._nk = 1;
+  person.origBase = person.baseName || person.name;
+  person.origName = person.name;
+  person._hadBase = !!person.baseName;
+  if (!person.letter) {
+    const letters = (person.origBase || '').replace(/[^\p{L}\p{N}]/gu, '');
+    person.letter = letters[0] || '?';
+  }
+};
+const applyOne = (id: string) => {
+  const nicknameRecord = state.map[id];
+  people(id).forEach((person: any) => {
+    capture(person);
+    if (state.isShow && nicknameRecord) {
+      person.nick = nicknameRecord.nickname;
+      person.baseName = nicknameRecord.nickname;
+      person.name = person._hadBase ? '⁨' + nicknameRecord.nickname + '⁩ (⁦' + id + '⁩)' : nicknameRecord.nickname;
+    } else {
+      person.nick = null;
+      person.name = person.origName;
+      if (person._hadBase) {
+        person.baseName = person.origBase;
+      } else {
+        delete person.baseName;
+      }
+    }
+  });
+};
+const applyAll = () => {
+  Object.keys(corpus.P).forEach(applyOne);
+  corpus.subjects.forEach((subject) => applyOne(subject.id));
+};
+const emit = () => {
+  Nickname.version.update((version) => version + 1);
+  subs.forEach((subtitle) => subtitle());
+};
+const commit = (id: string) => {
+  writeLocalStorage(STORAGE_KEY, state.map);
+  applyOne(id);
+  emit();
+};
+
+export const Nickname = {
+  version: signal(0),
+  group: GROUP,
+  me: ME,
+  inGroup: true,
+  get show() {
+    return state.isShow;
+  },
+  init() {
+    const now = Date.now();
+    const SEED: Record<string, NicknameRecord> = {
+      avi: { nickname: 'אבי הקבלן', setBy: 'a_ha', setAt: now - 3 * DAY },
+      dmitri: { nickname: 'דימה חלקים', setBy: 'a_mi', setAt: now - 9 * DAY },
+    };
+    const stored = readLocalStorage<Record<string, NicknameRecord> | null>(STORAGE_KEY, null);
+    if (!stored) {
+      state.map = {};
+      Object.keys(SEED).forEach((id) => {
+        if (corpus.P[id]) {
+          state.map[id] = SEED[id];
+        }
+      });
+      writeLocalStorage(STORAGE_KEY, state.map);
+    } else {
+      state.map = stored;
+    }
+    state.isShow = readLocalStorage<boolean>(SHOW_STORAGE_KEY, true as boolean) !== false;
+    applyAll();
+  },
+  setShow(isVisible: boolean) {
+    state.isShow = !!isVisible;
+    writeLocalStorage(SHOW_STORAGE_KEY, state.isShow);
+    applyAll();
+    emit();
+  },
+  rec: (id: string): NicknameRecord | null => state.map[id] || null,
+  has: (id: string) => !!state.map[id],
+  orig: (id: string): string => {
+    const person: any = corpus.P[id] || corpus.subjectById[id];
+    return person ? person.origBase || person.baseName || person.name : id;
+  },
+  origFull: (id: string): string => {
+    const person: any = corpus.P[id] || corpus.subjectById[id];
+    return person ? person.origName || person.name : id;
+  },
+  member: (analystId: string) =>
+    GROUP.members.find((member) => member.id === analystId) || { id: analystId, name: 'חבר צוות', color: '#8696a0' },
+  set(id: string, nickname: string): NicknameRecord | null {
+    nickname = String(nickname || '').trim();
+    if (!nickname || nickname === Nickname.orig(id)) {
+      return Nickname.remove(id);
+    }
+    state.map[id] = { nickname: nickname, setBy: ME.id, setAt: Date.now() };
+    commit(id);
+    return state.map[id];
+  },
+  remove(id: string): NicknameRecord | null {
+    const nicknameRecord = state.map[id] || null;
+    delete state.map[id];
+    commit(id);
+    return nicknameRecord;
+  },
+  restore(id: string, nicknameRecord: NicknameRecord | null) {
+    if (!nicknameRecord) {
+      return;
+    }
+    state.map[id] = nicknameRecord;
+    commit(id);
+  },
+  dup: (id: string, nickname: string) =>
+    Object.keys(state.map).find(
+      (otherId) => otherId !== id && state.map[otherId].nickname.trim() === String(nickname).trim(),
+    ) || null,
+  when(timestamp: number): string {
+    const elapsed = Date.now() - timestamp,
+      date = new Date(timestamp),
+      today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (elapsed < 36e5) {
+      return 'לפני ' + Math.max(1, Math.round(elapsed / 6e4)) + ' דק׳';
+    }
+    if (timestamp >= today.getTime()) {
+      return 'היום ' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+    }
+    const days = Math.ceil((today.getTime() - timestamp) / DAY);
+    if (days <= 1) {
+      return 'אתמול';
+    }
+    if (days <= 7) {
+      return 'לפני ' + days + ' ימים';
+    }
+    return pad(date.getDate()) + '.' + pad(date.getMonth() + 1) + '.' + String(date.getFullYear()).slice(2);
+  },
+  dmPeer: (chat: Chat | null): string | null =>
+    chat && chat.type === 'dm'
+      ? chat.participants.find((participant) => participant !== (chat.owner || 'noam')) || null
+      : null,
+  subscribe(callback: () => void) {
+    subs.add(callback);
+    return () => subs.delete(callback);
+  },
+};
+
+/** nickname shown for this person? (only inside a nickname group) */
+export const nicknameOn = (id: string) => Nickname.inGroup && Nickname.has(id);

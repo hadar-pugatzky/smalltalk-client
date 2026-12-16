@@ -1,0 +1,154 @@
+<div class="preview-document">
+  <div
+    appStopClick
+    class="preview-toolbar"
+  >
+    <button
+      class="preview-tool-button"
+      [class.on]="$thumbs()"
+      title="תצוגת עמודים"
+      (click)="$thumbs.set(!$thumbs())"
+    >
+      <svg
+        app-icon
+        name="panel"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="preview-tool-separator"></span>
+    <button
+      class="preview-tool-button"
+      title="עמוד קודם"
+      [disabled]="$current() === 0"
+      (click)="go($current() - 1)"
+    >
+      <svg
+        app-icon
+        name="chevup"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="preview-tool-page-number">{{ $current() + 1 }} / {{ $total() }}</span>
+    <button
+      class="preview-tool-button"
+      title="עמוד הבא"
+      [disabled]="$current() >= $total() - 1"
+      (click)="go($current() + 1)"
+    >
+      <svg
+        app-icon
+        name="chevdown"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="preview-tool-separator"></span>
+    <button
+      class="preview-tool-button"
+      title="הקטן"
+      (click)="zoomBy(-0.15, 0.5)"
+    >
+      <svg
+        app-icon
+        name="zoomout"
+        [size]="18"
+      ></svg>
+    </button>
+    <span class="preview-tool-page-number">{{ round($zoom() * 100) }}%</span>
+    <button
+      class="preview-tool-button"
+      title="הגדל"
+      (click)="zoomBy(0.15, 2.5)"
+    >
+      <svg
+        app-icon
+        name="zoomin"
+        [size]="18"
+      ></svg>
+    </button>
+    <button
+      class="preview-tool-button text"
+      (click)="fit()"
+    >
+      התאם לרוחב
+    </button>
+    <span
+      class="preview-tool-kind"
+      [style.background]="$color()"
+      >{{ $word() ? 'DOCX' : 'PDF' }}</span
+    >
+  </div>
+  <div class="preview-document-body">
+    @if ($thumbs()) {
+      <div
+        appStopClick
+        class="preview-thumbnails scroll"
+      >
+        @for (page of $pages(); track page) {
+          <div
+            role="button"
+            tabindex="0"
+            (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+            (keydown.space)="
+              $event.target === $event.currentTarget && $event.preventDefault();
+              $event.target === $event.currentTarget && $any($event.currentTarget).click()
+            "
+            class="preview-thumbnail"
+            [class.on]="page === $current()"
+            (click)="go(page)"
+          >
+            <div
+              class="preview-thumbnail-inner"
+              [style.width.px]="pageWidth * 0.17"
+              [style.height.px]="pageHeight * 0.17"
+            >
+              <div
+                style="transform: scale(0.17); transform-origin: top left; position: absolute; top: 0; left: 0"
+                [style.width.px]="pageWidth"
+                [style.height.px]="pageHeight"
+              >
+                <app-preview-document-page
+                  [attachment]="$attachment()"
+                  [index]="page"
+                  [total]="$total()"
+                  [lang]="$lang()"
+                  [word]="$word()"
+                />
+              </div>
+            </div>
+            <span>{{ page + 1 }}</span>
+          </div>
+        }
+      </div>
+    }
+    <div
+      class="preview-pages scroll"
+      #scroller
+      (scroll)="onScroll()"
+    >
+      @for (page of $pages(); track page) {
+        <div
+          appStopClick
+          #pageElement
+          class="preview-page-wrap"
+          [style.width.px]="pageWidth * $zoom()"
+          [style.height.px]="pageHeight * $zoom()"
+        >
+          <div
+            style="transform-origin: top left; position: absolute; top: 0; left: 0"
+            [style.transform]="'scale(' + $zoom() + ')'"
+            [style.width.px]="pageWidth"
+            [style.height.px]="pageHeight"
+          >
+            <app-preview-document-page
+              [attachment]="$attachment()"
+              [index]="page"
+              [total]="$total()"
+              [lang]="$lang()"
+              [word]="$word()"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

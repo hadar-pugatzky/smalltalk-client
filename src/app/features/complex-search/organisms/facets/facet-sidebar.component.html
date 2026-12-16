@@ -1,0 +1,67 @@
+@let context = $context();
+<aside class="filter-sidebar">
+  <div class="filter-sidebar-header">
+    <svg
+      app-icon
+      name="filter"
+      [size]="15"
+    ></svg
+    ><span class="filter-sidebar-title">סינון תוצאות</span>
+    @if (context.nActive > 0) {
+      <span class="filter-active-count">{{ context.nActive }}</span>
+    }
+    <div style="flex: 1"></div>
+  </div>
+  <div class="filter-sidebar-summary">
+    @if (loading()) {
+      <span
+        app-skeleton
+        [width]="140"
+        [height]="11"
+      ></span>
+    } @else {
+      <b>{{ context.nShown }}</b> מתוך {{ $results().length }} הודעות
+    }
+    @if (context.nActive > 0) {
+      <button
+        class="filter-clear"
+        (click)="store.dispatch({ type: 'CLEAR_CXF' })"
+      >
+        <svg
+          app-icon
+          name="reset"
+          [size]="12"
+        ></svg>
+        נקה
+      </button>
+    }
+  </div>
+  <div class="filter-sidebar-body scroll">
+    @if (loading()) {
+      <app-skeleton-facets />
+    } @else {
+      <app-facet-stack
+        [context]="context"
+        [terms]="$terms()"
+      />
+    }
+  </div>
+  <div class="filter-sidebar-footer">
+    <button
+      class="filter-done"
+      (click)="apply.emit()"
+      [disabled]="loading()"
+    >
+      @if (loading()) {
+        טוען סינונים…
+      } @else {
+        <svg
+          app-icon
+          name="filter"
+          [size]="13"
+        ></svg>
+        הפעל סינון · {{ context.nShown }} תוצאות
+      }
+    </button>
+  </div>
+</aside>

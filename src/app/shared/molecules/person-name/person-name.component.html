@@ -1,0 +1,52 @@
+<span
+  [class]="'person-name' + ($classes() ? ' ' + $classes() : '')"
+  (mouseenter)="enter($event)"
+  (mouseleave)="leave()"
+  (contextmenu)="menu($event)"
+>
+  <bdi>{{ label() }}</bdi><app-nickname-tag
+    [personId]="$personId()"
+    [size]="$tagSize()"
+  />
+</span>
+@if ($tip(); as r) {
+  <div
+    appPortal
+    class="nickname-tooltip"
+    #tipEl
+    [style.left.px]="$position().left"
+    [style.top.px]="$position().top"
+  >
+    @if (show()) {
+      <span class="tooltip-heading"
+        ><i
+          class="nickname-tag"
+          style="width: 10px; height: 10px; opacity: 1"
+        ></i>
+        כינוי</span
+      >
+      <span
+        >שם מקורי:
+        <b
+          ><bdi>{{ original() }}</bdi></b
+        ></span
+      >
+    } @else {
+      <span class="tooltip-heading"
+        ><i
+          class="nickname-tag original"
+          style="width: 10px; height: 10px; opacity: 1"
+        ></i>
+        יש כינוי</span
+      >
+      <span
+        >כינוי:
+        <b
+          ><bdi>{{ record()?.nickname }}</bdi></b
+        ></span
+      >
+    }
+    <span class="tooltip-meta">ניתן {{ by() }} · {{ when() }}</span>
+    <span class="hint">לחיצה ימנית לעריכה</span>
+  </div>
+}

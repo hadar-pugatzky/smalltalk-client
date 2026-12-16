@@ -1,0 +1,8 @@
+@for (category of $context().cats; track category.id) {
+  <app-facet-category
+    [category]="category"
+    [context]="$context()"
+    [terms]="$terms()"
+  />
+}
+<app-period-category [context]="$context()" />

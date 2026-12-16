@@ -1,0 +1,216 @@
+@if ($chat() && $current(); as cur) {
+  @let chat = $chat();
+  @let sender = corpus.P[cur.sender];
+  @let missing = cur.state && cur.state !== 'present';
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
+  <div
+    class="viewer preview"
+    (mousedown)="down = $event.target"
+    (click)="backgroundClick($event)"
+  >
+    <div
+      appStopClick
+      class="viewer-bar"
+    >
+      <div
+        app-avatar
+        [name]="sender?.name"
+        [letter]="sender?.letter"
+        [color]="sender?.color"
+        [size]="38"
+      ></div>
+      <div class="viewer-meta">
+        <div class="viewer-name">
+          <bdi>{{ cur.name }}</bdi>
+        </div>
+        <div class="subtitle">
+          {{ sender?.name }} · {{ $day() ? $day() + ' · ' : '' }}{{ TIME_ZONE(cur.time) }} · {{ cur.size }} ·
+          {{ $clampedIndex() + 1 }} מתוך
+          {{ $items().length }}
+        </div>
+      </div>
+      <button
+        class="viewer-button"
+        [class.on]="$info()"
+        title="פרטי קובץ"
+        (click)="$info.set(!$info())"
+      >
+        <svg
+          app-icon
+          name="info"
+          [size]="22"
+        ></svg>
+      </button>
+      @if (cur.msgId) {
+        <button
+          class="viewer-button"
+          title="עבור להודעה בצ׳אט"
+          (click)="gotoMessage(cur)"
+        >
+          <svg
+            app-icon
+            name="goto"
+            [size]="22"
+          ></svg>
+        </button>
+      }
+      <button
+        class="viewer-button"
+        [title]="missing ? 'הקובץ אינו זמין להורדה' : 'הורדה'"
+        [disabled]="missing"
+        (click)="store.dispatch({ type: 'TOAST', text: 'מוריד את ' + cur.name })"
+      >
+        <svg
+          app-icon
+          name="download"
+          [size]="22"
+        ></svg>
+      </button>
+      <button
+        class="viewer-button"
+        title="סגור (Esc)"
+        (click)="close()"
+      >
+        <svg
+          app-icon
+          name="close"
+          [size]="24"
+        ></svg>
+      </button>
+    </div>
+    <div class="preview-body">
+      <div class="preview-main">
+        @for (currentKey of [cur]; track currentKey.id) {
+          @if (missing) {
+            <app-preview-missing-stage
+              [item]="currentKey"
+              (request)="store.dispatch({ type: 'REQUEST_FILE', name: currentKey.name })"
+            />
+          } @else {
+            @switch (currentKey.kind) {
+              @case ('pdf') {
+                <app-preview-document-stage [attachment]="currentKey" />
+              }
+              @case ('doc') {
+                <app-preview-document-stage [attachment]="currentKey" />
+              }
+              @case ('xls') {
+                <app-preview-sheet-stage [attachment]="currentKey" />
+              }
+              @case ('csv') {
+                <app-preview-sheet-stage [attachment]="currentKey" />
+              }
+              @case ('ppt') {
+                <app-preview-slides-stage [attachment]="currentKey" />
+              }
+              @case ('txt') {
+                <app-preview-text-stage [attachment]="currentKey" />
+              }
+              @case ('zip') {
+                <app-preview-zip-stage [attachment]="currentKey" />
+              }
+              @case ('audio') {
+                <app-preview-audio-stage
+                  [item]="currentKey"
+                  [chat]="chat"
+                  [translation]="$translation()"
+                />
+              }
+              @case ('music') {
+                <app-preview-audio-stage
+                  [item]="currentKey"
+                  [chat]="chat"
+                  [translation]="$translation()"
+                />
+              }
+              @case ('video') {
+                <app-preview-video-stage [item]="currentKey" />
+              }
+              @default {
+                <app-preview-image-stage [item]="currentKey" />
+              }
+            }
+          }
+        }
+        @if ($items().length > 1 && $clampedIndex() > 0) {
+          <button
+            class="viewer-nav previous"
+            (click)="$event.stopPropagation(); setIndex($clampedIndex() - 1)"
+          >
+            <svg
+              app-icon
+              name="chevright"
+              [size]="26"
+            ></svg>
+          </button>
+        }
+        @if ($items().length > 1 && $clampedIndex() < $items().length - 1) {
+          <button
+            class="viewer-nav next"
+            (click)="$event.stopPropagation(); setIndex($clampedIndex() + 1)"
+          >
+            <svg
+              app-icon
+              name="chevleft"
+              [size]="26"
+            ></svg>
+          </button>
+        }
+      </div>
+      @if ($info()) {
+        <app-preview-info
+          [item]="cur"
+          [chat]="chat"
+          [day]="$day()"
+          [translation]="$translation()"
+          (toggleTranslation)="onTranslation()"
+        />
+      }
+    </div>
+    <div
+      appStopClick
+      class="viewer-strip scroll"
+    >
+      @for (item of $items(); track item.id; let index = $index) {
+        <button
+          type="button"
+          class="button-reset"
+          [class]="
+            'viewer-thumbnail preview-kind' +
+            (index === $clampedIndex() ? ' on' : '') +
+            (item.state && item.state !== 'present' ? ' state-' + item.state : '')
+          "
+          (click)="setIndex(index)"
+          [title]="
+            item.name +
+            (item.state === 'requestable' ? ' · ניתן לבקש' : item.state === 'unavailable' ? ' · לא ניתן לבקש' : '')
+          "
+        >
+          <div
+            class="placeholder"
+            [style.background]="isMedia(item.kind) ? null : kindColor(item.kind)"
+            [style.color]="isMedia(item.kind) ? null : '#fff'"
+          >
+            <svg
+              app-icon
+              [name]="kindIcon(item.kind)"
+              [size]="20"
+            ></svg>
+          </div>
+          @if (!isMedia(item.kind)) {
+            <span class="extension">{{ extension(item.name).slice(0, 4) }}</span>
+          }
+          @if (item.state === 'requestable') {
+            <span class="viewer-state"
+              ><svg
+                app-icon
+                [name]="REQUEST"
+                [size]="12"
+              ></svg
+            ></span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+}

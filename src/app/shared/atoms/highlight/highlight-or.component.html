@@ -1,0 +1,15 @@
+@if ($searchTerm()) {
+  <app-highlight
+    [text]="$text()"
+    [searchTerm]="$searchTerm()"
+    [current]="$current()"
+    [base]="$base()"
+  />
+} @else if ($terms()?.length) {
+  <app-multi-highlight
+    [text]="$text()"
+    [terms]="$terms()"
+  />
+} @else {
+  {{ $text() }}
+}

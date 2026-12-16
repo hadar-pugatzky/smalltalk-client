@@ -1,0 +1,277 @@
+@let message = $message();
+<div
+  [class]="'message-row ' + message.dir"
+  [attr.data-msgid]="message.id"
+>
+  <div
+    [class]="$bubbleClasses()"
+    (contextmenu)="contextMenuOpened.emit($event)"
+  >
+    @if ($showSender()) {
+      <div
+        class="sender"
+        [style.color]="$sender()?.color"
+      >
+        <app-person-name [personId]="message.sender" />
+      </div>
+    }
+    @if (message.fwd) {
+      <div class="forwarded">
+        <svg
+          app-icon
+          name="forward"
+          [size]="13"
+        ></svg>
+        הועבר
+      </div>
+    }
+    @if (message.reply) {
+      <div
+        role="button"
+        tabindex="0"
+        (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+        (keydown.space)="
+          $event.target === $event.currentTarget && $event.preventDefault();
+          $event.target === $event.currentTarget && $any($event.currentTarget).click()
+        "
+        class="quote"
+        [style.--qc]="peopleById[message.reply.sender]?.color"
+        (click)="jumpToMessage.emit(message.reply.msgId)"
+      >
+        <div class="quote-name">
+          @if (message.reply.sender === $chat().owner) {
+            את/ה
+          } @else {
+            <app-person-name
+              [personId]="message.reply.sender"
+              [tagSize]="10"
+            />
+          }
+        </div>
+        <div
+          class="quote-text"
+          dir="auto"
+        >
+          @if (message.reply.kind) {
+            <svg
+              app-icon
+              [name]="fileKindIcon(message.reply.kind)"
+              [size]="13"
+            ></svg>
+          }
+          {{ message.reply.text || message.reply.name || describeMessage($any({})) }}
+        </div>
+      </div>
+    }
+    @if (message.deleted) {
+      <div class="text deleted">
+        <svg
+          app-icon
+          name="ban"
+          [size]="15"
+        ></svg>
+        הודעה זו נמחקה
+      </div>
+    }
+    @if (message.sticker) {
+      <div class="sticker-emoji">{{ message.sticker }}</div>
+    }
+    @if ($stickerHit()) {
+      <div class="text-panel file-content">
+        <div class="text-panel-label">
+          <svg
+            app-icon
+            name="image"
+            [size]="13"
+          ></svg>
+          טקסט במדבקה<span class="text-panel-match">ההתאמה במדבקה</span>
+        </div>
+        <div
+          class="text-panel-text"
+          dir="auto"
+        >
+          <app-highlight-or
+            [text]="message.stkText"
+            [searchTerm]="$searchTerm()"
+            [current]="$activeMatchIndex()"
+            [base]="$fileContentBase() + $fileContentMatches()"
+            [terms]="$complexSearchTerms()"
+          />
+        </div>
+      </div>
+    }
+    <app-message-extras
+      [message]="message"
+      [translation]="$translationDone()"
+      (request)="fileRequested.emit($event)"
+    />
+    @if ($translationDone() && $hasPhrase()) {
+      <span class="translated-from"
+        ><svg
+          app-icon
+          name="translate"
+          [size]="11"
+        ></svg>
+        תורגם</span
+      >
+    }
+    @if (message.attach) {
+      <app-attachment
+        [attachment]="message.attach"
+        (open)="attachmentOpened.emit(message.attach)"
+        (request)="fileRequested.emit(message.attach)"
+        (context)="contextMenuOpened.emit($event)"
+      />
+    }
+    @if ($fileContentHit()) {
+      <div class="text-panel file-content">
+        <div class="text-panel-label">
+          <svg
+            app-icon
+            [name]="message.attach.kind === 'image' ? 'image' : 'doc'"
+            [size]="13"
+          ></svg>
+          {{ message.fc.label }}<span class="text-panel-match">ההתאמה בתוך הקובץ</span>
+        </div>
+        @for (page of $fileContentPages(); track page.key) {
+          <div
+            class="text-panel-text file-content-page"
+            [class.file-content-expanded]="!!$searchTerm()"
+            dir="auto"
+          >
+            @if (message.fc.unit) {
+              <span class="file-content-unit">{{ message.fc.unit }} {{ page.n }}</span>
+            }
+            <app-highlight-or
+              [text]="page.text"
+              [searchTerm]="$searchTerm()"
+              [current]="$activeMatchIndex()"
+              [base]="page.base"
+              [terms]="$complexSearchTerms()"
+            />
+          </div>
+        }
+      </div>
+    }
+    @if ($nameTranslation() && $translationStatus() === 'loading') {
+      <div class="attachment-name-translation text-shimmer">
+        <span>{{ $nameTranslation() }}</span>
+      </div>
+    }
+    @if ($nameTranslation() && $translationStatus() === 'done') {
+      <div class="attachment-name-translation">
+        <svg
+          app-icon
+          name="translate"
+          [size]="12"
+        ></svg
+        ><bdi>{{ $nameTranslation() }}</bdi>
+      </div>
+    }
+    @if (message.vt) {
+      <div class="text-panel voice-transcript">
+        <div class="text-panel-label">
+          <svg
+            app-icon
+            name="mic"
+            [size]="13"
+          ></svg>
+          תמלול הקלטה
+          @if ($voiceTranscriptHit()) {
+            <span class="text-panel-match">ההתאמה בתמלול</span>
+          }
+        </div>
+        @if ($voiceTranscriptLoad()) {
+          <div
+            class="text-panel-text text-shimmer"
+            dir="auto"
+          >
+            <span>{{ message.vtText }}</span>
+          </div>
+        } @else {
+          <div
+            #voiceTranscript
+            class="text-panel-text"
+            [class.voice-transcript-clamp]="!$isVoiceTranscriptExpanded() && !$voiceTranscriptMainHit()"
+            [attr.dir]="$voiceTranscriptShowTranslation() ? 'rtl' : 'auto'"
+          >
+            @if ($voiceTranscriptShowTranslation()) {
+              {{ $voiceTranscriptMain() }}
+            } @else {
+              <app-highlight-or
+                [text]="$voiceTranscriptMain()"
+                [searchTerm]="$searchTerm()"
+                [current]="$activeMatchIndex()"
+                [base]="$voiceTranscriptBase()"
+                [terms]="$complexSearchTerms()"
+              />
+            }
+          </div>
+        }
+        @if (!$voiceTranscriptLoad() && $isVoiceTranscriptOverflowing() && !$voiceTranscriptMainHit()) {
+          <a
+            href="#"
+            class="voice-transcript-more"
+            (click)="$event.preventDefault(); $isVoiceTranscriptExpanded.set(!$isVoiceTranscriptExpanded())"
+            >{{ $isVoiceTranscriptExpanded() ? 'הצג פחות' : 'קרא עוד' }}</a
+          >
+        }
+        @if ($voiceTranscriptShowTranslation()) {
+          <span class="translated-from voice-transcript-from"
+            ><svg
+              app-icon
+              name="translate"
+              [size]="11"
+            ></svg>
+            תורגם</span
+          >
+        }
+      </div>
+    }
+    @if ($hasText() && !$translationLoading() && !$translationShown()) {
+      <div [class]="'text ' + $textDirection()">
+        <app-highlight-or
+          [text]="message.text"
+          [searchTerm]="$searchTerm()"
+          [current]="$activeMatchIndex()"
+          [base]="$firstMatchIndex()"
+          [terms]="$complexSearchTerms()"
+        />
+      </div>
+    }
+    @if ($translationLoading()) {
+      <div
+        [class]="'text text-shimmer ' + $textDirection()"
+        aria-label="מתרגם"
+        aria-busy="true"
+      >
+        <span>{{ message.text }}</span>
+      </div>
+    }
+    @if ($translationShown()) {
+      <div class="text rtl">{{ message.tr || message.text }}</div>
+    }
+    @if ($translationShown()) {
+      <span class="translated-from"
+        ><svg
+          app-icon
+          name="translate"
+          [size]="11"
+        ></svg>
+        תורגם</span
+      >
+    }
+    <div class="meta-row">
+      @if (message.edited) {
+        <span class="edited">נערך</span>
+      }
+      <span class="time">{{ TIME_ZONE(message.t) }}</span>
+      <app-read-ticks
+        [chatId]="$chat().id"
+        [messageId]="message.id"
+        [time]="message.t"
+      />
+    </div>
+    <div style="clear: both"></div>
+  </div>
+</div>

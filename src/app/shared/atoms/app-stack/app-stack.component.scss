@@ -1,0 +1,12 @@
+:host {
+  display: contents;
+}
+
+// from styles/molecules/multi-app
+.app-stack {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.app-stack i.more {
+  background: var(--c-text-3);
+}

@@ -1,0 +1,87 @@
+<div
+  [class]="
+    'file-attachment audio-attachment' +
+    ($music() ? ' music' : '') +
+    ($present() ? '' : ' off request-' + $attachment().state)
+  "
+  (contextmenu)="context.emit($event)"
+>
+  @if ($music()) {
+    <div class="music-cover">
+      <svg
+        app-icon
+        name="music"
+        [size]="22"
+      ></svg>
+    </div>
+  }
+  @if ($attachment().state === 'unavailable') {
+    <span class="request-tip">לא ניתן לבקש את קובץ זה</span>
+  } @else {
+    <button
+      class="play-button"
+      [class.request-icon]="!$present()"
+      [attr.data-tip]="$present() ? null : $tip()"
+      (click)="$present() ? toggle() : request.emit()"
+    >
+      <svg
+        app-icon
+        [name]="!$present() ? REQUEST : $on() ? 'pause' : 'play'"
+        [size]="18"
+      ></svg>
+    </button>
+  }
+  <div class="audio-column">
+    @if (!$attachment().voice) {
+      <div class="audio-name">
+        <bdi>{{ $music() ? $attachment().name.replace(extension, '') : $attachment().name }}</bdi>
+        @if ($music() && $attachment().artist) {
+          <span> · {{ $attachment().artist }}</span>
+        }
+      </div>
+    }
+    <div
+      class="wave"
+      #wave
+      (pointerdown)="seek($event)"
+    >
+      <div class="waveform">
+        @for (barHeight of $bars(); track $index) {
+          <i [style.height]="atMostHundred(barHeight) + '%'"></i>
+        }
+      </div>
+      <div
+        class="waveform on"
+        [style.clip-path]="'inset(0 ' + (100 - atMostHundred(($time() / $total()) * 100)) + '% 0 0)'"
+      >
+        @for (barHeight of $bars(); track $index) {
+          <i [style.height]="atMostHundred(barHeight) + '%'"></i>
+        }
+      </div>
+    </div>
+    <div class="audio-row">
+      <span class="audio-duration">{{ $time() > 0 ? format($time()) : $attachment().dur || '0:14' }}</span>
+      @if ($present()) {
+        <button
+          class="audio-rate"
+          (click)="cycleRate()"
+        >
+          {{ $rate() }}×
+        </button>
+      }
+      @if ($present()) {
+        <button
+          class="audio-open"
+          title="פתח בתצוגה מקדימה"
+          (click)="open.emit()"
+        >
+          <svg
+            app-icon
+            name="expand"
+            [size]="14"
+          ></svg>
+        </button>
+      }
+    </div>
+  </div>
+</div>

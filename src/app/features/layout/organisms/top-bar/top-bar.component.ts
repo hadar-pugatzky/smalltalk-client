@@ -1,0 +1,571 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { corpus } from '@core/data/corpus.db';
+import { Capsules } from '@core/domain/capsules.util';
+import {
+  atContextAt,
+  capsuleContextAt,
+  capsuleGuardEdit,
+  capsuleRanges,
+  capsuleSnapSelection,
+} from '@core/domain/capsule-text.util';
+import { messageHaystack, findMatchText } from '@core/domain/file-content.util';
+import {
+  fieldContextAt,
+  fieldSuggest,
+  fieldValueContextAt,
+  fieldValues,
+  naturalLanguageMatchMessage,
+  parseNaturalLanguage,
+  personToken,
+} from '@core/domain/query.engine';
+import { AppStore } from '@core/state/app.store';
+import { TourService } from '@core/services/tour.service';
+import { IconComponent } from '@shared/atoms/icon/icon.component';
+import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
+import { AppStackComponent } from '@shared/atoms/app-stack/app-stack.component';
+import { AppPickerComponent } from '@shared/molecules/app-picker/app-picker.component';
+import { DatePickerComponent } from '@features/layout/molecules/date-picker/date-picker.component';
+import { LinkPanelComponent } from '@features/layout/molecules/link-panel/link-panel.component';
+import { SavedMenuComponent } from '@features/layout/molecules/saved-menu/saved-menu.component';
+import { CapsuleMarkComponent } from '@shared/molecules/capsules/capsule-mark.component';
+import { CapsuleSearch } from '@shared/molecules/capsules/capsules.util';
+import { CapsuleSuggestComponent } from '@shared/molecules/capsules/capsule-suggest.component';
+import { AtInfinite, AtVirtualListComponent } from '@shared/molecules/virtual-list/virtual-list.component';
+import { GlobalSearchPanelComponent } from './global-search-panel.component';
+import { NATURAL_LANGUAGE_FIELDS } from '@core/consts/query.consts';
+import { GlobalSearchResult, Dropdown } from '@features/layout/types/top-bar.types';
+
+/** Organism · top bar: app scope, date range, natural-language global search (with #capsule / @person / :field: suggesters), saved searches, share link. */
+@Component({
+  selector: 'app-top-bar',
+  standalone: true,
+  imports: [
+    IconComponent,
+    AvatarComponent,
+    AppStackComponent,
+    AppPickerComponent,
+    DatePickerComponent,
+    LinkPanelComponent,
+    SavedMenuComponent,
+    CapsuleSuggestComponent,
+    CapsuleMarkComponent,
+    AtVirtualListComponent,
+    GlobalSearchPanelComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.Default,
+  styleUrl: './top-bar.component.scss',
+  templateUrl: './top-bar.component.html',
+})
+export class TopBarComponent implements OnDestroy {
+  public readonly store = inject(AppStore);
+  private _tour = inject(TourService);
+  public readonly $showBrand = input(false, { alias: 'showBrand' });
+  public readonly corpus = corpus;
+  public readonly fields = NATURAL_LANGUAGE_FIELDS;
+
+  public readonly $appRef = viewChild<ElementRef<HTMLElement>>('appRef');
+  public readonly $dateRef = viewChild<ElementRef<HTMLElement>>('dateRef');
+  public readonly $savedRef = viewChild<ElementRef<HTMLElement>>('savedRef');
+  public readonly $linkRef = viewChild<ElementRef<HTMLElement>>('linkRef');
+  private _$globalSearchRef = viewChild<ElementRef<HTMLElement>>('gsRef');
+  private _$globalSearchIn = viewChild<ElementRef<HTMLInputElement>>('gsIn');
+  private _$globalSearchMirror = viewChild<ElementRef<HTMLElement>>('gsMir');
+
+  public readonly $dropdown = signal<Dropdown>(null);
+  public readonly $globalSearchFocus = signal(false);
+  public readonly $keyboard = signal(-1);
+  public readonly $caret = signal(0);
+  public readonly $capsuleActive = signal(0);
+  public readonly $capsuleOff = signal(false);
+  private _previousCaret = 0;
+
+  public readonly $state = computed(() => this.store.$state());
+  public readonly $globalSearchTerm = computed(() => this.$state().gsearch);
+  public readonly $globalSearchChats = computed(() => this.store.$searchChats() || this.store.$visibleChats());
+  public readonly $currentApp = computed<any>(() => corpus.appById[this.$state().appId]);
+  public readonly $appTitle = computed(() => {
+    const app = this.$currentApp();
+    return app?.multi ? app.ids.map((id: string) => corpus.appById[id].name).join(' · ') : app?.name;
+  });
+  public readonly $appLabel = computed(() => {
+    const app = this.$currentApp();
+    return app?.multi ? app.ids.length + ' אפליקציות' : app?.name;
+  });
+  public readonly $rangeLabel = computed(() => {
+    const dateRange = this.$state().range,
+      formatDate = (iso: string) => {
+        const [year, month, day] = (iso || '').split('-');
+        return `${day}.${month}.${(year || '').slice(2)}`;
+      };
+    return `${formatDate(dateRange.from!)} – ${formatDate(dateRange.to!)}`;
+  });
+
+  /* ---- suggesters: #capsule → :field → :field:value → @person ---- */
+  private _$inToken = computed(() =>
+    capsuleRanges(this.$globalSearchTerm()).some((range) => this.$caret() > range.s && this.$caret() <= range.e),
+  );
+  public readonly $capsuleContext = computed(() =>
+    this._$inToken() ? null : capsuleContextAt(this.$globalSearchTerm(), this.$caret()),
+  );
+  public readonly $fieldContext = computed(() =>
+    this.$capsuleContext() ? null : fieldContextAt(this.$globalSearchTerm(), this.$caret()),
+  );
+  public readonly $fieldOn = computed(() => this.$globalSearchFocus() && !!this.$fieldContext() && !this.$capsuleOff());
+  public readonly $fieldItems = computed(() => (this.$fieldOn() ? fieldSuggest(this.$fieldContext()!.q) : []));
+  public readonly $fieldIndex = computed(() =>
+    Math.min(this.$capsuleActive(), Math.max(0, this.$fieldItems().length - 1)),
+  );
+  public readonly $valueContext = computed(() =>
+    this.$capsuleContext() || this.$fieldContext()
+      ? null
+      : fieldValueContextAt(this.$globalSearchTerm(), this.$caret()),
+  );
+  public readonly $valueItems = computed<any[]>(
+    () =>
+      (this.$globalSearchFocus() &&
+        this.$valueContext() &&
+        !this.$capsuleOff() &&
+        fieldValues(this.$valueContext()!.fk, this.$globalSearchChats(), this.$valueContext()!.q)) ||
+      [],
+  );
+  public readonly $valueOn = computed(() => {
+    const valueItems = this.$valueItems();
+    return (
+      valueItems.length > 0 &&
+      !(valueItems.length === 1 && valueItems[0].v.replace(/\s+/g, '_') === this.$valueContext()!.q)
+    );
+  });
+  public readonly $valueIndex = computed(() =>
+    Math.min(this.$capsuleActive(), Math.max(0, this.$valueItems().length - 1)),
+  );
+  public readonly $atContext = computed(() =>
+    this.$capsuleContext() || this.$fieldContext() || this.$valueContext() || this._$inToken()
+      ? null
+      : atContextAt(this.$globalSearchTerm(), this.$caret()),
+  );
+  public readonly $atOn = computed(() => this.$globalSearchFocus() && !!this.$atContext() && !this.$capsuleOff());
+  public readonly $atAll = computed<any[]>(() => {
+    if (!this.$atOn()) {
+      return [];
+    }
+    const seen = new Set<string>();
+    this.$globalSearchChats().forEach((chat) =>
+      chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => seen.add(message.sender))),
+    );
+    const searchTerm = this.$atContext()!.q.replace(/_/g, ' ').trim().toLowerCase();
+    return [...seen]
+      .map((id) => corpus.P[id])
+      .filter(
+        (person: any) =>
+          person &&
+          (!searchTerm ||
+            person.name.toLowerCase().includes(searchTerm) ||
+            (person.phone || '').replace(/\D/g, '').includes(searchTerm.replace(/\D/g, '') || '\u0000')),
+      )
+      .sort(
+        (first: any, second: any) =>
+          first.name.toLowerCase().indexOf(searchTerm) - second.name.toLowerCase().indexOf(searchTerm) ||
+          first.name.localeCompare(second.name, 'he'),
+      );
+  });
+  public readonly atInfinite = new AtInfinite<any>(
+    () => this.$atAll(),
+    () => this.$atOn() + '|' + (this.$atContext() ? this.$atContext()!.q : ''),
+  );
+  public readonly $atView = computed(() => ({
+    items: this.atInfinite.$items(),
+    total: this.atInfinite.$total(),
+    loading: this.atInfinite.$loading(),
+    more: this.atInfinite.$more(),
+    loadMore: () => this.atInfinite.loadMore(),
+  }));
+  public readonly $atIndex = computed(() =>
+    Math.min(this.$capsuleActive(), Math.max(0, this.atInfinite.$items().length - 1)),
+  );
+  public readonly $capsuleOn = computed(
+    () => this.$globalSearchFocus() && !!this.$capsuleContext() && !this.$capsuleOff(),
+  );
+  private _capsuleSuggest = new CapsuleSearch(
+    () => (this.$capsuleContext() ? this.$capsuleContext()!.q : ''),
+    () => this.$capsuleOn(),
+  );
+  public readonly $capsuleItems = computed(() =>
+    this.$capsuleOn() ? Capsules.cached(this.$capsuleContext()!.q) || this._capsuleSuggest.$state().items : [],
+  );
+  public readonly $capsuleLoading = computed(
+    () => this._capsuleSuggest.$state().loading && !Capsules.cached(this.$capsuleContext()?.q || ''),
+  );
+  public readonly $capsuleIndex = computed(() =>
+    Math.min(this.$capsuleActive(), Math.max(0, this.$capsuleItems().length - 1)),
+  );
+
+  /* ---- results ---- */
+  public readonly $parsed = computed(() => parseNaturalLanguage(this.$globalSearchTerm()));
+  public readonly $results = computed<GlobalSearchResult[]>(() => {
+    if (!this.$globalSearchTerm().trim()) {
+      return [];
+    }
+    const parsed = this.$parsed(),
+      out: GlobalSearchResult[] = [];
+    this.$globalSearchChats().forEach((chat) =>
+      chat.days.forEach((chatDay) =>
+        chatDay.msgs.forEach((message) => {
+          if (naturalLanguageMatchMessage(message, parsed, chat)) {
+            const matchText = findMatchText(message, parsed.pos, parsed.srcs);
+            out.push({
+              chat: chat,
+              msg: message,
+              day: chatDay,
+              sender: corpus.P[message.sender],
+              text: matchText.text,
+              src: matchText.src,
+            });
+          }
+        }),
+      ),
+    );
+    return out;
+  });
+  public readonly $panelOn = computed(
+    () =>
+      !this.$capsuleOn() &&
+      !this.$atOn() &&
+      !this.$valueOn() &&
+      !(this.$fieldOn() && this.$fieldItems().length) &&
+      this.$globalSearchFocus() &&
+      !!this.$globalSearchTerm().trim(),
+  );
+
+  private _onSelectionChange = () => {
+    const input = this._$globalSearchIn()?.nativeElement;
+    if (input && document.activeElement === input) {
+      this.snapSelection(input);
+    }
+  };
+  constructor() {
+    effect(() => {
+      if (this.$state().cxOpen && this.$dropdown() === 'saved') {
+        this.$dropdown.set(null);
+      }
+    });
+    effect(() => {
+      this.$capsuleActive();
+      queueMicrotask(() =>
+        document.querySelectorAll('.capsule-suggest-item.on').forEach((element) => {
+          const box = element.closest('.scroll');
+          if (!box) {
+            return;
+          }
+          const boxRect = box.getBoundingClientRect(),
+            elementRect = element.getBoundingClientRect();
+          if (elementRect.top < boxRect.top) {
+            box.scrollTop -= boxRect.top - elementRect.top;
+          } else if (elementRect.bottom > boxRect.bottom) {
+            box.scrollTop += elementRect.bottom - boxRect.bottom;
+          }
+        }),
+      );
+    });
+    document.addEventListener('selectionchange', this._onSelectionChange);
+  }
+  public ngOnDestroy(): void {
+    document.removeEventListener('selectionchange', this._onSelectionChange);
+  }
+
+  @HostListener('window:mousedown', ['$event']) public down(event: MouseEvent): void {
+    if (
+      this.$globalSearchFocus() &&
+      this._$globalSearchRef() &&
+      !this._$globalSearchRef()!.nativeElement.contains(event.target as Node)
+    ) {
+      this.$globalSearchFocus.set(false);
+      this.$keyboard.set(-1);
+    }
+  }
+
+  public toggleDropdown(dropdown: Dropdown): void {
+    this.$dropdown.set(this.$dropdown() === dropdown ? null : dropdown);
+  }
+  public syncMirror = () => {
+    const element = this._$globalSearchMirror()?.nativeElement,
+      input = this._$globalSearchIn()?.nativeElement;
+    if (element && input) {
+      element.scrollLeft = input.scrollLeft;
+    }
+  };
+  private _setGlobalSearch(value: string): void {
+    this.store.dispatch({ type: 'SET', gsearch: value });
+  }
+  private _placeCaret(position: number, focus = true): void {
+    this.$caret.set(position);
+    this.$capsuleActive.set(0);
+    this.$keyboard.set(-1);
+    requestAnimationFrame(() => {
+      const input = this._$globalSearchIn()?.nativeElement;
+      if (input) {
+        if (focus) {
+          input.focus();
+        }
+        input.setSelectionRange(position, position);
+        this.syncMirror();
+      }
+    });
+  }
+  public snapSelection(input: HTMLInputElement): void {
+    const rawStart = input.selectionStart || 0,
+      rawEnd = input.selectionEnd || 0;
+    const [start, end] = capsuleSnapSelection(input.value, rawStart, rawEnd, this._previousCaret);
+    if (start !== rawStart || end !== rawEnd) {
+      input.setSelectionRange(start, end);
+    }
+    this._previousCaret = end;
+    this.$caret.set(end);
+  }
+  public trackCaret(event: Event): void {
+    this.$caret.set((event.target as HTMLInputElement).selectionStart || 0);
+  }
+  private _insertToken(context: { start: number; end: number }, token: string): void {
+    const text = this.$globalSearchTerm(),
+      tail = text.slice(context.end);
+    this._setGlobalSearch(text.slice(0, context.start) + token + (tail.startsWith(' ') ? '' : ' ') + tail);
+    this._placeCaret(context.start + token.length + 1);
+  }
+  public pickField(field: string): void {
+    const context = this.$fieldContext()!,
+      text = this.$globalSearchTerm(),
+      token = ':' + NATURAL_LANGUAGE_FIELDS[field].tok + ':';
+    this._setGlobalSearch(text.slice(0, context.start) + token + text.slice(context.end).replace(/^:/, ''));
+    this._placeCaret(context.start + token.length);
+  }
+  public pickValue(option: any): void {
+    this._insertToken(
+      this.$valueContext()!,
+      (option.tokV || option.v).replace(/[⁦-⁩]/g, '').trim().replace(/\s+/g, '_'),
+    );
+  }
+  public pickAt(person: any): void {
+    this._insertToken(this.$atContext()!, '@' + personToken(person));
+  }
+  public pickCapsule(capsule: any): void {
+    this._insertToken(this.$capsuleContext()!, '#' + Capsules.tokenName(capsule));
+  }
+
+  public onFocus(event: Event): void {
+    this.$globalSearchFocus.set(true);
+    this.$keyboard.set(-1);
+    this.trackCaret(event);
+  }
+  public onInput(event: Event): void {
+    const input = event.target as HTMLInputElement,
+      previous = this.$globalSearchTerm(),
+      guarded = capsuleGuardEdit(previous, input.value);
+    this._setGlobalSearch(guarded.v);
+    this.$keyboard.set(-1);
+    this.$capsuleActive.set(0);
+    this.$capsuleOff.set(false);
+    if (guarded.caret != null) {
+      const caret = guarded.caret;
+      if (guarded.v === previous) {
+        input.value = guarded.v;
+      }
+      this._previousCaret = caret;
+      this.$caret.set(caret);
+      requestAnimationFrame(() => {
+        input.setSelectionRange(caret, caret);
+        this.syncMirror();
+      });
+    } else {
+      this.trackCaret(event);
+      requestAnimationFrame(this.syncMirror);
+    }
+  }
+  public onKeyUp(event: KeyboardEvent): void {
+    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(event.key)) {
+      this.trackCaret(event);
+    }
+  }
+  private _capsuleDelete(event: KeyboardEvent): boolean {
+    const input = event.target as HTMLInputElement,
+      start = input.selectionStart,
+      end = input.selectionEnd;
+    if (start !== end) {
+      return false;
+    }
+    const range = capsuleRanges(input.value).find((candidate) =>
+      event.key === 'Backspace' ? start === candidate.e : start === candidate.s,
+    );
+    if (!range) {
+      return false;
+    }
+    event.preventDefault();
+    const value = input.value;
+    /* also remove one space next to the token: the one after it, else the one before it */
+    const isSpaceAfter = value[range.e] === ' ';
+    const cutEnd = isSpaceAfter ? range.e + 1 : range.e;
+    const cutStart = !isSpaceAfter && range.s > 0 && value[range.s - 1] === ' ' ? range.s - 1 : range.s;
+    this._setGlobalSearch(value.slice(0, cutStart) + value.slice(cutEnd));
+    this._previousCaret = cutStart;
+    this.$caret.set(cutStart);
+    this.$keyboard.set(-1);
+    requestAnimationFrame(() => {
+      input.setSelectionRange(cutStart, cutStart);
+      this.syncMirror();
+    });
+    return true;
+  }
+  private _cycle(count: number, down: boolean) {
+    this.$capsuleActive.update((active) => (down ? (active + 1) % count : active <= 0 ? count - 1 : active - 1));
+  }
+  private _clamp(count: number, down: boolean) {
+    this.$capsuleActive.update((active) => (down ? Math.min(active + 1, count - 1) : Math.max(active - 1, 0)));
+  }
+  public onKeyDown(event: KeyboardEvent): void {
+    const key = event.key,
+      isUpDown = key === 'ArrowDown' || key === 'ArrowUp',
+      isPick = key === 'Enter' || key === 'Tab',
+      isEscape = key === 'Escape',
+      isDown = key === 'ArrowDown';
+    const off = () => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.$capsuleOff.set(true);
+    };
+    if ((key === 'Backspace' || key === 'Delete') && this._capsuleDelete(event)) {
+      return;
+    }
+    if (key.length === 1 && key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const input = event.target as HTMLInputElement,
+        caret = input.selectionStart!;
+      if (caret === input.selectionEnd) {
+        const range = capsuleRanges(input.value).find((candidate) => caret === candidate.e || caret === candidate.s);
+        if (range) {
+          event.preventDefault();
+          const inserted = caret === range.e ? ' ' + key : key + ' ',
+            position = caret === range.e ? caret + 2 : caret + 1;
+          this._setGlobalSearch(input.value.slice(0, caret) + inserted + input.value.slice(caret));
+          this._previousCaret = position;
+          this.$caret.set(position);
+          this.$keyboard.set(-1);
+          this.$capsuleOff.set(false);
+          requestAnimationFrame(() => {
+            input.setSelectionRange(position, position);
+            this.syncMirror();
+          });
+          return;
+        }
+      }
+    }
+    const fieldItems = this.$fieldItems(),
+      valueItems = this.$valueItems(),
+      personItems = this.atInfinite.$items(),
+      capsules = this.$capsuleItems();
+    if (this.$fieldOn() && fieldItems.length && isUpDown) {
+      event.preventDefault();
+      this._cycle(fieldItems.length, isDown);
+    } else if (this.$fieldOn() && fieldItems.length && isPick) {
+      event.preventDefault();
+      this.pickField(fieldItems[this.$fieldIndex()]);
+    } else if (this.$fieldOn() && isEscape) {
+      off();
+    } else if (this.$valueOn() && isUpDown) {
+      event.preventDefault();
+      this._cycle(valueItems.length, isDown);
+    } else if (this.$valueOn() && isPick) {
+      event.preventDefault();
+      this.pickValue(valueItems[this.$valueIndex()]);
+    } else if (this.$valueOn() && isEscape) {
+      off();
+    } else if (this.$atOn() && personItems.length && isUpDown) {
+      event.preventDefault();
+      if (isDown && this.$atIndex() === personItems.length - 1 && this.atInfinite.$more()) {
+        this.atInfinite.loadMore();
+        return;
+      }
+      this._clamp(personItems.length, isDown);
+    } else if (this.$atOn() && personItems.length && isPick) {
+      event.preventDefault();
+      this.pickAt(personItems[this.$atIndex()]);
+    } else if (this.$atOn() && isEscape) {
+      off();
+    } else if (this.$capsuleOn() && capsules.length && isUpDown) {
+      event.preventDefault();
+      this._clamp(capsules.length, isDown);
+    } else if (this.$capsuleOn() && capsules.length && isPick) {
+      event.preventDefault();
+      this.pickCapsule(capsules[this.$capsuleIndex()]);
+    } else if (this.$capsuleOn() && isEscape) {
+      off();
+    } else if (isUpDown && this.$results().length && this.$state().appId !== 'none') {
+      event.preventDefault();
+      this.$globalSearchFocus.set(true);
+      const count = this.$results().length;
+      this.$keyboard.update((current) => (isDown ? Math.min(current + 1, count - 1) : Math.max(current - 1, 0)));
+    } else if (key === 'Enter') {
+      event.preventDefault();
+      const searchResult = this.$results()[this.$keyboard()];
+      if (this.$globalSearchFocus() && this.$keyboard() >= 0 && searchResult) {
+        this.pickResult(searchResult);
+        this.$keyboard.set(-1);
+        (event.target as HTMLElement).blur();
+      } else if (this.$globalSearchTerm().trim()) {
+        this.store.dispatch({ type: 'RUN_TEXT', text: this.$globalSearchTerm() });
+        this.$globalSearchFocus.set(false);
+        (event.target as HTMLElement).blur();
+      }
+    } else if (isEscape) {
+      this.$globalSearchFocus.set(false);
+      this.$keyboard.set(-1);
+      (event.target as HTMLElement).blur();
+    }
+  }
+  public pickResult(searchResult: GlobalSearchResult): void {
+    const parsed = this.$parsed();
+    // in-chat search is literal text: a structured query opens the message through the complex search instead
+    if (parsed.has || (parsed.caps && parsed.caps.length)) {
+      this.store.dispatch({
+        type: 'OPEN_CX_MESSAGE',
+        chatId: searchResult.chat.id,
+        msgId: searchResult.msg.id,
+        text: this.$globalSearchTerm(),
+      });
+      this.$globalSearchFocus.set(false);
+      return;
+    }
+    this.store.dispatch({
+      type: 'OPEN_MESSAGE',
+      chatId: searchResult.chat.id,
+      msgId: searchResult.msg.id,
+      query: this.$globalSearchTerm(),
+      fromGlobal: true,
+    });
+    this.$globalSearchFocus.set(false);
+  }
+  public savedClick(): void {
+    if (this.$dropdown() !== 'saved' && this.$state().cxOpen) {
+      this.store.dispatch({ type: 'CLOSE_CX' });
+    }
+    this.toggleDropdown('saved');
+  }
+  public complexSearchClick(): void {
+    this.$dropdown.set(null);
+    this.store.dispatch({ type: this.$state().cxOpen ? 'CLOSE_CX' : 'OPEN_CX' });
+  }
+  public tourHub(event: MouseEvent): void {
+    this._tour.hub(event.currentTarget as HTMLElement);
+  }
+  public capsuleParts = (token: string) => token.split('_');
+  public unquote = (searchTerm: string) => (searchTerm || '').replace(/_/g, ' ');
+  public haystack = messageHaystack;
+}

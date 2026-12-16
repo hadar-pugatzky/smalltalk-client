@@ -1,0 +1,85 @@
+<nav
+  class="navigation-drawer"
+  [class.mini]="$mini()"
+  [style.flex-basis.px]="$mini() || !$width() ? null : $width()"
+  [style.width.px]="$mini() || !$width() ? null : $width()"
+>
+  <div class="navigation-drawer-brand">
+    <button
+      type="button"
+      class="brand button-reset"
+      title="איפוס הבחירה — כל האפליקציות, ללא משתמש וצ׳אט"
+      (click)="store.dispatch({ type: 'RESET_ALL' })"
+    >
+      <div class="brand-mark">
+        <svg
+          app-icon
+          name="globe"
+          [size]="20"
+        ></svg>
+      </div>
+      <div class="brand-name navigation-drawer-label">Smalltalk</div>
+    </button>
+  </div>
+  <div class="navigation-drawer-items">
+    @for (item of $items(); track item.page) {
+      <button
+        [title]="$mini() ? item.label : ''"
+        class="navigation-drawer-item"
+        [class.on]="item.match.includes($state().page)"
+        (click)="store.dispatch({ type: 'SET', page: item.page })"
+      >
+        <svg
+          app-icon
+          [name]="item.icon"
+          [size]="19"
+        ></svg>
+        <span class="navigation-drawer-label">{{ item.label }}</span>
+        @if (item.load && !$loaded()) {
+          <span
+            class="navigation-drawer-count loading"
+            aria-label="טוען"
+            ><i></i
+          ></span>
+        } @else if (item.n > 0) {
+          <span
+            class="navigation-drawer-count"
+            [class.in]="item.load"
+            >{{ item.n }}</span
+          >
+        }
+      </button>
+    }
+  </div>
+  @if ($state().savedSearches.length > 0) {
+    <div class="navigation-drawer-section">
+      <div
+        class="navigation-drawer-section-title"
+        role="heading"
+        aria-level="2"
+      >
+        <svg
+          app-icon
+          name="star"
+          [size]="12"
+        ></svg
+        ><span>חיפושים שמורים</span>
+      </div>
+      @for (search of $state().savedSearches.slice(0, 4); track search.id) {
+        <button
+          class="navigation-drawer-sub"
+          [title]="'הרץ את החיפוש “' + search.name + '”'"
+          (click)="store.dispatch({ type: 'LOAD_SEARCH', search: search })"
+        >
+          <svg
+            app-icon
+            name="search"
+            [size]="14"
+          ></svg
+          ><span>{{ search.name }}</span>
+        </button>
+      }
+    </div>
+  }
+  <div style="flex: 1"></div>
+</nav>
