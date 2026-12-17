@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input, output, signal } from '@angular/core';
+import { PermissionsStore } from '@core/state/permissions.store';
 import { FormsModule } from '@angular/forms';
 import { corpus, appKey, appList } from '@core/data/corpus.db';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -24,7 +25,11 @@ export class AppPickerComponent implements OnDestroy {
   public readonly closed = output<void>();
   public rect!: DOMRect;
   public viewportWidth = innerWidth;
-  public readonly real: AppSource[] = corpus.apps.filter((appSource) => appSource.id !== 'all');
+  private readonly _permissionsStore = inject(PermissionsStore);
+  /** the apps the user may see */
+  public readonly real: AppSource[] = corpus.apps.filter(
+    (appSource) => appSource.id !== 'all' && this._permissionsStore.canSeeApp(appSource.id),
+  );
   public readonly realIds = this.real.map((appSource) => appSource.id);
   public readonly $searchTerm = signal('');
   public readonly $selectedAppIds = signal<string[]>([]);

@@ -20,6 +20,7 @@ import { ComplexSearchFilters, ComplexSearchModes } from '../types/facets.types'
 import { DateRange } from '../types/corpus.types';
 import { toAppIds } from '../domain/search.util';
 import { SearchStore } from './search.store';
+import { PermissionsStore } from './permissions.store';
 import { Query } from '../types/query.types';
 import { ResultsSearchType } from '../types/search.types';
 import { QueueModel } from '../domain/queues.model';
@@ -39,6 +40,7 @@ import { CLOSED_CHAT, FILTERS_VARIANT, URL_PAGES } from '../consts/app.consts';
 export class AppStore {
   private _toast = inject(ToastService);
   private _searchStore = inject(SearchStore);
+  private _permissionsStore = inject(PermissionsStore);
 
   public readonly $state = signal<AppState>(null as any);
 
@@ -102,7 +104,8 @@ export class AppStore {
 
   /** call once the corpus is loaded */
   public init(): void {
-    const savedDefaultApp = readLocalStorage('st.defaultApp', 'none');
+    const storedDefaultApp = readLocalStorage('st.defaultApp', 'none');
+    const savedDefaultApp = this._permissionsStore.canUseAppScope(storedDefaultApp) ? storedDefaultApp : 'none';
     const savedTimeZone = readLocalStorage<TimeZoneSetting>('st.timeZone', { mode: 'zone', zone: 'il', offset: 3 });
     const savedSubjectId = readLocalStorage<string | null>('st.subject', null);
     const savedPinnedChatIds = readLocalStorage<string[]>('st.pinnedChatIds', []);
@@ -119,8 +122,9 @@ export class AppStore {
     this.$notifications.set(corpus.notifications);
     this.$state.set({
       page: hashPage,
+      /* a link to an app the user may not see falls back to the default app */
       appId:
-        hashParams['app'] && (hashParams['app'] === 'all' || corpus.appById[hashParams['app']])
+        hashParams['app'] && this._permissionsStore.canUseAppScope(hashParams['app'])
           ? hashParams['app']
           : savedDefaultApp,
       defaultApp: savedDefaultApp,
@@ -180,7 +184,8 @@ export class AppStore {
 
   /** a shared link (`gs=` general text or `q=` complex query, with `rf=` filters and `sort=`) runs on load */
   private _restoreResultsFromHash(hashParams: Record<string, string>): void {
-    const generalText = (hashParams['gs'] || '').trim();
+    /* the general search needs an app scope: with none (or a forbidden app in the link) it does not run */
+    const generalText = this.$state().appId === 'none' ? '' : (hashParams['gs'] || '').trim();
     const complexQuery = generalText ? null : hashParams['q'] ? decodeQuery(hashParams['q']) : null;
     if (!generalText && !complexQuery) {
       return;
@@ -895,7 +900,8 @@ export class AppStore {
         break;
       case 'RUN_TEXT': {
         const text = (action['text'] || '').trim();
-        if (!text) {
+        /* the general search needs an app scope */
+        if (!text || snapshot.appId === 'none') {
           break;
         }
         const query = textQuery(text, snapshot.appId);

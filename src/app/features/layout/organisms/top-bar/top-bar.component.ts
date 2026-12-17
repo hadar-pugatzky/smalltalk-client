@@ -449,7 +449,9 @@ export class TopBarComponent implements OnDestroy {
       const input = event.target as HTMLInputElement,
         caret = input.selectionStart!;
       if (caret === input.selectionEnd) {
-        const range = capsuleRanges(input.value).find((candidate) => caret === candidate.end || caret === candidate.start);
+        const range = capsuleRanges(input.value).find(
+          (candidate) => caret === candidate.end || caret === candidate.start,
+        );
         if (range) {
           event.preventDefault();
           const inserted = caret === range.end ? ' ' + key : key + ' ',
@@ -519,7 +521,8 @@ export class TopBarComponent implements OnDestroy {
         this.pickResult(searchResult);
         this.$keyboard.set(-1);
         (event.target as HTMLElement).blur();
-      } else if (this.$globalSearchTerm().trim()) {
+      } else if (this.$globalSearchTerm().trim() && this.$state().appId !== 'none') {
+        /* no app chosen: Enter does nothing and the panel keeps asking for an app */
         this.store.dispatch({ type: 'RUN_TEXT', text: this.$globalSearchTerm() });
         this.$globalSearchFocus.set(false);
         (event.target as HTMLElement).blur();
