@@ -31,6 +31,7 @@ import {
   personToken,
 } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
+import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { TourService } from '@core/services/tour.service';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -70,6 +71,7 @@ import { GlobalSearchResult, Dropdown } from '@features/layout/types/top-bar.typ
 })
 export class TopBarComponent implements OnDestroy {
   public readonly store = inject(AppStore);
+  public readonly savedSearchesStore = inject(SavedSearchesStore);
   private _tour = inject(TourService);
   public readonly $showBrand = input(false, { alias: 'showBrand' });
   public readonly corpus = corpus;

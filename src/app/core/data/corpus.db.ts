@@ -1,5 +1,4 @@
 import { TIME_ZONES } from '../consts/time-zones.consts';
-import { PROTOTYPE_APP_NAMES } from '../consts/saved-searches.consts';
 import { AppSource, Chat, CorpusDto, DateRange, Message, TimeZoneSetting, Db } from '../types/corpus.types';
 
 export const corpus: Db = {
@@ -67,17 +66,6 @@ export const appHas = (id: string, appId: string): boolean => {
   const list = appList(id);
   return !list || list.includes(appId);
 };
-/** A seed's prototype app key (`'wm'`, `'tg,sg'`) as the real app ids, matched by app name; unknown keys stay. */
-export function resolvePrototypeAppKey(appKey: string): string {
-  if (!appKey || appKey === 'all' || appKey === 'none') {
-    return appKey;
-  }
-  const apps = Object.values(corpus.appById);
-  return appKey
-    .split(',')
-    .map((key) => apps.find((app) => app.name === PROTOTYPE_APP_NAMES[key])?.id || key)
-    .join(',');
-}
 export const appMulti = (id: string): boolean => id === 'all' || String(id || '').includes(',');
 export const appKey = (appIds: string[]): string => {
   const unique = [...new Set(appIds)]

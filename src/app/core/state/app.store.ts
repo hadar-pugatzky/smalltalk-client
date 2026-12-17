@@ -8,7 +8,6 @@ import {
   isChatMember,
   ownerOf,
   readLocalStorage,
-  resolvePrototypeAppKey,
   timeZoneLabel,
   timeZoneState,
   writeLocalStorage,
@@ -24,10 +23,14 @@ import { PermissionsStore } from './permissions.store';
 import { Query } from '../types/query.types';
 import { ResultsSearchType } from '../types/search.types';
 import { QueueModel } from '../domain/queues.model';
-import { SEED_SEARCHES } from '../domain/saved-searches.model';
 import { ToastService } from '../services/toast.service';
 import { Chat, Notification, TimeZoneSetting } from '../types/corpus.types';
-import { QUEUE_COLORS, SEED_QUEUES, SEED_ALERTS } from '../consts/saved-searches.consts';
+import { QUEUE_COLORS } from '../consts/saved-searches.consts';
+import { SavedSearch } from '../types/saved-searches.types';
+import { SavedSearchesStore } from './saved-searches.store';
+import { AlertsStore } from './alerts.store';
+import { QueuesStore } from './queues.store';
+import { temporaryId } from './remote-collection.feature';
 import { Action, AppState, Page, PaneWidths } from '../types/app.types';
 import { CLOSED_CHAT, FILTERS_VARIANT, URL_PAGES } from '../consts/app.consts';
 
@@ -41,6 +44,9 @@ export class AppStore {
   private _toast = inject(ToastService);
   private _searchStore = inject(SearchStore);
   private _permissionsStore = inject(PermissionsStore);
+  private _savedSearchesStore = inject(SavedSearchesStore);
+  private _alertsStore = inject(AlertsStore);
+  private _queuesStore = inject(QueuesStore);
 
   public readonly $state = signal<AppState>(null as any);
 
@@ -133,11 +139,6 @@ export class AppStore {
       smartSummaryDays: readLocalStorage('st.smartSummaryDays', 2),
       smartSummaryNavigation: null,
       timeZone: savedTimeZone,
-      /* the seeds still use the prototype's app keys */
-      savedSearches: SEED_SEARCHES.map((search) => ({ ...search, appId: resolvePrototypeAppKey(search.appId) })),
-      alerts: SEED_ALERTS,
-      queues: SEED_QUEUES,
-      queueSeen: QueueModel.seed(SEED_QUEUES),
       queuePanel: null,
       queueFocus: null,
       newAlertFor: null,
@@ -637,8 +638,8 @@ export class AppStore {
         this.push('ברירת המחדל עודכנה · ' + corpus.appById[action['appId']].name + ' ייטען בכל כניסה', 'check');
         break;
       case 'SAVE_SEARCH': {
-        const newSearch = {
-          id: 's' + Date.now(),
+        const newSearch: SavedSearch = {
+          id: temporaryId(),
           pinned: false,
           created: 'היום',
           lastRun: 'עכשיו',
@@ -647,21 +648,20 @@ export class AppStore {
           rooms: [],
           ...action['search'],
         };
-        this.$state.update((appState) => ({
-          ...appState,
-          savedSearches: [newSearch, ...appState.savedSearches],
-          complexSearchEditId: action['keepEdit'] === false ? appState.complexSearchEditId : newSearch.id,
-        }));
+        if (action['keepEdit'] !== false) {
+          this.set({ complexSearchEditId: newSearch.id });
+        }
         this.push('החיפוש “' + newSearch.name + '” נשמר בפרופיל', 'star');
+        /* the window keeps editing the saved search under its server id */
+        void this._savedSearchesStore.add(newSearch).then((saved) => {
+          if (this.$state().complexSearchEditId === newSearch.id) {
+            this.set({ complexSearchEditId: saved ? saved.id : null });
+          }
+        });
         break;
       }
       case 'UPDATE_SEARCH':
-        this.$state.update((appState) => ({
-          ...appState,
-          savedSearches: appState.savedSearches.map((savedSearch) =>
-            savedSearch.id === action['id'] ? { ...savedSearch, ...action['patch'] } : savedSearch,
-          ),
-        }));
+        void this._savedSearchesStore.update(action['id'], action['patch']);
         this.push('החיפוש “' + (action['patch'].name || '') + '” עודכן', 'save');
         break;
       case 'EDIT_SEARCH': {
@@ -679,7 +679,9 @@ export class AppStore {
           complexQuery: query,
           complexSearchOpen: true,
           complexSearchKey: appState.complexSearchKey + 1,
-          complexSearchEditId: appState.savedSearches.some((savedSearch) => savedSearch.id === action['search'].id)
+          complexSearchEditId: this._savedSearchesStore
+            .mine()
+            .some((savedSearch) => savedSearch.id === action['search'].id)
             ? action['search'].id
             : null,
         }));
@@ -687,52 +689,39 @@ export class AppStore {
         break;
       }
       case 'RENAME_SEARCH':
-        this.$state.update((appState) => ({
-          ...appState,
-          savedSearches: appState.savedSearches.map((savedSearch) =>
-            savedSearch.id === action['id'] ? { ...savedSearch, name: action['name'] } : savedSearch,
-          ),
-        }));
+        void this._savedSearchesStore.update(action['id'], { name: action['name'] });
         break;
-      case 'PIN_SEARCH':
-        this.$state.update((appState) => ({
-          ...appState,
-          savedSearches: appState.savedSearches.map((savedSearch) =>
-            savedSearch.id === action['id'] ? { ...savedSearch, pinned: !savedSearch.pinned } : savedSearch,
-          ),
-        }));
+      case 'PIN_SEARCH': {
+        const pinTarget = this._savedSearchesStore.entityMap()[action['id']];
+        if (pinTarget) {
+          void this._savedSearchesStore.update(pinTarget.id, { pinned: !pinTarget.pinned });
+        }
         break;
+      }
       case 'DUPLICATE_SEARCH': {
         const isExisting = !!action['search'];
-        const source =
-          action['search'] || snapshot.savedSearches.find((savedSearch) => savedSearch.id === action['id']);
+        const source = action['search'] || this._savedSearchesStore.entityMap()[action['id']];
         if (!source) {
           break;
         }
-        const { owner, shared, subs, ...base } = source;
-        this.$state.update((appState) => ({
-          ...appState,
-          savedSearches: [
-            {
-              ...base,
-              id: 's' + Date.now(),
-              name: isExisting ? source.name : source.name + ' — עותק',
-              pinned: false,
-              created: 'היום',
-              lastRun: '—',
-            },
-            ...appState.savedSearches,
-          ],
-        }));
+        const { owner, shared, mine, subscriberCount, ...base } = source;
+        void this._savedSearchesStore.add({
+          ...base,
+          id: temporaryId(),
+          name: isExisting ? source.name : source.name + ' — עותק',
+          pinned: false,
+          created: 'היום',
+          lastRun: '—',
+        });
         this.push(isExisting ? '“' + source.name + '” שוכפל לחיפושים שלי' : 'החיפוש שוכפל', 'copy');
         break;
       }
       case 'DELETE_SEARCH':
-        this.$state.update((appState) => ({
-          ...appState,
-          savedSearches: appState.savedSearches.filter((savedSearch) => savedSearch.id !== action['id']),
-          alerts: appState.alerts.filter((alert) => alert.searchId !== action['id']),
-        }));
+        /* the server also deletes the search's alerts and queues */
+        void this._savedSearchesStore.remove(action['id']).then(() => {
+          void this._alertsStore.load();
+          void this._queuesStore.load();
+        });
         this.push('החיפוש השמור נמחק');
         break;
       case 'TOGGLE_PIN_CHAT': {
@@ -1003,7 +992,9 @@ export class AppStore {
           complexQuery: query,
           complexSearchOpen: appState.complexSearchAutoOpen ? true : appState.complexSearchOpen,
           complexSearchKey: appState.complexSearchKey + 1,
-          complexSearchEditId: appState.savedSearches.some((savedSearch) => savedSearch.id === action['search'].id)
+          complexSearchEditId: this._savedSearchesStore
+            .mine()
+            .some((savedSearch) => savedSearch.id === action['search'].id)
             ? action['search'].id
             : null,
           complexSearchFilters: emptyFilters(),
@@ -1013,32 +1004,22 @@ export class AppStore {
         break;
       }
       case 'ADD_ALERT':
-        this.$state.update((appState) => ({
-          ...appState,
-          alerts: [{ ...action['alert'], id: 'a' + Date.now() }, ...appState.alerts],
-        }));
+        void this._alertsStore.add({ ...action['alert'], id: temporaryId() });
         this.push('ההתראה נוצרה', 'bell');
         break;
       case 'UPDATE_ALERT':
-        this.$state.update((appState) => ({
-          ...appState,
-          alerts: appState.alerts.map((alert) => (alert.id === action['alert'].id ? action['alert'] : alert)),
-        }));
+        void this._alertsStore.update(action['alert'].id, action['alert']);
         this.push('ההתראה עודכנה', 'bell');
         break;
-      case 'TOGGLE_ALERT':
-        this.$state.update((appState) => ({
-          ...appState,
-          alerts: appState.alerts.map((alert) =>
-            alert.id === action['id'] ? { ...alert, active: !alert.active } : alert,
-          ),
-        }));
+      case 'TOGGLE_ALERT': {
+        const alertTarget = this._alertsStore.entityMap()[action['id']];
+        if (alertTarget) {
+          void this._alertsStore.update(alertTarget.id, { active: !alertTarget.active });
+        }
         break;
+      }
       case 'DELETE_ALERT':
-        this.$state.update((appState) => ({
-          ...appState,
-          alerts: appState.alerts.filter((alert) => alert.id !== action['id']),
-        }));
+        void this._alertsStore.remove(action['id']);
         this.push('ההתראה נמחקה');
         break;
       case 'NAVIGATE_CHAT': {
@@ -1101,14 +1082,7 @@ export class AppStore {
         this.push(action['text'], action['icon'] || 'check');
         break;
       case 'MARK_QUEUE_SEEN': {
-        const at = QueueModel.now();
-        this.$state.update((appState) => {
-          const seen = { ...appState.queueSeen };
-          action['ids'].forEach((id: string) => {
-            seen[id] = { by: 'me', at };
-          });
-          return { ...appState, queueSeen: seen };
-        });
+        void this._queuesStore.markSeen(action['ids'], QueueModel.now());
         this.push(
           action['ids'].length > 1
             ? action['ids'].length + ' פריטים סומנו כנראו · יצאו מהתור לכל הצוות'
@@ -1118,11 +1092,7 @@ export class AppStore {
         break;
       }
       case 'MARK_QUEUE_UNSEEN':
-        this.$state.update((appState) => {
-          const seen = { ...appState.queueSeen };
-          delete seen[action['id']];
-          return { ...appState, queueSeen: seen };
-        });
+        void this._queuesStore.markUnseen(action['id']);
         this.push('הפריט הוחזר לתור', 'queue');
         break;
       case 'OPEN_QUEUE':
@@ -1143,32 +1113,26 @@ export class AppStore {
         this.push('נפתח מתוך תור · ההודעה מסומנת', 'queue');
         break;
       case 'TOGGLE_QUEUE': {
-        const existing = snapshot.queues.find((queue) => queue.searchId === action['search'].id);
-        if (existing) {
-          this.$state.update((appState) => ({
-            ...appState,
-            queues: appState.queues.map((queue) =>
-              queue.id === existing.id ? { ...queue, active: !queue.active } : queue,
-            ),
-          }));
+        const queues = this._queuesStore.entities();
+        const existing = queues.find((queue) => queue.searchId === action['search'].id);
+        if (existing && !existing.mine) {
+          this.push('רק מי שיצר את התור יכול להשבית אותו', 'info');
+        } else if (existing) {
+          void this._queuesStore.update(existing.id, { active: !existing.active });
           this.push(existing.active ? 'התור הושבת · הודעות חדשות לא ייכנסו אליו' : 'התור הופעל מחדש', 'queue');
         } else {
-          this.$state.update((appState) => ({
-            ...appState,
-            queues: [
-              ...appState.queues,
-              {
-                id: 'q' + Date.now(),
-                searchId: action['search'].id,
-                name: action['search'].name,
-                color: QUEUE_COLORS[appState.queues.length % QUEUE_COLORS.length],
-                mine: !action['search'].shared,
-                owner: action['search'].owner,
-                active: true,
-                words: [],
-              },
-            ],
-          }));
+          void this._queuesStore.add(
+            {
+              id: temporaryId(),
+              searchId: action['search'].id,
+              name: action['search'].name,
+              color: QUEUE_COLORS[queues.length % QUEUE_COLORS.length],
+              mine: true,
+              active: true,
+              words: [],
+            },
+            'end',
+          );
           this.push('התור הופעל · הודעות חדשות שמתאימות לחיפוש ייכנסו אליו', 'queue');
         }
         break;

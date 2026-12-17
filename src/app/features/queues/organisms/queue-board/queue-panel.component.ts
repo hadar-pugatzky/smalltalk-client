@@ -17,6 +17,7 @@ import { PersonNameComponent } from '@shared/molecules/person-name/person-name.c
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { QueuePanelMarkComponent } from './queue-panel-mark.component';
 import { AppStore } from '@core/state/app.store';
+import { QueuesStore } from '@core/state/queues.store';
 import { corpus, TIME_ZONE } from '@core/data/corpus.db';
 import { queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
 import { QUEUE_PANEL_CONTEXT_LINES } from '@features/queues/consts/queue-board.consts';
@@ -32,6 +33,7 @@ import { QUEUE_PANEL_CONTEXT_LINES } from '@features/queues/consts/queue-board.c
 })
 export class QueuePanelComponent {
   public readonly store = inject(AppStore);
+  public readonly queuesStore = inject(QueuesStore);
   public readonly corpus = corpus;
   public readonly TIME_ZONE = TIME_ZONE;
   public readonly $queueId = input.required<string>({ alias: 'queueId' });
@@ -46,7 +48,7 @@ export class QueuePanelComponent {
   public entryFull = QueueModel.entryFull;
   public readonly $chat = computed<any>(() => corpus.chats.find((chat) => chat.id === this.$chatId()) || null);
   public readonly $queue = computed<any>(
-    () => this.store.$state().queues.find((queue: any) => queue.id === this.$queueId()) || null,
+    () => this.queuesStore.entities().find((queue: any) => queue.id === this.$queueId()) || null,
   );
   public readonly $key = computed(() => this.$queueId() + '|' + this.$chatId());
   public readonly $entries = computed(() => {
@@ -55,18 +57,20 @@ export class QueuePanelComponent {
       ? chat.days.flatMap((day: any) => (day.msgs || []).map((message: any) => ({ message, day: day.date })))
       : [];
   });
-  public readonly $seen = computed(() => this.store.$state().queueSeen || {});
+  public readonly $seen = computed(() => this.queuesStore.seen());
   public readonly $items = computed(() => {
     const queue = this.$queue();
     return queue ? QueueModel.itemsOf(queue).filter((item: any) => item.chatId === this.$chatId()) : [];
   });
-  public readonly $byMessage = computed(() => Object.fromEntries(this.$items().map((item: any) => [item.messageId, item])));
+  public readonly $byMessage = computed(() =>
+    Object.fromEntries(this.$items().map((item: any) => [item.messageId, item])),
+  );
   public readonly $pending = computed(() => this.$items().filter((item: any) => !this.$seen()[item.id]));
   public readonly $pendingIds = computed(() => this.$pending().map((item: any) => item.id));
   public readonly $foreign = computed(() => this.$entries().some((entry: any) => entry.message.translation));
   public readonly $others = computed(() => {
     const byMessage: Record<string, any[]> = {};
-    QueueModel.active(this.store.$state() as any).forEach((queue) => {
+    QueueModel.active(this.queuesStore.queueState()).forEach((queue) => {
       if (queue.id !== this.$queueId()) {
         QueueModel.itemsOf(queue).forEach((item: any) => {
           if (item.chatId === this.$chatId()) {
@@ -109,7 +113,12 @@ export class QueuePanelComponent {
     /* a day header goes in front of the first message of each day */
     out.reduce<string | null>((previousDay, span, spanIndex) => {
       if (spanIndex) {
-        rows.push({ type: 'gap', key: 'gap-' + spanIndex, count: span[0] - out[spanIndex - 1][1] - 1, gapStart: span[0] });
+        rows.push({
+          type: 'gap',
+          key: 'gap-' + spanIndex,
+          count: span[0] - out[spanIndex - 1][1] - 1,
+          gapStart: span[0],
+        });
       }
       return range(span[0], span[1] + 1).reduce<string | null>((day, index) => {
         if (entries[index].day !== day) {

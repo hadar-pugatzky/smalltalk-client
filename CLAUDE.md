@@ -90,6 +90,11 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`.
 
 **The URL is the shareable view.** One effect in `AppStore` rebuilds the hash from state on every change; `init()` reads every part back (`readHashParams`, `core/domain/url-state.util.ts`). Keys: `q` (complex query) or `gs` (general text), `rf` (results filters + modes), `sort`, `cw` (complex window open), `from` / `to` / `preset` (date range, when not the default), `page`, `app`, `u`, `us`, `ls`, `c`, `m`, `cs`. New view state that should survive a pasted link goes in both places; don't write `location.hash` anywhere else.
 
+## Server-backed stores
+Root `@ngrx/signals` stores in `core/state/`, loaded once at boot (`CorpusService.boot`):
+- `PermissionsStore`: `GET /auth/me`, the user and their allowed apps (`canSeeApp`, `canUseAppScope`). A pasted link or saved default app the user may not see falls back to the default; the app picker lists only allowed apps. The general search does not run while no app is chosen.
+- `SavedSearchesStore` (`mine()`, `team()`), `AlertsStore`, `QueuesStore` (plus `seen` and `queueState()` for `QueueModel`): server lists built on `withRemoteCollection` (`remote-collection.feature.ts`). Changes show at once with a temporary id and roll back with a toast when the server refuses. They are not in `AppState`; the `*_SEARCH` / `*_ALERT` / `*_QUEUE` actions call them, and `LegacyBridge` still puts `savedSearches` (the user's own), `alerts`, `queues` and `queueSeen` on `window.STState`.
+
 ## Legacy layer
 `core/services/engines/keyboard.engine.ts` and `tour.engine.ts` are ported verbatim from the prototype (`// @ts-nocheck`). They drive the DOM by CSS class and talk to the app through `window.STState` / `STDispatch` / `STData` (set up by `LegacyBridge`). Renaming CSS classes or `AppState` keys breaks them silently.
 

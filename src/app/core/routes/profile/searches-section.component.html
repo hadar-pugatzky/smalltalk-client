@@ -6,13 +6,13 @@
         [class.on]="$scope() === 'mine'"
         (click)="$scope.set('mine')"
       >
-        חיפושים שלי<em>{{ store.$state().savedSearches.length }}</em>
+        חיפושים שלי<em>{{ savedSearchesStore.mine().length }}</em>
       </button>
       <button
         [class.on]="$scope() === 'team'"
         (click)="$scope.set('team')"
       >
-        כלל החיפושים<em>{{ TEAM.length }}</em>
+        כלל החיפושים<em>{{ savedSearchesStore.team().length }}</em>
       </button>
     </div>
     <div style="flex: 1"></div>
@@ -94,7 +94,9 @@
         }
       </div>
       @if (infinite.$busy()) {
-        <ng-container *ngTemplateOutlet="skeleton; context: { rowCount: 2 }" /><app-skeleton-note text="טוען עוד חיפושים…" />
+        <ng-container *ngTemplateOutlet="skeleton; context: { rowCount: 2 }" /><app-skeleton-note
+          text="טוען עוד חיפושים…"
+        />
       }
     }
   </div>

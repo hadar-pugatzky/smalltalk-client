@@ -15,6 +15,7 @@ import { AppStackComponent } from '@shared/atoms/app-stack/app-stack.component';
 import { SwitchComponent } from './switch.component';
 import { SearchChipsComponent } from './search-chips.component';
 import { AppStore } from '@core/state/app.store';
+import { QueuesStore } from '@core/state/queues.store';
 import { corpus } from '@core/data/corpus.db';
 import { analyst } from '@core/domain/saved-searches.model';
 import { QueueModel } from '@core/domain/queues.model';
@@ -30,6 +31,7 @@ import { QueueModel } from '@core/domain/queues.model';
 })
 export class SearchCardComponent {
   public readonly store = inject(AppStore);
+  public readonly queuesStore = inject(QueuesStore);
   public readonly corpus = corpus;
   public readonly $savedSearch = input.required<any>({ alias: 'savedSearch' });
   public readonly $mine = input(true, { alias: 'mine' });
@@ -40,11 +42,11 @@ export class SearchCardComponent {
   private _$rowIndex = viewChild<ElementRef<HTMLInputElement>>('renameInput');
   public readonly $owner = computed(() => (this.$mine() ? null : analyst(this.$savedSearch().owner)));
   public readonly $queue = computed<any>(
-    () => (this.store.$state().queues || []).find((queue: any) => queue.searchId === this.$savedSearch().id) || null,
+    () => this.queuesStore.entities().find((queue: any) => queue.searchId === this.$savedSearch().id) || null,
   );
   public readonly $pendingCount = computed(() => {
     const queue = this.$queue();
-    return queue && queue.active ? QueueModel.pending(this.store.$state() as any, queue.id).length : 0;
+    return queue && queue.active ? QueueModel.pending(this.queuesStore.queueState(), queue.id).length : 0;
   });
   public startRename(): void {
     this.$nameDraft.set(this.$savedSearch().name);

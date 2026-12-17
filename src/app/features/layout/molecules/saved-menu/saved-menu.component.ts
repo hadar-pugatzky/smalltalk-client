@@ -13,8 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TEAM_SEARCHES } from '@core/domain/saved-searches.model';
 import { AppStore } from '@core/state/app.store';
+import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { SavedSearch } from '@core/types/saved-searches.types';
@@ -33,6 +33,7 @@ export class SavedMenuComponent implements OnDestroy {
   public readonly $anchor = input.required<HTMLElement>({ alias: 'anchor' });
   public readonly closed = output<void>();
   public readonly store = inject(AppStore);
+  public readonly savedSearchesStore = inject(SavedSearchesStore);
   private _$listElement = viewChild<ElementRef<HTMLElement>>('list');
   public readonly ROW_HEIGHT = SAVED_SEARCH_ROW_HEIGHT;
   public rect!: DOMRect;
@@ -53,8 +54,8 @@ export class SavedMenuComponent implements OnDestroy {
       ? savedSearches.filter((savedSearch) => (savedSearch.name || '').toLowerCase().includes(searchTerm))
       : savedSearches;
   };
-  public readonly $filteredMine = computed(() => this._match(this.store.$state().savedSearches));
-  public readonly $filteredTeam = computed(() => this._match(TEAM_SEARCHES));
+  public readonly $filteredMine = computed(() => this._match(this.savedSearchesStore.mine()));
+  public readonly $filteredTeam = computed(() => this._match(this.savedSearchesStore.team()));
   public readonly $all = computed(() => {
     this.$tab();
     const savedSearches = this.$tab() === 'mine' ? this.$filteredMine() : this.$filteredTeam();
@@ -92,9 +93,9 @@ export class SavedMenuComponent implements OnDestroy {
   private _snap(): void {
     this._pinSnap = new Set(
       this.$tab() === 'mine'
-        ? this.store
-            .$state()
-            .savedSearches.filter((savedSearch) => savedSearch.pinned)
+        ? this.savedSearchesStore
+            .mine()
+            .filter((savedSearch) => savedSearch.pinned)
             .map((savedSearch) => savedSearch.id)
         : this.$teamPins(),
     );

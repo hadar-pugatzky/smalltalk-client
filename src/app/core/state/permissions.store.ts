@@ -6,7 +6,13 @@ import { PermissionsState } from '../types/auth.types';
 
 const INITIAL_PERMISSIONS_STATE: PermissionsState = {
   username: '',
-  id: '',
+  fullName: '',
+  email: '',
+  groups: [],
+  firstName: '',
+  lastName: '',
+  displayName: '',
+  uniqueId: '',
   allowedApps: [],
   callState: 'init',
 };

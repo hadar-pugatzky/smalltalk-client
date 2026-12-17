@@ -2,6 +2,9 @@ import { Injectable, NgZone, effect, inject } from '@angular/core';
 import { corpus, TIME_ZONE, appHas, chatInRange } from '@core/data/corpus.db';
 import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
+import { SavedSearchesStore } from '@core/state/saved-searches.store';
+import { AlertsStore } from '@core/state/alerts.store';
+import { QueuesStore } from '@core/state/queues.store';
 import { startKeyboard } from './engines/keyboard.engine';
 import { startTour } from './engines/tour.engine';
 
@@ -14,6 +17,9 @@ import { startTour } from './engines/tour.engine';
 export class LegacyBridge {
   private _store = inject(AppStore);
   private _searchStore = inject(SearchStore);
+  private _savedSearchesStore = inject(SavedSearchesStore);
+  private _alertsStore = inject(AlertsStore);
+  private _queuesStore = inject(QueuesStore);
   private _zone = inject(NgZone);
   private _isStarted = false;
   constructor() {
@@ -24,12 +30,16 @@ export class LegacyBridge {
     globalWindow.STChatInRange = chatInRange;
     globalWindow.STDispatch = (action: any) => this._zone.run(() => this._store.dispatch(action));
     effect(() => {
-      /* the engines still read the searches under their old AppState keys */
+      /* the engines still read the searches, saved searches, alerts and queues under their old AppState keys */
       globalWindow.STState = {
         ...this._store.$state(),
         complexSearchRun: this._store.$complexSearchRun(),
         listSearch: this._searchStore.combinedSearchText(),
         chatSearch: this._searchStore.chatSearchText(),
+        savedSearches: this._savedSearchesStore.mine(),
+        alerts: this._alertsStore.entities(),
+        queues: this._queuesStore.entities(),
+        queueSeen: this._queuesStore.seen(),
       };
     });
   }

@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import { QueryGroup } from './query.types';
 
 export type SearchQueueMeta = {
@@ -23,6 +24,8 @@ export type SavedSearch = {
   owner?: string;
   shared?: boolean;
   subscriberCount?: number;
+  /** the signed-in user's own search (the server sets it) */
+  mine?: boolean;
 };
 
 export type Alert = {
@@ -33,6 +36,7 @@ export type Alert = {
   active: boolean;
   lastTriggered: string;
   hitsLast24Hours: number;
+  mine?: boolean;
 };
 
 export type Queue = {
@@ -45,6 +49,8 @@ export type Queue = {
   active: boolean;
   words: string[];
   max?: number;
+  /** a team queue every user sees */
+  shared?: boolean;
 };
 
 export type QueueItem = {
@@ -64,3 +70,11 @@ export type QueueItem = {
 export type SeenRecord = { by: string; at: string };
 
 export type QueueStateLike = { queues: Queue[]; queueSeen: Record<string, SeenRecord> };
+
+/** The REST calls behind a server-backed list (saved searches, alerts, queues). */
+export type RemoteCollectionApi<Entity> = {
+  list(): Observable<Entity[]>;
+  create(fields: Partial<Entity>): Observable<Entity>;
+  update(id: string, patch: Partial<Entity>): Observable<Entity>;
+  remove(id: string): Observable<void>;
+};

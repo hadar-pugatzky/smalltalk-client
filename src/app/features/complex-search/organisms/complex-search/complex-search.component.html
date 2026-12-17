@@ -136,7 +136,7 @@
         </form>
       } @else {
         <div class="saved-complex-list scroll">
-          @if (!store.$state().savedSearches.length) {
+          @if (!savedSearchesStore.mine().length) {
             <div class="saved-complex-empty">אין עדיין חיפושים שמורים</div>
           }
           @for (search of savedInfinite.$shown(); track search.id) {

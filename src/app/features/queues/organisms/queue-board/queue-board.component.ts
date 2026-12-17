@@ -21,6 +21,7 @@ import { QueuePanelComponent } from './queue-panel.component';
 import { QueueColumnBodyComponent } from './queue-column-body.component';
 import { QueueSortComponent } from './queue-sort.component';
 import { AppStore } from '@core/state/app.store';
+import { QueuesStore } from '@core/state/queues.store';
 import { TIME_ZONE, readLocalStorage, corpus, writeLocalStorage } from '@core/data/corpus.db';
 import { queuePanelName, queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
 import { QueueConfig, QueueGroupRow } from '@features/queues/types/queue-board.types';
@@ -47,6 +48,7 @@ import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 })
 export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public readonly store = inject(AppStore);
+  public readonly queuesStore = inject(QueuesStore);
   public readonly TIME_ZONE = TIME_ZONE;
   public min = Math.min;
   public name = queuePanelName;
@@ -76,8 +78,8 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   private _interval: any;
   private _wheelOff: (() => void) | null = null;
 
-  public readonly $seenMap = computed(() => this.store.$state().queueSeen || {});
-  public readonly $activeQueues = computed(() => QueueModel.active(this.store.$state() as any));
+  public readonly $seenMap = computed(() => this.queuesStore.seen());
+  public readonly $activeQueues = computed(() => QueueModel.active(this.queuesStore.queueState()));
   public readonly $order = computed(() => {
     const order = this.$config().order,
       queues = this.$activeQueues();
@@ -157,7 +159,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   }
 
   public pendingOf(queueId: string): any[] {
-    return QueueModel.pending(this.store.$state() as any, queueId);
+    return QueueModel.pending(this.queuesStore.queueState(), queueId);
   }
   public historyOf(queue: any): QueueGroupRow[] {
     const seen = this.$seenMap();
@@ -242,7 +244,13 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       return;
     }
     /* wheel gesture state, kept between events */
-    const wheelState: { accumulatedDelta: number; lock: number; mode: string | null; lockedColumnBody: Element | null; last: number } = {
+    const wheelState: {
+      accumulatedDelta: number;
+      lock: number;
+      mode: string | null;
+      lockedColumnBody: Element | null;
+      last: number;
+    } = {
       accumulatedDelta: 0,
       lock: 0,
       mode: null,
@@ -264,7 +272,11 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       }
       wheelState.last = now;
       if (wheelState.mode === 'v') {
-        if (isHorizontal || columnBody !== wheelState.lockedColumnBody || !canScrollVertically(columnBody, event.deltaY)) {
+        if (
+          isHorizontal ||
+          columnBody !== wheelState.lockedColumnBody ||
+          !canScrollVertically(columnBody, event.deltaY)
+        ) {
           event.preventDefault();
         }
         return;

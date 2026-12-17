@@ -133,8 +133,8 @@
           name="star"
           [size]="17"
         ></svg>
-        @if ($state().savedSearches.length > 0) {
-          <span class="global-search-button-count">{{ $state().savedSearches.length }}</span>
+        @if (savedSearchesStore.mine().length > 0) {
+          <span class="global-search-button-count">{{ savedSearchesStore.mine().length }}</span>
         }
       </button>
       <span class="global-search-button-separator"></span>

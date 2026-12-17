@@ -51,7 +51,7 @@
       </button>
     }
   </div>
-  @if ($state().savedSearches.length > 0) {
+  @if (savedSearchesStore.mine().length > 0) {
     <div class="navigation-drawer-section">
       <div
         class="navigation-drawer-section-title"
@@ -65,7 +65,7 @@
         ></svg
         ><span>חיפושים שמורים</span>
       </div>
-      @for (search of $state().savedSearches.slice(0, 4); track search.id) {
+      @for (search of savedSearchesStore.mine().slice(0, 4); track search.id) {
         <button
           class="navigation-drawer-sub"
           [title]="'הרץ את החיפוש “' + search.name + '”'"

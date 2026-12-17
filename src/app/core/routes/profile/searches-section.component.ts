@@ -6,7 +6,8 @@ import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { SkeletonNoteComponent } from '@shared/atoms/skeleton/skeleton-note.component';
 import { SearchCardComponent } from './search-card.component';
 import { AppStore } from '@core/state/app.store';
-import { TEAM_SEARCHES } from '@core/domain/saved-searches.model';
+import { QueuesStore } from '@core/state/queues.store';
+import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { skeletonWidth, skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 
@@ -28,7 +29,8 @@ import { Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 })
 export class SearchesSectionComponent {
   public readonly store = inject(AppStore);
-  public readonly TEAM = TEAM_SEARCHES;
+  public readonly queuesStore = inject(QueuesStore);
+  public readonly savedSearchesStore = inject(SavedSearchesStore);
   public skeletonWidth = skeletonWidth;
   public range = (count: number) => Array.from({ length: count }, (_, index) => index);
   public readonly $scope = signal<'mine' | 'team'>('mine');
@@ -36,14 +38,14 @@ export class SearchesSectionComponent {
   public readonly $searchTerm = signal('');
   public readonly $teamPins = signal<string[]>([]);
   public readonly $activeQueueCount = computed(
-    () => (this.store.$state().queues || []).filter((queue: any) => queue.active).length,
+    () => this.queuesStore.entities().filter((queue: any) => queue.active).length,
   );
   public readonly $rows = computed<any[]>(() => {
     const isMine = this.$scope() !== 'team',
       searchTerm = this.$searchTerm().trim(),
       pins = this.$teamPins(),
       isFavorite = this.$favoriteOnly();
-    return (isMine ? this.store.$state().savedSearches : TEAM_SEARCHES)
+    return (isMine ? this.savedSearchesStore.mine() : this.savedSearchesStore.team())
       .filter((search: any) => !isFavorite || (isMine ? !!search.pinned : pins.includes(search.id)))
       .filter((search: any) => !searchTerm || (search.name + ' ' + (search.note || '')).includes(searchTerm));
   });

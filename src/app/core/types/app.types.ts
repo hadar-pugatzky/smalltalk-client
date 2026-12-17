@@ -1,5 +1,4 @@
 import { DateRange, TimeZoneSetting } from './corpus.types';
-import { Alert, SavedSearch, Queue, SeenRecord } from './saved-searches.types';
 import { Query } from './query.types';
 import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 
@@ -23,10 +22,6 @@ export type AppState = {
   smartSummaryDays: number;
   smartSummaryNavigation: SmartSummaryNavigation | null;
   timeZone: TimeZoneSetting;
-  savedSearches: SavedSearch[];
-  alerts: Alert[];
-  queues: Queue[];
-  queueSeen: Record<string, SeenRecord>;
   /** queue board: open context panel (queue id + chat id) */
   queuePanel: { queueId: string; chatId: string } | null;
   queueFocus: { queueId: string; time: number } | null;
