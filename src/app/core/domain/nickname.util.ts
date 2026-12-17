@@ -37,7 +37,9 @@ const applyTo = (person: any) => {
   if (state.isShow && nicknameRecord) {
     person.nickname = nicknameRecord.nickname;
     person.baseName = nicknameRecord.nickname;
-    person.name = person._hadBase ? '⁨' + nicknameRecord.nickname + '⁩ (⁦' + person.id + '⁩)' : nicknameRecord.nickname;
+    /* the same "name (handle)" form the server gives the original name */
+    const handle = person.original_id || person.id;
+    person.name = person._hadBase ? '⁨' + nicknameRecord.nickname + '⁩ (⁦' + handle + '⁩)' : nicknameRecord.nickname;
   } else {
     person.nickname = null;
     person.name = person.originalName;

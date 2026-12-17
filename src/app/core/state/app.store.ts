@@ -771,11 +771,9 @@ export class AppStore {
           this.$userOpen.set(false);
         }
         this.set({ ...CLOSED_CHAT, subjectId: action['id'] });
-        const count = subject.chatIds.filter((id) => {
-          const chat = corpus.chatById[id];
-          return chat && appHas(snapshot.appId, chat.appId) && chatInRange(chat, snapshot.range);
-        }).length;
-        this.push('נבחר המשתמש ' + subject.name + ' · ' + count + ' צ׳אטים נטענו', 'user');
+        /* the users column counts only the chats in the app scope and range; someone not in it shows no count */
+        const user = this._usersStore.userById(action['id']);
+        this.push('נבחר המשתמש ' + subject.name + (user ? ' · ' + user.nChats + ' צ׳אטים נטענו' : ''), 'user');
         break;
       }
       case 'RESET_ALL':
