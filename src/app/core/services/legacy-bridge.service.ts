@@ -1,5 +1,7 @@
 import { Injectable, NgZone, effect, inject } from '@angular/core';
-import { corpus, TIME_ZONE, appHas, chatInRange } from '@core/data/corpus.db';
+import { corpus, chatInRange } from '@core/data/corpus.db';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
+import { appHas } from '@core/domain/app-scope.util';
 import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';

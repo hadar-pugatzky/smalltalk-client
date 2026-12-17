@@ -1,8 +1,8 @@
-import { Component, ChangeDetectionStrategy, input, output, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, output, signal } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AppStackComponent } from '@shared/atoms/app-stack/app-stack.component';
 import { AppPickerComponent } from '@shared/molecules/app-picker/app-picker.component';
-import { corpus } from '@core/data/corpus.db';
+import { AppsStore } from '@core/state/apps.store';
 
 /** Molecule · default-app selector */
 @Component({
@@ -14,7 +14,7 @@ import { corpus } from '@core/data/corpus.db';
   templateUrl: './default-app-select.component.html',
 })
 export class DefaultAppSelectComponent {
-  public readonly corpus = corpus;
+  public readonly appsStore = inject(AppsStore);
   public readonly $appId = input.required<string>({ alias: 'appId' });
   public readonly pick = output<string>();
   public readonly $open = signal(false);

@@ -80,10 +80,10 @@ export type GalleryItem = Attachment & {
   time: string;
 };
 
-export type Chat = {
+/** A chat's own fields, as the server sends them (no messages, files, or resolved app / sender). */
+type ChatFields = {
   id: string;
   appId: string;
-  app: AppSource;
   type: 'group' | 'dm' | 'channel' | string;
   title: string;
   color: string;
@@ -94,19 +94,28 @@ export type Chat = {
   left: string[];
   time: string;
   unread: number;
-  days: ChatDay[];
   /** the selected user when they are a member, else null (see assignOwner) */
   owner: string | null;
   preview: string;
+};
+
+/** A chat as the chat list shows it: everything but its messages and files. */
+export type ChatSummary = ChatFields & {
+  app: AppSource;
   lastSender: Person;
-  gallery: GalleryItem[];
   [key: string]: any;
 };
 
+/** The open chat: a summary with its messages and files. */
+export type Chat = ChatSummary & {
+  days: ChatDay[];
+  gallery: GalleryItem[];
+};
+
 export type Subject = Person & {
-  label: string;
-  device: string;
-  since: string;
+  label?: string;
+  device?: string;
+  since?: string;
   chatIds: string[];
   nChats: number;
   nMsgs: number;
@@ -115,6 +124,29 @@ export type Subject = Person & {
   lastIso: string;
   lastTime: string;
 };
+
+/** A chat as the server sends it: the app and the last sender are ids, resolved through the stores. */
+export type ChatSummaryDto = ChatFields & { lastSenderId: string };
+
+/** `GET /chatroom` */
+export type ChatroomListDto = { chats: ChatSummaryDto[]; people: Record<string, Person> };
+
+/** `GET /chatroom/:id` */
+export type ChatroomOneDto = { chat: ChatSummaryDto; people: Record<string, Person> };
+
+/** `GET /chatroom/:id/messages`: one page, in local days, oldest first. */
+export type MessagePageDto = {
+  days: ChatDay[];
+  people: Record<string, Person>;
+  hasOlder: boolean;
+  hasNewer: boolean;
+};
+
+/** Where to read a page of messages from: the newest, or next to / around a message id. */
+export type MessagePageCursor = { before?: string; after?: string; around?: string };
+
+/** A Watson application as `GET /application` returns it. */
+export type ApplicationDto = { _id: string; name: string; original_id: string };
 
 export type Notification = {
   id: string;
@@ -130,6 +162,8 @@ export type Notification = {
   targetMessageId: string | null;
 };
 
+export type Translator = { id: string; name: string };
+
 export type Zone = { id: string; label: string; city: string; utcOffset: number };
 
 export type DateRange = { from: string | null; to: string | null; preset?: string };
@@ -140,10 +174,10 @@ export type CorpusDto = {
   apps: AppSource[];
   appNone: AppSource;
   people: Record<string, Person>;
-  chats: (Omit<Chat, 'app' | 'lastSender'> & { lastSenderId: string })[];
+  chats: (ChatFields & { days: ChatDay[]; gallery: GalleryItem[]; lastSenderId: string })[];
   subjects: Subject[];
   notifications: Notification[];
-  translators: { id: string; name: string }[];
+  translators: Translator[];
   zones: Zone[];
   dateRange: DateRange;
   today: string;
@@ -164,7 +198,7 @@ export type Db = {
   subjects: Subject[];
   subjectById: Record<string, Subject>;
   notifications: Notification[];
-  translators: { id: string; name: string }[];
+  translators: Translator[];
   zones: Zone[];
   dateRange: DateRange;
   today: string;

@@ -1,5 +1,5 @@
 import { Page } from '../types/app.types';
-import { AppSource } from '../types/corpus.types';
+import { AppSource } from '../types/chat.types';
 
 /** Filter-results layout variant (the prototype shipped "sidebar"). */
 export const FILTERS_VARIANT: 'sidebar' | 'chips' | 'window' = 'sidebar';

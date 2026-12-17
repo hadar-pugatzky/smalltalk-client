@@ -35,7 +35,7 @@
           $event.target === $event.currentTarget && $any($event.currentTarget).click()
         "
         class="quote"
-        [style.--quote-color]="peopleById[message.reply.sender]?.color"
+        [style.--quote-color]="$people()[message.reply.sender]?.color"
         (click)="jumpToMessage.emit(message.reply.msgId)"
       >
         <div class="quote-name">

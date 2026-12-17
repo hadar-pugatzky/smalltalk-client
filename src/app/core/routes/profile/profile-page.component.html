@@ -23,7 +23,7 @@
                 @if (timeZone.mode === 'utc') {
                   <option value="">היסט ידני פעיל</option>
                 }
-                @for (zone of corpus.zones; track zone.id) {
+                @for (zone of zones; track zone.id) {
                   <option [value]="zone.id">
                     {{ zone.label }} (UTC{{ zone.utcOffset >= 0 ? '+' : '−' }}{{ abs(zone.utcOffset) }})
                   </option>
@@ -128,7 +128,8 @@
               <b>סיכום חכם</b
               ><span
                 >סיכום בנקודות מתחת לכל צ׳אט, על בסיס ההודעות
-                {{ state.smartSummaryDays ? 'מ' + smartSummarySpan(state.smartSummaryDays) : 'בטווח שתבחר' }}. סגור כברירת מחדל.</span
+                {{ state.smartSummaryDays ? 'מ' + smartSummarySpan(state.smartSummaryDays) : 'בטווח שתבחר' }}. סגור
+                כברירת מחדל.</span
               >
             </div>
             <div class="smart-summary-segment">

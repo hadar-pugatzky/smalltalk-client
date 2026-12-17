@@ -7,11 +7,13 @@ import {
   viewChild,
   ElementRef,
   computed,
+  inject,
 } from '@angular/core';
+import { PeopleStore } from '@core/state/people.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { Playback } from './playback.state';
-import { TIME_ZONE, corpus } from '@core/data/corpus.db';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { isVoiceTranscriptEnabled } from '@core/consts/file-content.consts';
 import {
   previewFormat,
@@ -35,6 +37,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
   templateUrl: './preview-audio-stage.component.html',
 })
 export class PreviewAudioStageComponent implements OnInit, OnDestroy {
+  private readonly _peopleStore = inject(PeopleStore);
   public readonly $item = input.required<any>({ alias: 'item' });
   public readonly $chat = input<any>(null, { alias: 'chat' });
   public readonly $translation = input('off', { alias: 'translation' });
@@ -48,7 +51,7 @@ export class PreviewAudioStageComponent implements OnInit, OnDestroy {
     this.playback = new Playback(previewDurationSeconds(this.$item().dur));
   }
   public readonly $music = computed(() => this.$item().kind === 'music');
-  public readonly $sender = computed<any>(() => corpus.people[this.$item().sender]);
+  public readonly $sender = computed<any>(() => this._peopleStore.person(this.$item().sender));
   public readonly $bars = computed(() => {
     const random = previewRandom(previewHash(this.$item().name));
     return Array.from(

@@ -1,4 +1,4 @@
-import { Chat, ChatDay, Message } from './corpus.types';
+import { Chat, ChatDay, ChatSummary, Message } from './chat.types';
 
 export type QueryCondition = {
   id: string;
@@ -27,7 +27,14 @@ export type Query = {
   viewState?: any;
 };
 
-export type MatchRecord = { chat: Chat; day: ChatDay; message: Message; before: Message | null; after: Message | null };
+/** A matching message in its chat and local day; `before` / `after` are only known for loaded chats. */
+export type MatchRecord = {
+  chat: ChatSummary;
+  day: Pick<ChatDay, 'date' | 'iso'>;
+  message: Message;
+  before: Message | null;
+  after: Message | null;
+};
 
 export type RanQuery = { results: MatchRecord[]; terms: string[]; capsules: string[]; at: number };
 
@@ -63,6 +70,12 @@ export type NaturalLanguageParse = {
   isStructured: boolean;
 };
 
-export type ChatGroup = { chat: Chat; rows: MatchRecord[]; count: number; first: MatchRecord; last: MatchRecord };
+export type ChatGroup = {
+  chat: ChatSummary;
+  rows: MatchRecord[];
+  count: number;
+  first: MatchRecord;
+  last: MatchRecord;
+};
 
 export type MessageMatchSource = { text: string; icon?: string; label?: string; kind?: boolean };

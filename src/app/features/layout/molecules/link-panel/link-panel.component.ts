@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { corpus } from '@core/data/corpus.db';
 import { copyText } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
+import { AppsStore } from '@core/state/apps.store';
+import { UsersStore } from '@core/state/users.store';
 import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
@@ -20,6 +22,8 @@ export class LinkPanelComponent {
   public readonly closed = output<void>();
   private _store = inject(AppStore);
   private _searchStore = inject(SearchStore);
+  private _appsStore = inject(AppsStore);
+  private _usersStore = inject(UsersStore);
   public rect!: DOMRect;
   public left = 8;
   public url = location.href;
@@ -42,14 +46,14 @@ export class LinkPanelComponent {
       rows.push([
         'globe',
         'אפליקציה',
-        appState.appId === 'all' ? 'כל האפליקציות' : (corpus.appById[appState.appId] || ({} as any)).name,
+        appState.appId === 'all' ? 'כל האפליקציות' : this._appsStore.appById(appState.appId)?.name,
       ]);
     }
     if (appState.usersSearch) {
       rows.push(['search', 'חיפוש משתמשים', appState.usersSearch]);
     }
     if (appState.subjectId) {
-      rows.push(['user', 'משתמש', (corpus.subjectById[appState.subjectId] || ({} as any)).name]);
+      rows.push(['user', 'משתמש', this._usersStore.userOrPerson(appState.subjectId)?.name]);
     }
     if (listSearch) {
       rows.push(['search', 'חיפוש צ׳אטים', listSearch]);

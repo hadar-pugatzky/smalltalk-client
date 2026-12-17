@@ -9,12 +9,14 @@ import {
   effect,
   HostListener,
 } from '@angular/core';
+import { PeopleStore } from '@core/state/people.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PreviewInfoComponent } from './preview-info.component';
 import { VIEWER_STAGES } from './viewer-stages.util';
 import { AppStore } from '@core/state/app.store';
-import { corpus, TIME_ZONE } from '@core/data/corpus.db';
+import { corpus } from '@core/data/corpus.db';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { REQUEST_SEND_ICON } from '@shared/consts/attachment.consts';
 import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kinds.util';
 import { previewExtension } from '@core/domain/file-content.util';
@@ -31,6 +33,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
   templateUrl: './file-viewer.component.html',
 })
 export class FileViewerComponent implements OnDestroy {
+  public readonly peopleStore = inject(PeopleStore);
   public readonly store = inject(AppStore);
   public readonly corpus = corpus;
   public readonly TIME_ZONE = TIME_ZONE;

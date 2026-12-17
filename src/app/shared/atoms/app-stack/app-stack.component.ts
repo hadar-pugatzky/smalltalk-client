@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { corpus, appList } from '@core/data/corpus.db';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { AppsStore } from '@core/state/apps.store';
+import { appList } from '@core/domain/app-scope.util';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { UNKNOWN_APP } from '@core/consts/app.consts';
-import { AppSource } from '@core/types/corpus.types';
+import { AppSource } from '@core/types/chat.types';
 
 /** Atom · app badge — one square for a single app, a stack for multi / all scopes. */
 @Component({
@@ -14,6 +15,7 @@ import { AppSource } from '@core/types/corpus.types';
   templateUrl: './app-stack.component.html',
 })
 export class AppStackComponent {
+  private readonly _appsStore = inject(AppsStore);
   public readonly $appKey = input<string>('', { alias: 'appKey' });
   public readonly $size = input(20, { alias: 'size' });
   public readonly $appIds = computed(() => appList(this.$appKey()) || []);
@@ -26,5 +28,5 @@ export class AppStackComponent {
     return null;
   });
   /** an id the user cannot see shows as an "unavailable app" chip */
-  public app = (appId: string): AppSource => corpus.appById[appId] || UNKNOWN_APP;
+  public app = (appId: string): AppSource => this._appsStore.appById(appId) || UNKNOWN_APP;
 }

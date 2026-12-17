@@ -1,4 +1,4 @@
-import { Zone } from '../types/corpus.types';
+import { Zone } from '../types/chat.types';
 
 /** Time zones the user can show times in (a client-side visual shift only; the server does not send them). */
 export const TIME_ZONES: Zone[] = [

@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input, output, signal } from '@angular/core';
 import { PermissionsStore } from '@core/state/permissions.store';
 import { FormsModule } from '@angular/forms';
-import { corpus, appKey, appList } from '@core/data/corpus.db';
+import { AppsStore } from '@core/state/apps.store';
+import { UsersStore } from '@core/state/users.store';
+import { appList } from '@core/domain/app-scope.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PortalDirective } from '@shared/atoms/portal/portal.directive';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { InfiniteSentinelComponent, Infinite } from '../infinite/infinite-scroll.component';
-import { AppSource } from '@core/types/corpus.types';
+import { AppSource } from '@core/types/chat.types';
 
 /** Molecule · multi-select app scope dropdown */
 @Component({
@@ -26,10 +28,12 @@ export class AppPickerComponent implements OnDestroy {
   public rect!: DOMRect;
   public viewportWidth = innerWidth;
   private readonly _permissionsStore = inject(PermissionsStore);
+  private readonly _appsStore = inject(AppsStore);
+  private readonly _usersStore = inject(UsersStore);
   /** the apps the user may see */
-  public readonly real: AppSource[] = corpus.apps.filter(
-    (appSource) => appSource.id !== 'all' && this._permissionsStore.canSeeApp(appSource.id),
-  );
+  public readonly real: AppSource[] = this._appsStore
+    .apps()
+    .filter((appSource) => appSource.id !== 'all' && this._permissionsStore.canSeeApp(appSource.id));
   public readonly realIds = this.real.map((appSource) => appSource.id);
   public readonly $searchTerm = signal('');
   public readonly $selectedAppIds = signal<string[]>([]);
@@ -49,7 +53,7 @@ export class AppPickerComponent implements OnDestroy {
       : this.$allOn()
         ? 'הצג את כל האפליקציות'
         : selectedAppIds.length === 1
-          ? 'הצג את ' + corpus.appById[selectedAppIds[0]].name
+          ? 'הצג את ' + this._appsStore.appById(selectedAppIds[0])?.name
           : 'הצג ' + selectedAppIds.length + ' אפליקציות יחד';
   });
   public atLeastEight = (value: number) => Math.max(8, value);
@@ -63,9 +67,9 @@ export class AppPickerComponent implements OnDestroy {
       selectedAppIds.includes(id) ? selectedAppIds.filter((appId) => appId !== id) : [...selectedAppIds, id],
     );
   }
-  public userCount = (id: string) => corpus.subjects.filter((subject: any) => subject.appIds.includes(id)).length;
+  public userCount = (id: string) => this._usersStore.appUserCounts()[id] ?? 0;
   public apply(): void {
-    this.pick.emit(this.$allOn() ? 'all' : appKey(this.$selectedAppIds()));
+    this.pick.emit(this.$allOn() ? 'all' : this._appsStore.appKey(this.$selectedAppIds()));
     this.closed.emit();
   }
   public ngOnDestroy(): void {

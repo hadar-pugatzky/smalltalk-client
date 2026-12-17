@@ -5,11 +5,13 @@ import {
   OnDestroy,
   computed,
   effect,
+  inject,
   input,
   output,
   viewChild,
 } from '@angular/core';
-import { corpus, TIME_ZONE } from '@core/data/corpus.db';
+import { PeopleStore } from '@core/state/people.store';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { messageHaystack } from '@core/domain/file-content.util';
 import { searchSkeleton } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -53,7 +55,7 @@ export class GlobalSearchPanelComponent implements OnDestroy {
 
   public readonly labels = NATURAL_LANGUAGE_LABEL;
   public readonly fields = NATURAL_LANGUAGE_FIELDS;
-  public readonly people = corpus.people;
+  public readonly $people = inject(PeopleStore).people;
   public readonly kinds = KINDS;
   public readonly FILE_ICONS = FILE_ICONS;
   public readonly SOURCE = GLOBAL_SEARCH_SOURCE;
@@ -72,7 +74,9 @@ export class GlobalSearchPanelComponent implements OnDestroy {
   public readonly $senderTerms = computed(() => this._fieldTerms('sender'));
   public readonly $fileNameTerms = computed(() => this._fieldTerms('fileName'));
   public readonly $fileField = computed(() =>
-    this.$parsed().fields.some((field: any) => !field.isNegated && (field.fieldKey === 'kind' || field.fieldKey === 'fileName')),
+    this.$parsed().fields.some(
+      (field: any) => !field.isNegated && (field.fieldKey === 'kind' || field.fieldKey === 'fileName'),
+    ),
   );
   public haystack = (message: any) => messageHaystack(message);
 

@@ -12,7 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { corpus } from '@core/data/corpus.db';
+import { UsersStore } from '@core/state/users.store';
 import { LIST_PANE_MIN_WIDTH } from '@core/consts/layout.consts';
 import { Nickname } from '@core/domain/nickname.util';
 import { stateLabel } from '@core/domain/file-kinds.util';
@@ -71,6 +71,7 @@ import { MenuItem } from '@core/types/ui.types';
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly _usersStore = inject(UsersStore);
   public readonly store = inject(AppStore);
   public readonly context = inject(ContextMenuService);
   private _bridge = inject(LegacyBridge);
@@ -238,7 +239,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const nickname = Nickname,
       { id, x, y, rect, extra } = event.detail,
       record = nickname.record(id),
-      person: any = corpus.people[id] || corpus.subjectById[id];
+      person: any = this._usersStore.userOrPerson(id);
     const clip = (text: string, message: string) => {
       navigator.clipboard?.writeText(text);
       this.store.push(message);
@@ -312,7 +313,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         label: 'העתק פרטי הודעה',
         shortcut: 'Alt+⇧C',
         onClick: () => {
-          copyMessageDetails(message, chat);
+          copyMessageDetails(message, chat, this._usersStore.userOrPerson(message.sender));
           this.store.push('פרטי ההודעה הועתקו');
         },
       },

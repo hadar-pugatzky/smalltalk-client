@@ -1,6 +1,8 @@
-import { corpus, appHas } from '../data/corpus.db';
+import { corpus } from '../data/corpus.db';
+import { knownPeople, knownPerson } from './people-lookup.util';
+import { appHas } from './app-scope.util';
 import { Capsules, capsuleTokenId, isCapsuleToken } from './capsules.util';
-import { Chat, Message } from '../types/corpus.types';
+import { Chat, ChatSummary, Message } from '../types/chat.types';
 import { CAPSULE_PREFIX } from '../consts/capsules.consts';
 import { indexesOf, scanTo } from './text-scan.util';
 import {
@@ -249,7 +251,7 @@ export function expressionTokens(node: QueryNode, out: ExpressionToken[] = [], d
     }
     const values =
       node.field === 'sender'
-        ? node.values.map((value) => corpus.people[value]?.name.split(' ')[0]).join('|')
+        ? node.values.map((value) => knownPerson(value)?.name.split(' ')[0]).join('|')
         : node.field === 'chat'
           ? node.values.map((value) => corpus.chatById[value]?.title).join('|')
           : node.field === 'language'
@@ -263,7 +265,10 @@ export function expressionTokens(node: QueryNode, out: ExpressionToken[] = [], d
       out.push({ text: 'NOT', className: 'expression-not' });
     }
     out.push({
-      text: node.fieldKey && NATURAL_LANGUAGE_FIELDS[node.fieldKey] ? NATURAL_LANGUAGE_FIELDS[node.fieldKey].label : field.label,
+      text:
+        node.fieldKey && NATURAL_LANGUAGE_FIELDS[node.fieldKey]
+          ? NATURAL_LANGUAGE_FIELDS[node.fieldKey].label
+          : field.label,
       className: 'expression-field',
     });
     if (values) {
@@ -329,7 +334,7 @@ export const personToken = (person: any): string => (person.baseName || person.n
 export function personByToken(token: string): any {
   const lowered = String(token || '').toLowerCase();
   return (
-    Object.values(corpus.people).find(
+    Object.values(knownPeople()).find(
       (person: any) =>
         personToken(person).toLowerCase() === lowered ||
         person.id === lowered ||
@@ -340,7 +345,8 @@ export function personByToken(token: string): any {
 export const naturalLanguageFieldOf = (key: string): string | null => {
   const lowered = String(key || '').toLowerCase();
   return (
-    Object.keys(NATURAL_LANGUAGE_FIELDS).find((field) => NATURAL_LANGUAGE_FIELDS[field].aliases.includes(lowered)) || null
+    Object.keys(NATURAL_LANGUAGE_FIELDS).find((field) => NATURAL_LANGUAGE_FIELDS[field].aliases.includes(lowered)) ||
+    null
   );
 };
 /* ":" under the caret (before the field's closing ":") → field suggestions */
@@ -391,9 +397,14 @@ function fieldValueOptions(fieldKey: string, chats: Chat[]): any[] | null {
       chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => seen.add(message.sender))),
     );
     return [...seen]
-      .map((id) => corpus.people[id])
+      .map((id) => knownPerson(id))
       .filter(Boolean)
-      .map((person) => ({ value: person.name, subtitle: person.phone || '', person: person, tokenValue: personToken(person) }));
+      .map((person) => ({
+        value: person.name,
+        subtitle: person.phone || '',
+        person: person,
+        tokenValue: personToken(person),
+      }));
   } else if (fieldKey === 'chat') {
     return chats.map((chat) => ({ value: chat.title, subtitle: chat.app ? chat.app.name : '', chat: chat }));
   } else if (fieldKey === 'kind') {
@@ -446,14 +457,14 @@ function naturalLanguageFieldToken(word: string) {
   return value ? { fieldKey, value } : null;
 }
 /* the text a field term is matched against; no field ("core") = message body + file content + transcript only */
-export function fieldHaystack(message: Message, fieldKey: string, chat?: Chat): string {
+export function fieldHaystack(message: Message, fieldKey: string, chat?: ChatSummary): string {
   switch (fieldKey) {
     case 'text':
       return message.text || '';
     case 'fileContent':
       return [message.fileContent && message.fileContent.text, message.voiceTranscriptText].filter(Boolean).join(' ');
     case 'sender': {
-      const person: any = corpus.people[message.sender];
+      const person: any = knownPerson(message.sender);
       return person ? [person.name, person.baseName, person.originalBaseName].filter(Boolean).join(' ') : '';
     }
     case 'chat':
@@ -465,7 +476,9 @@ export function fieldHaystack(message: Message, fieldKey: string, chat?: Chat): 
         ? message.attach.kind + ' ' + (KINDS[message.attach.kind] || '') + (message.attach.voice ? ' קולית voice' : '')
         : '';
     default:
-      return [message.text, message.voiceTranscriptText, message.fileContent && message.fileContent.text].filter(Boolean).join(' ');
+      return [message.text, message.voiceTranscriptText, message.fileContent && message.fileContent.text]
+        .filter(Boolean)
+        .join(' ');
   }
 }
 function naturalLanguageKind(word: string): string {
@@ -514,9 +527,18 @@ export function parseNaturalLanguage(text: string): NaturalLanguageParse {
   });
   /* terms keep the connector that preceded them: “א או ב וגם ג” → א OR (ב AND ג) */
   const terms: NaturalLanguageTerm[] = [];
-  const state: { connector: string | null; isNegated: boolean; currentWords: string[] } = { connector: null, isNegated: false, currentWords: [] };
+  const state: { connector: string | null; isNegated: boolean; currentWords: string[] } = {
+    connector: null,
+    isNegated: false,
+    currentWords: [],
+  };
   const push = (term: any) => {
-    terms.push({ ...term, connector: terms.length ? state.connector || 'and' : null, isNegated: state.isNegated, isMissing: false });
+    terms.push({
+      ...term,
+      connector: terms.length ? state.connector || 'and' : null,
+      isNegated: state.isNegated,
+      isMissing: false,
+    });
     state.connector = null;
     state.isNegated = false;
   };
@@ -577,7 +599,12 @@ export function parseNaturalLanguage(text: string): NaturalLanguageParse {
   });
   const positive: string[] = [];
   live
-    .filter((term) => !term.isNegated && !term.from && (!term.fieldKey || ['text', 'fileContent', 'fileName'].includes(term.fieldKey)))
+    .filter(
+      (term) =>
+        !term.isNegated &&
+        !term.from &&
+        (!term.fieldKey || ['text', 'fileContent', 'fileName'].includes(term.fieldKey)),
+    )
     .forEach((term) => {
       if (term.capsule) {
         Capsules.get(term.capsule)!.words.forEach((word) => positive.push(word));
@@ -591,7 +618,11 @@ export function parseNaturalLanguage(text: string): NaturalLanguageParse {
   const SOURCE: Record<string, string[]> = { text: ['text'], fileContent: ['voiceTranscript', 'fileContent'] };
   const scoped = live.some((term) => !term.isNegated && !term.fieldKey && !term.from)
     ? []
-    : [...new Set(fields.filter((term) => !term.isNegated && SOURCE[term.fieldKey!]).flatMap((term) => SOURCE[term.fieldKey!]))];
+    : [
+        ...new Set(
+          fields.filter((term) => !term.isNegated && SOURCE[term.fieldKey!]).flatMap((term) => SOURCE[term.fieldKey!]),
+        ),
+      ];
   const sources: string[] | null = scoped.length ? scoped : null;
   const capsules = terms.filter((term) => term.capsule).map((term) => term.capsule!);
   const from = [...new Set(terms.filter((term) => term.from).map((term) => term.from!))];
@@ -747,7 +778,7 @@ export function hitTerms(matchRecord: MatchRecord, terms: string[]): string[] {
 }
 /** one entry per chat: count, first match, latest match */
 export function groupByChat(results: MatchRecord[]): ChatGroup[] {
-  const byChat = new Map<string, { chat: Chat; rows: MatchRecord[] }>();
+  const byChat = new Map<string, { chat: ChatSummary; rows: MatchRecord[] }>();
   results.forEach((matchRecord) => {
     if (!byChat.has(matchRecord.chat.id)) {
       byChat.set(matchRecord.chat.id, { chat: matchRecord.chat, rows: [] });
@@ -755,7 +786,12 @@ export function groupByChat(results: MatchRecord[]): ChatGroup[] {
     byChat.get(matchRecord.chat.id)!.rows.push(matchRecord);
   });
   return [...byChat.values()]
-    .map((group) => ({ ...group, count: group.rows.length, first: group.rows[0], last: group.rows[group.rows.length - 1] }))
+    .map((group) => ({
+      ...group,
+      count: group.rows.length,
+      first: group.rows[0],
+      last: group.rows[group.rows.length - 1],
+    }))
     .sort((first, second) => second.count - first.count);
 }
 /** short snippet centred on the first matching term */

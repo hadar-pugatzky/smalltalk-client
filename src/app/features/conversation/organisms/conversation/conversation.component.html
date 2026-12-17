@@ -80,7 +80,7 @@
             <div style="padding: 6px 10px 8px; font-size: 12px; color: var(--c-text-2); font-weight: 600">
               בחר מתרגם
             </div>
-            @for (translator of corpus.translators; track translator.id) {
+            @for (translator of translators; track translator.id) {
               <button
                 type="button"
                 class="dropdown-app-item button-reset button-fill"

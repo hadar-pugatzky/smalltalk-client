@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { corpus } from '@core/data/corpus.db';
+import { UsersStore } from '@core/state/users.store';
 import { Nickname, nicknameOn } from '@core/domain/nickname.util';
 import { openNameMenu } from '@core/domain/name-menu.util';
 import { NicknameTagComponent } from '../nickname-tag/nickname-tag.component';
@@ -24,6 +24,7 @@ import { PortalDirective } from '@shared/atoms/portal/portal.directive';
   templateUrl: './person-name.component.html',
 })
 export class PersonNameComponent implements OnDestroy {
+  private readonly _usersStore = inject(UsersStore);
   public readonly $personId = input<string>('', { alias: 'personId' });
   public readonly $text = input<string | null>(null, { alias: 'text' });
   public readonly $classes = input<string>('', { alias: 'className' });
@@ -41,7 +42,7 @@ export class PersonNameComponent implements OnDestroy {
     if (this.$text() != null) {
       return this.$text()!;
     }
-    const person: any = corpus.people[this.$personId()] || corpus.subjectById[this.$personId()];
+    const person: any = this._usersStore.userOrPerson(this.$personId());
     return person ? person.name : this.$personId();
   }
   public show = () => Nickname.show;

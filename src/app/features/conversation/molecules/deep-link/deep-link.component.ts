@@ -3,7 +3,7 @@ import { copyText } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
-import { Chat } from '@core/types/corpus.types';
+import { Chat } from '@core/types/chat.types';
 
 /** Molecule · deep-link bar under the conversation (the message in the centre + active searches) */
 @Component({

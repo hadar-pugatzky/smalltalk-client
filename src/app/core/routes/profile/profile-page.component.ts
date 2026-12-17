@@ -4,7 +4,8 @@ import { SwitchComponent } from './switch.component';
 import { DefaultAppSelectComponent } from './default-app-select.component';
 import { SearchesSectionComponent } from './searches-section.component';
 import { AppStore } from '@core/state/app.store';
-import { corpus, timeZoneLabel, TIME_ZONE } from '@core/data/corpus.db';
+import { TIME_ZONES } from '@core/consts/time-zones.consts';
+import { timeZoneLabel, TIME_ZONE } from '@core/domain/time-zone.util';
 import { Nickname } from '@core/domain/nickname.util';
 import { KEYS } from '@core/consts/profile.consts';
 import { SMART_SUMMARY_OPTIONS } from '@core/consts/smart-summary.consts';
@@ -21,7 +22,7 @@ import { smartSummarySpan } from '@core/domain/smart-summary.util';
 })
 export class ProfilePageComponent {
   public readonly store = inject(AppStore);
-  public readonly corpus = corpus;
+  public readonly zones = TIME_ZONES;
   public readonly nickname = Nickname;
   public readonly KEYS = KEYS;
   public readonly SMART_SUMMARY_OPTIONS = SMART_SUMMARY_OPTIONS;
@@ -35,7 +36,7 @@ export class ProfilePageComponent {
     return TIME_ZONE('14:05');
   });
   public setZone(id: string): void {
-    const zone = corpus.zones.find((candidate) => candidate.id === id);
+    const zone = TIME_ZONES.find((candidate) => candidate.id === id);
     if (zone) {
       this.store.dispatch({ type: 'SET_TIME_ZONE', timeZone: { mode: 'zone', zone: zone.id, offset: zone.utcOffset } });
     }
@@ -48,7 +49,7 @@ export class ProfilePageComponent {
     if (isUtc) {
       this.setUtc(timeZone.offset);
     } else {
-      const zone = corpus.zones.find((candidate) => candidate.utcOffset === timeZone.offset) || corpus.zones[0];
+      const zone = TIME_ZONES.find((candidate) => candidate.utcOffset === timeZone.offset) || TIME_ZONES[0];
       this.store.dispatch({ type: 'SET_TIME_ZONE', timeZone: { mode: 'zone', zone: zone.id, offset: zone.utcOffset } });
     }
   }

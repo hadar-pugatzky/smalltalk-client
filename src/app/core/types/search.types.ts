@@ -1,5 +1,5 @@
 import { EntityState } from '@ngrx/signals/entities';
-import { DateRange } from './corpus.types';
+import { ChatDay, ChatSummaryDto, DateRange, Message, Person } from './chat.types';
 import { Query, QueryGroup } from './query.types';
 
 /**
@@ -31,11 +31,22 @@ export type SearchQuery = {
   chatId?: string;
 };
 
-/** One matching message, as the server returns it. */
-export type SearchHit = { id: string; chatId: string; sentAt: string };
+/** One matching message, as the server returns it: the message itself and its local day. */
+export type SearchHit = {
+  id: string;
+  chatId: string;
+  sentAt: string;
+  day: Pick<ChatDay, 'date' | 'iso'>;
+  message: Message;
+};
 
-/** One page of hits and the total. */
-export type SearchPage = { items: SearchHit[]; total: number };
+/** One page of hits and the total, with the chats and people the hits mention. */
+export type SearchPage = {
+  items: SearchHit[];
+  total: number;
+  chats: Record<string, ChatSummaryDto>;
+  people: Record<string, Person>;
+};
 
 /** One search's state: its hits (as entities), what it asked for, and where the request stands. */
 export type SearchSlice = EntityState<SearchHit> & {

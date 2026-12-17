@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
-import { corpus, readLocalStorage, writeLocalStorage } from '../data/corpus.db';
-import { Chat, Person } from '../types/corpus.types';
-import { NicknameRecord } from '../types/nickname.types';
+import { readLocalStorage, writeLocalStorage } from './local-storage.util';
+import { Chat, Person } from '../types/chat.types';
+import { NicknameRecord, NicknamePeopleSource } from '../types/nickname.types';
 import { DAY, GROUP, STORAGE_KEY, SHOW_STORAGE_KEY, ME } from '../consts/nickname.consts';
 
 /**
@@ -12,10 +12,11 @@ import { DAY, GROUP, STORAGE_KEY, SHOW_STORAGE_KEY, ME } from '../consts/nicknam
  */
 /* nickname records and the show/hide switch, loaded by init() */
 const state: { map: Record<string, NicknameRecord>; isShow: boolean } = { map: {}, isShow: true };
+/* where the people to rename live (the people and users stores), set by init() */
+const source: NicknamePeopleSource = { all: () => [], byId: () => [] };
 const subs = new Set<() => void>();
 const pad = (value: number) => String(value).padStart(2, '0');
 
-const people = (id: string): Person[] => [corpus.people[id], corpus.subjectById[id]].filter(Boolean) as Person[];
 const capture = (person: any) => {
   if (person._isOriginalCaptured) {
     return;
@@ -29,29 +30,26 @@ const capture = (person: any) => {
     person.letter = letters[0] || '?';
   }
 };
-const applyOne = (id: string) => {
-  const nicknameRecord = state.map[id];
-  people(id).forEach((person: any) => {
-    capture(person);
-    if (state.isShow && nicknameRecord) {
-      person.nickname = nicknameRecord.nickname;
-      person.baseName = nicknameRecord.nickname;
-      person.name = person._hadBase ? '⁨' + nicknameRecord.nickname + '⁩ (⁦' + id + '⁩)' : nicknameRecord.nickname;
+/** Shows or hides the person's nickname, in place. */
+const applyTo = (person: any) => {
+  const nicknameRecord = state.map[person.id];
+  capture(person);
+  if (state.isShow && nicknameRecord) {
+    person.nickname = nicknameRecord.nickname;
+    person.baseName = nicknameRecord.nickname;
+    person.name = person._hadBase ? '⁨' + nicknameRecord.nickname + '⁩ (⁦' + person.id + '⁩)' : nicknameRecord.nickname;
+  } else {
+    person.nickname = null;
+    person.name = person.originalName;
+    if (person._hadBase) {
+      person.baseName = person.originalBaseName;
     } else {
-      person.nickname = null;
-      person.name = person.originalName;
-      if (person._hadBase) {
-        person.baseName = person.originalBaseName;
-      } else {
-        delete person.baseName;
-      }
+      delete person.baseName;
     }
-  });
+  }
 };
-const applyAll = () => {
-  Object.keys(corpus.people).forEach(applyOne);
-  corpus.subjects.forEach((subject) => applyOne(subject.id));
-};
+const applyOne = (id: string) => source.byId(id).forEach(applyTo);
+const applyAll = () => source.all().forEach(applyTo);
 const emit = () => {
   Nickname.version.update((version) => version + 1);
   subs.forEach((subtitle) => subtitle());
@@ -70,7 +68,10 @@ export const Nickname = {
   get show() {
     return state.isShow;
   },
-  init() {
+  /** `peopleSource` lists the person objects to rename (one id may have several: a person and a user). */
+  init(peopleSource: NicknamePeopleSource) {
+    source.all = peopleSource.all;
+    source.byId = peopleSource.byId;
     const now = Date.now();
     const SEED: Record<string, NicknameRecord> = {
       avi: { nickname: 'אבי הקבלן', setBy: 'a_ha', setAt: now - 3 * DAY },
@@ -80,7 +81,7 @@ export const Nickname = {
     if (!stored) {
       state.map = {};
       Object.keys(SEED).forEach((id) => {
-        if (corpus.people[id]) {
+        if (source.byId(id).length) {
           state.map[id] = SEED[id];
         }
       });
@@ -99,12 +100,14 @@ export const Nickname = {
   },
   record: (id: string): NicknameRecord | null => state.map[id] || null,
   has: (id: string) => !!state.map[id],
+  /** Applies the current nicknames to people just loaded. */
+  applyTo,
   originalName: (id: string): string => {
-    const person: any = corpus.people[id] || corpus.subjectById[id];
+    const person: any = source.byId(id)[0];
     return person ? person.originalBaseName || person.baseName || person.name : id;
   },
   originalFullName: (id: string): string => {
-    const person: any = corpus.people[id] || corpus.subjectById[id];
+    const person: any = source.byId(id)[0];
     return person ? person.originalName || person.name : id;
   },
   member: (analystId: string) =>

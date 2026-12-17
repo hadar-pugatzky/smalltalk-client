@@ -2,13 +2,14 @@ import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { Subscription } from 'rxjs';
 import { SearchService } from '../services/search.service';
+import { ChatsStore } from './chats.store';
 import {
   INITIAL_SEARCH_STATE,
   SEARCH_CANCELLED,
   SEARCH_TYPING_DEBOUNCE_MILLISECONDS,
   emptySearchSlice,
 } from '../consts/search.consts';
-import { DateRange } from '../types/corpus.types';
+import { DateRange } from '../types/chat.types';
 import { MatchRecord, RanQuery } from '../types/query.types';
 import { ResultsSearchType, SearchPage, SearchQuery, SearchSlice, SearchType } from '../types/search.types';
 import {
@@ -29,7 +30,7 @@ const SEARCH_TYPES: SearchType[] = ['complexSearch', 'generalSearch', 'combinedS
 export const SearchStore = signalStore(
   { providedIn: 'root' },
   withState(INITIAL_SEARCH_STATE),
-  withComputed((store) => {
+  withComputed((store, chatsStore = inject(ChatsStore)) => {
     /** complex and general search share the results list; only one of them has a query at a time */
     const activeResultsType = computed<ResultsSearchType | null>(() =>
       store.searchMapper().complexSearch.query
@@ -46,7 +47,9 @@ export const SearchStore = signalStore(
     });
     const ranQuery = computed<RanQuery | null>(() => {
       const type = activeResultsType();
-      return type ? toRanQuery(store.searchMapper()[type], generatedMatches()) : null;
+      return type
+        ? toRanQuery(store.searchMapper()[type], (chatId) => chatsStore.chatById(chatId), generatedMatches())
+        : null;
     });
     return {
       activeResultsType,
@@ -66,7 +69,7 @@ export const SearchStore = signalStore(
       chatSearchText: computed(() => store.searchMapper().chatSearch.query?.text ?? ''),
     };
   }),
-  withMethods((store, searchService = inject(SearchService)) => {
+  withMethods((store, searchService = inject(SearchService), chatsStore = inject(ChatsStore)) => {
     const requests = new Map<SearchType, Subscription>();
     const typingTimers = new Map<SearchType, ReturnType<typeof setTimeout>>();
 
@@ -106,6 +109,7 @@ export const SearchStore = signalStore(
           type,
           searchService.search(request).subscribe({
             next: (page) => {
+              chatsStore.upsertDtos(Object.values(page.chats), page.people);
               patchSlice(type, (current) => withPage(current, page, skip));
               resolve(page);
             },

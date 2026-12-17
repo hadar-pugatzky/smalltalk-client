@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, inject } from '@angular/core';
+import { PeopleStore } from '@core/state/people.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { FormsModule } from '@angular/forms';
 import { WordChipsComponent } from '@features/complex-search/molecules/query-inputs/word-chips.component';
@@ -7,7 +8,6 @@ import { QueryCondition } from '@core/types/query.types';
 import { OPERATORS, FIELDS, KINDS, LANGUAGES, OPERATOR_TONE } from '@core/consts/query.consts';
 import { PickOption } from '@features/complex-search/types/query-builder.types';
 import { isCapsuleToken } from '@core/domain/capsules.util';
-import { corpus } from '@core/data/corpus.db';
 
 /** Molecule · condition row v2 (value first, actions on hover) */
 @Component({
@@ -19,6 +19,7 @@ import { corpus } from '@core/data/corpus.db';
   templateUrl: './condition-row2.component.html',
 })
 export class ConditionRow2Component {
+  private readonly _peopleStore = inject(PeopleStore);
   public readonly $node = input.required<QueryCondition>({ alias: 'node' });
   public readonly $canRemove = input(true, { alias: 'canRemove' });
   public readonly $scopeChats = input<any[]>([], { alias: 'scopeChats' });
@@ -41,8 +42,13 @@ export class ConditionRow2Component {
     const ids = new Set<string>();
     this.$scopeChats().forEach((chat) => chat.participants.forEach((participant: string) => ids.add(participant)));
     return [...ids]
-      .filter((id) => corpus.people[id])
-      .map((id) => ({ id, label: corpus.people[id].name, color: corpus.people[id].color, subtitle: corpus.people[id].phone }));
+      .filter((id) => this._peopleStore.person(id))
+      .map((id) => ({
+        id,
+        label: this._peopleStore.person(id).name,
+        color: this._peopleStore.person(id).color,
+        subtitle: this._peopleStore.person(id).phone,
+      }));
   });
   public readonly $chatOptions = computed<PickOption[]>(() =>
     this.$scopeChats().map((chat) => ({
@@ -57,7 +63,9 @@ export class ConditionRow2Component {
   }
   public setWords(words: string[]): void {
     this.patch.emit(
-      words.some(isCapsuleToken) && this.$node().operator !== 'any' ? { words: words, operator: 'any' } : { words: words },
+      words.some(isCapsuleToken) && this.$node().operator !== 'any'
+        ? { words: words, operator: 'any' }
+        : { words: words },
     );
   }
 }

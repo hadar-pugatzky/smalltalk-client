@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { corpus, appHas } from '@core/data/corpus.db';
+import { corpus } from '@core/data/corpus.db';
+import { appHas } from '@core/domain/app-scope.util';
 import {
   countConditions,
   defaultQuery,

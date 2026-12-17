@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { DateFieldComponent } from './date-field.component';
-import { DateRange } from '@core/types/corpus.types';
+import { DateRange } from '@core/types/chat.types';
 import { DATE_PRESETS } from '@features/layout/consts/date-picker.consts';
 const format = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;

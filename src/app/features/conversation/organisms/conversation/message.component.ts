@@ -13,7 +13,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { corpus, TIME_ZONE, describe } from '@core/data/corpus.db';
+import { PeopleStore } from '@core/state/people.store';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
+import { describe } from '@core/domain/message-description.util';
 import { directionOf, fileKindIcon } from '@core/domain/file-kinds.util';
 import { nameTranslation, phraseTranslation } from '@core/domain/name-translate.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -23,7 +25,7 @@ import { PersonNameComponent } from '@shared/molecules/person-name/person-name.c
 import { ReadTicksComponent } from '@shared/molecules/read-ticks/read-ticks.component';
 import { AttachmentComponent } from '@shared/molecules/attachment/attachment.component';
 import { MessageExtrasComponent } from '@features/conversation/molecules/message-extras/message-extras.component';
-import { Chat, Message } from '@core/types/corpus.types';
+import { Chat, Message } from '@core/types/chat.types';
 import { CAPTIONED_KINDS } from '@features/conversation/consts/message.consts';
 
 /** Organism part · one message bubble: sender, quote, text / translation, attachments, transcript, in-file matches, ticks */
@@ -77,6 +79,7 @@ function fileContentWindows(page: any, position: number[], queryLength: number, 
   templateUrl: './message.component.html',
 })
 export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
+  private readonly _peopleStore = inject(PeopleStore);
   public readonly $message = input.required<Message>({ alias: 'message' });
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $searchTerm = input('', { alias: 'searchTerm' });
@@ -100,7 +103,7 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   public readonly $isVoiceTranscriptExpanded = signal(false);
   public readonly $isVoiceTranscriptOverflowing = signal(false);
   public readonly TIME_ZONE = TIME_ZONE;
-  public readonly peopleById = corpus.people;
+  public readonly $people = this._peopleStore.people;
   public readonly fileKindIcon = fileKindIcon;
   public readonly describeMessage = describe;
 
@@ -130,7 +133,7 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  public readonly $sender = computed<any>(() => corpus.people[this.$message().sender]);
+  public readonly $sender = computed<any>(() => this._peopleStore.person(this.$message().sender));
   public readonly $showSender = computed(() => this.$chat().type === 'group' && this.$message().dir === 'in');
   public readonly $hasText = computed(() => !!this.$message().text);
   public readonly $hasTerms = computed(() => !!(this.$complexSearchTerms() && this.$complexSearchTerms().length));
@@ -150,14 +153,18 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.$searchTerm() ? countMatches(this.$message().voiceTranscriptText, this.$searchTerm()) : 0,
   );
   public readonly $voiceTranscriptHit = computed(() =>
-    this.$searchTerm() ? this.$voiceTranscriptMatches() > 0 : this.$hasTerms() && this._termHit(this.$message().voiceTranscriptText),
+    this.$searchTerm()
+      ? this.$voiceTranscriptMatches() > 0
+      : this.$hasTerms() && this._termHit(this.$message().voiceTranscriptText),
   );
   public readonly $voiceTranscriptBase = computed(
     () => this.$firstMatchIndex() + (this.$searchTerm() ? countMatches(this.$message().text, this.$searchTerm()) : 0),
   );
   public readonly $fileContentBase = computed(() => this.$voiceTranscriptBase() + this.$voiceTranscriptMatches());
   public readonly $fileContentMatches = computed(() =>
-    this.$searchTerm() ? countMatches(this.$message().fileContent ? this.$message().fileContent.text : '', this.$searchTerm()) : 0,
+    this.$searchTerm()
+      ? countMatches(this.$message().fileContent ? this.$message().fileContent.text : '', this.$searchTerm())
+      : 0,
   );
   public readonly $fileContentHit = computed(() =>
     this.$searchTerm()
@@ -212,7 +219,9 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
       !!this.$message().voiceTranscriptTranslation,
   );
   public readonly $voiceTranscriptMain = computed(() =>
-    this.$voiceTranscriptShowTranslation() ? this.$message().voiceTranscriptTranslation : this.$message().voiceTranscriptText,
+    this.$voiceTranscriptShowTranslation()
+      ? this.$message().voiceTranscriptTranslation
+      : this.$message().voiceTranscriptText,
   );
   public readonly $voiceTranscriptMainHit = computed(() =>
     this.$voiceTranscriptShowTranslation() ? false : this.$voiceTranscriptHit(),

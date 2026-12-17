@@ -11,6 +11,8 @@ import {
   effect,
   untracked,
 } from '@angular/core';
+import { TRANSLATORS } from '@core/consts/translators.consts';
+import { AppsStore } from '@core/state/apps.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
@@ -18,7 +20,8 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { QueuePanelMarkComponent } from './queue-panel-mark.component';
 import { AppStore } from '@core/state/app.store';
 import { QueuesStore } from '@core/state/queues.store';
-import { corpus, TIME_ZONE } from '@core/data/corpus.db';
+import { corpus } from '@core/data/corpus.db';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
 import { QUEUE_PANEL_CONTEXT_LINES } from '@features/queues/consts/queue-board.consts';
 
@@ -35,6 +38,8 @@ export class QueuePanelComponent {
   public readonly store = inject(AppStore);
   public readonly queuesStore = inject(QueuesStore);
   public readonly corpus = corpus;
+  public readonly translators = TRANSLATORS;
+  public readonly appsStore = inject(AppsStore);
   public readonly TIME_ZONE = TIME_ZONE;
   public readonly $queueId = input.required<string>({ alias: 'queueId' });
   public readonly $chatId = input.required<string>({ alias: 'chatId' });

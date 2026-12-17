@@ -11,11 +11,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { corpus } from '@core/data/corpus.db';
+import { PeopleStore } from '@core/state/people.store';
+import { UsersStore } from '@core/state/users.store';
 import { Nickname } from '@core/domain/nickname.util';
 import { messageMatchSource } from '@core/domain/list-search.util';
 import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
+import { ChatsStore } from '@core/state/chats.store';
 import {
   hasGeneratedText,
   isSearchLoading,
@@ -36,7 +38,7 @@ import { SmartSummaryBarComponent } from '@features/smart-summary/organisms/smar
 import { SmartSummaryPanelComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-panel.component';
 import { ComplexSearchResultListComponent } from './complex-search-result-list.component';
 import { NgTemplateOutlet } from '@angular/common';
-import { Chat } from '@core/types/corpus.types';
+import { Chat } from '@core/types/chat.types';
 import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
@@ -64,8 +66,11 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
   templateUrl: './chat-list.component.html',
 })
 export class ChatListComponent implements OnDestroy {
+  private readonly _peopleStore = inject(PeopleStore);
+  private readonly _usersStore = inject(UsersStore);
   public readonly store = inject(AppStore);
   private _searchStore = inject(SearchStore);
+  private readonly _chatsStore = inject(ChatsStore);
   private _$scrollRef = viewChild<ElementRef<HTMLElement>>('scroll');
 
   public readonly $state = computed(() => this.store.$state());
@@ -75,7 +80,7 @@ export class ChatListComponent implements OnDestroy {
   public readonly $listSearch = computed(() => this._searchStore.combinedSearchText());
   public readonly $searchTerm = computed(() => this.$listSearch().trim().toLowerCase());
   public readonly $subject = computed<any>(() =>
-    this.$state().subjectId ? corpus.subjectById[this.$state().subjectId!] : null,
+    this.$state().subjectId ? this._usersStore.userOrPerson(this.$state().subjectId!) : null,
   );
   public readonly $noApp = computed(() => this.$state().appId === 'none');
   private _searchTermLoading = searchSkeleton(() => this.$listSearch());
@@ -134,7 +139,9 @@ export class ChatListComponent implements OnDestroy {
     }
     const chats = this.$chats();
     const visibleChatIds = new Set(chats.map((chat) => chat.id));
-    const serverMatches = toMatchRecords(sliceHits(this._searchStore.searchMapper().combinedSearchQuery));
+    const serverMatches = toMatchRecords(sliceHits(this._searchStore.searchMapper().combinedSearchQuery), (chatId) =>
+      this._chatsStore.chatById(chatId),
+    );
     /* TEMPORARY: words only in browser-generated text (transcripts, file text) are not on the server */
     const generatedMatches = chats.flatMap((chat) =>
       chat.days.flatMap((day) =>
@@ -160,7 +167,7 @@ export class ChatListComponent implements OnDestroy {
           chat: matchRecord.chat,
           message: matchRecord.message,
           day: matchRecord.day,
-          sender: corpus.people[matchRecord.message.sender],
+          sender: this._peopleStore.person(matchRecord.message.sender),
           text: source.text,
           source,
         };
@@ -186,7 +193,7 @@ export class ChatListComponent implements OnDestroy {
     const ids = new Set<string>();
     chats.forEach((chat) => (chat.participants || []).forEach((participantId) => ids.add(participantId)));
     return [...ids]
-      .map((id) => ({ id, person: corpus.people[id] as any, count: count.get(id) || 0 }))
+      .map((id) => ({ id, person: this._peopleStore.person(id) as any, count: count.get(id) || 0 }))
       .filter(
         (sender) =>
           sender.person &&
@@ -219,7 +226,7 @@ export class ChatListComponent implements OnDestroy {
     return out.reverse();
   });
   public readonly $savedSearch = computed<any>(() =>
-    this.$viewedSenderId() ? corpus.people[this.$viewedSenderId()!] : null,
+    this.$viewedSenderId() ? this._peopleStore.person(this.$viewedSenderId()!) : null,
   );
   public readonly $savedSearchLoading = computed(
     () => skeletonOwner('senderView', this.$viewedSenderId(), 750) && !!this.$savedSearch(),

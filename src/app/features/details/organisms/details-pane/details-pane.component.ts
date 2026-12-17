@@ -1,11 +1,13 @@
 import { Component, ChangeDetectionStrategy, inject, input, output, signal, computed } from '@angular/core';
+import { PeopleStore } from '@core/state/people.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
 import { GalleryCellComponent } from './gallery-cell.component';
 import { AppStore } from '@core/state/app.store';
-import { Chat } from '@core/types/corpus.types';
-import { corpus, TIME_ZONE } from '@core/data/corpus.db';
+import { Chat } from '@core/types/chat.types';
+import { corpus } from '@core/data/corpus.db';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { STATE_FILTER } from '@features/details/consts/details-pane.consts';
 import { REQUEST_SEND_ICON } from '@shared/consts/attachment.consts';
 import { Nickname, nicknameOn } from '@core/domain/nickname.util';
@@ -23,6 +25,7 @@ import { openNicknameEditor } from '@core/domain/name-menu.util';
   templateUrl: './details-pane.component.html',
 })
 export class DetailsPaneComponent {
+  public readonly peopleStore = inject(PeopleStore);
   public readonly store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly fileContext = output<{ event: MouseEvent; galleryItem: any }>();
@@ -110,9 +113,9 @@ export class DetailsPaneComponent {
   }
   public readonly $allParts = computed<any[]>(() => {
     const chat = this.$chat(),
-      parts = chat.participants.map((id) => corpus.people[id]);
+      parts = chat.participants.map((id) => this.peopleStore.person(id));
     const left = ((chat as any).left || [])
-      .map((id: string) => corpus.people[id])
+      .map((id: string) => this.peopleStore.person(id))
       .filter((person: any) => person && !chat.participants.includes(person.id));
     return [...parts, ...left].filter(Boolean);
   });
@@ -134,7 +137,7 @@ export class DetailsPaneComponent {
   public editNickname(element: Element): void {
     openNicknameEditor(this.$peerId()!, element);
   }
-  public firstName = (id: string) => ((corpus.people[id] as any)?.name || '').split(' ')[0];
+  public firstName = (id: string) => ((this.peopleStore.person(id) as any)?.name || '').split(' ')[0];
   public fileColor = (item: any) => (item.kind === 'location' ? '#e0453a' : fileKindColor(item.kind));
   public fileIcon = (item: any) => (item.kind === 'location' ? 'location' : fileKindIcon(item.kind));
 }

@@ -1,22 +1,13 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import {
-  corpus,
-  TIME_ZONE,
-  appHas,
-  assignOwner,
-  chatInRange,
-  isChatMember,
-  ownerOf,
-  readLocalStorage,
-  timeZoneLabel,
-  timeZoneState,
-  writeLocalStorage,
-} from '../data/corpus.db';
+import { corpus, assignOwner, chatInRange, isChatMember, ownerOf } from '../data/corpus.db';
+import { TIME_ZONE, timeZoneLabel, timeZoneState } from '../domain/time-zone.util';
+import { appHas } from '../domain/app-scope.util';
+import { readLocalStorage, writeLocalStorage } from '../domain/local-storage.util';
 import { emptyFilters, emptyModes } from '../domain/facets.util';
 import { decodeQuery, defaultQuery, encodeQuery, textQuery } from '../domain/query.engine';
 import { decodeUrlJson, encodeUrlJson, readHashParams } from '../domain/url-state.util';
 import { ComplexSearchFilters, ComplexSearchModes } from '../types/facets.types';
-import { DateRange } from '../types/corpus.types';
+import { DateRange } from '../types/chat.types';
 import { toAppIds } from '../domain/search.util';
 import { SearchStore } from './search.store';
 import { PermissionsStore } from './permissions.store';
@@ -24,12 +15,14 @@ import { Query } from '../types/query.types';
 import { ResultsSearchType } from '../types/search.types';
 import { QueueModel } from '../domain/queues.model';
 import { ToastService } from '../services/toast.service';
-import { Chat, Notification, TimeZoneSetting } from '../types/corpus.types';
+import { Chat, Notification, TimeZoneSetting } from '../types/chat.types';
 import { QUEUE_COLORS } from '../consts/saved-searches.consts';
 import { SavedSearch } from '../types/saved-searches.types';
 import { SavedSearchesStore } from './saved-searches.store';
 import { AlertsStore } from './alerts.store';
 import { QueuesStore } from './queues.store';
+import { AppsStore } from './apps.store';
+import { UsersStore } from './users.store';
 import { temporaryId } from './remote-collection.feature';
 import { Action, AppState, Page, PaneWidths } from '../types/app.types';
 import { CLOSED_CHAT, FILTERS_VARIANT, URL_PAGES } from '../consts/app.consts';
@@ -47,6 +40,8 @@ export class AppStore {
   private _savedSearchesStore = inject(SavedSearchesStore);
   private _alertsStore = inject(AlertsStore);
   private _queuesStore = inject(QueuesStore);
+  private _appsStore = inject(AppsStore);
+  private _usersStore = inject(UsersStore);
 
   public readonly $state = signal<AppState>(null as any);
 
@@ -123,7 +118,7 @@ export class AppStore {
         : corpus.dateRange;
     const hashPage = URL_PAGES.includes(hashParams['page'] as Page) ? (hashParams['page'] as Page) : 'chats';
     const hashParamChat = hashParams['c'] && corpus.chatById[hashParams['c']] ? hashParams['c'] : null;
-    const hashParamSubject = hashParams['u'] && corpus.subjectById[hashParams['u']] ? hashParams['u'] : null;
+    const hashParamSubject = hashParams['u'] && this._usersStore.userOrPerson(hashParams['u']) ? hashParams['u'] : null;
     timeZoneState.offset = savedTimeZone.offset;
     this.$notifications.set(corpus.notifications);
     this.$state.set({
@@ -154,7 +149,8 @@ export class AppStore {
       globalSearch: '',
       usersSearch: hashParams['us'] || '',
       activeChat: hashParamChat,
-      subjectId: hashParamSubject || (savedSubjectId && corpus.subjectById[savedSubjectId] ? savedSubjectId : null),
+      subjectId:
+        hashParamSubject || (savedSubjectId && this._usersStore.userOrPerson(savedSubjectId) ? savedSubjectId : null),
       detailsOpen: false,
       detailsWide: false,
       chatSearchOpen: !!(hashParamChat && hashParams['cs']),
@@ -635,7 +631,10 @@ export class AppStore {
       case 'SET_DEFAULT_APP':
         writeLocalStorage('st.defaultApp', action['appId']);
         this.set({ defaultApp: action['appId'], appId: action['appId'] });
-        this.push('ברירת המחדל עודכנה · ' + corpus.appById[action['appId']].name + ' ייטען בכל כניסה', 'check');
+        this.push(
+          'ברירת המחדל עודכנה · ' + this._appsStore.appById(action['appId'])?.name + ' ייטען בכל כניסה',
+          'check',
+        );
         break;
       case 'SAVE_SEARCH': {
         const newSearch: SavedSearch = {
@@ -741,7 +740,7 @@ export class AppStore {
         break;
       }
       case 'TOGGLE_PIN_USER': {
-        const subject = corpus.subjectById[action['id']],
+        const subject = this._usersStore.userOrPerson(action['id']),
           isOn = snapshot.pinnedUserIds.includes(action['id']);
         const next = isOn
           ? snapshot.pinnedUserIds.filter((id) => id !== action['id'])
@@ -757,7 +756,7 @@ export class AppStore {
         break;
       }
       case 'PICK_SUBJECT': {
-        const subject = corpus.subjectById[action['id']];
+        const subject = this._usersStore.userOrPerson(action['id']);
         if (!subject) {
           break;
         }
@@ -840,9 +839,7 @@ export class AppStore {
           (total) =>
             total +
             ' הודעות תואמות · התוצאות מוצגות ברשימת הצ׳אטים' +
-            (isSwitched
-              ? ' · עברנו ל' + (corpus.appById[query.appId] ? corpus.appById[query.appId].name : query.appId)
-              : ''),
+            (isSwitched ? ' · עברנו ל' + (this._appsStore.appById(query.appId)?.name ?? query.appId) : ''),
           'filter',
         );
         this.set({
@@ -1144,8 +1141,7 @@ export class AppStore {
 }
 
 /** clipboard text for "copy message details" */
-export function copyMessageDetails(message: any, chat: Chat): void {
-  const person: any = corpus.people[message.sender];
+export function copyMessageDetails(message: any, chat: Chat, person: any): void {
   const text = `צ׳אט: ${chat.title}\nאפליקציה: ${chat.app.name}\nשולח: ${person?.originalName || person?.name}\nזמן: ${TIME_ZONE(message.t)}\nתוכן: ${message.text || (message.attach ? message.attach.name : '')}\nמזהה: ${message.id}`;
   navigator.clipboard?.writeText(text);
 }

@@ -11,6 +11,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { PeopleStore } from '@core/state/people.store';
+import { AppsStore } from '@core/state/apps.store';
 import { corpus } from '@core/data/corpus.db';
 import { Capsules } from '@core/domain/capsules.util';
 import {
@@ -70,6 +72,8 @@ import { GlobalSearchResult, Dropdown } from '@features/layout/types/top-bar.typ
   templateUrl: './top-bar.component.html',
 })
 export class TopBarComponent implements OnDestroy {
+  private readonly _peopleStore = inject(PeopleStore);
+  private readonly _appsStore = inject(AppsStore);
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
   private _tour = inject(TourService);
@@ -96,10 +100,10 @@ export class TopBarComponent implements OnDestroy {
   public readonly $state = computed(() => this.store.$state());
   public readonly $globalSearchTerm = computed(() => this.$state().globalSearch);
   public readonly $globalSearchChats = computed(() => this.store.$searchChats() || this.store.$visibleChats());
-  public readonly $currentApp = computed<any>(() => corpus.appById[this.$state().appId]);
+  public readonly $currentApp = computed<any>(() => this._appsStore.appById(this.$state().appId));
   public readonly $appTitle = computed(() => {
     const app = this.$currentApp();
-    return app?.multi ? app.ids.map((id: string) => corpus.appById[id].name).join(' · ') : app?.name;
+    return app?.multi ? app.ids.map((id: string) => this._appsStore.appById(id)?.name).join(' · ') : app?.name;
   });
   public readonly $appLabel = computed(() => {
     const app = this.$currentApp();
@@ -168,7 +172,7 @@ export class TopBarComponent implements OnDestroy {
     );
     const searchTerm = this.$atContext()!.query.replace(/_/g, ' ').trim().toLowerCase();
     return [...seen]
-      .map((id) => corpus.people[id])
+      .map((id) => this._peopleStore.person(id))
       .filter(
         (person: any) =>
           person &&
@@ -230,7 +234,7 @@ export class TopBarComponent implements OnDestroy {
               chat: chat,
               message: message,
               day: chatDay,
-              sender: corpus.people[message.sender],
+              sender: this._peopleStore.person(message.sender),
               text: matchText.text,
               source: matchText.source,
             });

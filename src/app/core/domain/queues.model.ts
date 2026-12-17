@@ -1,4 +1,6 @@
-import { corpus, TIME_ZONE } from '../data/corpus.db';
+import { corpus } from '../data/corpus.db';
+import { knownPeople, knownPerson } from './people-lookup.util';
+import { TIME_ZONE } from './time-zone.util';
 import { Reads } from './read-receipts.util';
 import { Queue, QueueItem, QueueStateLike } from '../types/saved-searches.types';
 
@@ -115,7 +117,7 @@ const byName = (id: string) => (id === 'me' ? 'על ידך' : 'ע״י ' + ((Read
 export const QueueModel = { itemsOf, active, pending, total, now, entry, entryFull, owner, byName };
 
 export const queuePanelName = (id: string) => {
-  const person: any = corpus.people[id];
+  const person: any = knownPerson(id);
   return person ? person.baseName || person.name : id;
 };
 export const queuePanelMessageText = (message: any) =>

@@ -1,7 +1,7 @@
 import { range } from '@core/domain/array.util';
 import { signal } from '@angular/core';
-import { TIME_ZONE } from '../data/corpus.db';
-import { Chat } from '../types/corpus.types';
+import { TIME_ZONE } from './time-zone.util';
+import { Chat, ChatDay, ChatSummary } from '../types/chat.types';
 import { Analyst, ReadState } from '../types/read-receipts.types';
 import { ANALYSTS, AVATAR_COLORS } from '../consts/read-receipts.consts';
 
@@ -51,13 +51,14 @@ const messageState = (chatId: string, messageId: string): ReadState => {
   const readers = forMessage(chatId, messageId);
   return !readers.length ? 'none' : readers.some((reader) => reader.id === 'me') ? 'me' : 'others';
 };
-function chatMessageIds(chat: Chat): string[] {
+/** The ids of the chat's loaded messages; a chat from a list or a search has none loaded. */
+function chatMessageIds(chat: ChatSummary): string[] {
   const ids: string[] = [];
-  chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => ids.push(message.id)));
+  ((chat.days ?? []) as ChatDay[]).forEach((chatDay) => chatDay.msgs.forEach((message) => ids.push(message.id)));
   return ids;
 }
 /* analysts who read EVERY message of the chat inside the selected date range */
-function chatReaders(chat: Chat): string[] {
+function chatReaders(chat: ChatSummary): string[] {
   const ids = chatMessageIds(chat);
   if (!ids.length) {
     return [];
@@ -66,7 +67,7 @@ function chatReaders(chat: Chat): string[] {
     ids.every((id) => (analyst.me && id in overrides ? overrides[id] : didRead(chat.id, id, analyst.id))),
   ).map((analyst) => analyst.id);
 }
-const chatState = (chat: Chat): ReadState => {
+const chatState = (chat: ChatSummary): ReadState => {
   const readers = chatReaders(chat);
   return !readers.length ? 'none' : readers.includes('me') ? 'me' : 'others';
 };

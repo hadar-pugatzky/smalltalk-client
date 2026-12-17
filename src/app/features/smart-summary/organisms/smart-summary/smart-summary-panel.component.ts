@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, OnDestroy, inject, input, signal, computed, effect } from '@angular/core';
 import { AppStore } from '@core/state/app.store';
-import { Chat } from '@core/types/corpus.types';
+import { PeopleStore } from '@core/state/people.store';
+import { Chat } from '@core/types/chat.types';
 import { smartSummaryBuild, smartSummarySpan, smartSummaryNavigationOf } from '@core/domain/smart-summary.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
@@ -15,12 +16,13 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 })
 export class SmartSummaryPanelComponent implements OnDestroy {
   private _store = inject(AppStore);
+  private _peopleStore = inject(PeopleStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $days = input(1, { alias: 'days' });
   public readonly skeleton = [[94, 58], [88], [96, 44]];
   public readonly $ready = signal(false);
   private _timer: any = 0;
-  public readonly $sum = computed(() => smartSummaryBuild(this.$chat(), this.$days()));
+  public readonly $sum = computed(() => smartSummaryBuild(this.$chat(), this.$days(), this._peopleStore.people()));
   public readonly $span = computed(() => smartSummarySpan(this.$days()));
   public readonly $live = computed(() => {
     const summaryNavigation = this._store.$state().smartSummaryNavigation;

@@ -1,4 +1,4 @@
-import { Chat } from '@core/types/corpus.types';
+import { Chat } from '@core/types/chat.types';
 
 export type Dropdown = 'app' | 'date' | 'link' | 'saved' | null;
 

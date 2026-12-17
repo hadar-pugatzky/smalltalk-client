@@ -48,12 +48,12 @@
           <div class="name">
             <app-person-name
               [personId]="peerId"
-              [text]="peerNickname() ? corpus.people[peerId].baseName : chat.title"
+              [text]="peerNickname() ? peopleStore.person(peerId).baseName : chat.title"
               [tagSize]="15"
             />
           </div>
           <div class="users">
-            {{ peerNickname() ? nickname.originalName(peerId) + ' · ' : '' }}{{ corpus.people[peerId]?.phone }}
+            {{ peerNickname() ? nickname.originalName(peerId) + ' · ' : '' }}{{ peopleStore.person(peerId)?.phone }}
           </div>
         } @else {
           <div class="name">{{ chat.title }}</div>

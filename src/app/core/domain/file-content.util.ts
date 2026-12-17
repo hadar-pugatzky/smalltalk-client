@@ -1,5 +1,5 @@
 import { corpus } from '../data/corpus.db';
-import { Chat, Message } from '../types/corpus.types';
+import { Chat, Message } from '../types/chat.types';
 import {
   PREVIEW_INVOICE,
   PREVIEW_TEXT,
@@ -8,6 +8,7 @@ import {
   OCR_TEXT,
   STICKER_TEXTS,
   isVoiceTranscriptEnabled,
+  isFileContentEnabled,
 } from '../consts/file-content.consts';
 
 /* ============================================================
@@ -220,6 +221,10 @@ export function previewPlainText(attachment) {
 export function attachContent(message: Message) {
   if (message.sticker && !message.stickerText) {
     message.stickerText = STICKER_TEXTS[message.sticker] || '';
+  }
+  /* hidden while the data has no real text read out of attachments */
+  if (!isFileContentEnabled) {
+    return;
   }
   const attachment = message.attach;
   if (

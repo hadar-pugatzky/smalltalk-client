@@ -1,4 +1,4 @@
-import { DateRange, TimeZoneSetting } from './corpus.types';
+import { DateRange, TimeZoneSetting } from './chat.types';
 import { Query } from './query.types';
 import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 

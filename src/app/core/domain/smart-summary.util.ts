@@ -1,6 +1,5 @@
 import { range } from '@core/domain/array.util';
-import { corpus } from '../data/corpus.db';
-import { Chat } from '../types/corpus.types';
+import { Chat, Person } from '../types/chat.types';
 import { ATTACHMENT_LABELS, SMART_SUMMARY_AUTHOR } from '../consts/smart-summary.consts';
 import { SmartSummary } from '../types/smart-summary.types';
 
@@ -22,9 +21,9 @@ function smartSummaryTopic(text: string) {
   const words = text.replace(/[?.!…]+$/, '').split(' ');
   return words.slice(0, 9).join(' ') + (words.length > 9 ? '…' : '');
 }
-function smartSummaryAuto(chat: Chat, dayIndex: number) {
+function smartSummaryAuto(chat: Chat, dayIndex: number, peopleById: Record<string, Person>) {
   const chatDay = chat.days[dayIndex];
-  const first = (id: string) => (((corpus.people[id] || {}) as any).name || '').split(' ')[0];
+  const first = (id: string) => (peopleById[id]?.name || '').split(' ')[0];
   const attachmentLabel = (attachment: any) => ATTACHMENT_LABELS[attachment.attach.kind] || 'קובץ';
   /* messages are summarised in chunks of 3; a chunk with no text and no attachment is skipped */
   return range(Math.ceil(chatDay.msgs.length / 3))
@@ -46,14 +45,21 @@ function smartSummaryAuto(chat: Chat, dayIndex: number) {
       const sentence = /\?\s*$/.test(text)
         ? author + ' ביקש/ה לברר: ' + smartSummaryTopic(text) + (reply ? '; ' + first(reply.sender) + ' השיב/ה' : '')
         : author + ' עדכן/ה — ' + smartSummaryTopic(text);
-      return [{ messageRefs: refs, text: sentence + (attachment ? ' (צורף/ה ' + attachmentLabel(attachment) + ')' : '') + '.' }];
+      return [
+        {
+          messageRefs: refs,
+          text: sentence + (attachment ? ' (צורף/ה ' + attachmentLabel(attachment) + ')' : '') + '.',
+        },
+      ];
     });
 }
-export function smartSummaryBuild(chat: Chat, days: number): SmartSummary {
+export function smartSummaryBuild(chat: Chat, days: number, peopleById: Record<string, Person>): SmartSummary {
   const author = SMART_SUMMARY_AUTHOR[chat.id];
   const raw =
     author ||
-    chat.days.flatMap((chatDay, index) => (smartSummaryAge(chatDay.date) < days ? smartSummaryAuto(chat, index) : []));
+    chat.days.flatMap((chatDay, index) =>
+      smartSummaryAge(chatDay.date) < days ? smartSummaryAuto(chat, index, peopleById) : [],
+    );
   const ids = new Set<string>(),
     people = new Set<string>();
   const sentences = raw
@@ -75,7 +81,10 @@ export function smartSummaryBuild(chat: Chat, days: number): SmartSummary {
     }),
   );
   return {
-    sentences: sentences.map((sentence) => ({ text: sentence.text, ids: sentence.messages.map((message) => message.message.id) })),
+    sentences: sentences.map((sentence) => ({
+      text: sentence.text,
+      ids: sentence.messages.map((message) => message.message.id),
+    })),
     messageCount: ids.size,
     peopleCount: people.size,
   };

@@ -8,7 +8,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { TIME_ZONE } from '@core/data/corpus.db';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { filtersActive } from '@core/domain/facets.util';
 import { copyText } from '@core/domain/query.engine';
 import { complexSearchResultsView } from '@core/domain/search-results.util';

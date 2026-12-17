@@ -16,7 +16,7 @@ import { SwitchComponent } from './switch.component';
 import { SearchChipsComponent } from './search-chips.component';
 import { AppStore } from '@core/state/app.store';
 import { QueuesStore } from '@core/state/queues.store';
-import { corpus } from '@core/data/corpus.db';
+import { AppsStore } from '@core/state/apps.store';
 import { analyst } from '@core/domain/saved-searches.model';
 import { QueueModel } from '@core/domain/queues.model';
 
@@ -32,7 +32,7 @@ import { QueueModel } from '@core/domain/queues.model';
 export class SearchCardComponent {
   public readonly store = inject(AppStore);
   public readonly queuesStore = inject(QueuesStore);
-  public readonly corpus = corpus;
+  public readonly appsStore = inject(AppsStore);
   public readonly $savedSearch = input.required<any>({ alias: 'savedSearch' });
   public readonly $mine = input(true, { alias: 'mine' });
   public readonly $pinned = input(false, { alias: 'pinned' });

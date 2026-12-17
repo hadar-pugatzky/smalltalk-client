@@ -1,4 +1,5 @@
 import { corpus } from '../data/corpus.db';
+import { knownPeople, knownPerson } from './people-lookup.util';
 import { hitTerms } from './query.engine';
 import { MatchRecord } from '../types/query.types';
 import { ATTACHMENT_KINDS, WEEKDAY_INDEX } from '../consts/facets.consts';
@@ -61,9 +62,9 @@ export const FACETS: Facet[] = [
     icon: 'user',
     ui: 'people',
     values: (matchRecord) => [matchRecord.message.sender],
-    labelFor: (id) => (corpus.people[id] || ({} as any)).name || id,
-    subtitleFor: (id) => (corpus.people[id] || ({} as any)).phone,
-    colorFor: (id) => (corpus.people[id] || ({} as any)).color,
+    labelFor: (id) => (knownPerson(id) || ({} as any)).name || id,
+    subtitleFor: (id) => (knownPerson(id) || ({} as any)).phone,
+    colorFor: (id) => (knownPerson(id) || ({} as any)).color,
   },
   {
     id: 'chat',

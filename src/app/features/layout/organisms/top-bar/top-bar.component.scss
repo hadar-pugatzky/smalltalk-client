@@ -83,6 +83,7 @@
   font-weight: 600;
 }
 .date-range .icon {
+  display: flex;
   color: var(--c-text-2);
 }
 .global-search {
@@ -95,6 +96,7 @@
   inset-inline-start: 13px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
   color: var(--c-text-2);
   pointer-events: none;
 }

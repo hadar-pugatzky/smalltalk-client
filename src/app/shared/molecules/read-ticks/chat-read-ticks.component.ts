@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, input, signal, computed } from '@an
 import { TickGlyphComponent } from './tick-glyph.component';
 import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { ReadPopoverComponent } from './read-popover.component';
-import { Chat } from '@core/types/corpus.types';
+import { ChatSummary } from '@core/types/chat.types';
 import { lazyLoading } from '@core/ui-state/skeleton-clock.util';
 import { Reads } from '@core/domain/read-receipts.util';
 import { ReadRow } from '@shared/types/read-ticks.types';
@@ -17,7 +17,7 @@ import { ReadRow } from '@shared/types/read-ticks.types';
   templateUrl: './chat-read-ticks.component.html',
 })
 export class ChatReadTicksComponent {
-  public readonly $chat = input.required<Chat>({ alias: 'chat' });
+  public readonly $chat = input.required<ChatSummary>({ alias: 'chat' });
   public readonly $rect = signal<DOMRect | null>(null);
   public readonly $loading = computed(() => lazyLoading('c:' + this.$chat().id));
   public readonly $ids = computed(() => {

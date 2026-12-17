@@ -13,6 +13,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { TRANSLATORS } from '@core/consts/translators.consts';
+import { PeopleStore } from '@core/state/people.store';
 import { corpus } from '@core/data/corpus.db';
 import { Nickname, nicknameOn } from '@core/domain/nickname.util';
 import { nameTranslation } from '@core/domain/name-translate.util';
@@ -32,7 +34,7 @@ import { SkeletonMessagesComponent } from '@shared/molecules/skeletons/skeleton-
 import { DeepLinkComponent } from '@features/conversation/molecules/deep-link/deep-link.component';
 import { SmartSummaryNavigationPillComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-pill.component';
 import { MessageComponent } from './message.component';
-import { Chat } from '@core/types/corpus.types';
+import { Chat } from '@core/types/chat.types';
 import { HISTORY_BATCH } from '@core/consts/history.consts';
 import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
 import { Block } from '@features/conversation/types/conversation.types';
@@ -79,6 +81,7 @@ export function scrollToElement(
   templateUrl: './conversation.component.html',
 })
 export class ConversationComponent implements OnDestroy {
+  private readonly _peopleStore = inject(PeopleStore);
   public readonly store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly messageContext = output<{ event: MouseEvent; message: any }>();
@@ -86,6 +89,7 @@ export class ConversationComponent implements OnDestroy {
   private _$translationRef = viewChild<ElementRef<HTMLElement>>('translationRef');
   public readonly messageElements: Record<string, HTMLElement> = {};
   public readonly corpus = corpus;
+  public readonly translators = TRANSLATORS;
   public readonly HISTORY_BATCH = HISTORY_BATCH;
 
   public readonly $state = computed(() => this.store.$state());
@@ -254,7 +258,7 @@ export class ConversationComponent implements OnDestroy {
   /* ---- header ---- */
   public readonly $onlineNames = computed(() =>
     this.$chat()
-      .online.map((id) => (corpus.people[id] as any)?.name.split(' ')[0])
+      .online.map((id) => (this._peopleStore.person(id) as any)?.name.split(' ')[0])
       .filter(Boolean),
   );
   public readonly $subtitleText = computed(() => {
@@ -270,7 +274,10 @@ export class ConversationComponent implements OnDestroy {
   public peerText(): string {
     Nickname.version();
     const peerId = this.$peerId()!;
-    return (nicknameOn(peerId) && Nickname.show ? (corpus.people[peerId] as any).baseName : null) || this.$chat().title;
+    return (
+      (nicknameOn(peerId) && Nickname.show ? (this._peopleStore.person(peerId) as any).baseName : null) ||
+      this.$chat().title
+    );
   }
 
   constructor() {

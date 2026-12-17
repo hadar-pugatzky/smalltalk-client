@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, input, output, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, computed, inject } from '@angular/core';
+import { PeopleStore } from '@core/state/people.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import {
   previewHash,
@@ -9,7 +10,7 @@ import {
   previewPages,
 } from '@core/domain/file-content.util';
 import { fileKindLabel } from '@core/domain/file-kinds.util';
-import { corpus, TIME_ZONE } from '@core/data/corpus.db';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { PREVIEW_LANG_HE } from '@core/consts/file-content.consts';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
@@ -23,6 +24,7 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
   templateUrl: './preview-info.component.html',
 })
 export class PreviewInfoComponent {
+  private readonly _peopleStore = inject(PeopleStore);
   public readonly $item = input.required<any>({ alias: 'item' });
   public readonly $chat = input<any>(null, { alias: 'chat' });
   public readonly $day = input('', { alias: 'day' });
@@ -65,7 +67,7 @@ export class PreviewInfoComponent {
       ['סוג', fileKindLabel(item.kind) + ' · .' + previewExtension(item.name)],
       ['גודל', item.size],
       ['MIME', mime],
-      ['שולח', corpus.people[item.sender]?.name],
+      ['שולח', this._peopleStore.person(item.sender)?.name],
       ['צ׳אט', chat?.title],
       ['אפליקציה', chat?.app?.name],
       ['נשלח', `${day || ''} · ${TIME_ZONE(item.time)}`],

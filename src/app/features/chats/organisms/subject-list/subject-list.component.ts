@@ -8,10 +8,12 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { corpus, appHas, appMulti, chatInRange } from '@core/data/corpus.db';
+import { appMulti } from '@core/domain/app-scope.util';
 import { Nickname } from '@core/domain/nickname.util';
 import { openNameMenu } from '@core/domain/name-menu.util';
 import { AppStore } from '@core/state/app.store';
+import { AppsStore } from '@core/state/apps.store';
+import { UsersStore } from '@core/state/users.store';
 import { searchSkeleton, skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -40,6 +42,8 @@ import { SUBJECT_SORTS } from '@features/chats/consts/subject-list.consts';
 })
 export class SubjectListComponent implements OnDestroy {
   public readonly store = inject(AppStore);
+  private readonly _appsStore = inject(AppsStore);
+  private readonly _usersStore = inject(UsersStore);
   public readonly sorts = SUBJECT_SORTS;
   public readonly $state = computed(() => this.store.$state());
   public readonly $searchTerm = computed(() => this.$state().usersSearch || '');
@@ -48,25 +52,12 @@ export class SubjectListComponent implements OnDestroy {
   public readonly $multi = computed(() => appMulti(this.$state().appId));
   public readonly $pins = computed(() => this.$state().pinnedUserIds || []);
   public readonly $appFilter = signal<string[]>([]);
-  private _order = corpus.apps.map((appSource) => appSource.id);
-  public app = (appId: string) => corpus.appById[appId];
+  public app = (appId: string) => this._appsStore.appById(appId);
 
-  public chatCountIn = (subject: any) =>
-    subject.chatIds.filter((id: string) => {
-      const chat = corpus.chatById[id];
-      return chat && appHas(this.$state().appId, chat.appId) && chatInRange(chat, this.$state().range);
-    }).length;
-  public readonly $pool = computed(() => {
-    const appState = this.$state();
-    if (this.$noApp()) {
-      return [];
-    }
-    appState.range;
-    return corpus.subjects.filter(
-      (subject: any) =>
-        subject.appIds.some((id: string) => appHas(appState.appId, id)) && this.chatCountIn(subject) > 0,
-    );
-  });
+  /** the server counts only the chats in the app scope with a message in the range */
+  public chatCountIn = (subject: any) => subject.nChats;
+  /** the users of the app scope and range (`UsersStore`, loaded by the effect below) */
+  public readonly $pool = computed(() => (this.$noApp() ? [] : this._usersStore.users()));
   public readonly $rows = computed(() => {
     Nickname.version();
     const searchTerm = this.$searchTerm().trim().toLowerCase(),
@@ -74,11 +65,13 @@ export class SubjectListComponent implements OnDestroy {
       appFilter = this.$appFilter(),
       sort = this.$sort(),
       pins = this.$pins(),
-      order = this._order;
+      order = this._appsStore.applicationOrder();
     const list: any[] = (
       searchTerm
         ? this.$pool().filter((subject: any) =>
-            (subject.name + ' ' + (subject.originalName || '') + ' ' + subject.phone).toLowerCase().includes(searchTerm),
+            (subject.name + ' ' + (subject.originalName || '') + ' ' + subject.phone)
+              .toLowerCase()
+              .includes(searchTerm),
           )
         : this.$pool().slice()
     ).filter((subject: any) => !(isMulti && appFilter.length) || appFilter.includes(subject.appIds[0]));
@@ -105,13 +98,18 @@ export class SubjectListComponent implements OnDestroy {
   /** the apps that have a group in the list, in list order */
   public readonly $groupAppIds = computed(() =>
     this.$multi()
-      ? [...new Set(this.$rows().slice(this.$pinnedCount()).map((row) => row.appIds[0] as string))]
+      ? [
+          ...new Set(
+            this.$rows()
+              .slice(this.$pinnedCount())
+              .map((row) => row.appIds[0] as string),
+          ),
+        ]
       : [],
   );
   public readonly $isAllCollapsed = computed(
     () =>
-      this.$groupAppIds().length > 0 &&
-      this.$groupAppIds().every((appId) => this.$collapsedAppIds().includes(appId)),
+      this.$groupAppIds().length > 0 && this.$groupAppIds().every((appId) => this.$collapsedAppIds().includes(appId)),
   );
   /** the rows to page through: a collapsed group keeps its first row only, which carries the group header */
   public readonly $listed = computed(() => {
@@ -136,11 +134,13 @@ export class SubjectListComponent implements OnDestroy {
         'users',
         this.$state().appId + '|' + this.$sort() + '|' + JSON.stringify(this.$state().range || null),
         SKELETON_MILLISECONDS.users,
-      ) || this._searchTermLoading(),
+      ) ||
+      this._searchTermLoading() ||
+      this._usersStore.callState() === 'loading',
   );
   public readonly $top = computed(() => Math.max(1, ...this.$pool().map((subject: any) => subject.nMsgs)));
   public readonly $selection = computed(() =>
-    this.$state().subjectId ? corpus.subjectById[this.$state().subjectId!] : null,
+    this.$state().subjectId ? this._usersStore.userOrPerson(this.$state().subjectId!) : null,
   );
   public readonly infinite = new Infinite<any>(
     () => this.$listed(),
@@ -158,6 +158,10 @@ export class SubjectListComponent implements OnDestroy {
   );
 
   constructor() {
+    effect(() => {
+      const { appId, range } = this.$state();
+      untracked(() => this._usersStore.load(appId, range));
+    });
     effect(() => {
       this.$state().appId;
       untracked(() => {
@@ -186,7 +190,7 @@ export class SubjectListComponent implements OnDestroy {
       return null;
     }
     const groupAppId = rows[index]?.appIds[0];
-    return index === pinCount || rows[index - 1].appIds[0] !== groupAppId ? corpus.appById[groupAppId] : null;
+    return index === pinCount || rows[index - 1].appIds[0] !== groupAppId ? this.app(groupAppId) : null;
   }
   public groupCount = (id: string) =>
     this.$rows()

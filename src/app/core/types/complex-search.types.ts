@@ -1,8 +1,8 @@
-import { Chat } from './corpus.types';
+import { ChatSummary } from './chat.types';
 
 /** One chat row of the complex / general search results. */
 export type ComplexSearchRow = {
-  chat: Chat;
+  chat: ChatSummary;
   messageId: string;
   time: string;
   source?: string;

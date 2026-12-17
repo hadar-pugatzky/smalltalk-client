@@ -1,5 +1,5 @@
 @let search = $savedSearch();
-@let app = corpus.appById[search.appId];
+@let app = appsStore.appById(search.appId);
 <article class="search-card">
   <div class="search-card-main">
     <button

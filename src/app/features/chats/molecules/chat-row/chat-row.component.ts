@@ -1,12 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { corpus, TIME_ZONE } from '@core/data/corpus.db';
+import { ChangeDetectionStrategy, Component, computed, input, output, inject } from '@angular/core';
+import { PeopleStore } from '@core/state/people.store';
+import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { Nickname, nicknameOn } from '@core/domain/nickname.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@shared/atoms/highlight/highlight.component';
 import { NicknameTagComponent } from '@shared/molecules/nickname-tag/nickname-tag.component';
 import { ChatReadTicksComponent } from '@shared/molecules/read-ticks/chat-read-ticks.component';
-import { Chat } from '@core/types/corpus.types';
+import { Chat } from '@core/types/chat.types';
 
 /** Molecule · one chat in the chat list (pin, read ticks, smart-summary toggle) */
 @Component({
@@ -18,6 +19,7 @@ import { Chat } from '@core/types/corpus.types';
   templateUrl: './chat-row.component.html',
 })
 export class ChatRowComponent {
+  private readonly _peopleStore = inject(PeopleStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $active = input(false, { alias: 'active' });
   public readonly $searchTerm = input('', { alias: 'searchTerm' });
@@ -39,6 +41,8 @@ export class ChatRowComponent {
   public title(): string {
     Nickname.version();
     const peerId = this.$peerId();
-    return peerId && nicknameOn(peerId) && Nickname.show ? (corpus.people[peerId] as any).baseName : this.$chat().title;
+    return peerId && nicknameOn(peerId) && Nickname.show
+      ? (this._peopleStore.person(peerId) as any).baseName
+      : this.$chat().title;
   }
 }

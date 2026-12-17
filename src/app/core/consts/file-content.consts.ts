@@ -352,3 +352,10 @@ export const FILE_CONTENT_UNITS: Record<string, string> = {
  * does: no transcript on messages (bubble panel, search matches) or in the audio viewer. The generators stay.
  */
 export const isVoiceTranscriptEnabled = false;
+
+/**
+ * Text read out of attachments (document pages, sheet rows, slides, OCR on images) is generated in the browser too;
+ * the data has none (checked 2026-12-17). Off until it does: no in-file match on messages or in search results. The
+ * generators and the file viewer's previews stay.
+ */
+export const isFileContentEnabled = false;
