@@ -12,6 +12,7 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { Playback } from './playback.state';
 import { TIME_ZONE, corpus } from '@core/data/corpus.db';
+import { isVoiceTranscriptEnabled } from '@core/consts/file-content.consts';
 import {
   previewFormat,
   previewTitle,
@@ -62,7 +63,12 @@ export class PreviewAudioStageComponent implements OnInit, OnDestroy {
       chat && item.msgId
         ? chat.days.flatMap((day: any) => day.msgs).find((message: any) => message.id === item.msgId)
         : null;
-    const lang = viewMessage && viewMessage.voiceTranscript ? viewMessage.voiceTranscript.language : previewAudioLang(item, chat);
+    const lang =
+      viewMessage && viewMessage.voiceTranscript ? viewMessage.voiceTranscript.language : previewAudioLang(item, chat);
+    /* hidden while the data has no real transcripts */
+    if (!isVoiceTranscriptEnabled) {
+      return [];
+    }
     return viewMessage && viewMessage.voiceTranscript
       ? viewMessage.voiceTranscript.segments
       : lang

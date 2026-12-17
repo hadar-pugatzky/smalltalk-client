@@ -7,6 +7,7 @@ import {
   FILE_CONTENT_UNITS,
   OCR_TEXT,
   STICKER_TEXTS,
+  isVoiceTranscriptEnabled,
 } from '../consts/file-content.consts';
 
 /* ============================================================
@@ -106,6 +107,10 @@ export function previewMakeVoiceTranscript(name, duration, lang) {
 /* ---------- voice-note transcripts: attached to messages so every search can reach them ---------- */
 export function attachTranscript(message: Message, chat: Chat) {
   const attachment = message.attach;
+  /* hidden while the data has no real transcripts */
+  if (!isVoiceTranscriptEnabled) {
+    return;
+  }
   if (!attachment || attachment.kind !== 'audio' || message.deleted || message.voiceTranscript) {
     return;
   }

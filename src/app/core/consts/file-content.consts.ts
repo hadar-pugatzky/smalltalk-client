@@ -346,3 +346,9 @@ export const FILE_CONTENT_UNITS: Record<string, string> = {
   sheet: 'שורה',
   txt: 'שורה',
 };
+
+/**
+ * Voice-note transcripts are generated in the browser; the data has no real ones (checked 2026-12-17). Off until it
+ * does: no transcript on messages (bubble panel, search matches) or in the audio viewer. The generators stay.
+ */
+export const isVoiceTranscriptEnabled = false;
