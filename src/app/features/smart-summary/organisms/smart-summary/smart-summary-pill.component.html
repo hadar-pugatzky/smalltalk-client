@@ -11,7 +11,7 @@
         [size]="18"
       ></svg>
     </button>
-    <span class="summary-pill-count">{{ $navigation().i + 1 }} / {{ $navigation().items.length }}</span>
+    <span class="summary-pill-count">{{ $navigation().index + 1 }} / {{ $navigation().items.length }}</span>
     <button
       title="הודעה הבאה"
       [disabled]="$navigation().items.length < 2"

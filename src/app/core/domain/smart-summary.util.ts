@@ -2,6 +2,7 @@ import { range } from '@core/domain/array.util';
 import { Chat, Person } from '../types/chat.types';
 import { ATTACHMENT_LABELS, SMART_SUMMARY_AUTHOR } from '../consts/smart-summary.consts';
 import { SmartSummary } from '../types/smart-summary.types';
+import { SmartSummaryNavigationItem, SmartSummaryNavigationSource } from '../types/app.types';
 
 /* smart summary: per-chat digest sentences, each grounded in source messages */
 export const smartSummarySpan = (days: number) =>
@@ -89,8 +90,8 @@ export function smartSummaryBuild(chat: Chat, days: number, peopleById: Record<s
     peopleCount: people.size,
   };
 }
-export function smartSummaryNavigationOf(chat: Chat, sum: SmartSummary, days: number) {
-  const items: { id: string; sentenceIndex: number }[] = [];
+export function smartSummaryNavigationOf(chat: Chat, sum: SmartSummary, days: number): SmartSummaryNavigationSource {
+  const items: SmartSummaryNavigationItem[] = [];
   sum.sentences.forEach((sentence, index) => sentence.ids.forEach((id) => items.push({ id, sentenceIndex: index })));
   return { chatId: chat.id, title: chat.title, days, sentences: sum.sentences.map((sentence) => sentence.text), items };
 }

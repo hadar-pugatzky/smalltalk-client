@@ -26,7 +26,6 @@ export type Person = {
   nickname?: string | null;
   originalName?: string;
   originalBaseName?: string;
-  [key: string]: any;
 };
 
 export type Attachment = {
@@ -38,8 +37,35 @@ export type Attachment = {
   voice?: boolean;
   caption?: string;
   pages?: number;
-  [key: string]: any;
 };
+
+/** The message a reply quotes. */
+export type MessageReply = { msgId: string; sender: string; text: string; kind?: FileKind; name?: string };
+
+export type MessageCall = { video?: boolean; missed?: boolean; dur?: string };
+
+export type PollOption = string | { t?: string; text?: string; votes?: number };
+
+export type MessagePoll = { question: string; options: PollOption[] };
+
+export type MessageLocation = { name: string; address?: string; live?: boolean; state?: string };
+
+export type MessageContact = { name: string; phone?: string };
+
+export type MessageLink = { url: string; title?: string; description?: string; site?: string };
+
+export type MessageReaction = { emoji: string; count?: number; by?: string[] };
+
+/** One transcript segment: the spoken text and its English translation (null when there is none). */
+export type VoiceTranscriptSegment = [string, string | null];
+
+export type VoiceTranscript = { language: string; segments: VoiceTranscriptSegment[] };
+
+/** One page (or slide, sheet row, line) of text read out of an attachment. */
+export type FileContentPage = { number: number; text: string };
+
+/** Text read out of an attachment, kept on the message so every search reaches it. */
+export type FileContent = { label: string; unit: string | null; pages: FileContentPage[]; text: string };
 
 export type Message = {
   id: string;
@@ -50,21 +76,23 @@ export type Message = {
   language?: string;
   translation?: string;
   attach?: Attachment;
-  reactions: any[];
+  reactions: MessageReaction[];
   deleted?: boolean;
+  edited?: boolean;
   sticker?: string;
-  call?: any;
-  poll?: any;
-  location?: any;
-  contact?: any;
-  link?: any;
-  reply?: any;
-  forwarded?: any;
+  call?: MessageCall;
+  poll?: MessagePoll;
+  location?: MessageLocation;
+  contact?: MessageContact;
+  link?: MessageLink;
+  reply?: MessageReply;
+  forwarded?: boolean;
+  voiceTranscript?: VoiceTranscript;
   voiceTranscriptText?: string;
-  fileContent?: { text: string; [key: string]: any };
+  voiceTranscriptTranslation?: string;
+  fileContent?: FileContent;
   stickerText?: string;
   transcript?: string;
-  [key: string]: any;
 };
 
 export type ChatDay = {
@@ -103,7 +131,6 @@ type ChatFields = {
 export type ChatSummary = ChatFields & {
   app: AppSource;
   lastSender: Person;
-  [key: string]: any;
 };
 
 /** The open chat: a summary with its messages and files. */

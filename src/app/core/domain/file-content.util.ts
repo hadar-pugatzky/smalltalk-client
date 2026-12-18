@@ -1,5 +1,5 @@
 import { corpus } from '../data/corpus.db';
-import { Chat, Message } from '../types/chat.types';
+import { Chat, Message, VoiceTranscriptSegment } from '../types/chat.types';
 import {
   PREVIEW_INVOICE,
   PREVIEW_TEXT,
@@ -91,7 +91,7 @@ export function previewAudioLang(item, chat) {
     all.find((candidate) => candidate.language);
   return source ? source.language : 'he';
 }
-export function previewMakeVoiceTranscript(name, duration, lang) {
+export function previewMakeVoiceTranscript(name, duration, lang): VoiceTranscriptSegment[] {
   const source = previewTexts(lang).trans,
     count = Math.max(2, Math.min(5, Math.ceil(previewDurationSeconds(duration) / 15))),
     off = previewHash(name) % source.length;

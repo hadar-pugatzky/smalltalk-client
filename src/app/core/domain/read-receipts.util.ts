@@ -52,10 +52,9 @@ const messageState = (chatId: string, messageId: string): ReadState => {
   return !readers.length ? 'none' : readers.some((reader) => reader.id === 'me') ? 'me' : 'others';
 };
 /** The ids of the chat's loaded messages; a chat from a list or a search has none loaded. */
-function chatMessageIds(chat: ChatSummary): string[] {
-  const ids: string[] = [];
-  ((chat.days ?? []) as ChatDay[]).forEach((chatDay) => chatDay.msgs.forEach((message) => ids.push(message.id)));
-  return ids;
+function chatMessageIds(chat: ChatSummary | Chat): string[] {
+  const days: ChatDay[] = 'days' in chat ? chat.days : [];
+  return days.flatMap((chatDay) => chatDay.msgs.map((message) => message.id));
 }
 /* analysts who read EVERY message of the chat inside the selected date range */
 function chatReaders(chat: ChatSummary): string[] {

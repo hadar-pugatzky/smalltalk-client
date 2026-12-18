@@ -1,16 +1,24 @@
-import { DateRange, TimeZoneSetting } from './chat.types';
+import { DateRange, GalleryItem, TimeZoneSetting } from './chat.types';
 import { Query } from './query.types';
 import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 
 export type Page = 'chats' | 'profile' | 'alerts' | 'queues';
 
 /** Smart-summary navigator over the source messages of one summary sentence. */
-export type SmartSummaryNavigation = {
+export type SmartSummaryNavigationItem = { id: string; sentenceIndex: number };
+
+/** One summary's sentences and their source messages, as `smartSummaryNavigationOf` builds it. */
+export type SmartSummaryNavigationSource = {
   chatId: string;
-  items: { id: string }[];
+  title: string;
+  days: number;
+  sentences: string[];
+  items: SmartSummaryNavigationItem[];
+};
+
+export type SmartSummaryNavigation = SmartSummaryNavigationSource & {
   index: number;
   tick: number;
-  [key: string]: any;
 };
 
 export type AppState = {
@@ -26,7 +34,6 @@ export type AppState = {
   queuePanel: { queueId: string; chatId: string } | null;
   queueFocus: { queueId: string; time: number } | null;
   newAlertFor: string | null;
-  loadSearch: any;
   complexQuery: Query | null;
   complexSearchOpen: boolean;
   complexSearchKey: number;
@@ -45,7 +52,7 @@ export type AppState = {
   translationOn: boolean;
   translationTimerId: string | null;
   markedMessageId: string | null;
-  viewer: { chatId: string; fileId: string; attachment: any } | null;
+  viewer: { chatId: string; fileId: string; attachment: GalleryItem | null } | null;
   pendingScroll: string | null;
   deepLinkMessageId: string | null;
   wallpaper: boolean;

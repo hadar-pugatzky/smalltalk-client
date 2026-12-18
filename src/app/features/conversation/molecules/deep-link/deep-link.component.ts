@@ -19,7 +19,11 @@ export class DeepLinkComponent {
   private _searchStore = inject(SearchStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly $state = computed(() => this._store.$state());
-  public readonly $message = computed(() => this.$state().deepLinkMessageId || this.$chat().days[0].msgs[0].id);
+  public readonly $message = computed(
+    () =>
+      /* the first message, once the chat's messages have loaded */
+      this.$state().deepLinkMessageId || this.$chat().days[0]?.msgs[0]?.id || '',
+  );
   public readonly $segments = computed(() =>
     `smalltalk://${this.$chat().app.id}/${this.$chat().id}/${this.$message()}`.split('/'),
   );

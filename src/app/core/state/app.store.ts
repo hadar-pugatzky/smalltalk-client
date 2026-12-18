@@ -12,10 +12,10 @@ import { toAppIds } from '../domain/search.util';
 import { SearchStore } from './search.store';
 import { PermissionsStore } from './permissions.store';
 import { Query } from '../types/query.types';
-import { ResultsSearchType } from '../types/search.types';
+import { ResultsSearchType, SearchQuery } from '../types/search.types';
 import { QueueModel } from '../domain/queues.model';
 import { ToastService } from '../services/toast.service';
-import { Chat, Notification, TimeZoneSetting } from '../types/chat.types';
+import { Chat, Message, Notification, Person, TimeZoneSetting } from '../types/chat.types';
 import { QUEUE_COLORS } from '../consts/saved-searches.consts';
 import { SavedSearch } from '../types/saved-searches.types';
 import { SavedSearchesStore } from './saved-searches.store';
@@ -62,7 +62,9 @@ export class AppStore {
   public readonly $notifications = signal<Notification[]>([]);
   public readonly $reload = signal(0);
   /** filters actually applied to the results (the sidebar edits a draft until "apply") */
-  public readonly $complexSearchApplied = signal<{ filters: any; modes: any } | null>(null);
+  public readonly $complexSearchApplied = signal<{ filters: ComplexSearchFilters; modes: ComplexSearchModes } | null>(
+    null,
+  );
 
   /* ----- derived ----- */
   /** the active complex / general search's results (from `SearchStore`), in the shape the result views use */
@@ -137,7 +139,6 @@ export class AppStore {
       queuePanel: null,
       queueFocus: null,
       newAlertFor: null,
-      loadSearch: null,
       complexQuery: null,
       complexSearchOpen: false,
       complexSearchKey: 0,
@@ -226,7 +227,12 @@ export class AppStore {
   }
 
   /** last values the constructor's effects reacted to */
-  private _last: { ranQuery: any; subjectId: any; appId: any } = {
+  /* undefined until the first run, so the first value always counts as a change */
+  private _last: {
+    ranQuery: SearchQuery | null | undefined;
+    subjectId: string | null | undefined;
+    appId: string | undefined;
+  } = {
     ranQuery: undefined,
     subjectId: undefined,
     appId: undefined,
@@ -478,7 +484,7 @@ export class AppStore {
     switch (action.type) {
       case 'SET': {
         const { type, ...patch } = action;
-        this.set(patch as any);
+        this.set(patch as Partial<AppState>);
         break;
       }
       case 'SET_APP':
@@ -1139,7 +1145,7 @@ export class AppStore {
 }
 
 /** clipboard text for "copy message details" */
-export function copyMessageDetails(message: any, chat: Chat, person: any): void {
+export function copyMessageDetails(message: Message, chat: Chat, person: Person | undefined): void {
   const text = `צ׳אט: ${chat.title}\nאפליקציה: ${chat.app.name}\nשולח: ${person?.originalName || person?.name}\nזמן: ${TIME_ZONE(message.t)}\nתוכן: ${message.text || (message.attach ? message.attach.name : '')}\nמזהה: ${message.id}`;
   navigator.clipboard?.writeText(text);
 }

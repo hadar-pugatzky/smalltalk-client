@@ -30,7 +30,7 @@ export class SmartSummaryPanelComponent implements OnDestroy {
   });
   public readonly $currentSentence = computed(() => {
     const summaryNavigation = this.$live();
-    return summaryNavigation ? (summaryNavigation.items[summaryNavigation.index] as any).sentenceIndex : -1;
+    return summaryNavigation ? summaryNavigation.items[summaryNavigation.index].sentenceIndex : -1;
   });
   constructor() {
     effect(() => {
