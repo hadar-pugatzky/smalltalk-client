@@ -4,7 +4,7 @@ export const SHOW_STORAGE_KEY = 'st.nickname.show';
 
 export const DAY = 864e5;
 
-export const ME = { id: 'a_me', name: 'אני', color: '#008069' };
+export const ME = { id: 'a_me', name: 'אני', color: '#36d5b9' };
 
 export const GROUP = {
   id: 'g_north',

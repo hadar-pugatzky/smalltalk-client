@@ -1,7 +1,7 @@
 import { AppSource } from '../types/chat.types';
 
 /** The "every app" scope, first in the app picker; its `chats` is the total. */
-export const APP_ALL: AppSource = { id: 'all', name: 'כל האפליקציות', letter: '∗', color: '#008069', chats: 0 };
+export const APP_ALL: AppSource = { id: 'all', name: 'כל האפליקציות', letter: '∗', color: '#36d5b9', chats: 0 };
 
 /** No app chosen: lists stay empty and the general search does not run. */
 export const APP_NONE: AppSource = { id: 'none', name: 'בחר אפליקציה', letter: '–', color: '#8696a0', chats: 0 };

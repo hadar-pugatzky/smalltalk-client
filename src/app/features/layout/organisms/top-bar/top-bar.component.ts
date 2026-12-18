@@ -7,7 +7,6 @@ import {
   computed,
   effect,
   inject,
-  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -42,6 +41,8 @@ import { AppPickerComponent } from '@shared/molecules/app-picker/app-picker.comp
 import { DatePickerComponent } from '@features/layout/molecules/date-picker/date-picker.component';
 import { LinkPanelComponent } from '@features/layout/molecules/link-panel/link-panel.component';
 import { SavedMenuComponent } from '@features/layout/molecules/saved-menu/saved-menu.component';
+import { WordmarkComponent } from '@features/layout/atoms/wordmark/wordmark.component';
+import { dateRangeLabel } from '@core/domain/date-range.util';
 import { CapsuleMarkComponent } from '@shared/molecules/capsules/capsule-mark.component';
 import { CapsuleSearch } from '@shared/molecules/capsules/capsules.util';
 import { CapsuleSuggestComponent } from '@shared/molecules/capsules/capsule-suggest.component';
@@ -62,6 +63,7 @@ import { GlobalSearchResult, Dropdown } from '@features/layout/types/top-bar.typ
     DatePickerComponent,
     LinkPanelComponent,
     SavedMenuComponent,
+    WordmarkComponent,
     CapsuleSuggestComponent,
     CapsuleMarkComponent,
     AtVirtualListComponent,
@@ -77,7 +79,6 @@ export class TopBarComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
   private _tour = inject(TourService);
-  public readonly $showBrand = input(false, { alias: 'showBrand' });
   public readonly corpus = corpus;
   public readonly fields = NATURAL_LANGUAGE_FIELDS;
 
@@ -109,14 +110,7 @@ export class TopBarComponent implements OnDestroy {
     const app = this.$currentApp();
     return app?.multi ? app.ids.length + ' אפליקציות' : app?.name;
   });
-  public readonly $rangeLabel = computed(() => {
-    const dateRange = this.$state().range,
-      formatDate = (iso: string) => {
-        const [year, month, day] = (iso || '').split('-');
-        return `${day}.${month}.${(year || '').slice(2)}`;
-      };
-    return `${formatDate(dateRange.from!)} – ${formatDate(dateRange.to!)}`;
-  });
+  public readonly $rangeLabel = computed(() => dateRangeLabel(this.$state().range));
 
   /* ---- suggesters: #capsule → :field → :field:value → @person ---- */
   private _$inToken = computed(() =>

@@ -5,12 +5,12 @@
 }
 
 :root {
-  /* WhatsApp brand greens (exact) */
-  --wa-green: #25d366;
-  --wa-teal: #128c7e;
-  --wa-teal-dark: #075e54;
-  --wa-accent: #00a884; /* modern accent / FAB */
-  --wa-accent-dark: #008069;
+  /* Smalltalk brand colour: every green in the app is this one */
+  --wa-green: #36d5b9;
+  --wa-teal: #36d5b9;
+  --wa-teal-dark: #36d5b9;
+  --wa-accent: #36d5b9; /* logo / accent / FAB */
+  --wa-accent-dark: #36d5b9;
   --wa-blue: #53bdeb; /* blue read-tick */
   --wa-link: #027eb5;
 
@@ -43,7 +43,7 @@
   --c-surface-3: #e9edef; /* deeper hover / chips */
   --c-chat-bg: #efeae2; /* conversation wallpaper base */
   --c-bubble-in: #ffffff;
-  --c-bubble-out: #d9fdd3;
+  --c-bubble-out: #d7f7f1; /* light tint of the brand colour */
   --c-text: #111b21;
   --c-text-2: #667781;
   --c-text-3: #8696a0;
@@ -51,12 +51,12 @@
   --c-border-2: #d1d7db;
   --c-rail: #ffffff;
   --c-rail-icon: #54656f;
-  --c-accent: #008069;
-  --c-accent-2: #00a884;
+  --c-accent: #36d5b9;
+  --c-accent-2: #36d5b9;
   --c-link: #027eb5;
   --c-tick: #53bdeb;
-  --c-online: #25d366;
-  --c-unread: #25d366;
+  --c-online: #36d5b9;
+  --c-unread: #36d5b9;
   --c-danger: #ea4335;
   --c-overlay: rgba(11, 20, 26, 0.55);
   --c-menu: #ffffff;

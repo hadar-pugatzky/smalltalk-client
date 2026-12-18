@@ -6,8 +6,11 @@
 .toasts {
   position: fixed;
   bottom: 20px;
-  inset-inline-start: 50%;
+  /* physical left: translateX(-50%) centres from the left edge, also in RTL */
+  left: 50%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 40px);
   z-index: 400;
   display: flex;
   flex-direction: column;

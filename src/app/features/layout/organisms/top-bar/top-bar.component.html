@@ -2,23 +2,11 @@
   class="top-bar"
   [class.top-bar-queues]="$state().page === 'queues'"
 >
-  @if ($showBrand()) {
-    <button
-      type="button"
-      class="brand button-reset"
-      title="איפוס הבחירה — כל האפליקציות, ללא משתמש וצ׳אט"
-      (click)="store.dispatch({ type: 'RESET_ALL' })"
-    >
-      <div class="brand-mark">
-        <svg
-          app-icon
-          name="globe"
-          [size]="20"
-        ></svg>
-      </div>
-      <div class="brand-name">Smalltalk</div>
-    </button>
-  }
+  <!-- the wordmark sits beside the side nav's logo, which stays in its corner -->
+  <app-wordmark
+    class="top-bar-wordmark"
+    [size]="22"
+  />
   <span class="top-bar-separator"></span>
 
   <div

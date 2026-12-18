@@ -19,7 +19,8 @@ import { stateLabel } from '@core/domain/file-kinds.util';
 import { ContextMenuService } from '@core/services/context-menu.service';
 import { LegacyBridge } from '@core/services/legacy-bridge.service';
 import { AppStore, copyMessageDetails } from '@core/state/app.store';
-import { IconComponent } from '@shared/atoms/icon/icon.component';
+import { LogoComponent } from '@shared/atoms/logo/logo.component';
+import { WordmarkComponent } from '@features/layout/atoms/wordmark/wordmark.component';
 import { ContextMenuComponent } from '@features/layout/molecules/context-menu/context-menu.component';
 import { NicknameEditorComponent } from '@features/layout/molecules/nickname-editor/nickname-editor.component';
 import { ToastsComponent } from '@features/layout/molecules/toasts/toasts.component';
@@ -44,7 +45,8 @@ import { MenuItem } from '@core/types/ui.types';
   selector: 'app-root',
   standalone: true,
   imports: [
-    IconComponent,
+    LogoComponent,
+    WordmarkComponent,
     ContextMenuComponent,
     NicknameEditorComponent,
     ToastsComponent,

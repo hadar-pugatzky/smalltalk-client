@@ -5,7 +5,9 @@ import {
   ElementRef,
   OnDestroy,
   computed,
+  effect,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
@@ -22,6 +24,8 @@ import { MultiHighlightComponent } from '@shared/atoms/highlight/multi-highlight
 import { SkeletonChatRowsComponent } from '@shared/molecules/skeletons/skeleton-chat-rows.component';
 import { ChatReadTicksComponent } from '@shared/molecules/read-ticks/chat-read-ticks.component';
 import { COMPLEX_SEARCH_SORTS } from '@core/consts/facets.consts';
+import { RESULTS_REFRESHED_MS } from '@features/chats/consts/results.consts';
+import { dateRangeLabel } from '@core/domain/date-range.util';
 
 /** Organism · complex / general search results as chat rows; scrolling to the end loads the next page */
 @Component({
@@ -45,6 +49,26 @@ export class ComplexSearchResultListComponent implements AfterViewChecked, OnDes
   private _$sent = viewChild<ElementRef<HTMLElement>>('sent');
   private _io: IntersectionObserver | null = null;
   private _observed: HTMLElement | null = null;
+  /** the active date range, to say where nothing matched */
+  public readonly $rangeLabel = computed(() => dateRangeLabel(this.store.$state().range));
+  /** true for a moment after a search run finishes, so a reload (even of the same search) is visible */
+  public readonly $isRefreshed = signal(false);
+  private _refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  private _lastRunCount = this.store.$resultsRunCount();
+  private _flashOnRun = effect(() => {
+    const runCount = this.store.$resultsRunCount();
+    if (runCount === this._lastRunCount) {
+      return;
+    }
+    this._lastRunCount = runCount;
+    clearTimeout(this._refreshTimer);
+    /* off for a frame first, so back-to-back runs restart the animation */
+    this.$isRefreshed.set(false);
+    requestAnimationFrame(() => {
+      this.$isRefreshed.set(true);
+      this._refreshTimer = setTimeout(() => this.$isRefreshed.set(false), RESULTS_REFRESHED_MS);
+    });
+  });
   public readonly sorts = COMPLEX_SEARCH_SORTS;
   public readonly TIME_ZONE = TIME_ZONE;
   public readonly $state = computed<any>(() => this.store.$state());
@@ -121,5 +145,6 @@ export class ComplexSearchResultListComponent implements AfterViewChecked, OnDes
   }
   public ngOnDestroy(): void {
     this._io?.disconnect();
+    clearTimeout(this._refreshTimer);
   }
 }

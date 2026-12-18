@@ -189,19 +189,22 @@
           } @else {
             <div class="pane-conversation">
               <div class="conversation-empty">
-                <div class="big">
-                  <svg
-                    app-icon
-                    [name]="state.subjectId ? 'msgmatch' : 'user'"
-                    [size]="44"
-                  ></svg>
-                </div>
-                <h2>Smalltalk</h2>
+                <svg
+                  app-logo
+                  class="conversation-empty-logo"
+                  [size]="72"
+                ></svg>
+                <app-wordmark
+                  class="conversation-empty-wordmark"
+                  [size]="28"
+                />
                 <p>
                   {{
-                    state.subjectId
-                      ? 'בחר צ׳אט מהרשימה כדי לצפות בהודעות של המשתמש שנבחר.'
-                      : 'בחר תחילה משתמש בעמודה השמאלית, ואז בחר את הצ׳אט שלו — או הרץ חיפוש מורכב על כל ההודעות.'
+                    state.appId === 'none'
+                      ? 'כל ההודעות שלך מכל האפליקציות, במקום אחד. בחר אפליקציה בסרגל העליון כדי להתחיל.'
+                      : state.subjectId
+                        ? 'בחר צ׳אט מהרשימה כדי לצפות בהודעות של המשתמש שנבחר.'
+                        : 'בחר משתמש בעמודה הימנית ואז את הצ׳אט שלו, או הרץ חיפוש מורכב על כל ההודעות.'
                   }}
                 </p>
               </div>

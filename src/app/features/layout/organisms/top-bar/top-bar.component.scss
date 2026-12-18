@@ -14,37 +14,10 @@
   padding: 0 18px;
   z-index: 40;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding-inline-end: 6px;
-  cursor: pointer;
-  user-select: none;
-  border-radius: 10px;
-  transition: opacity 0.12s;
-}
-.brand:hover {
-  opacity: 0.78;
-}
-.brand:active {
-  opacity: 0.6;
-}
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: linear-gradient(150deg, var(--wa-accent), var(--wa-teal-dark));
-  display: grid;
-  place-items: center;
-  color: #fff;
-  flex: 0 0 auto;
-  box-shadow: 0 2px 6px rgba(0, 136, 105, 0.35);
-}
-.brand-name {
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.02em;
+// while one of its dropdowns (dates, apps, saved searches) is open, the bar rises above the
+// complex-search window (z-index 120), so the dropdown is not hidden behind it
+.top-bar:has(.dropdown) {
+  z-index: 130;
 }
 .app-picker-trigger {
   display: flex;
@@ -151,8 +124,9 @@
 .top-bar {
   gap: 6px;
 }
-.top-bar .brand {
-  padding-inline-end: 10px;
+.top-bar-wordmark {
+  // pulled toward the side nav's logo (same white strip) so the two read as one lockup
+  margin-inline-start: -20px;
 }
 .top-bar-separator {
   width: 1px;

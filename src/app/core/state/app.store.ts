@@ -11,6 +11,7 @@ import { DateRange } from '../types/chat.types';
 import { toAppIds } from '../domain/search.util';
 import { SearchStore } from './search.store';
 import { PermissionsStore } from './permissions.store';
+import { dateRangeLabel } from '../domain/date-range.util';
 import { Query } from '../types/query.types';
 import { ResultsSearchType, SearchQuery } from '../types/search.types';
 import { QueueModel } from '../domain/queues.model';
@@ -62,6 +63,8 @@ export class AppStore {
   public readonly $notifications = signal<Notification[]>([]);
   public readonly $reload = signal(0);
   /** filters actually applied to the results (the sidebar edits a draft until "apply") */
+  /** counts finished complex / general search runs, so the results header can show that it reloaded */
+  public readonly $resultsRunCount = signal(0);
   public readonly $complexSearchApplied = signal<{ filters: ComplexSearchFilters; modes: ComplexSearchModes } | null>(
     null,
   );
@@ -131,6 +134,7 @@ export class AppStore {
           ? hashParams['app']
           : savedDefaultApp,
       defaultApp: savedDefaultApp,
+      /* off by default: a loaded saved search just runs; the builder opens from the top bar or the profile setting */
       complexSearchAutoOpen: readLocalStorage('st.complexSearchAutoOpen', false),
       usersAutoCollapse: readLocalStorage('st.usersAutoCollapse', true),
       smartSummaryDays: readLocalStorage('st.smartSummaryDays', 2),
@@ -423,9 +427,12 @@ export class AppStore {
     icon: string,
     text = '',
   ): void {
-    this._searchStore
-      .search(type, { text, complexQuery: query, appIds: toAppIds(query.appId) })
-      .then((page) => this.push(page ? toast(page.total) : 'החיפוש נכשל', page ? icon : 'info'));
+    this._searchStore.search(type, { text, complexQuery: query, appIds: toAppIds(query.appId) }).then((page) => {
+      if (page) {
+        this.$resultsRunCount.update((count) => count + 1);
+      }
+      this.push(page ? toast(page.total) : 'החיפוש נכשל', page ? icon : 'info');
+    });
   }
   public push(text: string, icon = 'check', action?: { label: string; onClick: () => void }): void {
     this._toast.push(text, icon, action);
@@ -974,8 +981,13 @@ export class AppStore {
         });
         break;
       case 'LOAD_SEARCH': {
+        /* run it under its own apps, like a complex search run by hand; switch the app picker to them
+           (the current scope only when the user may not see one of them) */
+        const savedAppId: string = action['search'].appId;
+        const appId = savedAppId && this._permissionsStore.canUseAppScope(savedAppId) ? savedAppId : snapshot.appId;
+        const isSwitched = appId !== snapshot.appId;
         const query = {
-          appId: snapshot.appId,
+          appId,
           contacts: action['search'].contacts || [],
           rooms: action['search'].rooms || [],
           tree: action['search'].tree,
@@ -984,11 +996,20 @@ export class AppStore {
         this._runResults(
           'complexSearch',
           query,
-          (total) => 'נטען החיפוש “' + action['search'].name + '” · ' + total + ' הודעות',
+          (total) =>
+            total > 0
+              ? 'נטען החיפוש “' +
+                action['search'].name +
+                '” · ' +
+                total +
+                ' הודעות' +
+                (isSwitched ? ' · עברנו ל' + (this._appsStore.appById(appId)?.name ?? appId) : '')
+              : 'אין תוצאות ל“' + action['search'].name + '” בטווח ' + dateRangeLabel(this.$state().range),
           'filter',
         );
         this.$state.update((appState) => ({
           ...appState,
+          ...(isSwitched ? { appId } : {}),
           page: 'chats',
           complexQuery: query,
           complexSearchOpen: appState.complexSearchAutoOpen ? true : appState.complexSearchOpen,

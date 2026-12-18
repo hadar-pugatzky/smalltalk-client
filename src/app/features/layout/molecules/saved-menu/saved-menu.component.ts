@@ -18,7 +18,11 @@ import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { SavedSearch } from '@core/types/saved-searches.types';
-import { SAVED_SEARCH_PAGE, SAVED_SEARCH_ROW_HEIGHT } from '@features/layout/consts/saved-menu.consts';
+import {
+  SAVED_MENU_SIDE_MAX_HEIGHT,
+  SAVED_SEARCH_PAGE,
+  SAVED_SEARCH_ROW_HEIGHT,
+} from '@features/layout/consts/saved-menu.consts';
 
 /** Molecule · saved-searches quick menu (mine / team), virtualized with paged loading */
 @Component({
@@ -31,6 +35,10 @@ import { SAVED_SEARCH_PAGE, SAVED_SEARCH_ROW_HEIGHT } from '@features/layout/con
 })
 export class SavedMenuComponent implements OnDestroy {
   public readonly $anchor = input.required<HTMLElement>({ alias: 'anchor' });
+  /** `below` the anchor (top bar) or to its `side` (the side nav, opening away from the screen edge) */
+  public readonly $placement = input<'below' | 'side'>('below', { alias: 'placement' });
+  /** only the user's own searches: no mine / team tabs (the side nav's star) */
+  public readonly $isMineOnly = input(false, { alias: 'isMineOnly' });
   public readonly closed = output<void>();
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
@@ -38,6 +46,7 @@ export class SavedMenuComponent implements OnDestroy {
   public readonly ROW_HEIGHT = SAVED_SEARCH_ROW_HEIGHT;
   public rect!: DOMRect;
   public right = 8;
+  public top = 0;
   public readonly $tab = signal<'mine' | 'team'>('mine');
   public readonly $searchTerm = signal('');
   public readonly $limit = signal(SAVED_SEARCH_PAGE);
@@ -87,7 +96,13 @@ export class SavedMenuComponent implements OnDestroy {
 
   public ngOnInit(): void {
     this.rect = this.$anchor().getBoundingClientRect();
-    this.right = Math.min(Math.max(8, innerWidth - this.rect.right), Math.max(8, innerWidth - 338));
+    if (this.$placement() === 'side') {
+      this.right = Math.max(8, innerWidth - this.rect.left + 8);
+      this.top = Math.max(8, Math.min(this.rect.top, innerHeight - SAVED_MENU_SIDE_MAX_HEIGHT));
+    } else {
+      this.right = Math.min(Math.max(8, innerWidth - this.rect.right), Math.max(8, innerWidth - 338));
+      this.top = this.rect.bottom + 6;
+    }
     this._snap();
   }
   private _snap(): void {

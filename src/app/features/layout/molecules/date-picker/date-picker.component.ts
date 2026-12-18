@@ -55,5 +55,7 @@ export class DatePickerComponent {
     if (preset !== 'custom') {
       this.$to.set(format(today));
     }
+    /* the From / To boxes show only for a custom range; the user opens a calendar from them */
+    this.$openCalendar.set(null);
   }
 }

@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.logo-outline {
+  fill: var(--c-border-2);
+  stroke: var(--c-border-2);
+  stroke-width: 5.4;
+  stroke-linejoin: round;
+}
+
+.logo-border {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 4.4;
+  stroke-linejoin: round;
+}
+
+.logo-bubble {
+  fill: var(--wa-accent);
+}
+
+.logo-letter {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}

@@ -17,30 +17,32 @@
       </button>
     }
   </div>
-  <div class="date-fields">
-    <app-date-field
-      label="מתאריך"
-      side="right"
-      [value]="$from()"
-      [from]="$from()"
-      [to]="$to()"
-      [max]="$to()"
-      [open]="$openCalendar() === 'from'"
-      (toggle)="$openCalendar.set($openCalendar() === 'from' ? null : 'from')"
-      (pick)="$from.set($event); $preset.set('custom'); $openCalendar.set('to')"
-    />
-    <app-date-field
-      label="עד תאריך"
-      side="left"
-      [value]="$to()"
-      [from]="$from()"
-      [to]="$to()"
-      [min]="$from()"
-      [open]="$openCalendar() === 'to'"
-      (toggle)="$openCalendar.set($openCalendar() === 'to' ? null : 'to')"
-      (pick)="$to.set($event); $preset.set('custom'); $openCalendar.set(null)"
-    />
-  </div>
+  @if ($preset() === 'custom') {
+    <div class="date-fields">
+      <app-date-field
+        label="מתאריך"
+        side="right"
+        [value]="$from()"
+        [from]="$from()"
+        [to]="$to()"
+        [max]="$to()"
+        [open]="$openCalendar() === 'from'"
+        (toggle)="$openCalendar.set($openCalendar() === 'from' ? null : 'from')"
+        (pick)="$from.set($event); $preset.set('custom'); $openCalendar.set('to')"
+      />
+      <app-date-field
+        label="עד תאריך"
+        side="left"
+        [value]="$to()"
+        [from]="$from()"
+        [to]="$to()"
+        [min]="$from()"
+        [open]="$openCalendar() === 'to'"
+        (toggle)="$openCalendar.set($openCalendar() === 'to' ? null : 'to')"
+        (pick)="$to.set($event); $preset.set('custom'); $openCalendar.set(null)"
+      />
+    </div>
+  }
   <div class="dropdown-note">
     <span class="note-icon"
       ><svg

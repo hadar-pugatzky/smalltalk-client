@@ -1,5 +1,8 @@
 <div class="pane-list">
-  <div class="complex-results-head">
+  <div
+    class="complex-results-head"
+    [class.is-refreshed]="$isRefreshed()"
+  >
     <div class="complex-results-top">
       <svg
         app-icon
@@ -91,6 +94,18 @@
         @if ($activeFilterCount() > 0) {
           <span class="complex-results-total">מתוך {{ summary.before }} לפני סינון</span>
         }
+        @if ($isRefreshed()) {
+          <span
+            class="complex-results-refreshed"
+            role="status"
+            ><svg
+              app-icon
+              name="check"
+              [size]="12"
+            ></svg
+            >נטען מחדש</span
+          >
+        }
       }
     </div>
     <div class="complex-results-sort">
@@ -151,11 +166,14 @@
     }
     @if ($view()?.phase === 'ready' && !$view()!.items.length) {
       <div class="empty-list">
-        {{
-          $activeFilterCount() > 0
-            ? 'אין תוצאות לסינון הזה — הסר או שנה סינון.'
-            : 'אין הודעות תואמות — ערוך את השאילתה בחלון החיפוש.'
-        }}
+        @if ($activeFilterCount() > 0) {
+          <span class="empty-list-title">אין תוצאות לסינון הזה</span>
+          <span class="empty-list-hint">הסר או שנה את הסינון</span>
+        } @else {
+          <span class="empty-list-title">אין הודעות תואמות</span>
+          <span class="empty-list-range">{{ $rangeLabel() }}</span>
+          <span class="empty-list-hint">אפשר להרחיב את טווח התאריכים בסרגל העליון</span>
+        }
       </div>
     }
     @if ($view()?.phase === 'ready') {

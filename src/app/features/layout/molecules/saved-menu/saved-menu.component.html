@@ -1,23 +1,26 @@
 <div
   class="dropdown dropdown-saved"
-  [style.top.px]="rect.bottom + 6"
+  [style.top.px]="top"
   [style.right.px]="right"
+  [outsideIgnore]="[$anchor()]"
   (appOutside)="closed.emit()"
 >
-  <div class="saved-tabs">
-    <button
-      [class.on]="$tab() === 'mine'"
-      (click)="setTab('mine')"
-    >
-      שלי <span>{{ $filteredMine().length }}</span>
-    </button>
-    <button
-      [class.on]="$tab() === 'team'"
-      (click)="setTab('team')"
-    >
-      כלל החיפושים <span>{{ $filteredTeam().length }}</span>
-    </button>
-  </div>
+  @if (!$isMineOnly()) {
+    <div class="saved-tabs">
+      <button
+        [class.on]="$tab() === 'mine'"
+        (click)="setTab('mine')"
+      >
+        שלי <span>{{ $filteredMine().length }}</span>
+      </button>
+      <button
+        [class.on]="$tab() === 'team'"
+        (click)="setTab('team')"
+      >
+        כלל החיפושים <span>{{ $filteredTeam().length }}</span>
+      </button>
+    </div>
+  }
   <div class="saved-search-input">
     <svg
       app-icon
