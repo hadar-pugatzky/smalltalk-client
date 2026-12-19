@@ -1,6 +1,8 @@
 // @ts-nocheck
 /* Ported verbatim from the Smalltalk prototype: a framework-free DOM layer that talks to the app through
    window.STState / STDispatch / STData (set up by LegacyBridge). The Remez agent parts are removed. */
+import { isQueuesEnabled } from '@core/consts/app.consts';
+
 const TOUR_SPEC = {
   newDays: 30,
   topics: [
@@ -15,7 +17,7 @@ const TOUR_SPEC = {
           sel: '.top-bar .app-picker-trigger',
           title: 'בורר אפליקציות',
           prep: () => STTour.h.page(),
-          body: 'הכל מתחיל כאן: בוחרים מאיזו אפליקציה — אחת או כמה — נטענים המשתמשים והצ׳אטים.',
+          body: 'הכל מתחיל כאן: בוחרים מאיזו אפליקציה נטענים המשתמשים והצ׳אטים.',
           tip: 'בפרופיל אפשר לקבוע אפליקציית ברירת מחדל שתיטען בכל כניסה.',
           kbd: 'Alt+A',
           do: { hint: 'בחר אפליקציה כדי להמשיך', until: () => STState.appId !== 'none' },
@@ -87,7 +89,7 @@ const TOUR_SPEC = {
           id: 'b-saved',
           sel: '.global-search-inline .global-search-button[title^="חיפושים שמורים"]',
           title: 'חיפושים שמורים',
-          body: 'כל חיפוש אפשר לשמור, להצמיד ולהריץ שוב בלחיצה — וגם להפעיל עליו תור.',
+          body: 'כל חיפוש אפשר לשמור, להצמיד ולהריץ שוב בלחיצה' + (isQueuesEnabled ? ' — וגם להפעיל עליו תור.' : '.'),
           kbd: 'Alt+V',
         },
         {
@@ -281,7 +283,11 @@ const TOUR_SPEC = {
             const s = STState,
               q = s.queues.find((x) => QueueModel.itemsOf(s, x.id).length);
             if (q) {
-              STDispatch({ type: 'SET', page: 'queues', queuePanel: { queueId: q.id, chatId: QueueModel.itemsOf(s, q.id)[0].chatId } });
+              STDispatch({
+                type: 'SET',
+                page: 'queues',
+                queuePanel: { queueId: q.id, chatId: QueueModel.itemsOf(s, q.id)[0].chatId },
+              });
             }
             await new Promise((r) => setTimeout(r, 250));
           },
@@ -311,13 +317,6 @@ const TOUR_SPEC = {
           prep: () => STTour.h.profile('.search-card-queue'),
           body: 'מכאן בוחרים אם חיפוש שמור, שלך או של הצוות, יופיע בעמוד התורים, וקופצים אליו.',
         },
-        {
-          id: 'a-profile',
-          sel: '.navbar-items .navbar-item:nth-child(2)',
-          title: 'הפרופיל שלי',
-          body: 'חיפושים שמורים ותורים, אזור זמן, אפליקציית ברירת מחדל וטווח הסיכום החכם.',
-          kbd: 'Alt+2',
-        },
       ],
     },
     {
@@ -334,10 +333,22 @@ const TOUR_SPEC = {
           kbd: 'Alt+U · Alt+C',
         },
         {
+          id: 'a-profile',
+          sel: '.navbar-items .navbar-item:nth-child(2)',
+          title: 'הפרופיל שלי',
+          body:
+            (isQueuesEnabled ? 'חיפושים שמורים ותורים' : 'חיפושים שמורים') +
+            ', אזור זמן, אפליקציית ברירת מחדל וטווח הסיכום החכם.',
+          kbd: 'Alt+2',
+        },
+        {
           id: 'l-nav',
           sel: '.navbar',
           title: 'תפריט הצד',
-          body: 'עמוד ראשי, פרופיל, תורים וחיפושים שמורים (הכוכב). מעבר עם העכבר על אייקון מציג את שמו.',
+          body:
+            'עמוד ראשי, פרופיל' +
+            (isQueuesEnabled ? ', תורים' : '') +
+            ' וחיפושים שמורים (הכוכב). מעבר עם העכבר על אייקון מציג את שמו.',
         },
         {
           id: 'l-brand',
@@ -379,6 +390,10 @@ const TOUR_SPEC = {
     },
   ],
 };
+
+if (!isQueuesEnabled) {
+  TOUR_SPEC.topics = TOUR_SPEC.topics.filter((topic) => topic.id !== 'queues');
+}
 
 (window as any).TOUR_SPEC = TOUR_SPEC;
 let isStarted = false;
@@ -478,7 +493,7 @@ export function startTour(): void {
     async app() {
       await h.page();
       if (S().appId === 'none') {
-        Dp({ type: 'SET_APP', appId: 'all' });
+        Dp({ type: 'SET_APP', appId: D().appIds[0] || 'none' });
         await frame();
       }
     },

@@ -1,3 +1,5 @@
+import { isQueuesEnabled } from './app.consts';
+
 export const KBD_SPEC = [
   {
     group: 'ניווט בין אזורים',
@@ -5,7 +7,8 @@ export const KBD_SPEC = [
       {
         keys: ['Tab', 'Shift+Tab'],
         description:
-          'מעבר לאזור הבא / הקודם (סרגל עליון ← משתמשים ← צ׳אטים ← שיחה ← פרטים ← ניווט · בתורים: לוח ← פאנל השיחה)',
+          'מעבר לאזור הבא / הקודם (סרגל עליון ← משתמשים ← צ׳אטים ← שיחה ← פרטים ← ניווט' +
+          (isQueuesEnabled ? ' · בתורים: לוח ← פאנל השיחה)' : ')'),
       },
       { keys: ['↑', '↓'], description: 'מעבר בין פריטים באזור הפעיל' },
       { keys: ['←', '→'], description: 'בסרגל העליון: מעבר בין הפקדים' },
@@ -49,7 +52,7 @@ export const KBD_SPEC = [
         description: 'חיפושים שמורים',
         selector: '.global-search-inline .global-search-button:first-child',
       },
-      { keys: ['Alt+A'], description: 'בורר אפליקציות', selector: '.top-bar .app-picker-trigger' },
+      { keys: ['Alt+A'], description: 'בחירת אפליקציה', selector: '.top-bar .app-picker-trigger' },
       { keys: ['Alt+D'], description: 'טווח תאריכים', selector: '.top-bar .date-range' },
       { keys: ['Alt+R'], description: 'עמודת תוצאות (בחיפוש מורכב)', selector: '.complex-results-rail' },
       { keys: ['Alt+F'], description: 'עמודת סינון (בחיפוש מורכב)', selector: '.filter-sidebar-rail' },
@@ -82,15 +85,19 @@ export const KBD_SPEC = [
       },
     ],
   },
-  {
-    group: 'בעמוד התורים',
-    items: [
-      { keys: ['↑', '↓'], description: 'כרטיס קודם / הבא בתור' },
-      { keys: ['←', '→'], description: 'מעבר לתור הסמוך' },
-      { keys: ['Enter'], description: 'פתיחת השיחה בפאנל (על עמודה מכווצת: הרחבה)' },
-      { keys: ['Esc'], description: 'סגירת הפאנל וחזרה ללוח' },
-    ],
-  },
+  ...(isQueuesEnabled
+    ? [
+        {
+          group: 'בעמוד התורים',
+          items: [
+            { keys: ['↑', '↓'], description: 'כרטיס קודם / הבא בתור' },
+            { keys: ['←', '→'], description: 'מעבר לתור הסמוך' },
+            { keys: ['Enter'], description: 'פתיחת השיחה בפאנל (על עמודה מכווצת: הרחבה)' },
+            { keys: ['Esc'], description: 'סגירת הפאנל וחזרה ללוח' },
+          ],
+        },
+      ]
+    : []),
   {
     group: 'עמודים',
     items: [
@@ -107,12 +114,16 @@ export const KBD_SPEC = [
         selector: '.navbar-items .navbar-item:nth-child(2)',
         target: '.navbar-items .navbar-item:nth-child(2) .navbar-label',
       },
-      {
-        keys: ['Alt+3'],
-        description: 'עמוד התורים',
-        selector: '.navbar-items .navbar-item:nth-child(3)',
-        target: '.navbar-items .navbar-item:nth-child(3) .navbar-label',
-      },
+      ...(isQueuesEnabled
+        ? [
+            {
+              keys: ['Alt+3'],
+              description: 'עמוד התורים',
+              selector: '.navbar-items .navbar-item:nth-child(3)',
+              target: '.navbar-items .navbar-item:nth-child(3) .navbar-label',
+            },
+          ]
+        : []),
     ],
   },
 ];

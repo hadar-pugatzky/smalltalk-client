@@ -1,3 +1,5 @@
+import { isFileContentEnabled, isVoiceTranscriptEnabled } from './file-content.consts';
+
 export const FIELDS: Record<string, { label: string; icon: string; operators: string[] }> = {
   content: { label: 'תוכן ההודעה', icon: 'msgmatch', operators: ['all', 'any', 'none', 'phrase'] },
   sender: { label: 'שולח', icon: 'users', operators: ['isOneOf', 'isNot'] },
@@ -112,6 +114,11 @@ export const NATURAL_LANGUAGE_FIELDS: Record<
     aliases: ['סוג', 'type', 'kind'],
   },
 };
+
+/** The fields the search box offers and reads. Inside files / transcripts is hidden while the data has neither. */
+export const ENABLED_NATURAL_LANGUAGE_FIELDS: string[] = Object.keys(NATURAL_LANGUAGE_FIELDS).filter(
+  (field) => field !== 'fileContent' || isFileContentEnabled || isVoiceTranscriptEnabled,
+);
 
 /* where a chat-list search hit landed — plain text gets no badge; anything else is labelled */
 export const MESSAGE_MATCH_ATTACHMENT: Record<string, string[]> = {

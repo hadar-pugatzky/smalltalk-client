@@ -1,6 +1,7 @@
 // @ts-nocheck
 /* Ported verbatim from the Smalltalk prototype: a framework-free DOM layer that talks to the app through
    window.STState / STDispatch / STData (set up by LegacyBridge). The Remez agent parts are removed. */
+import { isQueuesEnabled } from '@core/consts/app.consts';
 import { KBD_SPEC } from '@core/consts/keyboard.consts';
 
 (window as any).KBD_SPEC = KBD_SPEC;
@@ -170,7 +171,9 @@ export function startKeyboard(): void {
       return;
     }
     const bd = $('.queue-board'),
-      cols = $$('[data-queue-column]', bd).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      cols = $$('[data-queue-column]', bd).sort(
+        (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left,
+      );
     let ci = cols.findIndex((c) => c.contains(cur)),
       y = cur.getBoundingClientRect().top,
       best = null;
@@ -498,7 +501,7 @@ export function startKeyboard(): void {
   }
   function ensureApp(f) {
     if (!st().appId || st().appId === 'none') {
-      disp({ type: 'SET_APP', appId: 'all' });
+      disp({ type: 'SET_APP', appId: D().appIds[0] || 'none' });
       after(f, 120);
     } else {
       f();
@@ -578,7 +581,7 @@ export function startKeyboard(): void {
       case 'Digit2':
         return go('profile');
       case 'Digit3':
-        return go('queues');
+        return isQueuesEnabled ? go('queues') : null;
     }
     return null;
   }
@@ -924,7 +927,12 @@ export function startKeyboard(): void {
   SPEC.forEach((g) =>
     g.items.forEach((it) => {
       if (it.selector) {
-        HINTS.push({ selector: it.selector, target: it.target || it.selector, key: it.keys[0], description: it.description });
+        HINTS.push({
+          selector: it.selector,
+          target: it.target || it.selector,
+          key: it.keys[0],
+          description: it.description,
+        });
       }
     }),
   );
@@ -982,7 +990,7 @@ export function startKeyboard(): void {
     ['פעולות', 'חיפוש גלובלי בכל ההודעות', 'Alt+G', focusGlobal, 'search'],
     ['פעולות', 'חיפוש מורכב — פתיחה / סגירה', 'Alt+X', altMap({ code: 'KeyX' })],
     ['פעולות', 'חיפושים שמורים', 'Alt+V', altMap({ code: 'KeyV' })],
-    ['פעולות', 'בחירת אפליקציות', 'Alt+A', altMap({ code: 'KeyA' })],
+    ['פעולות', 'בחירת אפליקציה', 'Alt+A', altMap({ code: 'KeyA' })],
     ['פעולות', 'טווח תאריכים', 'Alt+D', altMap({ code: 'KeyD' })],
     ['פעולות', 'קישור למצב הנוכחי', 'Alt+Shift+L', altMap({ code: 'KeyL', shiftKey: true })],
     ['תצוגה', 'הצגה / הסתרה של עמודת המשתמשים', 'Alt+U', synth('KeyU', 'u')],
@@ -1006,7 +1014,7 @@ export function startKeyboard(): void {
     ['שיחה', 'תרגום', 'Alt+T', altMap({ code: 'KeyT' })],
     ['עמודים', 'עמוד ראשי', 'Alt+1', go('chats')],
     ['עמודים', 'הפרופיל שלי', 'Alt+2', go('profile')],
-    ['עמודים', 'עמוד התורים', 'Alt+3', go('queues')],
+    ...(isQueuesEnabled ? [['עמודים', 'עמוד התורים', 'Alt+3', go('queues')]] : []),
     ['עזרה', 'כל קיצורי המקלדת', 'Alt+/', () => H.show()],
     ['עזרה', 'סיור מודרך במערכת', '', () => window.STTour && STTour.basics()],
     [

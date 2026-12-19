@@ -49,8 +49,9 @@ export class AppStore {
   public readonly $state = signal<AppState>(null as any);
 
   /* ----- layout state (not part of shareable app state) ----- */
-  public readonly $userOpen = signal(true);
-  public readonly $chatOpen = signal(true);
+  /* both columns start closed: the users one opens once an app is chosen, the chats one once a user is picked */
+  public readonly $userOpen = signal(false);
+  public readonly $chatOpen = signal(false);
   public readonly $resultsOpen = signal(true);
   public readonly $filtersOpen = signal(false);
   public readonly $paneWidths = signal<PaneWidths>({
@@ -259,10 +260,12 @@ export class AppStore {
     ranQuery: SearchQuery | null | undefined;
     subjectId: string | null | undefined;
     appId: string | undefined;
+    columnsAppId: string | undefined;
   } = {
     ranQuery: undefined,
     subjectId: undefined,
     appId: undefined,
+    columnsAppId: undefined,
   };
   constructor() {
     /* applied filters follow the draft while the filter pane is closed, and reset on every new run */
@@ -335,18 +338,26 @@ export class AppStore {
         appState.pendingScroll || appState.markedMessageId || appState.deepLinkMessageId || undefined;
       untracked(() => void this._openChat(chatId, ownerId, aroundMessageId));
     });
-    /* picking a user makes them "me" in their chats and re-opens the chats column */
+    /* the columns open step by step: choosing an app opens the users, picking a user opens their chats; clearing the
+       user goes back to the users, and clearing the app closes both */
     effect(() => {
       const appState = this.$state();
       if (!appState) {
         return;
       }
-      if (appState.subjectId !== this._last.subjectId) {
-        this._last.subjectId = appState.subjectId;
-        if (appState.subjectId) {
-          untracked(() => this.$chatOpen.set(true));
+      const { appId, subjectId } = appState;
+      const isAppChanged = appId !== this._last.columnsAppId;
+      const isSubjectChanged = subjectId !== this._last.subjectId;
+      this._last.columnsAppId = appId;
+      this._last.subjectId = subjectId;
+      untracked(() => {
+        if (isAppChanged || (isSubjectChanged && !subjectId)) {
+          this.$userOpen.set(appId !== 'none');
         }
-      }
+        if (isSubjectChanged) {
+          this.$chatOpen.set(!!subjectId);
+        }
+      });
     });
     /* a typed search belongs to its contact / chat: picking another one (or none) clears it */
     effect(() => {
@@ -853,9 +864,8 @@ export class AppStore {
           filters: this.$state().complexSearchFilters,
           modes: this.$state().complexSearchModes,
         });
-        // a full reset starts over: the users and chats columns open again, as on startup
-        this.$userOpen.set(true);
-        this.$chatOpen.set(true);
+        // a full reset starts over: the users and chats columns are closed, as on startup
+        this.collapsePanes();
         break;
       case 'CLEAR_SUBJECT':
         writeLocalStorage('st.subject', null);
@@ -883,7 +893,7 @@ export class AppStore {
         break;
       case 'RUN_COMPLEX_SEARCH': {
         const query = action['complexQuery'] || snapshot.complexQuery || defaultQuery(snapshot.appId);
-        const isSwitched = query.appId && query.appId !== snapshot.appId;
+        const isSwitched = query.appId !== snapshot.appId && this._permissionsStore.canUseAppScope(query.appId);
         this._runResults(
           'complexSearch',
           query,

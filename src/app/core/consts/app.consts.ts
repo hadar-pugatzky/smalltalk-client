@@ -20,8 +20,14 @@ export const CLOSED_CHAT = {
 /** Base path of smalltalk-server's API (`ng serve` proxies `/api` to it). */
 export const API_BASE = '/api/v1';
 
+/**
+ * The queue board (תורים) is hidden for now, not removed (2026-12-19). Off: no side-nav item, page, shortcut, tour topic
+ * or saved-search controls, and the queues' messages are not loaded. Set to true to bring it all back.
+ */
+export const isQueuesEnabled: boolean = false;
+
 /** Pages a shared link can open (`page=` in the URL hash). */
-export const URL_PAGES: Page[] = ['chats', 'profile', 'alerts', 'queues'];
+export const URL_PAGES: Page[] = ['chats', 'profile', 'alerts', ...(isQueuesEnabled ? (['queues'] as const) : [])];
 
 /** Shown for an app id the user cannot see (not allowed, removed, or an old saved search's id). */
 export const UNKNOWN_APP: AppSource = {

@@ -5,6 +5,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { SkeletonNoteComponent } from '@shared/atoms/skeleton/skeleton-note.component';
 import { SearchCardComponent } from './search-card.component';
+import { isQueuesEnabled } from '@core/consts/app.consts';
 import { AppStore } from '@core/state/app.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { skeletonWidth, skeletonOwner } from '@core/ui-state/skeleton-clock.util';
@@ -30,6 +31,7 @@ import { Infinite } from '@shared/molecules/infinite/infinite-scroll.component';
 export class SearchesSectionComponent {
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
+  public readonly isQueuesEnabled = isQueuesEnabled;
   public skeletonWidth = skeletonWidth;
   public range = (count: number) => Array.from({ length: count }, (_, index) => index);
   public readonly $scope = signal<'mine' | 'team'>('mine');

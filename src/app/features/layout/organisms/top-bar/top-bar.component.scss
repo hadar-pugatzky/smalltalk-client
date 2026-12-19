@@ -87,13 +87,14 @@
 }
 .global-search-mirror {
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  // the input's text box (40px / 92px) plus the chips' padding, so long text is cut before the icons as in the input
+  inset-inline: 36px 88px;
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 0;
-  padding-inline-start: 40px;
-  padding-inline-end: 92px;
+  padding-inline: 4px;
   font-size: 14px;
   color: var(--c-text);
   white-space: pre;
@@ -101,20 +102,29 @@
   pointer-events: none;
 }
 .global-search-mirror {
-  word-spacing: 6px;
+  // the same as the input's (app.component.scss): wide enough for the chips' padding
+  word-spacing: 10px;
 }
-.global-search-token {
-  font-weight: inherit;
-  border-radius: 5px;
-  padding: 0;
-  margin: 0;
-}
+// the padding is taken back by the margin, so a chip is exactly as wide as its text in the input
 .global-search-mirror .global-search-token {
-  padding: 3px 1px;
-  margin: 0 -1px;
-  box-decoration-break: clone;
-  font-weight: inherit;
-  letter-spacing: inherit;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 26px;
+  padding: 0 4px;
+  margin: 0 -4px;
+  border-radius: 7px;
+
+  .sign {
+    opacity: 0.55;
+  }
+
+  .underscore {
+    color: transparent;
+  }
+}
+.global-search-word {
+  flex: none;
 }
 .global-search-from {
   color: oklch(0.45 0.12 175);
@@ -248,6 +258,10 @@
   min-width: 0;
 }
 .field-suggest-colon {
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
   color: oklch(0.42 0.13 265);
   background: color-mix(in oklch, oklch(0.6 0.13 265) 16%, transparent);
 }
@@ -262,7 +276,6 @@
   background: color-mix(in oklch, oklch(0.6 0.13 265) 14%, transparent);
 }
 .field-suggest-token {
-  font-family: ui-monospace, monospace;
   font-size: 12px;
   color: var(--c-text-3);
   flex: none;
@@ -315,6 +328,19 @@
 .capsule-suggest-item.on {
   background: var(--c-cap-soft);
 }
+// the field list has no scroll box of its own to keep the rows off the panel's edges
+.capsule-suggest > .capsule-suggest-item {
+  width: auto;
+  margin: 0 4px;
+
+  &:first-of-type {
+    margin-top: 4px;
+  }
+
+  &:last-of-type {
+    margin-bottom: 4px;
+  }
+}
 .capsule-suggest-body {
   flex: 1 1 auto;
   min-width: 0;
@@ -337,14 +363,9 @@
   color: var(--c-text-3);
 }
 .global-search-capsule {
-  font-weight: inherit;
-  border-radius: 5px;
   color: var(--c-cap);
   background: var(--c-cap-soft);
   box-shadow: none;
-}
-.global-search-capsule-underscore {
-  color: transparent;
 }
 .capsule-suggest-hash {
   display: inline-flex;

@@ -9,6 +9,7 @@ import {
   KINDS,
   LANGUAGES,
   NATURAL_LANGUAGE_AND,
+  ENABLED_NATURAL_LANGUAGE_FIELDS,
   NATURAL_LANGUAGE_FIELDS,
   NATURAL_LANGUAGE_NOT,
   NATURAL_LANGUAGE_OR,
@@ -351,8 +352,7 @@ export function personByToken(token: string): any {
 export const naturalLanguageFieldOf = (key: string): string | null => {
   const lowered = String(key || '').toLowerCase();
   return (
-    Object.keys(NATURAL_LANGUAGE_FIELDS).find((field) => NATURAL_LANGUAGE_FIELDS[field].aliases.includes(lowered)) ||
-    null
+    ENABLED_NATURAL_LANGUAGE_FIELDS.find((field) => NATURAL_LANGUAGE_FIELDS[field].aliases.includes(lowered)) || null
   );
 };
 /* ":" under the caret (before the field's closing ":") → field suggestions */
@@ -415,7 +415,7 @@ function fieldValueOptions(fieldKey: string, chats: ChatSummary[]): any[] | null
 }
 export function fieldSuggest(query: string): string[] {
   const needle = String(query || '').toLowerCase();
-  return Object.keys(NATURAL_LANGUAGE_FIELDS).filter(
+  return ENABLED_NATURAL_LANGUAGE_FIELDS.filter(
     (field) =>
       !needle ||
       NATURAL_LANGUAGE_FIELDS[field].label.toLowerCase().includes(needle) ||

@@ -8,6 +8,7 @@ import {
   previewPick,
   previewFormat,
 } from '@core/domain/file-content.util';
+import { isVoiceTranscriptEnabled } from '@core/consts/file-content.consts';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- text / log ---------- */
@@ -49,7 +50,7 @@ export class PreviewTextStageComponent {
     if (/קניות|list|shopping/i.test(name)) {
       return texts.list.map((item: string) => '☐ ' + item);
     }
-    if (/תמלול|transcript/i.test(name)) {
+    if (isVoiceTranscriptEnabled && /תמלול|transcript/i.test(name)) {
       return texts.trans.map(
         (translation: any, index: number) =>
           `[${previewFormat(index * 11)}] ${index % 2 ? 'דובר ב׳' : 'דובר א׳'}: ${Array.isArray(translation) ? translation[0] : translation}`,

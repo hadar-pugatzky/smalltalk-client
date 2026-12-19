@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+import { isQueuesEnabled } from '@core/consts/app.consts';
 import { QueueModel } from '@core/domain/queues.model';
 import { AppStore } from '@core/state/app.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
@@ -43,15 +44,19 @@ export class NavbarComponent implements OnDestroy {
       count: 0,
       load: false,
     },
-    {
-      page: 'queues',
-      match: ['queues'],
-      icon: 'queue',
-      label: 'תורים',
-      shortcut: 'Alt+3',
-      count: QueueModel.total(this.queueItemsStore.queueState()),
-      load: true,
-    },
+    ...(isQueuesEnabled
+      ? [
+          {
+            page: 'queues',
+            match: ['queues'],
+            icon: 'queue',
+            label: 'תורים',
+            shortcut: 'Alt+3',
+            count: QueueModel.total(this.queueItemsStore.queueState()),
+            load: true,
+          },
+        ]
+      : []),
   ]);
   public toggleSaved(): void {
     this.$isSavedOpen.update((isOpen) => !isOpen);

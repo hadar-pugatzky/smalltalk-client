@@ -130,37 +130,39 @@
       }
     </div>
   </div>
-  <div class="search-card-queue">
-    @if ($isQueue()) {
-      <app-switch
-        [on]="true"
-        (change)="toggleQueue()"
-      /><svg
-        app-icon
-        name="queue"
-        [size]="14"
-      ></svg
-      ><span class="search-card-queue-title">בעמוד התורים</span
-      ><span>{{ $messageCount() === 1 ? 'הודעה אחת' : $messageCount() + ' הודעות' }}</span>
-      <div style="flex: 1"></div>
-      <button
-        class="search-card-queue-open"
-        (click)="store.dispatch({ type: 'OPEN_QUEUE', queueId: search.id })"
-      >
-        פתח בעמוד התורים
-      </button>
-    } @else {
-      <button
-        class="search-card-add-queue"
-        (click)="toggleQueue()"
-      >
-        <svg
+  @if (isQueuesEnabled) {
+    <div class="search-card-queue">
+      @if ($isQueue()) {
+        <app-switch
+          [on]="true"
+          (change)="toggleQueue()"
+        /><svg
           app-icon
           name="queue"
-          [size]="13"
-        ></svg>
-        הצג בעמוד התורים
-      </button>
-    }
-  </div>
+          [size]="14"
+        ></svg
+        ><span class="search-card-queue-title">בעמוד התורים</span
+        ><span>{{ $messageCount() === 1 ? 'הודעה אחת' : $messageCount() + ' הודעות' }}</span>
+        <div style="flex: 1"></div>
+        <button
+          class="search-card-queue-open"
+          (click)="store.dispatch({ type: 'OPEN_QUEUE', queueId: search.id })"
+        >
+          פתח בעמוד התורים
+        </button>
+      } @else {
+        <button
+          class="search-card-add-queue"
+          (click)="toggleQueue()"
+        >
+          <svg
+            app-icon
+            name="queue"
+            [size]="13"
+          ></svg>
+          הצג בעמוד התורים
+        </button>
+      }
+    </div>
+  }
 </article>

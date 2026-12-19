@@ -28,7 +28,7 @@ export const AppsStore = signalStore(
   { providedIn: 'root' },
   withState<AppsState>({ applications: [], userCounts: {}, callState: 'init' }),
   withComputed((store) => ({
-    /** the app picker's list: every app first, then the apps in id order */
+    /** every app first, then the apps in id order */
     apps: computed<AppSource[]>(() => [
       {
         ...APP_ALL,
@@ -95,14 +95,6 @@ export const AppsStore = signalStore(
         name: multiAppName(scope),
         chats: scope.reduce((total, application) => total + application.chats, 0),
       };
-    },
-    /** The canonical key of a set of apps (id order), `'none'` when none is visible. */
-    appKey(appIds: string[]): string {
-      const order = store.applicationOrder();
-      const unique = [...new Set(appIds)]
-        .filter((appId) => store.applicationById().has(appId))
-        .sort((first, second) => order.indexOf(first) - order.indexOf(second));
-      return unique.length ? unique.join(',') : APP_NONE.id;
     },
   })),
 );

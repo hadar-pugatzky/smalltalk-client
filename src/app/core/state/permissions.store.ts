@@ -33,15 +33,11 @@ export const PermissionsStore = signalStore(
       return store.allowedAppSet().has(appId);
     },
     /**
-     * An app scope (`'all'`, `'none'`, one id or `'id1,id2'`) the user may use as is; any id they may not see makes
-     * the whole scope unusable, so a pasted link to a forbidden app falls back to the default.
+     * An app scope the user may use as is: `'none'` or one app they may see. One app is chosen at a time, so a link or
+     * a saved default with every app or several falls back to the default, like one to a forbidden app.
      */
     canUseAppScope(appScope: string): boolean {
-      if (appScope === 'all' || appScope === 'none') {
-        return true;
-      }
-      const appIds = appScope.split(',').filter(Boolean);
-      return appIds.length > 0 && appIds.every((appId) => store.allowedAppSet().has(appId));
+      return appScope === 'none' || store.allowedAppSet().has(appScope);
     },
   })),
 );

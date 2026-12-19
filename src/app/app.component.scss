@@ -43,10 +43,10 @@ app-root {
   background: transparent;
 }
 .global-search.parsed input {
-  word-spacing: 6px;
+  word-spacing: 10px;
 }
 .global-search-or {
-  color: var(--c-accent);
+  color: color-mix(in oklch, var(--c-accent) 55%, #000);
   background: color-mix(in oklch, var(--c-accent) 14%, transparent);
   box-shadow: none;
 }
@@ -654,17 +654,6 @@ app-root {
 }
 
 // from styles/molecules/multi-app
-.app-picker-check.partial i {
-  width: 8px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--c-accent);
-}
-.app-picker-note svg {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  color: var(--c-accent);
-}
 .app-stack i {
   width: var(--stack-size);
   height: var(--stack-size);

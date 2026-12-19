@@ -11,7 +11,7 @@ import {
 } from '@core/domain/file-content.util';
 import { fileKindLabel } from '@core/domain/file-kinds.util';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
-import { PREVIEW_LANG_HE } from '@core/consts/file-content.consts';
+import { PREVIEW_LANG_HE, isVoiceTranscriptEnabled } from '@core/consts/file-content.consts';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- metadata panel ---------- */
@@ -92,7 +92,8 @@ export class PreviewInfoComponent {
     if (item.kind === 'audio' || item.kind === 'music') {
       rows.push(['משך', item.dur]);
     }
-    const audioLang = item.kind === 'audio' ? previewAudioLang(item, chat) : null;
+    /* the transcript's language and its translate button; hidden with the transcript */
+    const audioLang = isVoiceTranscriptEnabled && item.kind === 'audio' ? previewAudioLang(item, chat) : null;
     if (audioLang) {
       rows.push(['שפת תמלול', PREVIEW_LANG_HE[audioLang]]);
     }

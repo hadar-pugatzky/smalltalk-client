@@ -21,6 +21,7 @@ import { QueueItemsStore } from '@core/state/queue-items.store';
 import { AppsStore } from '@core/state/apps.store';
 import { ownerName } from '@core/domain/saved-searches.model';
 import { SavedSearch } from '@core/types/saved-searches.types';
+import { isQueuesEnabled } from '@core/consts/app.consts';
 import { QueueModel } from '@core/domain/queues.model';
 
 /** Molecule · one saved-search card */
@@ -45,6 +46,7 @@ export class SearchCardComponent {
   public readonly $nameDraft = signal('');
   private _$rowIndex = viewChild<ElementRef<HTMLInputElement>>('renameInput');
   public readonly $owner = computed(() => (this.$mine() ? '' : ownerName(this.$savedSearch())));
+  public readonly isQueuesEnabled = isQueuesEnabled;
   public readonly $isQueue = computed(() => this.savedSearchesStore.isQueue(this.$savedSearch().id));
   public readonly $messageCount = computed(() =>
     QueueModel.count(this._queueItemsStore.queueState(), this.$savedSearch().id),

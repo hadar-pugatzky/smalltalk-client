@@ -1,5 +1,5 @@
 <div class="settings-group searches-panel">
-  <div class="settings-group-header">חיפושים שמורים ותורים</div>
+  <div class="settings-group-header">{{ isQueuesEnabled ? 'חיפושים שמורים ותורים' : 'חיפושים שמורים' }}</div>
   <div class="searches-bar">
     <div class="searches-scope">
       <button
@@ -51,15 +51,19 @@
       חיפוש חדש
     </button>
   </div>
-  <div class="searches-note">
-    {{
-      $scope() === 'team'
-        ? 'חיפושים ששמרו אחרים. אפשר להריץ אותם, לשכפל אותם ולהציג אותם בעמוד התורים שלך.'
-        : 'חיפוש שמור שמוצג בעמוד התורים מרכז שם את ההודעות שמתאימות לו. ' +
-          savedSearchesStore.queues().length +
-          ' מוצגים כעת.'
-    }}
-  </div>
+  @if (isQueuesEnabled) {
+    <div class="searches-note">
+      {{
+        $scope() === 'team'
+          ? 'חיפושים ששמרו אחרים. אפשר להריץ אותם, לשכפל אותם ולהציג אותם בעמוד התורים שלך.'
+          : 'חיפוש שמור שמוצג בעמוד התורים מרכז שם את ההודעות שמתאימות לו. ' +
+            savedSearchesStore.queues().length +
+            ' מוצגים כעת.'
+      }}
+    </div>
+  } @else if ($scope() === 'team') {
+    <div class="searches-note">חיפושים ששמרו אחרים. אפשר להריץ אותם ולשכפל אותם.</div>
+  }
   <div
     class="searches-grid settings-rows"
     (scroll)="onScroll($event)"

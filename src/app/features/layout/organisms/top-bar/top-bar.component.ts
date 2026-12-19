@@ -52,7 +52,7 @@ import { CapsuleSuggestComponent } from '@shared/molecules/capsules/capsule-sugg
 import { AtInfinite, AtVirtualListComponent } from '@shared/molecules/virtual-list/virtual-list.component';
 import { GlobalSearchPanelComponent } from './global-search-panel.component';
 import { NATURAL_LANGUAGE_FIELDS } from '@core/consts/query.consts';
-import { GlobalSearchResult, Dropdown } from '@features/layout/types/top-bar.types';
+import { GlobalSearchResult, Dropdown, SearchTokenPart } from '@features/layout/types/top-bar.types';
 
 /** Organism · top bar: app scope, date range, natural-language global search (with #capsule / @person / :field: suggesters), saved searches, share link. */
 @Component({
@@ -586,7 +586,18 @@ export class TopBarComponent implements OnDestroy {
   public tourHub(event: MouseEvent): void {
     this._tour.hub(event.currentTarget as HTMLElement);
   }
-  public capsuleParts = (token: string) => token.split('_');
+  /**
+   * A token as it is drawn over the input: the leading `#` / `@` is dimmed and every `_` is invisible, so it reads as a
+   * space. The characters stay the same as in the input, or the caret would drift from the text.
+   */
+  public tokenParts = (token: string): SearchTokenPart[] =>
+    token
+      .split(/(^[#@]|_)/)
+      .filter(Boolean)
+      .map((text, index) => ({
+        text,
+        kind: text === '_' ? 'underscore' : index === 0 && /^[#@]$/.test(text) ? 'sign' : 'text',
+      }));
   public unquote = (searchTerm: string) => (searchTerm || '').replace(/_/g, ' ');
   public haystack = messageHaystack;
 }

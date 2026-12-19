@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { isQueuesEnabled } from '@core/consts/app.consts';
 import { AppStore } from '@core/state/app.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -43,6 +44,7 @@ export class SavedMenuComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
   private _$listElement = viewChild<ElementRef<HTMLElement>>('list');
+  public readonly isQueuesEnabled = isQueuesEnabled;
   public readonly ROW_HEIGHT = SAVED_SEARCH_ROW_HEIGHT;
   public rect!: DOMRect;
   public right = 8;

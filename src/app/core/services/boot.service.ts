@@ -16,6 +16,7 @@ import { setChatSource } from '../domain/chat-lookup.util';
 import { readLocalStorage } from '../domain/local-storage.util';
 import { readHashParams } from '../domain/url-state.util';
 import { LiveUpdatesService } from './live-updates.service';
+import { isQueuesEnabled } from '../consts/app.consts';
 import { QueueItemsStore } from '../state/queue-items.store';
 
 /**
@@ -57,7 +58,9 @@ export class BootService {
     /* an id the server rejects only means that nobody is picked */
     await this._peopleStore.ensure(pickedIds.filter((id): id is string => !!id)).catch(() => undefined);
     this._store.init();
-    this._queueItemsStore.start();
+    if (isQueuesEnabled) {
+      this._queueItemsStore.start();
+    }
     this._liveUpdates.start();
   }
 }

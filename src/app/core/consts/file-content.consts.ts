@@ -349,7 +349,9 @@ export const FILE_CONTENT_UNITS: Record<string, string> = {
 
 /**
  * Voice-note transcripts are generated in the browser; the data has no real ones (checked 2026-12-17). Off until it
- * does: no transcript on messages (bubble panel, search matches) or in the audio viewer. The generators stay.
+ * does: no transcript on messages (bubble panel, search matches), in the audio viewer, in the file details (its
+ * language and translate button) or in the text viewer. The search box's "file / transcript" field
+ * (`ENABLED_NATURAL_LANGUAGE_FIELDS`) is hidden while this and `isFileContentEnabled` are both off. The generators stay.
  */
 export const isVoiceTranscriptEnabled = false;
 

@@ -1,6 +1,7 @@
 import { Injectable, NgZone, effect, inject } from '@angular/core';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { appHas } from '@core/domain/app-scope.util';
+import { AppsStore } from '@core/state/apps.store';
 import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
@@ -21,6 +22,7 @@ import { startTour } from './engines/tour.engine';
 @Injectable({ providedIn: 'root' })
 export class LegacyBridge {
   private _store = inject(AppStore);
+  private _appsStore = inject(AppsStore);
   private _searchStore = inject(SearchStore);
   private _savedSearchesStore = inject(SavedSearchesStore);
   private _alertsStore = inject(AlertsStore);
@@ -60,7 +62,11 @@ export class LegacyBridge {
     };
     const people = () => this._peopleStore.people();
     const users = () => this._usersStore.users();
+    const appIds = () => this._appsStore.applicationOrder();
     return {
+      get appIds() {
+        return appIds();
+      },
       get chats() {
         return chats();
       },

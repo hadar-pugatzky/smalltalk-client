@@ -60,6 +60,10 @@ export class PreviewAudioStageComponent implements OnInit, OnDestroy {
     );
   });
   public readonly $segments = computed<any[]>(() => {
+    /* hidden while the data has no real transcripts */
+    if (!isVoiceTranscriptEnabled) {
+      return [];
+    }
     const item = this.$item(),
       chat = this.$chat();
     const viewMessage =
@@ -68,10 +72,6 @@ export class PreviewAudioStageComponent implements OnInit, OnDestroy {
         : null;
     const lang =
       viewMessage && viewMessage.voiceTranscript ? viewMessage.voiceTranscript.language : previewAudioLang(item, chat);
-    /* hidden while the data has no real transcripts */
-    if (!isVoiceTranscriptEnabled) {
-      return [];
-    }
     return viewMessage && viewMessage.voiceTranscript
       ? viewMessage.voiceTranscript.segments
       : lang

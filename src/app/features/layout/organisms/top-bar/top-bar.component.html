@@ -77,20 +77,19 @@
       >
         @for (token of $parsed().tokens; track $index) {
           @if (token.kind === 'sp' || token.kind === 'word') {
-            <span class="global-search-word">{{ token.text }}</span>
-          } @else if (token.kind === 'cap') {
-            <span class="global-search-token global-search-capsule global-search-capsule-tag">
-              @for (part of capsuleParts(token.text); track $index; let partIndex = $index) {
-                @if (partIndex > 0) {
-                  <span class="global-search-capsule-underscore">_</span>
-                }
-                {{ part }}
+            <span
+              class="global-search-word"
+              [textContent]="token.text"
+            ></span>
+          } @else {
+            <span [class]="'global-search-token global-search-' + (token.kind === 'cap' ? 'capsule' : token.kind)">
+              @for (part of tokenParts(token.text); track $index) {
+                <span
+                  [class]="part.kind"
+                  [textContent]="part.text"
+                ></span>
               }
             </span>
-          } @else if (token.kind === 'from') {
-            <span class="global-search-token global-search-from">{{ token.text }}</span>
-          } @else {
-            <span [class]="'global-search-token global-search-' + token.kind">{{ token.text }}</span>
           }
         }
       </div>
