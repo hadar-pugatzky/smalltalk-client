@@ -42,6 +42,6 @@
         </li>
       }
     </ul>
-    <div class="smart-summary-footer">{{ $sum().messageCount }} מקורות · {{ $span() }}</div>
+    <div class="smart-summary-footer">{{ $sum().messageCount }} מקורות{{ $sum().isMock ? '' : ' · ' + $span() }}</div>
   }
 </div>

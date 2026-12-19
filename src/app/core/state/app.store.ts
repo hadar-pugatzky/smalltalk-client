@@ -670,6 +670,9 @@ export class AppStore {
           activeChat: action['navigation'].chatId,
           smartSummaryNavigation: { ...action['navigation'], index: Math.max(0, action['index']), tick: Date.now() },
           pendingScroll: appState.activeChat === action['navigation'].chatId ? appState.pendingScroll : item.id,
+          /* a message id left from the previous chat would reload this one around it and lose the position */
+          markedMessageId: null,
+          deepLinkMessageId: item.id,
           chatSearchOpen: false,
           detailsWide: false,
           translationOn: appState.activeChat === action['navigation'].chatId ? appState.translationOn : false,

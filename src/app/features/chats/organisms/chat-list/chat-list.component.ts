@@ -238,6 +238,10 @@ export class ChatListComponent implements OnDestroy {
     () => this.$smartSummaryDays() > 0 && !this.$savedSearch() && !this.$loading(),
   );
   public readonly $smartSummaryOpen = signal<Set<string>>(new Set());
+  /** The open summaries close when this changes, not on every state change. */
+  private readonly _$smartSummaryScope = computed(
+    () => `${this.$state().appId}|${this.$state().subjectId}|${this.$smartSummaryDays()}`,
+  );
   public readonly $smartSummaryOpenCount = computed(
     () => this.$chatMatches().filter((chat) => this.$smartSummaryOpen().has(chat.id)).length,
   );
@@ -271,9 +275,7 @@ export class ChatListComponent implements OnDestroy {
       });
     });
     effect(() => {
-      this.$state().subjectId;
-      this.$state().appId;
-      this.$smartSummaryDays();
+      this._$smartSummaryScope();
       untracked(() => this.$smartSummaryOpen.set(new Set()));
     });
     effect(() => {

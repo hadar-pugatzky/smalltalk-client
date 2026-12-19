@@ -1,7 +1,7 @@
 import { range } from '@core/domain/array.util';
 import { Chat, ChatSummary, Person } from '../types/chat.types';
-import { ATTACHMENT_LABELS, SMART_SUMMARY_AUTHOR } from '../consts/smart-summary.consts';
-import { SmartSummary } from '../types/smart-summary.types';
+import { ATTACHMENT_LABELS, SMART_SUMMARY_MOCKS, isSummaryMockEnabled } from '../consts/smart-summary.consts';
+import { SmartSummary, SmartSummarySentence } from '../types/smart-summary.types';
 import { SmartSummaryNavigationItem, SmartSummaryNavigationSource } from '../types/app.types';
 
 /* smart summary: per-chat digest sentences, each grounded in source messages */
@@ -22,7 +22,11 @@ function smartSummaryTopic(text: string) {
   const words = text.replace(/[?.!…]+$/, '').split(' ');
   return words.slice(0, 9).join(' ') + (words.length > 9 ? '…' : '');
 }
-function smartSummaryAuto(chat: Pick<Chat, 'days'>, dayIndex: number, peopleById: Record<string, Person>) {
+function smartSummaryAuto(
+  chat: Pick<Chat, 'days'>,
+  dayIndex: number,
+  peopleById: Record<string, Person>,
+): SmartSummarySentence[] {
   const chatDay = chat.days[dayIndex];
   const first = (id: string) => (peopleById[id]?.name || '').split(' ')[0];
   const attachmentLabel = (attachment: any) => ATTACHMENT_LABELS[attachment.attach.kind] || 'קובץ';
@@ -36,9 +40,9 @@ function smartSummaryAuto(chat: Pick<Chat, 'days'>, dayIndex: number, peopleById
       if (!lead && !attachment) {
         return [];
       }
-      const refs = chunk.map((_, index) => dayIndex + '.' + (start + index));
+      const ids: string[] = chunk.map((message) => message.id);
       if (!lead) {
-        return [{ messageRefs: refs, text: first(attachment.sender) + ' שיתף/ה ' + attachmentLabel(attachment) + '.' }];
+        return [{ ids, text: first(attachment.sender) + ' שיתף/ה ' + attachmentLabel(attachment) + '.' }];
       }
       const text = smartSummaryClean(lead.translation || lead.text),
         author = first(lead.sender);
@@ -48,7 +52,7 @@ function smartSummaryAuto(chat: Pick<Chat, 'days'>, dayIndex: number, peopleById
         : author + ' עדכן/ה — ' + smartSummaryTopic(text);
       return [
         {
-          messageRefs: refs,
+          ids,
           text: sentence + (attachment ? ' (צורף/ה ' + attachmentLabel(attachment) + ')' : '') + '.',
         },
       ];
@@ -59,39 +63,16 @@ export function smartSummaryBuild(
   days: number,
   peopleById: Record<string, Person>,
 ): SmartSummary {
-  const author = SMART_SUMMARY_AUTHOR[chat.id];
-  const raw =
-    author ||
+  const mock = isSummaryMockEnabled ? SMART_SUMMARY_MOCKS[chat.id] : undefined;
+  const sentences =
+    mock ??
     chat.days.flatMap((chatDay, index) =>
       smartSummaryAge(chatDay.date) < days ? smartSummaryAuto(chat, index, peopleById) : [],
     );
-  const ids = new Set<string>(),
-    people = new Set<string>();
-  const sentences = raw
-    .map((entry) => {
-      const messages = entry.messageRefs
-        .map((ref) => {
-          const [dayIndex, messageIndex] = ref.split('.').map(Number);
-          const day = chat.days[dayIndex];
-          return day && day.msgs[messageIndex] ? { message: day.msgs[messageIndex], date: day.date } : null;
-        })
-        .filter(Boolean) as { message: any; date: string }[];
-      return { text: entry.text, messages };
-    })
-    .filter((entry) => entry.messages.length && entry.messages.some((message) => smartSummaryAge(message.date) < days));
-  sentences.forEach((sentence) =>
-    sentence.messages.forEach((message) => {
-      ids.add(message.message.id);
-      people.add(message.message.sender);
-    }),
-  );
   return {
-    sentences: sentences.map((sentence) => ({
-      text: sentence.text,
-      ids: sentence.messages.map((message) => message.message.id),
-    })),
-    messageCount: ids.size,
-    peopleCount: people.size,
+    sentences,
+    messageCount: new Set(sentences.flatMap((sentence) => sentence.ids)).size,
+    isMock: !!mock,
   };
 }
 export function smartSummaryNavigationOf(

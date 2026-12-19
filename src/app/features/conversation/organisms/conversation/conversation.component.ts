@@ -669,9 +669,9 @@ export class ConversationComponent implements OnDestroy {
     const summaryNavigation = this.$smartSummaryNavigation();
     return summaryNavigation
       ? summaryNavigation.items[summaryNavigation.index].id === id
-        ? 'cur'
+        ? 'current'
         : this.$smartSummaryIds().has(id)
-          ? 'ref'
+          ? 'reference'
           : null
       : null;
   }
