@@ -1,0 +1,47 @@
+@let game = $game();
+@let status = $status();
+<div class="snake-game">
+  <div class="snake-game-header">
+    <span class="snake-game-score">{{ labels.score }}: {{ game.score }}</span>
+    <span class="snake-game-best">{{ labels.best }}: {{ $best() }}</span>
+  </div>
+  <button
+    type="button"
+    class="snake-game-board"
+    [attr.aria-label]="labels.board"
+    [style.width.px]="boardWidth"
+    [style.height.px]="boardHeight"
+    (click)="onBoardClick()"
+  >
+    <span
+      class="snake-game-food"
+      [style.width.px]="cellSize"
+      [style.height.px]="cellSize"
+      [style.left.px]="game.food.x * cellSize"
+      [style.top.px]="game.food.y * cellSize"
+    ></span>
+    @for (part of game.snake; track $index) {
+      <span
+        class="snake-game-part"
+        [class.head]="$first"
+        [class.dead]="$first && game.isDead"
+        [attr.data-direction]="$first ? game.direction : null"
+        [style.width.px]="cellSize"
+        [style.height.px]="cellSize"
+        [style.left.px]="part.x * cellSize"
+        [style.top.px]="part.y * cellSize"
+      ></span>
+    }
+    @if (status !== 'playing') {
+      <span class="snake-game-overlay">
+        @if (status === 'over') {
+          <span class="snake-game-title">{{ labels.crashed }}</span>
+          <span class="snake-game-subtitle">{{ labels.collected(game.score) }}</span>
+          <span class="snake-game-hint">{{ labels.again }}</span>
+        } @else {
+          <span class="snake-game-hint">{{ labels.start }}</span>
+        }
+      </span>
+    }
+  </button>
+</div>

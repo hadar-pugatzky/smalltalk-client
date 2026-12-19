@@ -1,5 +1,4 @@
 @let state = store.$state();
-@let paneWidths = store.$paneWidths();
 @let isComplexSearchOn = store.$complexSearchOn();
 @let isUsersOpen = store.$userOpen();
 @let chatOpen = store.$chatOpen();
@@ -7,20 +6,7 @@
 @let isFiltersOpen = store.$filtersOpen();
 @let layout = $layout();
 <div class="app app-row">
-  <app-navigation-drawer
-    [mini]="store.$navigationMini()"
-    [width]="paneWidths.navigation"
-  />
-  <app-pane-divider
-    side="nav"
-    [open]="!store.$navigationMini()"
-    [always]="true"
-    [minWidth]="62"
-    [maxWidth]="360"
-    (resized)="store.setPaneWidths('navigation', $event)"
-    (closed)="store.setNavigationMini(true)"
-    (opened)="store.setNavigationMini(false)"
-  />
+  <app-navbar />
   <div class="app-col">
     @if (!$onProfile()) {
       <app-top-bar />
@@ -189,11 +175,7 @@
           } @else {
             <div class="pane-conversation">
               <div class="conversation-empty">
-                <svg
-                  app-logo
-                  class="conversation-empty-logo"
-                  [size]="72"
-                ></svg>
+                <app-conversation-buildup class="conversation-empty-buildup" />
                 <app-wordmark
                   class="conversation-empty-wordmark"
                   [size]="28"

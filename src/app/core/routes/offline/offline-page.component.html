@@ -1,0 +1,18 @@
+<main class="offline-page">
+  <svg
+    app-logo
+    class="offline-page-logo"
+    [size]="56"
+  ></svg>
+  <h1 class="offline-page-title">{{ labels.title }}</h1>
+  <p class="offline-page-subtitle">{{ labels.subtitle }}</p>
+  <app-snake-game />
+  <button
+    type="button"
+    class="offline-page-retry"
+    [disabled]="$isChecking()"
+    (click)="check()"
+  >
+    {{ $isChecking() ? labels.checking : labels.retry }}
+  </button>
+</main>

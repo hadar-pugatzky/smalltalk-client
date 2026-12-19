@@ -1,0 +1,93 @@
+:host {
+  display: contents;
+}
+
+// a WhatsApp-style incoming bubble, its tail pointing right at the logo
+.logo-speech {
+  position: fixed;
+  z-index: 500;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--c-bubble-in);
+  color: var(--c-text);
+  border-radius: 8px 0 8px 8px;
+  box-shadow: 0 2px 10px rgba(11, 20, 26, 0.18);
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: right top;
+  animation: logo-speech-in 0.25s ease-out both;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -7px;
+    width: 7px;
+    height: 11px;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  &.leaving {
+    animation: logo-speech-out 0.3s ease-in forwards;
+  }
+
+  .logo-speech-dots {
+    display: inline-flex;
+    gap: 4px;
+    padding: 0 2px;
+
+    i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c-text-3);
+      animation: logo-speech-dot 1.4s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+    }
+  }
+}
+
+@keyframes logo-speech-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes logo-speech-out {
+  to {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+
+@keyframes logo-speech-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-speech,
+  .logo-speech .logo-speech-dots i {
+    animation: none;
+  }
+}

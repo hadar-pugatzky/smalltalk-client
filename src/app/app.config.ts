@@ -19,3 +19,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(CorpusService).boot()),
   ],
 };
+
+/** The offline page (started by `main.ts` when the server can't be reached): just enough to keep checking for the server. */
+export const offlineConfig: ApplicationConfig = {
+  providers: [provideZoneChangeDetection({ eventCoalescing: true }), provideHttpClient()],
+};

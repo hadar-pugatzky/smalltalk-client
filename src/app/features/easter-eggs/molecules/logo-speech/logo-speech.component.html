@@ -1,0 +1,27 @@
+@if (easterEggs.$logoSpeech(); as speech) {
+  <div
+    class="logo-speech"
+    appPortal
+    role="status"
+    [class.leaving]="speech.phase === 'leaving'"
+    [style.top.px]="$position()?.top"
+    [style.right.px]="$position()?.right"
+  >
+    @if (speech.phase === 'typing') {
+      <span
+        class="logo-speech-dots"
+        aria-hidden="true"
+      >
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+    } @else {
+      <span
+        class="logo-speech-text"
+        dir="auto"
+        >{{ speech.text }}</span
+      >
+    }
+  </div>
+}

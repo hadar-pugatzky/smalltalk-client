@@ -1,0 +1,83 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <button
+      #brand
+      type="button"
+      class="brand button-reset"
+      aria-label="Smalltalk — איפוס הבחירה"
+      (click)="onBrandClick($event)"
+      (dblclick)="easterEggs.logoTalk()"
+    >
+      <svg
+        app-logo
+        [size]="38"
+        [class.logo-hop]="easterEggs.$logoSpeech()?.phase === 'typing'"
+      ></svg>
+    </button>
+    <app-logo-speech [anchor]="brand" />
+  </div>
+  <div class="navbar-items">
+    @for (item of $items(); track item.page) {
+      <button
+        type="button"
+        class="navbar-item"
+        nz-tooltip
+        [nzTooltipTitle]="item.label + ' (' + item.shortcut + ')'"
+        nzTooltipPlacement="left"
+        [class.on]="item.match.includes($state().page)"
+        (click)="store.dispatch({ type: 'SET', page: item.page })"
+      >
+        <svg
+          app-icon
+          [name]="item.icon"
+          [size]="20"
+        ></svg>
+        <span class="navbar-label">{{ item.label }}</span>
+        @if (item.load && !$loaded()) {
+          <span
+            class="navbar-count loading"
+            aria-label="טוען"
+            ><i></i
+          ></span>
+        } @else if (item.count > 0) {
+          <span
+            class="navbar-count"
+            [class.in]="item.load"
+            >{{ item.count }}</span
+          >
+        }
+      </button>
+    }
+  </div>
+  <div class="navbar-saved">
+    <button
+      #savedRef
+      type="button"
+      class="navbar-item"
+      nz-tooltip
+      [nzTooltipTitle]="$isSavedOpen() ? null : 'חיפושים שמורים'"
+      nzTooltipPlacement="left"
+      [class.on]="$isSavedOpen()"
+      [attr.aria-expanded]="$isSavedOpen()"
+      (click)="toggleSaved()"
+    >
+      <svg
+        app-icon
+        name="star"
+        [size]="20"
+      ></svg>
+      <span class="navbar-label">חיפושים שמורים</span>
+      @if (savedSearchesStore.mine().length > 0) {
+        <span class="navbar-count saved">{{ savedSearchesStore.mine().length }}</span>
+      }
+    </button>
+  </div>
+  @if ($isSavedOpen()) {
+    <app-saved-menu
+      [anchor]="savedRef"
+      placement="side"
+      [isMineOnly]="true"
+      (closed)="$isSavedOpen.set(false)"
+    />
+  }
+</nav>

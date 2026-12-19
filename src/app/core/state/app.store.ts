@@ -51,13 +51,11 @@ export class AppStore {
   public readonly $chatOpen = signal(true);
   public readonly $resultsOpen = signal(true);
   public readonly $filtersOpen = signal(false);
-  public readonly $navigationMini = signal<boolean>(readLocalStorage('st.navigationMini', false));
   public readonly $paneWidths = signal<PaneWidths>({
     users: 290,
     chat: 340,
     results: 300,
     filters: 334,
-    navigation: 234,
     ...readLocalStorage('st.paneWidths', {}),
   });
   public readonly $notifications = signal<Notification[]>([]);
@@ -447,10 +445,6 @@ export class AppStore {
       return next;
     });
   }
-  public setNavigationMini(isMini: boolean): void {
-    writeLocalStorage('st.navigationMini', isMini);
-    this.$navigationMini.set(isMini);
-  }
   public setPanes(results: boolean, filters: boolean): void {
     this.$resultsOpen.set(results);
     this.$filtersOpen.set(filters);
@@ -472,7 +466,6 @@ export class AppStore {
   public collapsePanes(): void {
     this.$userOpen.set(false);
     this.$chatOpen.set(false);
-    this.setNavigationMini(true);
   }
   private _reopenComplexSearchWindow(): void {
     try {

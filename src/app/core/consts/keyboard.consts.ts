@@ -4,7 +4,8 @@ export const KBD_SPEC = [
     items: [
       {
         keys: ['Tab', 'Shift+Tab'],
-        description: 'מעבר לאזור הבא / הקודם (סרגל עליון ← משתמשים ← צ׳אטים ← שיחה ← פרטים ← ניווט · בתורים: לוח ← פאנל השיחה)',
+        description:
+          'מעבר לאזור הבא / הקודם (סרגל עליון ← משתמשים ← צ׳אטים ← שיחה ← פרטים ← ניווט · בתורים: לוח ← פאנל השיחה)',
       },
       { keys: ['↑', '↓'], description: 'מעבר בין פריטים באזור הפעיל' },
       { keys: ['←', '→'], description: 'בסרגל העליון: מעבר בין הפקדים' },
@@ -38,8 +39,16 @@ export const KBD_SPEC = [
         selector: '.subject-search, .conversation-head [title^="חיפוש בצ׳אט"]',
       },
       { keys: ['Ctrl+F'], description: 'חיפוש בצ׳אט הפתוח, או גלובלי כשאין צ׳אט' },
-      { keys: ['Alt+X'], description: 'חיפוש מורכב — פתיחה / סגירה', selector: '.global-search-inline .global-search-button:last-child' },
-      { keys: ['Alt+V'], description: 'חיפושים שמורים', selector: '.global-search-inline .global-search-button:first-child' },
+      {
+        keys: ['Alt+X'],
+        description: 'חיפוש מורכב — פתיחה / סגירה',
+        selector: '.global-search-inline .global-search-button:last-child',
+      },
+      {
+        keys: ['Alt+V'],
+        description: 'חיפושים שמורים',
+        selector: '.global-search-inline .global-search-button:first-child',
+      },
       { keys: ['Alt+A'], description: 'בורר אפליקציות', selector: '.top-bar .app-picker-trigger' },
       { keys: ['Alt+D'], description: 'טווח תאריכים', selector: '.top-bar .date-range' },
       { keys: ['Alt+R'], description: 'עמודת תוצאות (בחיפוש מורכב)', selector: '.complex-results-rail' },
@@ -66,7 +75,11 @@ export const KBD_SPEC = [
       { keys: ['Alt+M'], description: 'סימון / ביטול סימון של ההודעה' },
       { keys: ['Alt+L'], description: 'העתקת קישור להודעה' },
       { keys: ['Alt+Shift+C'], description: 'העתקת פרטי ההודעה' },
-      { keys: ['Alt+T'], description: 'תרגום', selector: '.conversation-head [title^="תרגום"], .queue-panel [title^="תרגום"]' },
+      {
+        keys: ['Alt+T'],
+        description: 'תרגום',
+        selector: '.conversation-head [title^="תרגום"], .queue-panel [title^="תרגום"]',
+      },
     ],
   },
   {
@@ -76,15 +89,35 @@ export const KBD_SPEC = [
       { keys: ['←', '→'], description: 'מעבר לתור הסמוך' },
       { keys: ['Enter'], description: 'פתיחת השיחה בפאנל (על עמודה מכווצת: הרחבה)' },
       { keys: ['Esc'], description: 'סגירת הפאנל וחזרה ללוח' },
-      { keys: ['Alt+E'], description: 'סמן כנראה — הצ׳אט הפתוח, או הכרטיס המסומן', selector: '.queue-panel .queue-seen-all' },
+      {
+        keys: ['Alt+E'],
+        description: 'סמן כנראה — הצ׳אט הפתוח, או הכרטיס המסומן',
+        selector: '.queue-panel .queue-seen-all',
+      },
     ],
   },
   {
     group: 'עמודים',
     items: [
-      { keys: ['Alt+1'], description: 'עמוד ראשי', selector: '.navigation-drawer-items .navigation-drawer-item:nth-child(1)' },
-      { keys: ['Alt+2'], description: 'הפרופיל שלי', selector: '.navigation-drawer-items .navigation-drawer-item:nth-child(2)' },
-      { keys: ['Alt+3'], description: 'עמוד התורים', selector: '.navigation-drawer-items .navigation-drawer-item:nth-child(3)' },
+      {
+        keys: ['Alt+1'],
+        description: 'עמוד ראשי',
+        selector: '.navbar-items .navbar-item:nth-child(1)',
+        // the side nav shows the name in its own tooltip: the engine's title goes on the hidden label
+        target: '.navbar-items .navbar-item:nth-child(1) .navbar-label',
+      },
+      {
+        keys: ['Alt+2'],
+        description: 'הפרופיל שלי',
+        selector: '.navbar-items .navbar-item:nth-child(2)',
+        target: '.navbar-items .navbar-item:nth-child(2) .navbar-label',
+      },
+      {
+        keys: ['Alt+3'],
+        description: 'עמוד התורים',
+        selector: '.navbar-items .navbar-item:nth-child(3)',
+        target: '.navbar-items .navbar-item:nth-child(3) .navbar-label',
+      },
     ],
   },
 ];

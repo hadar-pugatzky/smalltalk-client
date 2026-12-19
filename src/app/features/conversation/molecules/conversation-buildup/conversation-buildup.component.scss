@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  // room before the wordmark under it
+  margin-bottom: 14px;
+}
+
+// RTL like the app: incoming bubbles on the right (white), yours on the left (green)
+.conversation-buildup {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .conversation-buildup-bubble {
+    position: relative;
+    align-self: flex-start;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 14px;
+    background: var(--c-bubble-in);
+    border-radius: 8px 0 8px 8px;
+    box-shadow: var(--bubble-shadow);
+    transform-origin: right top;
+    animation: conversation-buildup-pop 3.6s ease infinite both;
+
+    // the tail, on the speaker's side
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: -7px;
+      width: 7px;
+      height: 11px;
+      background: inherit;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    &.short {
+      width: 28%;
+    }
+
+    &.medium {
+      width: 50%;
+    }
+
+    &.long {
+      width: 76%;
+      height: 48px;
+      align-items: flex-start;
+      padding-top: 13px;
+    }
+
+    &.out {
+      align-self: flex-end;
+      background: color-mix(in srgb, var(--c-accent) 28%, var(--c-surface));
+      border-radius: 0 8px 8px 8px;
+      transform-origin: left top;
+
+      &::before {
+        right: auto;
+        left: -7px;
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+      }
+
+      i {
+        background: color-mix(in srgb, var(--c-accent) 45%, var(--c-text-2));
+      }
+    }
+
+    // the WhatsApp "typing" dots
+    i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-text-3);
+      animation: conversation-buildup-dot 1.4s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+    }
+  }
+}
+
+@keyframes conversation-buildup-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  12%,
+  78% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+
+@keyframes conversation-buildup-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conversation-buildup .conversation-buildup-bubble,
+  .conversation-buildup .conversation-buildup-bubble i {
+    animation: none;
+  }
+}

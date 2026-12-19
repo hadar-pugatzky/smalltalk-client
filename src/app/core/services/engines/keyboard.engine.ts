@@ -53,8 +53,8 @@ export function startKeyboard(): void {
     {
       id: 'nav',
       label: 'ניווט',
-      root: () => $('.navigation-drawer'),
-      items: (r) => $$('.navigation-drawer-item, .navigation-drawer-sub', r),
+      root: () => $('.navbar'),
+      items: (r) => $$('.navbar-item, .navbar-sub', r),
       def: (l) => firstOn(l, 'on'),
     },
     {

@@ -19,12 +19,12 @@ import { stateLabel } from '@core/domain/file-kinds.util';
 import { ContextMenuService } from '@core/services/context-menu.service';
 import { LegacyBridge } from '@core/services/legacy-bridge.service';
 import { AppStore, copyMessageDetails } from '@core/state/app.store';
-import { LogoComponent } from '@shared/atoms/logo/logo.component';
+import { ConversationBuildupComponent } from '@features/conversation/molecules/conversation-buildup/conversation-buildup.component';
 import { WordmarkComponent } from '@features/layout/atoms/wordmark/wordmark.component';
 import { ContextMenuComponent } from '@features/layout/molecules/context-menu/context-menu.component';
 import { NicknameEditorComponent } from '@features/layout/molecules/nickname-editor/nickname-editor.component';
 import { ToastsComponent } from '@features/layout/molecules/toasts/toasts.component';
-import { NavigationDrawerComponent } from '@features/layout/organisms/navigation-drawer/navigation-drawer.component';
+import { NavbarComponent } from '@features/layout/organisms/navbar/navbar.component';
 import { TopBarComponent } from '@features/layout/organisms/top-bar/top-bar.component';
 import { SubjectListComponent } from '@features/chats/organisms/subject-list/subject-list.component';
 import { ChatListComponent } from '@features/chats/organisms/chat-list/chat-list.component';
@@ -45,12 +45,12 @@ import { MenuItem } from '@core/types/ui.types';
   selector: 'app-root',
   standalone: true,
   imports: [
-    LogoComponent,
+    ConversationBuildupComponent,
     WordmarkComponent,
     ContextMenuComponent,
     NicknameEditorComponent,
     ToastsComponent,
-    NavigationDrawerComponent,
+    NavbarComponent,
     TopBarComponent,
     SubjectListComponent,
     ChatListComponent,

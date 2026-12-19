@@ -62,4 +62,4 @@ export type AppState = {
 
 export type Action = { type: string; [key: string]: any };
 
-export type PaneWidths = { users: number; chat: number; results: number; filters: number; navigation: number };
+export type PaneWidths = { users: number; chat: number; results: number; filters: number };

@@ -1,0 +1,19 @@
+<div
+  class="conversation-buildup"
+  aria-hidden="true"
+>
+  @for (bubble of bubbles; track $index) {
+    <div
+      class="conversation-buildup-bubble"
+      [class.short]="bubble.size === 'short'"
+      [class.medium]="bubble.size === 'medium'"
+      [class.long]="bubble.size === 'long'"
+      [class.out]="bubble.isOut"
+      [style.animation-delay.s]="$index * stagger"
+    >
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+  }
+</div>

@@ -328,7 +328,7 @@ const TOUR_SPEC = {
         },
         {
           id: 'a-profile',
-          sel: '.navigation-drawer-items .navigation-drawer-item:nth-child(2)',
+          sel: '.navbar-items .navbar-item:nth-child(2)',
           title: 'הפרופיל שלי',
           body: 'חיפושים שמורים ותורים, אזור זמן, אפליקציית ברירת מחדל וטווח הסיכום החכם.',
           kbd: 'Alt+2',
@@ -350,13 +350,13 @@ const TOUR_SPEC = {
         },
         {
           id: 'l-nav',
-          sel: '.navigation-drawer',
+          sel: '.navbar',
           title: 'תפריט הצד',
-          body: 'עמוד ראשי, פרופיל וחיפושים שמורים אחרונים. אפשר לצמצם אותו לאייקונים בלבד.',
+          body: 'עמוד ראשי, פרופיל, תורים וחיפושים שמורים (הכוכב). מעבר עם העכבר על אייקון מציג את שמו.',
         },
         {
           id: 'l-brand',
-          sel: '.navigation-drawer-brand .brand',
+          sel: '.navbar-brand .brand',
           title: 'איפוס',
           body: 'לחיצה על הלוגו מאפסת הכל — בלי אפליקציה, משתמש או צ׳אט נבחרים.',
         },
