@@ -566,8 +566,6 @@ export function startKeyboard(): void {
         return () => (st().activeChat ? disp({ type: 'TOGGLE_DETAILS' }) : toast('פתחו צ׳אט קודם'));
       case 'KeyT':
         return () => clickSel('.conversation-head [title^="תרגום"], .queue-panel [title^="תרגום"]');
-      case 'KeyE':
-        return queueSeen;
       case 'KeyM':
         return msgMark;
       case 'KeyL':
@@ -585,23 +583,6 @@ export function startKeyboard(): void {
     return null;
   }
 
-  function queueSeen() {
-    const b = $('.queue-panel .queue-seen-all');
-    if (b && vis(b)) {
-      b.click();
-      return;
-    }
-    if (S.zone === 'qb') {
-      const l = items('qb'),
-        el = l[curIdx('qb', l)],
-        ok = el && $('.queue-mark-seen-button', el);
-      if (ok) {
-        ok.click();
-        return;
-      }
-    }
-    toast(st().page === 'queues' ? 'בחרו פריט בתור קודם' : 'זמין בעמוד התורים');
-  }
   /* ---------- key handling ---------- */
   function zoneKey(e) {
     const id = ensureZone();

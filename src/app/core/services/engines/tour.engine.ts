@@ -221,7 +221,7 @@ const TOUR_SPEC = {
     {
       id: 'queues',
       title: 'תורים',
-      desc: 'הודעות חדשות מחיפושים שמורים, עד שמסמנים שנראו',
+      desc: 'ההודעות שמתאימות לחיפושים השמורים שלך',
       steps: [
         {
           id: 'q-board',
@@ -232,7 +232,7 @@ const TOUR_SPEC = {
             STDispatch({ type: 'SET', page: 'queues', queuePanel: null });
             await new Promise((r) => setTimeout(r, 150));
           },
-          body: 'עמודה לכל תור. הודעה נשארת בתור עד שמישהו בצוות מסמן אותה כנראתה, ואז היא יוצאת מהתור אצל כולם.',
+          body: 'עמודה לכל חיפוש שמור שבחרת להציג, עם ההודעות שמתאימות לו.',
           tip: 'גלגלת למעלה/למטה גוללת בין התורים; גוררים כותרת כדי לסדר, ו־“—” מכווץ עמודה.',
           kbd: 'Alt+3',
         },
@@ -241,8 +241,7 @@ const TOUR_SPEC = {
           sel: ['.queue-stack-wrap', '.queue-dense-card'],
           title: 'פריט בתור',
           added: '2026-10-16',
-          body: 'כל כרטיס הוא צ׳אט; פריטים נוספים מאותו צ׳אט מוצגים כערימה. רואים מתי ההודעה נשלחה ומתי נכנסה לתור.',
-          tip: '“סמן הכול” מסמן את כל הצ׳אט בבת אחת.',
+          body: 'כל כרטיס הוא צ׳אט; הודעות נוספות מאותו צ׳אט מוצגות כערימה.',
         },
         {
           id: 'q-scroll',
@@ -257,7 +256,7 @@ const TOUR_SPEC = {
           sel: '.queue-sort .queue-sort-button',
           title: 'מיון לכל תור',
           added: '2026-10-21',
-          body: 'כל עמודה ממוינת בנפרד — נכנס אחרון, נכנס ראשון או לפי צ׳אט; בזמן ההחלפה העמודה נטענת מחדש.',
+          body: 'כל עמודה ממוינת בנפרד — חדש קודם, ישן קודם או לפי צ׳אט; בזמן ההחלפה העמודה נטענת מחדש.',
         },
         {
           id: 'q-group',
@@ -269,7 +268,7 @@ const TOUR_SPEC = {
         {
           id: 'q-time',
           sel: '.queues .queue-entry',
-          title: 'מתי נכנס לתור',
+          title: 'מתי נשלחה',
           added: '2026-10-16',
           body: 'הזמן מוצג באופן יחסי (לפני 5 דק׳, אתמול) עד שבוע, ואחר כך רק התאריך; ריחוף מציג את הזמן המלא.',
         },
@@ -280,9 +279,9 @@ const TOUR_SPEC = {
           added: '2026-10-16',
           prep: async () => {
             const s = STState,
-              q = QueueModel.active(s).find((x) => QueueModel.pending(s, x.id).length);
+              q = s.queues.find((x) => QueueModel.itemsOf(s, x.id).length);
             if (q) {
-              STDispatch({ type: 'SET', page: 'queues', queuePanel: { queueId: q.id, chatId: QueueModel.pending(s, q.id)[0].chatId } });
+              STDispatch({ type: 'SET', page: 'queues', queuePanel: { queueId: q.id, chatId: QueueModel.itemsOf(s, q.id)[0].chatId } });
             }
             await new Promise((r) => setTimeout(r, 250));
           },
@@ -302,29 +301,15 @@ const TOUR_SPEC = {
           title: 'תורים מהמקלדת',
           added: '2026-10-17',
           body: 'Tab עובר בין הלוח לפאנל; חצים למעלה/למטה בין כרטיסים, ימינה/שמאלה בין תורים, Enter פותח ו־Esc סוגר.',
-          kbd: 'Tab · ↑↓←→ · Enter · Alt+E סמן כנראה',
-        },
-        {
-          id: 'q-seen',
-          sel: '.queue-panel .queue-seen-all',
-          title: 'סמן כנראה',
-          added: '2026-10-16',
-          body: 'מסמן את כל פריטי הצ׳אט כנראו, או כל פריט לבד בכפתור “נראה” שמתחתיו. אפשר להחזיר פריט לתור.',
-        },
-        {
-          id: 'q-hist',
-          sel: '.queue-tabs .queue-history-tab',
-          title: 'היסטוריית תור',
-          added: '2026-10-17',
-          body: 'לשונית “נראו” בכל עמודה מציגה את מה שכבר סומן בתור — מי סימן ומתי — ומשם אפשר להחזיר פריט לתור.',
+          kbd: 'Tab · ↑↓←→ · Enter',
         },
         {
           id: 'q-activate',
           sel: '.search-card-queue',
-          title: 'הפעלת תור',
+          title: 'הצגה בעמוד התורים',
           added: '2026-10-16',
           prep: () => STTour.h.profile('.search-card-queue'),
-          body: 'תור מופעל על חיפוש שמור, שלך או של הצוות. מכאן מדליקים, משביתים או קופצים לתור.',
+          body: 'מכאן בוחרים אם חיפוש שמור, שלך או של הצוות, יופיע בעמוד התורים, וקופצים אליו.',
         },
         {
           id: 'a-profile',

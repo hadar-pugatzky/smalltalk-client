@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { WordChipsComponent } from '@features/complex-search/molecules/query-inputs/word-chips.component';
 import { ValuePickerComponent } from '@features/complex-search/molecules/query-inputs/value-picker.component';
 import { QueryCondition } from '@core/types/query.types';
-import { OPERATORS, FIELDS, KINDS, LANGUAGES, OPERATOR_TONE } from '@core/consts/query.consts';
+import { OPERATORS, FIELDS, KINDS, LANGUAGES, OPERATOR_TONE, SEARCHABLE_FIELDS } from '@core/consts/query.consts';
 import { PickOption } from '@features/complex-search/types/query-builder.types';
 import { isCapsuleToken } from '@core/domain/capsules.util';
 
@@ -26,7 +26,10 @@ export class ConditionRow2Component {
   public readonly patch = output<any>();
   public readonly remove = output<void>();
   public readonly OPERATORS = OPERATORS;
-  public readonly fieldList = Object.entries(FIELDS);
+  /** an old saved search may still hold a field that can no longer be searched */
+  public readonly $fieldList = computed(() =>
+    Object.entries(FIELDS).filter(([field]) => SEARCHABLE_FIELDS.includes(field) || field === this.$node().field),
+  );
   public readonly kindList = Object.entries(KINDS);
   public readonly langOptions: PickOption[] = Object.entries(LANGUAGES).map(([id, label]) => ({ id, label }));
   public readonly $field = computed(() => FIELDS[this.$node().field] || FIELDS['content']);

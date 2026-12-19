@@ -2,6 +2,7 @@
 
 export type ChatroomDto = {
   id: string;
+  original_id: string;
   display_name: string;
   is_group: boolean;
   latest_message_datetime: string | null;
@@ -34,6 +35,7 @@ export type MessageDto = {
   id: string;
   from: { display_name: string; original_id: string; user_id: string };
   to: { chat_room_id: string };
+  application: string;
   content: string;
   is_deleted: boolean;
   is_edited: boolean;

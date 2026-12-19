@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { EMPTY, Observable, expand, reduce } from 'rxjs';
+import { EMPTY, Observable, expand, firstValueFrom, reduce } from 'rxjs';
 import { CHATROOM_PAGE_SIZE } from '../consts/api-shape.consts';
 import { API_BASE } from '../consts/app.consts';
 import { windowParams } from '../domain/day-label.util';
@@ -14,11 +14,19 @@ export class ChatroomService {
 
   /** Every visible chat with a message in the range (only `userId`'s, when given), newest first, read page by page. */
   public list(range: DateRange, userId?: string): Observable<ChatroomDto[]> {
+    return this._list({ ...windowParams(range), ...(userId ? { userIds: JSON.stringify([userId]) } : {}) });
+  }
+
+  /** Every visible chat with a message since `since`, newest first. */
+  public activeSince(since: Date): Promise<ChatroomDto[]> {
+    return firstValueFrom(this._list({ fromDatetime: since.toISOString() }));
+  }
+
+  private _list(filters: Record<string, string>): Observable<ChatroomDto[]> {
     const page = (skip: number): Observable<ChatroomDto[]> =>
       this._httpClient.get<ChatroomDto[]>(`${API_BASE}/chatroom`, {
         params: {
-          ...windowParams(range),
-          ...(userId ? { userIds: JSON.stringify([userId]) } : {}),
+          ...filters,
           sortBy: 'latestMessageDateTime',
           sortDirection: 'desc',
           skip,

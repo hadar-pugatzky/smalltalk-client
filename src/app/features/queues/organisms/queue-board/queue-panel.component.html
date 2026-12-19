@@ -31,8 +31,10 @@
       </button>
     </div>
     <div class="queue-panel-toolbar">
-      <span class="queue-tag"><i [style.background]="queue.color"></i>{{ queue.name }}</span>
-      <span class="queue-muted">{{ $pending().length ? $pending().length + ' בתור' : 'הכול נצפה' }}</span>
+      <span class="queue-tag">{{ queue.name }}</span>
+      <span class="queue-muted">{{
+        $items().length === 1 ? 'הודעה מתאימה אחת' : $items().length + ' הודעות מתאימות'
+      }}</span>
       <div style="flex: 1"></div>
       @if ($foreign()) {
         <div
@@ -114,24 +116,14 @@
         ></svg
         >פתח בשיחה
       </button>
-      @if ($pending().length) {
-        <button
-          class="queue-button primary queue-seen-all"
-          (click)="store.dispatch({ type: 'MARK_QUEUE_SEEN', ids: $pendingIds() })"
-        >
-          <svg
-            app-icon
-            name="check"
-            [size]="14"
-          ></svg
-          >{{ $pending().length > 1 ? 'סמן צ׳אט כנראה (' + $pending().length + ')' : 'סמן כנראה' }}
-        </button>
-      }
     </div>
     <div
       class="queue-panel-body scroll"
       #body
     >
+      @if ($isLoading() && !$rows().length) {
+        <app-skeleton-note text="טוען הודעות…" />
+      }
       @for (row of $rows(); track row.key) {
         @switch (row.type) {
           @case ('more-before') {
@@ -174,12 +166,10 @@
           @default {
             @let message = row.message;
             @let item = $byMessage()[message.id];
-            @let seen = item ? $seen()[item.id] : null;
             <div
               class="queue-panel-message"
               [class.out]="message.dir === 'out'"
               [class.hit]="!!item"
-              [class.done]="!!seen"
             >
               <div class="queue-bubble">
                 @if (isGrp && message.dir !== 'out') {
@@ -215,51 +205,10 @@
                 }
                 <div class="queue-message-time">{{ TIME_ZONE(message.t) }}</div>
               </div>
-              @if (item) {
-                @if (seen) {
-                  <div class="queue-seen-badge done">
-                    <svg
-                      app-icon
-                      name="check"
-                      [size]="13"
-                    ></svg
-                    ><span>סומן {{ byName(seen.by) }} · {{ seen.at }}</span
-                    ><button
-                      class="queue-link"
-                      (click)="store.dispatch({ type: 'MARK_QUEUE_UNSEEN', id: item.id })"
-                    >
-                      החזר לתור
-                    </button>
-                  </div>
-                } @else {
-                  <div class="queue-seen-badge">
-                    <span
-                      class="queue-entry"
-                      [title]="entryFull(item)"
-                      ><svg
-                        app-icon
-                        name="queue"
-                        [size]="12"
-                      ></svg
-                      >נכנס לתור {{ entry(item) }}</span
-                    ><button
-                      class="queue-mark-seen"
-                      (click)="store.dispatch({ type: 'MARK_QUEUE_SEEN', ids: [item.id] })"
-                    >
-                      <svg
-                        app-icon
-                        name="check"
-                        [size]="13"
-                      ></svg
-                      >נראה
-                    </button>
-                  </div>
-                }
-              }
               @if ($others()[message.id]; as oth) {
                 <div class="queue-other-queues">
                   @for (otherItem of oth; track otherItem.id) {
-                    <span><i [style.background]="otherItem.color"></i>גם בתור {{ otherItem.name }}</span>
+                    <span>גם בתור {{ otherItem.name }}</span>
                   }
                 </div>
               }

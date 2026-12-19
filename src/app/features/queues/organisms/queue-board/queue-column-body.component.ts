@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input, TemplateRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, output, TemplateRef } from '@angular/core';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
@@ -21,6 +21,9 @@ export class QueueColumnBodyComponent {
   public readonly $card = input.required<TemplateRef<any>>({ alias: 'card' });
   public readonly $dense = input(false, { alias: 'dense' });
   public readonly $loading = input(false, { alias: 'loading' });
+  /** more items are coming from the server */
+  public readonly $loadingMore = input(false, { alias: 'loadingMore' });
+  public readonly nearEnd = output<void>();
   public readonly $fade = input(false, { alias: 'fade' });
   public readonly $empty = input('', { alias: 'empty' });
   public readonly $resetKey = input('', { alias: 'resetKey' });
@@ -37,6 +40,7 @@ export class QueueColumnBodyComponent {
     const element = event.target as HTMLElement;
     if (!this.$loading() && element.scrollTop + element.clientHeight >= element.scrollHeight - 240) {
       this.infinite.request();
+      this.nearEnd.emit();
     }
   }
 }

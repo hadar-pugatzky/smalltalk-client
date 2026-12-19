@@ -16,7 +16,7 @@
         (drop)="boardDrop($event)"
       >
         @for (queue of $columns(); track queue.id) {
-          @let pending = pendingOf(queue.id);
+          @let messageCount = countOf(queue.id);
           @let insertSide =
             $over() && $over()!.split(':')[0] === queue.id
               ? $over()!.endsWith(':s')
@@ -34,17 +34,18 @@
                 title="הרחב"
                 (click)="setColumn(queue.id, false)"
               >
-                <b>{{ pending.length }}</b><i [style.background]="queue.color"></i><span>{{ queue.name }}</span>
+                <b>{{ messageCount }}</b><span>{{ queue.name }}</span>
               </button>
             </div>
           } @else {
-            @let showHistory = !!(config.showHistory || {})[queue.id];
             @let sort = config.sort[queue.id] || 'new';
-            @let history = historyOf(queue);
             <div
               [attr.data-queue-column]="queue.id"
               [class]="
-                'queue-column' + insertSide + draggingClass + ($panel() && $panel()!.queueId === queue.id ? ' active' : '')
+                'queue-column' +
+                insertSide +
+                draggingClass +
+                ($panel() && $panel()!.queueId === queue.id ? ' active' : '')
               "
             >
               <div
@@ -62,12 +63,7 @@
                     [size]="14"
                   ></svg
                 ></span>
-                <i
-                  class="queue-swatch"
-                  [style.background]="queue.color"
-                ></i
-                ><b>{{ queue.name }}</b
-                ><span class="queue-count">{{ pending.length }}</span>
+                <b>{{ queue.name }}</b><span class="queue-count">{{ messageCount }}</span>
                 <button
                   class="queue-icon-button small"
                   title="כווץ"
@@ -80,38 +76,11 @@
                   ></svg>
                 </button>
               </div>
-              <div
-                class="queue-tabs"
-                role="tablist"
-              >
-                <button
-                  role="tab"
-                  [attr.aria-selected]="!showHistory"
-                  [class.on]="!showHistory"
-                  (click)="showHistory && setHistory(queue.id, false)"
-                >
-                  בתור<b>{{ pending.length }}</b>
-                </button>
-                <button
-                  role="tab"
-                  [attr.aria-selected]="showHistory"
-                  class="queue-history-tab"
-                  [class.on]="showHistory"
-                  (click)="!showHistory && setHistory(queue.id, true)"
-                >
-                  <svg
-                    app-icon
-                    name="check"
-                    [size]="12"
-                  ></svg
-                  >נראו<b>{{ history.length }}</b>
-                </button>
-              </div>
               @if (!config.dense) {
                 <div class="queue-column-meta">
-                  <span>{{ owner(queue) }}</span>
+                  <span>{{ appsStore.appById(queue.appId)?.name }} · {{ ownerOf(queue) || 'שלי' }}</span>
                   <div style="flex: 1"></div>
-                  @if (!showHistory && pending.length > 0) {
+                  @if (messageCount > 0) {
                     <app-queue-sort
                       [value]="sort"
                       [grouped]="config.grouped"
@@ -120,26 +89,17 @@
                   }
                 </div>
               }
-              @if (showHistory) {
-                <app-queue-column-body
-                  [groups]="history"
-                  [card]="historyCardTemplate"
-                  [dense]="config.dense"
-                  [fade]="tabSwapQueueId === queue.id"
-                  [loading]="queryLoad()"
-                  empty="עוד לא סומנו פריטים בתור הזה"
-                  [resetKey]="queue.id + '|h|' + config.dense"
-                />
-              } @else {
-                <app-queue-column-body
-                  [groups]="groups(queue.id)"
-                  [card]="cardTemplate"
-                  [dense]="config.dense"
-                  [fade]="tabSwapQueueId === queue.id || $sortLoad()[queue.id] === false"
-                  [loading]="queryLoad() || !!$sortLoad()[queue.id]"
-                  [resetKey]="queue.id + '|' + sort + '|' + config.grouped + '|' + config.dense"
-                />
-              }
+              <app-queue-column-body
+                [groups]="groups(queue.id)"
+                [card]="cardTemplate"
+                [dense]="config.dense"
+                [fade]="$sortLoad()[queue.id] === false"
+                [loading]="queryLoad() || isFirstLoad(queue.id) || !!$sortLoad()[queue.id]"
+                [loadingMore]="isLoadingMore(queue.id)"
+                [empty]="loadError(queue.id)"
+                (nearEnd)="queueItemsStore.loadMore(queue.id)"
+                [resetKey]="queue.id + '|' + sort + '|' + config.grouped + '|' + config.dense"
+              />
             </div>
           }
         }
@@ -218,10 +178,8 @@
         name="queue"
         [size]="40"
       ></svg
-      ><b>אין תורים פעילים</b
-      ><span
-        >תור נפתח על חיפוש שמור. כל הודעה חדשה שמתאימה לחיפוש נכנסת אליו ונשארת עד שמישהו בצוות מסמן אותה כנראתה.</span
-      >
+      ><b>אין תורים להצגה</b
+      ><span>תור מרכז את ההודעות שמתאימות לחיפוש שמור. בוחרים בפרופיל אילו חיפושים שמורים יופיעו כאן.</span>
       <button
         class="queue-button primary"
         (click)="store.dispatch({ type: 'SET', page: 'profile' })"
@@ -231,29 +189,12 @@
           name="plus"
           [size]="14"
         ></svg
-        >הפעל תור על חיפוש שמור
+        >בחר חיפושים שמורים
       </button>
     </div>
   }
 </div>
 
-<ng-template
-  #seenButton
-  let-groupRow
->
-  <button
-    class="queue-mark-seen-button"
-    [title]="groupRow.items.length > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
-    (click)="$event.stopPropagation(); seenAll(groupRow)"
-  >
-    <svg
-      app-icon
-      name="check"
-      [size]="14"
-    ></svg
-    >{{ $config().dense ? '' : groupRow.items.length > 1 ? 'סמן הכול' : 'נראה' }}
-  </button>
-</ng-template>
 <ng-template
   #cardTemplate
   let-groupRow
@@ -275,25 +216,14 @@
           <div style="flex: 1"></div>
           <span
             class="queue-time"
-            [title]="entryFull(card.item) + ' · נשלחה ' + TIME_ZONE(card.item.sent)"
+            [title]="sentFull(card.item)"
             ><svg
               app-icon
               name="queue"
               [size]="11"
             ></svg
-            >{{ entry(card.item) }}</span
+            >{{ age(card.item) }}</span
           >
-          <button
-            class="queue-mark-seen-button"
-            [title]="card.count > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
-            (click)="$event.stopPropagation(); seenAll(groupRow)"
-          >
-            <svg
-              app-icon
-              name="check"
-              [size]="14"
-            ></svg>
-          </button>
         </div>
         <div
           class="queue-dense-card-snippet"
@@ -358,152 +288,18 @@
           <div class="queue-card-footer">
             <span
               class="queue-entry"
-              [title]="entryFull(card.item) + ' · נשלחה ' + TIME_ZONE(card.item.sent)"
+              [title]="sentFull(card.item)"
               ><svg
                 app-icon
                 name="queue"
                 [size]="12"
               ></svg
-              ><span class="queue-entry-text">{{ entry(card.item) }}</span></span
+              ><span class="queue-entry-text">{{ age(card.item) }}</span></span
             >
             @if (card.count > 1) {
               <span class="queue-stack-count">+{{ card.count - 1 }} בצ׳אט</span>
             }
-            <div style="flex: 1"></div>
-            <button
-              class="queue-mark-seen-button"
-              [title]="card.count > 1 ? 'סמן את כל הצ׳אט כנראה' : 'סמן כנראה'"
-              (click)="$event.stopPropagation(); seenAll(groupRow)"
-            >
-              <svg
-                app-icon
-                name="check"
-                [size]="14"
-              ></svg
-              >{{ card.count > 1 ? 'סמן הכול' : 'נראה' }}
-            </button>
           </div>
-        </div>
-      </div>
-    }
-  }
-</ng-template>
-<ng-template
-  #historyCardTemplate
-  let-groupRow
->
-  @if (cardModel(groupRow); as card) {
-    @let seen = $any($seenMap()[card.item.id] || {});
-    @if ($config().dense) {
-      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
-      <div
-        [attr.data-card-key]="'h' + card.key"
-        class="queue-dense-card queue-history-card"
-        [class.on]="isSelected(groupRow)"
-        (click)="open(groupRow)"
-      >
-        <div class="queue-dense-card-title">
-          <b>{{ name(card.item.sender) }}</b>
-          <div style="flex: 1"></div>
-          <span class="queue-time"
-            ><span
-              class="queue-seen-by"
-              [title]="'סומן כנראה ע״י ' + byName(seen.by) + ' · ' + seen.at"
-              ><svg
-                app-icon
-                name="check"
-                [size]="12"
-              ></svg
-              ><span class="queue-entry-text">{{ byName(seen.by) }} · {{ seen.at }}</span></span
-            ></span
-          >
-          <button
-            class="queue-mark-seen-button"
-            title="החזר לתור"
-            (click)="$event.stopPropagation(); store.dispatch({ type: 'MARK_QUEUE_UNSEEN', id: card.item.id })"
-          >
-            <svg
-              app-icon
-              name="queue"
-              [size]="14"
-            ></svg>
-          </button>
-        </div>
-        <div
-          class="queue-dense-card-snippet"
-          dir="auto"
-        >
-          <app-queue-panel-mark
-            [text]="messageText(card.message)"
-            [width]="card.item.hit"
-          />
-        </div>
-      </div>
-    } @else {
-      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- row with its own buttons: the keyboard engine navigates it, a role would hide the inner buttons -->
-      <div
-        [attr.data-card-key]="'h' + card.key"
-        class="queue-card queue-history-card"
-        [class.on]="isSelected(groupRow)"
-        (click)="open(groupRow)"
-      >
-        <div class="queue-card-header">
-          <div
-            app-avatar
-            [name]="name(card.item.sender)"
-            [letter]="name(card.item.sender)[0]"
-            [color]="card.chat.color"
-            [size]="24"
-          ></div>
-          <div class="queue-history-name">
-            <b
-              ><app-person-name
-                [personId]="card.item.sender"
-                [noMenu]="true"
-            /></b>
-            @if (card.chat.type === 'group') {
-              <span>{{ card.chat.title }}</span>
-            }
-          </div>
-          <span
-            class="queue-time"
-            title="זמן שליחה"
-            >{{ TIME_ZONE(card.item.sent) }}</span
-          >
-        </div>
-        <div
-          class="queue-card-big-text"
-          dir="auto"
-        >
-          <app-queue-panel-mark
-            [text]="messageText(card.message)"
-            [width]="card.item.hit"
-          />
-        </div>
-        <div class="queue-card-footer">
-          <span
-            class="queue-seen-by"
-            [title]="'סומן כנראה ע״י ' + byName(seen.by) + ' · ' + seen.at"
-            ><svg
-              app-icon
-              name="check"
-              [size]="12"
-            ></svg
-            ><span class="queue-entry-text">{{ byName(seen.by) }} · {{ seen.at }}</span></span
-          >
-          <div style="flex: 1"></div>
-          <button
-            class="queue-mark-seen-button"
-            title="החזר לתור"
-            (click)="$event.stopPropagation(); store.dispatch({ type: 'MARK_QUEUE_UNSEEN', id: card.item.id })"
-          >
-            <svg
-              app-icon
-              name="queue"
-              [size]="14"
-            ></svg
-            >החזר לתור
-          </button>
         </div>
       </div>
     }

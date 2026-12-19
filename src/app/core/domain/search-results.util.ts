@@ -51,7 +51,8 @@ export function complexSearchResultsView(
     hasMore: sliceHasMore(slice) && !error,
     isLoadingMore: isSearchLoading(slice) && slice.ids.length > 0,
     total: filtersActive(filters) > 0 ? shown.length : resultsTotal,
-    chats: sorted.length,
+    /* chats that are not loaded yet count too, unless a filter (which sees only loaded ones) is on */
+    chats: filtersActive(filters) > 0 ? sorted.length : slice.matchedChats.length,
     before: resultsTotal,
   };
 }

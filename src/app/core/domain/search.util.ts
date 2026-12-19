@@ -1,30 +1,31 @@
+import { MessageDto } from '../types/api.types';
 import { ChatSummary, DateRange } from '../types/chat.types';
 import { MatchRecord, RanQuery } from '../types/query.types';
 import { SearchHit, SearchPage, SearchQuery, SearchRequest, SearchSlice, SearchType } from '../types/search.types';
+import { toDays } from './api-shape.util';
 import { appList } from './app-scope.util';
 import { allTerms, treeCapsules } from './query.engine';
 
-/** The `POST search` body for one page of a search. */
+/** The request for a search's first page. `allAppIds` stands for "every allowed app". */
 export function toSearchRequest(
   type: SearchType,
   query: SearchQuery,
   dateRange: DateRange,
-  skip: number,
-  limit: number,
+  allAppIds: string[],
 ): SearchRequest {
-  const complexQuery = query.complexQuery;
+  const { text, complexQuery, appIds, contactId, chatId } = query;
+  return { type, text, complexQuery, appIds: appIds ?? allAppIds, contactId, chatId, dateRange, chatsLoaded: 0 };
+}
+
+/** A message as a hit; nobody is "me" in search results. */
+export function toSearchHit(message: MessageDto): SearchHit {
+  const [{ date, iso, msgs }] = toDays([message], null);
   return {
-    type,
-    text: query.text || undefined,
-    tree: complexQuery?.tree,
-    appIds: query.appIds,
-    contactId: query.contactId,
-    chatId: query.chatId,
-    chatIds: complexQuery?.rooms?.length ? complexQuery.rooms : undefined,
-    senderIds: complexQuery?.contacts?.length ? complexQuery.contacts : undefined,
-    dateRange: { from: dateRange.from, to: dateRange.to },
-    skip,
-    limit,
+    id: message.id,
+    chatId: message.to.chat_room_id,
+    sentAt: message.sent_datetime,
+    day: { date, iso },
+    message: msgs[0],
   };
 }
 
@@ -34,14 +35,15 @@ export function toAppIds(appId: string | null | undefined): string[] | null {
 }
 
 /** The slice after a page arrives: the first page replaces the hits, later pages add to them. */
-export function withPage(slice: SearchSlice, page: SearchPage, skip: number): Partial<SearchSlice> {
-  const base = skip === 0 ? { ids: [] as SearchSlice['ids'], entityMap: {} as SearchSlice['entityMap'] } : slice;
-  const fresh = page.items.filter((hit) => !base.entityMap[hit.id]);
+export function withPage(slice: SearchSlice, page: SearchPage, isFirst: boolean): Partial<SearchSlice> {
+  const base = isFirst ? { ids: [] as SearchSlice['ids'], entityMap: {} as SearchSlice['entityMap'] } : slice;
+  const fresh = page.messages.filter((message) => !base.entityMap[message.id]).map(toSearchHit);
   return {
     ids: [...base.ids, ...fresh.map((hit) => hit.id)],
-    entityMap: fresh.reduce((entityMap, hit) => ({ ...entityMap, [hit.id]: hit }), base.entityMap),
+    entityMap: { ...base.entityMap, ...Object.fromEntries(fresh.map((hit) => [hit.id, hit])) },
     total: page.total,
-    skip,
+    matchedChats: page.matchedChats,
+    chatsLoaded: page.chatsLoaded,
     callState: 'loaded',
   };
 }
@@ -51,7 +53,7 @@ export function sliceHits(slice: SearchSlice): SearchHit[] {
 }
 
 export function sliceHasMore(slice: SearchSlice): boolean {
-  return slice.ids.length < slice.total;
+  return slice.chatsLoaded < slice.matchedChats.length;
 }
 
 export function isSearchLoading(slice: SearchSlice): boolean {

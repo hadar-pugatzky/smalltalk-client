@@ -25,7 +25,7 @@
       ><input
         [ngModel]="$searchTerm()"
         (ngModelChange)="$searchTerm.set($event)"
-        placeholder="סנן לפי שם או תיאור"
+        placeholder="סנן לפי שם"
     /></label>
     <button
       class="searches-favorites"
@@ -54,10 +54,10 @@
   <div class="searches-note">
     {{
       $scope() === 'team'
-        ? 'חיפושים ששמרו חוקרים אחרים. אפשר להריץ אותם ולהפעיל עליהם תור — התור משותף לכל הצוות.'
-        : 'תור יושב על חיפוש שמור: הודעות חדשות שמתאימות נכנסות אליו ונשארות עד שמישהו מסמן אותן כנראו. ' +
-          $activeQueueCount() +
-          ' תורים פעילים.'
+        ? 'חיפושים ששמרו אחרים. אפשר להריץ אותם, לשכפל אותם ולהציג אותם בעמוד התורים שלך.'
+        : 'חיפוש שמור שמוצג בעמוד התורים מרכז שם את ההודעות שמתאימות לו. ' +
+          savedSearchesStore.queues().length +
+          ' מוצגים כעת.'
     }}
   </div>
   <div
@@ -87,8 +87,8 @@
             <app-search-card
               [savedSearch]="search"
               [mine]="$scope() !== 'team'"
-              [pinned]="isFavorite(search)"
-              (pin)="pin(search)"
+              [pinned]="savedSearchesStore.isPinned(search.id)"
+              (pin)="savedSearchesStore.togglePin(search.id)"
             />
           </div>
         }

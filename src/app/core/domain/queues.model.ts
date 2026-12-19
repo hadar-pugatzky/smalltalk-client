@@ -1,39 +1,22 @@
-import { knownPeople, knownPerson } from './people-lookup.util';
+import { QueueItem, QueueStateLike } from '../types/saved-searches.types';
+import { knownPerson } from './people-lookup.util';
 import { TIME_ZONE } from './time-zone.util';
-import { Reads } from './read-receipts.util';
-import { Queue, QueueItem, QueueStateLike } from '../types/saved-searches.types';
 
-/**
- * Queues (תורים): a queue sits on a saved search; the server pushes matching
- * messages in, and they stay until someone marks them seen (shared for the team).
- */
-const format = (minutes: number) =>
-  String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+/** Queues (תורים): a saved search on the board, with the messages that match it, newest first. */
+const itemsOf = (queueState: QueueStateLike, queueId: string): QueueItem[] =>
+  queueState.queueLoads[queueId]?.items ?? [];
+/** How many messages match, with the ones not loaded yet. */
+const count = (queueState: QueueStateLike, queueId: string): number => queueState.queueLoads[queueId]?.total ?? 0;
+const total = (queueState: QueueStateLike): number =>
+  queueState.queues.reduce((sum, queue) => sum + count(queueState, queue.id), 0);
 
-/** A queue's messages: none until the queues service exists, since nothing pushes messages into a queue yet. */
-function itemsOf(_queue: Queue | null | undefined): QueueItem[] {
-  return [];
-}
-const active = (queueState: QueueStateLike) => (queueState.queues || []).filter((queue) => queue.active);
-const pending = (queueState: QueueStateLike, queueId: string) =>
-  itemsOf((queueState.queues || []).find((queue) => queue.id === queueId)).filter(
-    (queueItem) => !(queueState.queueSeen || {})[queueItem.id],
-  );
-const total = (queueState: QueueStateLike) =>
-  active(queueState).reduce((sum, queue) => sum + pending(queueState, queue.id).length, 0);
-const now = () => {
-  const date = new Date();
-  return format(date.getHours() * 60 + date.getMinutes());
+const shortDate = (isoDate: string): string => {
+  const [year, month, day] = isoDate.split('-');
+  return day + '.' + month + '.' + year.slice(2);
 };
-/* entry time: relative up to a week, then the date only */
-const entryAt = (item: QueueItem) =>
-  item.queuedIsoDate ? new Date(item.queuedIsoDate + 'T' + item.queuedTime + ':00') : null;
-const entry = (item: QueueItem): string => {
-  const enteredAt = entryAt(item);
-  if (!enteredAt || isNaN(+enteredAt)) {
-    return (item.day && item.day !== 'היום' ? item.day + ' ' : '') + TIME_ZONE(item.queuedTime);
-  }
-  const minutes = Math.max(0, Math.floor((Date.now() - +enteredAt) / 6e4));
+/** When the message was sent: relative up to a week, then the date only. */
+const age = ({ isoDate, sent }: QueueItem): string => {
+  const minutes = Math.max(0, Math.floor((Date.now() - +new Date(isoDate + 'T' + sent + ':00')) / 6e4));
   if (minutes < 1) {
     return 'עכשיו';
   }
@@ -44,30 +27,20 @@ const entry = (item: QueueItem): string => {
   if (hours < 24) {
     return hours === 1 ? 'לפני שעה' : hours === 2 ? 'לפני שעתיים' : 'לפני ' + hours + ' שע׳';
   }
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const daysAgo = Math.round((+now - +new Date(item.queuedIsoDate + 'T00:00:00')) / 864e5);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysAgo = Math.round((+today - +new Date(isoDate + 'T00:00:00')) / 864e5);
   if (daysAgo <= 1) {
     return 'אתמול';
   }
   if (daysAgo < 7) {
     return daysAgo === 2 ? 'לפני יומיים' : 'לפני ' + daysAgo + ' ימים';
   }
-  const [year, month, day] = item.queuedIsoDate.split('-');
-  return day + '.' + month + '.' + year.slice(2);
+  return shortDate(isoDate);
 };
-const entryFull = (item: QueueItem) => {
-  const [year, month, day] = (item.queuedIsoDate || '').split('-');
-  return (
-    'נכנס לתור ' +
-    (item.queuedIsoDate ? day + '.' + month + '.' + year.slice(2) + ' ' : '') +
-    TIME_ZONE(item.queuedTime)
-  );
-};
-const owner = (queue: Queue) => (queue.mine ? 'שלי' : (Reads.byId[queue.owner!] || ({} as any)).name || 'צוות');
-const byName = (id: string) => (id === 'me' ? 'על ידך' : 'ע״י ' + ((Reads.byId[id] || ({} as any)).name || 'חבר צוות'));
+const sentFull = ({ isoDate, sent }: QueueItem): string => 'נשלחה ' + shortDate(isoDate) + ' ' + TIME_ZONE(sent);
 
-export const QueueModel = { itemsOf, active, pending, total, now, entry, entryFull, owner, byName };
+export const QueueModel = { itemsOf, count, total, age, sentFull };
 
 export const queuePanelName = (id: string) => {
   const person: any = knownPerson(id);

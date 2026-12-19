@@ -3,7 +3,7 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { QueueModel } from '@core/domain/queues.model';
 import { AppStore } from '@core/state/app.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
-import { QueuesStore } from '@core/state/queues.store';
+import { QueueItemsStore } from '@core/state/queue-items.store';
 import { EasterEggService } from '@core/services/easter-egg.service';
 import { LOGO_DOUBLE_CLICK_MS } from '@core/consts/easter-egg.consts';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -23,7 +23,7 @@ import { LogoSpeechComponent } from '@features/easter-eggs/molecules/logo-speech
 export class NavbarComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
-  public readonly queuesStore = inject(QueuesStore);
+  public readonly queueItemsStore = inject(QueueItemsStore);
   public readonly easterEggs = inject(EasterEggService);
   private _brandClickTimer: ReturnType<typeof setTimeout> | undefined;
   public readonly $loaded = signal(false);
@@ -47,7 +47,7 @@ export class NavbarComponent implements OnDestroy {
       icon: 'queue',
       label: 'תורים',
       shortcut: 'Alt+3',
-      count: QueueModel.total(this.queuesStore.queueState()),
+      count: QueueModel.total(this.queueItemsStore.queueState()),
       load: true,
     },
   ]);

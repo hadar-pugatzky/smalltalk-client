@@ -5,6 +5,9 @@ export const FIELDS: Record<string, { label: string; icon: string; operators: st
   attachment: { label: 'קובץ מצורף', icon: 'file', operators: ['hasAny', 'hasNone', 'kindIs'] },
 };
 
+/** The fields the server can search; the builder offers only these. */
+export const SEARCHABLE_FIELDS = ['content', 'sender', 'chat'];
+
 export const OPERATORS: Record<string, string> = {
   all: 'מכיל את כל המילים',
   any: 'מכיל לפחות אחת',
@@ -80,7 +83,13 @@ export const NATURAL_LANGUAGE_FIELDS: Record<
     hint: 'בתוכן קבצים ובתמלולי הקלטות',
     aliases: ['קובץ', 'תוכן_קובץ', 'file', 'fc', 'תמלול', 'הקלטה', 'transcript', 'vt'],
   },
-  sender: { label: 'שולח', token: 'שולח', icon: 'users', hint: 'בשם השולח', aliases: ['שולח', 'מאת', 'sender', 'from'] },
+  sender: {
+    label: 'שולח',
+    token: 'שולח',
+    icon: 'users',
+    hint: 'בשם השולח',
+    aliases: ['שולח', 'מאת', 'sender', 'from'],
+  },
   chat: {
     label: 'צ׳אט',
     token: 'צ׳אט',
@@ -95,7 +104,13 @@ export const NATURAL_LANGUAGE_FIELDS: Record<
     hint: 'בשם הקובץ המצורף',
     aliases: ['שם_קובץ', 'filename', 'fname'],
   },
-  kind: { label: 'סוג', token: 'סוג', icon: 'image', hint: 'סוג הקובץ — pdf, תמונה, וידאו…', aliases: ['סוג', 'type', 'kind'] },
+  kind: {
+    label: 'סוג',
+    token: 'סוג',
+    icon: 'image',
+    hint: 'סוג הקובץ — pdf, תמונה, וידאו…',
+    aliases: ['סוג', 'type', 'kind'],
+  },
 };
 
 /* where a chat-list search hit landed — plain text gets no badge; anything else is labelled */

@@ -7,5 +7,4 @@ export type QueueConfig = {
   dense: boolean;
   grouped: boolean;
   sort: Record<string, string>;
-  showHistory?: Record<string, boolean>;
 };

@@ -17,9 +17,11 @@ import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PersonNameComponent } from '@shared/molecules/person-name/person-name.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
+import { SkeletonNoteComponent } from '@shared/atoms/skeleton/skeleton-note.component';
 import { QueuePanelMarkComponent } from './queue-panel-mark.component';
 import { AppStore } from '@core/state/app.store';
-import { QueuesStore } from '@core/state/queues.store';
+import { SavedSearchesStore } from '@core/state/saved-searches.store';
+import { QueueItemsStore } from '@core/state/queue-items.store';
 import { ChatsStore } from '@core/state/chats.store';
 import { MessagesStore } from '@core/state/messages.store';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
@@ -30,15 +32,23 @@ import { QUEUE_PANEL_CONTEXT_LINES } from '@features/queues/consts/queue-board.c
 @Component({
   selector: 'app-queue-panel',
   standalone: true,
-  imports: [IconComponent, AvatarComponent, PersonNameComponent, OutsideDirective, QueuePanelMarkComponent],
+  imports: [
+    IconComponent,
+    AvatarComponent,
+    PersonNameComponent,
+    OutsideDirective,
+    QueuePanelMarkComponent,
+    SkeletonNoteComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './queue-panel.component.scss',
   templateUrl: './queue-panel.component.html',
 })
 export class QueuePanelComponent {
   public readonly store = inject(AppStore);
-  public readonly queuesStore = inject(QueuesStore);
+  private readonly _savedSearchesStore = inject(SavedSearchesStore);
   private readonly _chatsStore = inject(ChatsStore);
+  private readonly _queueItemsStore = inject(QueueItemsStore);
   private readonly _messagesStore = inject(MessagesStore);
   public readonly translators = TRANSLATORS;
   public readonly appsStore = inject(AppsStore);
@@ -48,37 +58,33 @@ export class QueuePanelComponent {
   private _$body = viewChild<ElementRef<HTMLElement>>('body');
   public readonly $translation = signal<string | null>(null);
   public readonly $translationOpen = signal(false);
-  public readonly $extension = signal<Record<string, { before: number; after: number; gaps: Record<number, 1> }>>({});
+  public readonly $extension = signal<Record<string, { before: number; after: number; gaps: Record<string, 1> }>>({});
   public messageText = queuePanelMessageText;
-  public byName = QueueModel.byName;
-  public entry = QueueModel.entry;
-  public entryFull = QueueModel.entryFull;
   public readonly $chat = computed(() => this._chatsStore.chatById(this.$chatId()) ?? null);
-  public readonly $queue = computed<any>(
-    () => this.queuesStore.entities().find((queue: any) => queue.id === this.$queueId()) || null,
-  );
+  public readonly $queue = computed(() => this._savedSearchesStore.entityMap()[this.$queueId()] ?? null);
   public readonly $key = computed(() => this.$queueId() + '|' + this.$chatId());
   public readonly $entries = computed(() => {
     return this._messagesStore
       .days(this.$chatId())
       .flatMap((day) => day.msgs.map((message: any) => ({ message, day: day.date })));
   });
-  public readonly $seen = computed(() => this.queuesStore.seen());
   public readonly $items = computed(() => {
     const queue = this.$queue();
-    return queue ? QueueModel.itemsOf(queue).filter((item: any) => item.chatId === this.$chatId()) : [];
+    return queue
+      ? QueueModel.itemsOf(this._queueItemsStore.queueState(), queue.id).filter(
+          (item: any) => item.chatId === this.$chatId(),
+        )
+      : [];
   });
   public readonly $byMessage = computed(() =>
     Object.fromEntries(this.$items().map((item: any) => [item.messageId, item])),
   );
-  public readonly $pending = computed(() => this.$items().filter((item: any) => !this.$seen()[item.id]));
-  public readonly $pendingIds = computed(() => this.$pending().map((item: any) => item.id));
   public readonly $foreign = computed(() => this.$entries().some((entry: any) => entry.message.translation));
   public readonly $others = computed(() => {
     const byMessage: Record<string, any[]> = {};
-    QueueModel.active(this.queuesStore.queueState()).forEach((queue) => {
+    this._savedSearchesStore.queues().forEach((queue) => {
       if (queue.id !== this.$queueId()) {
-        QueueModel.itemsOf(queue).forEach((item: any) => {
+        QueueModel.itemsOf(this._queueItemsStore.queueState(), queue.id).forEach((item: any) => {
           if (item.chatId === this.$chatId()) {
             (byMessage[item.messageId] = byMessage[item.messageId] || []).push(queue);
           }
@@ -105,7 +111,7 @@ export class QueuePanelComponent {
       });
       ranges.forEach((range: number[]) => {
         const last = out[out.length - 1];
-        if (last && (range[0] <= last[1] + 1 || (extension.gaps as any)[range[0]])) {
+        if (last && (range[0] <= last[1] + 1 || (extension.gaps as Record<string, 1>)[entries[range[0]].message.id])) {
           last[1] = Math.max(last[1], range[1]);
         } else {
           out.push(range.slice());
@@ -123,7 +129,7 @@ export class QueuePanelComponent {
           type: 'gap',
           key: 'gap-' + spanIndex,
           count: span[0] - out[spanIndex - 1][1] - 1,
-          gapStart: span[0],
+          gapStart: entries[span[0]].message.id,
         });
       }
       return range(span[0], span[1] + 1).reduce<string | null>((day, index) => {
@@ -140,22 +146,56 @@ export class QueuePanelComponent {
     }
     return rows;
   });
+  /** the panel's queue and chat, with the matches it has to show */
+  private readonly _$matchesKey = computed(
+    () =>
+      this.$key() +
+      '|' +
+      this.$items()
+        .map((item) => item.messageId)
+        .join(),
+  );
+  public readonly $isLoading = computed(() => this._messagesStore.isLoading(this.$chatId()));
+  private _scrolledKey = '';
   constructor() {
     effect(() => {
-      this.$key();
-      untracked(() =>
-        requestAnimationFrame(() => {
-          const body = this._$body()?.nativeElement,
-            highlight =
-              body &&
-              ((body.querySelector('.queue-panel-message.hit:not(.done)') ||
-                body.querySelector('.queue-panel-message.hit')) as HTMLElement | null);
-          if (body && highlight) {
-            body.scrollTop = highlight.offsetTop - body.offsetTop - 90;
-          }
-        }),
-      );
+      this._$matchesKey();
+      untracked(() => void this._loadMatches());
     });
+  }
+  /** Loads the chat around the newest match and back to the oldest one, then shows the newest match. */
+  private async _loadMatches(): Promise<void> {
+    const key = this.$key(),
+      chatId = this.$chatId(),
+      items = this.$items();
+    if (!items.length) {
+      return;
+    }
+    await this._messagesStore.open(chatId, this.store.ownerFor(chatId), items[0].messageId);
+    await this._loadBackTo(key, chatId, items[items.length - 1].messageId);
+    if (this.$key() === key && this._scrolledKey !== key) {
+      this._scrolledKey = key;
+      requestAnimationFrame(() => this._scrollToMatch());
+    }
+  }
+  /** Older pages until the message is loaded; stops when the panel moves on or a page does not arrive. */
+  private async _loadBackTo(key: string, chatId: string, messageId: string): Promise<void> {
+    const firstId = (): string | undefined => this._messagesStore.days(chatId)[0]?.msgs[0]?.id;
+    const before = firstId();
+    if (this.$key() !== key || this._messagesStore.find(chatId, messageId)) {
+      return;
+    }
+    await this._messagesStore.loadOlder(chatId);
+    if (firstId() !== before) {
+      await this._loadBackTo(key, chatId, messageId);
+    }
+  }
+  private _scrollToMatch(): void {
+    const body = this._$body()?.nativeElement;
+    const highlight = [...(body?.querySelectorAll<HTMLElement>('.queue-panel-message.hit') ?? [])].at(-1);
+    if (body && highlight) {
+      body.scrollTop = highlight.offsetTop - body.offsetTop - 90;
+    }
   }
   private _currentExtension() {
     return this.$extension()[this.$key()] || { before: 0, after: 0, gaps: {} };
@@ -166,21 +206,23 @@ export class QueuePanelComponent {
       ...extensions,
       [this.$key()]: { ...extension, [side]: extension[side] + 1 },
     }));
+    void (side === 'before'
+      ? this._messagesStore.loadOlder(this.$chatId())
+      : this._messagesStore.loadNewer(this.$chatId()));
   }
-  public openGap(start: number): void {
+  /** `messageId`: the first message after the gap (indexes shift when older messages load) */
+  public openGap(messageId: string): void {
     const extension = this._currentExtension();
     this.$extension.update((extensions) => ({
       ...extensions,
-      [this.$key()]: { ...extension, gaps: { ...extension.gaps, [start]: 1 } },
+      [this.$key()]: { ...extension, gaps: { ...extension.gaps, [messageId]: 1 } },
     }));
   }
   public openInChat(): void {
-    const queueItems = this.$pending(),
-      currentItems = this.$items();
     this.store.dispatch({
       type: 'OPEN_QUEUE_MESSAGE',
       chatId: this.$chatId(),
-      msgId: (queueItems[0] || currentItems[0] || {}).messageId,
+      msgId: this.$items()[0]?.messageId,
     });
   }
 }

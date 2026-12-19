@@ -79,9 +79,9 @@
             >
               <button
                 class="saved-pin"
-                [class.on]="isPin(search)"
-                [title]="isPin(search) ? 'הסר ממועדפים' : 'הוסף למועדפים'"
-                (click)="$event.stopPropagation(); togglePin(search)"
+                [class.on]="savedSearchesStore.isPinned(search.id)"
+                [title]="savedSearchesStore.isPinned(search.id) ? 'הסר ממועדפים' : 'הוסף למועדפים'"
+                (click)="$event.stopPropagation(); savedSearchesStore.togglePin(search.id)"
               >
                 <svg
                   app-icon
@@ -117,7 +117,7 @@
                   title="שכפל לחיפושים שלי"
                   (click)="
                     $event.stopPropagation();
-                    store.dispatch({ type: 'DUPLICATE_SEARCH', search: search });
+                    store.dispatch({ type: 'DUPLICATE_SEARCH', id: search.id });
                     setQuery('');
                     setTab('mine')
                   "

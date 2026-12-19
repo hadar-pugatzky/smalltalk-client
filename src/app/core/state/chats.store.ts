@@ -4,10 +4,11 @@ import { firstValueFrom } from 'rxjs';
 import { APP_NONE } from '../consts/apps.consts';
 import { toChatSummary, toSender } from '../domain/api-shape.util';
 import { appHas } from '../domain/app-scope.util';
+import { includesToday } from '../domain/day-label.util';
 import { ChatroomService } from '../services/chatroom.service';
 import { MessageService } from '../services/message.service';
 import { ChatroomDto, MessageDto } from '../types/api.types';
-import { ChatSummary, ChatSummaryDto, DateRange, Person } from '../types/chat.types';
+import { ChatSummary, DateRange } from '../types/chat.types';
 import { CallState } from '../types/search.types';
 import { AppsStore } from './apps.store';
 import { PeopleStore } from './people.store';
@@ -41,12 +42,11 @@ export const ChatsStore = signalStore(
       appsStore = inject(AppsStore),
       peopleStore = inject(PeopleStore),
     ) => {
-      /** A search result's chat, with its app and last sender as objects. */
-      const hydrate = ({ lastSenderId, ...chat }: ChatSummaryDto, people: Record<string, Person>): ChatSummary => ({
-        ...chat,
-        app: appsStore.appById(chat.appId) ?? APP_NONE,
-        lastSender: people[lastSenderId] ?? peopleStore.person(lastSenderId) ?? { id: lastSenderId, name: '' },
-      });
+      /** the loaded list's query and its chats' last message times, for the live updates */
+      const list: { query: ChatListQuery | null; latestById: Map<string, string | null> } = {
+        query: null,
+        latestById: new Map(),
+      };
       const upsert = (chats: ChatSummary[]): void => {
         if (chats.length) {
           patchState(store, {
@@ -82,12 +82,12 @@ export const ChatsStore = signalStore(
           return store.chatMap()[id];
         },
         upsert,
-        /** Server-shaped chats (from search results, say) into the store. */
-        upsertDtos(chats: ChatSummaryDto[], people: Record<string, Person>): ChatSummary[] {
-          peopleStore.upsert(people);
-          const hydrated = chats.map((chat) => hydrate(chat, people));
-          upsert(hydrated);
-          return hydrated;
+        /** The chats and senders of search results. A chat already here stays as it is. */
+        async addFound(rooms: ChatroomDto[], messages: MessageDto[]): Promise<void> {
+          const senders = messages.map(toSender);
+          await peopleStore.ensure([...rooms.flatMap((room) => room.all_users), ...senders.map((sender) => sender.id)]);
+          peopleStore.addMissing(senders);
+          upsert(rooms.filter((room) => !store.chatMap()[room.id]).map((room) => toChat(room, undefined)));
         },
         /** Does nothing when the same list is already loaded or loading; a newer call wins over an older one. */
         async loadList(query: ChatListQuery): Promise<void> {
@@ -108,6 +108,8 @@ export const ChatsStore = signalStore(
             if (store.queryKey() !== queryKey) {
               return;
             }
+            list.query = query;
+            list.latestById = new Map(rooms.map((room) => [room.id, room.latest_message_datetime]));
             upsert(rooms.map((room) => toChat(room, query.userId)));
             patchState(store, { listIds: rooms.map((room) => room.id), callState: 'loaded' });
             rooms.forEach((room) => void loadPreview(room, query.userId, () => store.queryKey() === queryKey));
@@ -116,6 +118,31 @@ export const ChatsStore = signalStore(
               patchState(store, { callState: { error: String(error) } });
             }
           }
+        },
+        /** Moves the recently active chats (newest first) to the top of the list, with their new time and preview. */
+        async applyActive(rooms: ChatroomDto[]): Promise<void> {
+          const queryKey = store.queryKey();
+          const { query, latestById } = list;
+          if (!query || store.callState() !== 'loaded' || !includesToday(query.range)) {
+            return;
+          }
+          const active = rooms.filter(
+            (room) =>
+              appHas(query.appScope, room.application) && (!query.userId || room.all_users.includes(query.userId)),
+          );
+          const changed = active.filter((room) => latestById.get(room.id) !== room.latest_message_datetime);
+          if (!changed.length) {
+            return;
+          }
+          await peopleStore.ensure(changed.flatMap((room) => room.all_users));
+          if (store.queryKey() !== queryKey || store.callState() !== 'loaded') {
+            return;
+          }
+          changed.forEach((room) => latestById.set(room.id, room.latest_message_datetime));
+          upsert(changed.map((room) => toChat(room, query.userId)));
+          const activeIds = active.map((room) => room.id);
+          patchState(store, { listIds: [...activeIds, ...store.listIds().filter((id) => !activeIds.includes(id))] });
+          changed.forEach((room) => void loadPreview(room, query.userId, () => store.queryKey() === queryKey));
         },
         /** One chat, from the server; null when it is missing or not allowed. */
         async loadOne(id: string, userId?: string): Promise<ChatSummary | null> {

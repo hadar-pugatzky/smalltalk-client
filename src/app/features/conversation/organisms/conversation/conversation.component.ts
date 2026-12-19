@@ -62,6 +62,9 @@ export function scrollToElement(
   }
 }
 
+/** The reader is at the end of the chat when at most this much is below the view. */
+const AT_END_PIXELS = 120;
+
 /** Organism · conversation pane: header, in-chat search, translation, lazy history, complex-search / smart-summary navigators, deep link */
 @Component({
   selector: 'app-conversation',
@@ -105,6 +108,8 @@ export class ConversationComponent implements OnDestroy {
   public readonly $hasOlder = computed(() => this._messagesStore.hasOlder(this._$chatId()));
   public readonly $hasNewer = computed(() => this._messagesStore.hasNewer(this._$chatId()));
   public readonly $pageLoading = computed(() => this._messagesStore.isLoading(this._$chatId()));
+  private readonly _$lastMessageId = computed(() => this.$chat().days.at(-1)?.msgs.at(-1)?.id);
+  private _lastSeen: { chatId: string; lastId: string | undefined } | null = null;
   private _isBusy = false;
   private _landUntil = 0;
   public readonly $showFab = signal(false);
@@ -355,6 +360,20 @@ export class ConversationComponent implements OnDestroy {
           }
         }),
       );
+    });
+    // a message that arrives while the end is in view keeps the end in view (this runs before it is rendered)
+    effect(() => {
+      const chatId = this._$chatId(),
+        lastId = this._$lastMessageId(),
+        previous = this._lastSeen;
+      this._lastSeen = { chatId, lastId };
+      const element = untracked(() => this.$scroller())?.nativeElement;
+      if (!element || this._isBusy || !previous?.lastId || previous.chatId !== chatId || previous.lastId === lastId) {
+        return;
+      }
+      if (element.scrollHeight - element.scrollTop - element.clientHeight < AT_END_PIXELS) {
+        requestAnimationFrame(() => element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' }));
+      }
     });
     // translation scanning while on
     effect(() => {

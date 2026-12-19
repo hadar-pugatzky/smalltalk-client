@@ -10,6 +10,7 @@ import {
   writeQueryHash,
 } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
+import { AppsStore } from '@core/state/apps.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { ScopeChatsStore } from '@core/state/scope-chats.store';
 import { SearchStore } from '@core/state/search.store';
@@ -19,6 +20,8 @@ import { SkeletonComponent } from '@shared/atoms/skeleton/skeleton.component';
 import { Infinite, InfiniteSentinelComponent } from '@shared/molecules/infinite/infinite-scroll.component';
 import { BracketGroupComponent } from '@features/complex-search/organisms/query-builder/bracket-group.component';
 import { QueryGroup, Query } from '@core/types/query.types';
+import { SavedSearch } from '@core/types/saved-searches.types';
+import { toAppIds } from '@core/domain/search.util';
 import { TreeOperator } from '@features/complex-search/types/query-builder.types';
 
 function complexSearchWindowAnchor() {
@@ -52,6 +55,7 @@ export class ComplexSearchComponent {
   private _searchStore = inject(SearchStore);
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
+  public readonly appsStore = inject(AppsStore);
   /** the top-bar star/branch buttons toggle the window themselves, so they don't count as "outside" */
   public readonly toggles = document.querySelector('.global-search-inline');
   private _source: Query = this.store.$state().complexQuery || defaultQuery(this.store.$state().appId);
@@ -60,7 +64,7 @@ export class ComplexSearchComponent {
   public readonly $savePanel = signal<'save' | 'list' | null>(null);
   public readonly $name = signal(this._source.name || '');
   public readonly $appId = computed(() => this.store.$state().appId);
-  public readonly $editing = computed<any>(() => {
+  public readonly $editing = computed<SavedSearch | null>(() => {
     const appState = this.store.$state();
     return this.savedSearchesStore.entityMap()[appState.complexSearchEditId ?? ''] || null;
   });
@@ -104,7 +108,7 @@ export class ComplexSearchComponent {
     }
     this.store.dispatch({
       type: 'SAVE_SEARCH',
-      search: { name: name, appId: this.$appId(), tree: this.$tree(), note: '', hits: this.$hits() || 0 },
+      search: { name: name, appId: this.$appId(), tree: this.$tree() },
     });
     this.$savePanel.set(null);
   }
@@ -116,9 +120,14 @@ export class ComplexSearchComponent {
     this.store.dispatch({
       type: 'UPDATE_SEARCH',
       id: editing.id,
-      patch: { name: this.$name().trim() || editing.name, appId: this.$appId(), tree: this.$tree(), lastRun: 'עכשיו' },
+      patch: { name: this.$name().trim() || editing.name, appId: this._savedAppId(editing), tree: this.$tree() },
     });
     this.$savePanel.set(null);
+  }
+  /** The picked application, or the saved one while the picker holds none or several. */
+  private _savedAppId(editing: SavedSearch): string {
+    const appIds = toAppIds(this.$appId());
+    return appIds?.length === 1 ? appIds[0] : editing.appId;
   }
   public load(search: any): void {
     this.$savePanel.set(null);

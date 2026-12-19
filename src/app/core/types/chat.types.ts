@@ -154,9 +154,6 @@ export type Subject = Person & {
   lastTime: string;
 };
 
-/** A chat as `POST /search` sends it: the app and the last sender are ids, resolved through the stores. */
-export type ChatSummaryDto = ChatFields & { lastSenderId: string };
-
 /** One page of a chat's messages, oldest first, as the server sends them. */
 export type MessagePage = {
   messages: MessageDto[];

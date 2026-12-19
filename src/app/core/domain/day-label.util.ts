@@ -47,6 +47,12 @@ export function chatTimeLabel(timestamp: number): string {
   return iso === todayIso ? localTime(timestamp) : relativeDay(iso, todayIso, true);
 }
 
+/** A message sent now falls in the range. */
+export function includesToday({ from, to }: DateRange): boolean {
+  const todayIso = localIso(Date.now());
+  return (!from || from <= todayIso) && (!to || to >= todayIso);
+}
+
 /** A range of local days as API parameters: from the start of `from` to the end of `to`. */
 export function windowParams(range: DateRange): Record<string, string> {
   const dayStart = (iso: string): number => Date.parse(iso) - timeZoneState.base * MILLISECONDS_PER_HOUR;

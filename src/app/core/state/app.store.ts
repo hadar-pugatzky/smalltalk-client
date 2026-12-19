@@ -1,3 +1,4 @@
+import { runnableTree } from '../domain/complex-request.util';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TIME_ZONE, timeZoneLabel, timeZoneState } from '../domain/time-zone.util';
 import { appHas } from '../domain/app-scope.util';
@@ -13,14 +14,11 @@ import { PermissionsStore } from './permissions.store';
 import { dateRangeLabel, defaultDateRange } from '../domain/date-range.util';
 import { Query } from '../types/query.types';
 import { ResultsSearchType, SearchQuery } from '../types/search.types';
-import { QueueModel } from '../domain/queues.model';
 import { ToastService } from '../services/toast.service';
 import { Chat, ChatSummary, Message, Notification, Person, TimeZoneSetting } from '../types/chat.types';
-import { QUEUE_COLORS } from '../consts/saved-searches.consts';
 import { SavedSearch } from '../types/saved-searches.types';
 import { SavedSearchesStore } from './saved-searches.store';
 import { AlertsStore } from './alerts.store';
-import { QueuesStore } from './queues.store';
 import { AppsStore } from './apps.store';
 import { UsersStore } from './users.store';
 import { ChatsStore } from './chats.store';
@@ -42,7 +40,6 @@ export class AppStore {
   private _permissionsStore = inject(PermissionsStore);
   private _savedSearchesStore = inject(SavedSearchesStore);
   private _alertsStore = inject(AlertsStore);
-  private _queuesStore = inject(QueuesStore);
   private _appsStore = inject(AppsStore);
   private _usersStore = inject(UsersStore);
   private _chatsStore = inject(ChatsStore);
@@ -101,7 +98,7 @@ export class AppStore {
   });
 
   /** The picked user when they are in the chat, else nobody (opening a chat of someone else clears the pick). */
-  private _ownerFor(chatId: string): string | null {
+  public ownerFor(chatId: string): string | null {
     const subjectId = this.$state()?.subjectId ?? null;
     const chat = this._chatsStore.chatById(chatId) ?? this._scopeChatsStore.chatById(chatId);
     return subjectId && chat?.participants.includes(subjectId) ? subjectId : null;
@@ -477,6 +474,16 @@ export class AppStore {
     this._searchStore.clear('generalSearch');
   }
   /** runs a complex / general search; `toast` turns the total into the message shown when the first page arrives */
+  /** Saves one after the other; the window keeps editing the first under its server id. */
+  private async _saveAll([savedSearch, ...rest]: SavedSearch[]): Promise<void> {
+    const saved = await this._savedSearchesStore.add(savedSearch);
+    if (this.$state().complexSearchEditId === savedSearch.id) {
+      this.set({ complexSearchEditId: saved ? saved.id : null });
+    }
+    if (rest.length) {
+      await this._saveAll(rest);
+    }
+  }
   private _runResults(
     type: ResultsSearchType,
     query: Query,
@@ -608,7 +615,7 @@ export class AppStore {
         }
         this.set({
           activeChat: action['chatId'],
-          subjectId: this._ownerFor(action['chatId']),
+          subjectId: this.ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           globalSearch: '',
           chatSearchOpen: !!action['query'],
@@ -626,7 +633,7 @@ export class AppStore {
         );
         this.set({
           activeChat: action['notification'].chatId,
-          subjectId: this._ownerFor(action['notification'].chatId),
+          subjectId: this.ownerFor(action['notification'].chatId),
           pendingScroll: action['notification'].targetMessageId,
           markedMessageId: action['notification'].targetMessageId,
           chatSearchOpen: false,
@@ -694,37 +701,45 @@ export class AppStore {
         );
         break;
       case 'SAVE_SEARCH': {
-        const newSearch: SavedSearch = {
-          id: temporaryId(),
-          pinned: false,
-          created: 'היום',
-          lastRun: 'עכשיו',
-          hits: 0,
-          contacts: [],
-          rooms: [],
-          ...action['search'],
-        };
-        if (action['keepEdit'] !== false) {
-          this.set({ complexSearchEditId: newSearch.id });
+        const { name, appId, tree } = action['search'];
+        /* a saved search has one application, so a wider scope is saved once for each */
+        const appIds = toAppIds(appId) ?? this._appsStore.applicationOrder();
+        if (!appIds.length || !runnableTree(tree)) {
+          this.push(appIds.length ? 'אין בחיפוש תנאי שאפשר לשמור' : 'יש לבחור אפליקציה לפני השמירה', 'info');
+          break;
         }
-        this.push('החיפוש “' + newSearch.name + '” נשמר בפרופיל', 'star');
-        /* the window keeps editing the saved search under its server id */
-        void this._savedSearchesStore.add(newSearch).then((saved) => {
-          if (this.$state().complexSearchEditId === newSearch.id) {
-            this.set({ complexSearchEditId: saved ? saved.id : null });
-          }
-        });
+        const newSearches = appIds.map((id): SavedSearch => ({
+          id: temporaryId(),
+          name,
+          appId: id,
+          tree,
+          admins: [this._permissionsStore.email()],
+          createdAt: new Date().toISOString(),
+        }));
+        this.set({ complexSearchEditId: newSearches[0].id });
+        this.push(
+          'החיפוש “' +
+            name +
+            '” נשמר בפרופיל' +
+            (appIds.length > 1 ? ' · עותק לכל אחת מ־' + appIds.length + ' האפליקציות' : ''),
+          'star',
+        );
+        void this._saveAll(newSearches);
         break;
       }
       case 'UPDATE_SEARCH':
+        if (!runnableTree(action['patch'].tree)) {
+          this.push('אין בחיפוש תנאי שאפשר לשמור', 'info');
+          break;
+        }
         void this._savedSearchesStore.update(action['id'], action['patch']);
         this.push('החיפוש “' + (action['patch'].name || '') + '” עודכן', 'save');
         break;
       case 'EDIT_SEARCH': {
         const query = {
           appId: action['search'].appId,
-          contacts: action['search'].contacts || [],
-          rooms: action['search'].rooms || [],
+          contacts: [],
+          rooms: [],
           tree: action['search'].tree,
           name: action['search'].name,
         };
@@ -747,37 +762,18 @@ export class AppStore {
       case 'RENAME_SEARCH':
         void this._savedSearchesStore.update(action['id'], { name: action['name'] });
         break;
-      case 'PIN_SEARCH': {
-        const pinTarget = this._savedSearchesStore.entityMap()[action['id']];
-        if (pinTarget) {
-          void this._savedSearchesStore.update(pinTarget.id, { pinned: !pinTarget.pinned });
-        }
+      case 'PIN_SEARCH':
+        this._savedSearchesStore.togglePin(action['id']);
         break;
-      }
-      case 'DUPLICATE_SEARCH': {
-        const isExisting = !!action['search'];
-        const source = action['search'] || this._savedSearchesStore.entityMap()[action['id']];
-        if (!source) {
-          break;
-        }
-        const { owner, shared, mine, subscriberCount, ...base } = source;
-        void this._savedSearchesStore.add({
-          ...base,
-          id: temporaryId(),
-          name: isExisting ? source.name : source.name + ' — עותק',
-          pinned: false,
-          created: 'היום',
-          lastRun: '—',
-        });
-        this.push(isExisting ? '“' + source.name + '” שוכפל לחיפושים שלי' : 'החיפוש שוכפל', 'copy');
+      case 'DUPLICATE_SEARCH':
+        void this._savedSearchesStore
+          .duplicate(action['id'])
+          .then((copy) =>
+            this.push(copy ? '“' + copy.name + '” נוסף לחיפושים שלי' : 'השכפול נכשל', copy ? 'copy' : 'info'),
+          );
         break;
-      }
       case 'DELETE_SEARCH':
-        /* the server also deletes the search's alerts and queues */
-        void this._savedSearchesStore.remove(action['id']).then(() => {
-          void this._alertsStore.load();
-          void this._queuesStore.load();
-        });
+        void this._savedSearchesStore.remove(action['id']);
         this.push('החיפוש השמור נמחק');
         break;
       case 'TOGGLE_PIN_CHAT': {
@@ -982,7 +978,7 @@ export class AppStore {
           complexSearchModes: emptyModes(),
           complexSearchSort: 'hits',
           activeChat: action['chatId'],
-          subjectId: this._ownerFor(action['chatId']),
+          subjectId: this.ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
@@ -1016,7 +1012,7 @@ export class AppStore {
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
-          subjectId: this._ownerFor(action['chatId']),
+          subjectId: this.ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: null,
           chatSearchOpen: false,
@@ -1032,8 +1028,8 @@ export class AppStore {
         const isSwitched = appId !== snapshot.appId;
         const query = {
           appId,
-          contacts: action['search'].contacts || [],
-          rooms: action['search'].rooms || [],
+          contacts: [],
+          rooms: [],
           tree: action['search'].tree,
           name: action['search'].name,
         };
@@ -1122,7 +1118,7 @@ export class AppStore {
       case 'SCROLL_TO_MESSAGE':
         this.set({
           activeChat: action['chatId'],
-          subjectId: this._ownerFor(action['chatId']),
+          subjectId: this.ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
         });
@@ -1131,7 +1127,7 @@ export class AppStore {
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
-          subjectId: this._ownerFor(action['chatId']),
+          subjectId: this.ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
@@ -1147,20 +1143,6 @@ export class AppStore {
       case 'TOAST':
         this.push(action['text'], action['icon'] || 'check');
         break;
-      case 'MARK_QUEUE_SEEN': {
-        void this._queuesStore.markSeen(action['ids'], QueueModel.now());
-        this.push(
-          action['ids'].length > 1
-            ? action['ids'].length + ' פריטים סומנו כנראו · יצאו מהתור לכל הצוות'
-            : 'סומן כנראה · יצא מהתור לכל הצוות',
-          'check',
-        );
-        break;
-      }
-      case 'MARK_QUEUE_UNSEEN':
-        void this._queuesStore.markUnseen(action['id']);
-        this.push('הפריט הוחזר לתור', 'queue');
-        break;
       case 'OPEN_QUEUE':
         this.set({
           page: 'queues',
@@ -1171,7 +1153,7 @@ export class AppStore {
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
-          subjectId: this._ownerFor(action['chatId']),
+          subjectId: this.ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
@@ -1179,28 +1161,9 @@ export class AppStore {
         this.push('נפתח מתוך תור · ההודעה מסומנת', 'queue');
         break;
       case 'TOGGLE_QUEUE': {
-        const queues = this._queuesStore.entities();
-        const existing = queues.find((queue) => queue.searchId === action['search'].id);
-        if (existing && !existing.mine) {
-          this.push('רק מי שיצר את התור יכול להשבית אותו', 'info');
-        } else if (existing) {
-          void this._queuesStore.update(existing.id, { active: !existing.active });
-          this.push(existing.active ? 'התור הושבת · הודעות חדשות לא ייכנסו אליו' : 'התור הופעל מחדש', 'queue');
-        } else {
-          void this._queuesStore.add(
-            {
-              id: temporaryId(),
-              searchId: action['search'].id,
-              name: action['search'].name,
-              color: QUEUE_COLORS[queues.length % QUEUE_COLORS.length],
-              mine: true,
-              active: true,
-              words: [],
-            },
-            'end',
-          );
-          this.push('התור הופעל · הודעות חדשות שמתאימות לחיפוש ייכנסו אליו', 'queue');
-        }
+        const isOn = this._savedSearchesStore.isQueue(action['id']);
+        this._savedSearchesStore.toggleQueue(action['id']);
+        this.push(isOn ? 'התור הוסר מעמוד התורים' : 'התור נוסף לעמוד התורים', 'queue');
         break;
       }
       default:

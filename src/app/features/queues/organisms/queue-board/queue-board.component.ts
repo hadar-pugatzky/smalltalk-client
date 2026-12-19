@@ -21,12 +21,16 @@ import { QueuePanelComponent } from './queue-panel.component';
 import { QueueColumnBodyComponent } from './queue-column-body.component';
 import { QueueSortComponent } from './queue-sort.component';
 import { AppStore } from '@core/state/app.store';
-import { QueuesStore } from '@core/state/queues.store';
+import { AppsStore } from '@core/state/apps.store';
+import { SavedSearchesStore } from '@core/state/saved-searches.store';
+import { QueueItemsStore } from '@core/state/queue-items.store';
 import { ChatsStore } from '@core/state/chats.store';
-import { MessagesStore } from '@core/state/messages.store';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { readLocalStorage, writeLocalStorage } from '@core/domain/local-storage.util';
 import { queuePanelName, queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
+import { ownerName } from '@core/domain/saved-searches.model';
+import { SavedSearch } from '@core/types/saved-searches.types';
+import { QUEUE_MIN_ROWS } from '@core/consts/queue-items.consts';
 import { QueueConfig, QueueGroupRow } from '@features/queues/types/queue-board.types';
 import { QUEUE_PANEL_LOCAL_STORAGE } from '@features/queues/consts/queue-board.consts';
 import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
@@ -51,17 +55,16 @@ import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 })
 export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public readonly store = inject(AppStore);
-  public readonly queuesStore = inject(QueuesStore);
+  private readonly _savedSearchesStore = inject(SavedSearchesStore);
   private readonly _chatsStore = inject(ChatsStore);
-  private readonly _messagesStore = inject(MessagesStore);
+  public readonly queueItemsStore = inject(QueueItemsStore);
+  public readonly appsStore = inject(AppsStore);
   public readonly TIME_ZONE = TIME_ZONE;
   public min = Math.min;
   public name = queuePanelName;
   public messageText = queuePanelMessageText;
-  public entry = QueueModel.entry;
-  public entryFull = QueueModel.entryFull;
-  public byName = QueueModel.byName;
-  public owner = QueueModel.owner;
+  public age = QueueModel.age;
+  public sentFull = QueueModel.sentFull;
   private _$boardElement = viewChild<ElementRef<HTMLElement>>('board');
   public readonly $config = signal<QueueConfig>({
     order: [],
@@ -77,14 +80,12 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public readonly $dragging = signal<string | null>(null);
   public readonly $viewOpen = signal(false);
   public readonly $tick = signal(0);
-  public tabSwapQueueId: string | null = null;
   private _drag: string | null = null;
   private _sortTimers: Record<string, any> = {};
   private _interval: any;
   private _wheelOff: (() => void) | null = null;
 
-  public readonly $seenMap = computed(() => this.queuesStore.seen());
-  public readonly $activeQueues = computed(() => QueueModel.active(this.queuesStore.queueState()));
+  public readonly $activeQueues = this._savedSearchesStore.queues;
   public readonly $order = computed(() => {
     const order = this.$config().order,
       queues = this.$activeQueues();
@@ -98,7 +99,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       config = this.$config();
     return this.$order()
       .map((id) => queues.find((queue) => queue.id === id)!)
-      .filter((queue) => !(config.hideEmpty && !this.pendingOf(queue.id).length));
+      .filter((queue) => !(config.hideEmpty && !this.countOf(queue.id)));
   });
   public readonly $panel = computed(() => {
     const panel = this.store.$state().queuePanel,
@@ -112,6 +113,18 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public queryLoad = () => skeletonOwner('queueBoard', 'init', 1100);
 
   constructor() {
+    this.queueItemsStore.refresh();
+    /* a short column has nothing to scroll, so it asks for the next chats here */
+    effect(() => {
+      const short = this.$columns().filter(
+        ({ id }) =>
+          !this.$config().collapsed[id] &&
+          this.queueItemsStore.loadOf(id).callState === 'loaded' &&
+          this.queueItemsStore.hasMore(id) &&
+          this.groups(id).length < QUEUE_MIN_ROWS,
+      );
+      untracked(() => short.forEach(({ id }) => void this.queueItemsStore.loadMore(id)));
+    });
     effect(() => {
       const focus = this.store.$state().queueFocus,
         panel = this.$panel(),
@@ -158,29 +171,27 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       this.store.dispatch({ type: 'SET', queuePanel: null });
     }
   }
-  public setHistory(queueId: string, value: boolean): void {
-    this.tabSwapQueueId = queueId;
-    this.setConfig((queueConfig) => ({ showHistory: { ...(queueConfig.showHistory || {}), [queueId]: value } }));
+  /** `''` for one of the user's own. */
+  public ownerOf(queue: SavedSearch): string {
+    return this._savedSearchesStore.mine().includes(queue) ? '' : ownerName(queue);
   }
-
-  public pendingOf(queueId: string): any[] {
-    return QueueModel.pending(this.queuesStore.queueState(), queueId);
+  public countOf(queueId: string): number {
+    return QueueModel.count(this.queueItemsStore.queueState(), queueId);
   }
-  public historyOf(queue: any): QueueGroupRow[] {
-    const seen = this.$seenMap();
-    return QueueModel.itemsOf(queue)
-      .filter((item: any) => seen[item.id])
-      .sort(
-        (first: any, second: any) =>
-          (seen[second.id].at || '').localeCompare(seen[first.id].at || '') || second.key.localeCompare(first.key),
-      )
-      .map((item: any) => ({ queueId: queue.id, chatId: item.chatId, items: [item] }));
+  /** The queue's first items are on their way. */
+  public isFirstLoad(queueId: string): boolean {
+    const { callState, items } = this.queueItemsStore.loadOf(queueId);
+    return callState === 'loading' && !items.length;
+  }
+  public isLoadingMore(queueId: string): boolean {
+    return this.queueItemsStore.loadOf(queueId).callState === 'loading' && this.queueItemsStore.hasMore(queueId);
+  }
+  public loadError(queueId: string): string {
+    return typeof this.queueItemsStore.loadOf(queueId).callState === 'object' ? 'טעינת התור נכשלה' : '';
   }
   public groups(queueId: string): QueueGroupRow[] {
     const config = this.$config(),
-      items = this.pendingOf(queueId)
-        .slice()
-        .sort((first, second) => second.key.localeCompare(first.key));
+      items = QueueModel.itemsOf(this.queueItemsStore.queueState(), queueId);
     const groupRows: QueueGroupRow[] = config.grouped
       ? items.reduce<{ rows: QueueGroupRow[]; byChatId: Record<string, QueueGroupRow> }>(
           (result, item) => {
@@ -215,7 +226,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       return null;
     }
     const item = groupRow.items[0],
-      message = this._messagesStore.find(chat.id, item.messageId)?.message ?? {};
+      message = item.message;
     return { chat, item, message, count: groupRow.items.length, key: groupRow.queueId + groupRow.chatId + item.id };
   }
   public isSelected(groupRow: QueueGroupRow): boolean {
@@ -226,9 +237,6 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     if (!this.isSelected(groupRow)) {
       this.store.dispatch({ type: 'SET', queuePanel: { queueId: groupRow.queueId, chatId: groupRow.chatId } });
     }
-  }
-  public seenAll(groupRow: QueueGroupRow): void {
-    this.store.dispatch({ type: 'MARK_QUEUE_SEEN', ids: groupRow.items.map((item) => item.id) });
   }
 
   private _center(queueId: string): void {
@@ -366,7 +374,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     const columnRect = column.getBoundingClientRect(),
       middle = columnRect.left + columnRect.width / 2,
       isBefore = isRtl ? pointerX > middle : pointerX < middle,
-      id = column.dataset['qcol']!;
+      id = column.dataset['queueColumn']!;
     const at = order.indexOf(id) + (isBefore ? 0 : 1),
       fromIndex = order.indexOf(this._drag);
     const marker = fromIndex === at || fromIndex + 1 === at ? null : id + (isBefore ? ':s' : ':e');

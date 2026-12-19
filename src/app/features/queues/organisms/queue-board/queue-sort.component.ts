@@ -18,8 +18,8 @@ export class QueueSortComponent {
   public readonly set = output<string>();
   public readonly $open = signal(false);
   public readonly $options = computed(() => [
-    ['new', 'נכנס אחרון', 'החדש ביותר למעלה'],
-    ['old', 'נכנס ראשון', 'הוותיק ביותר למעלה'],
+    ['new', 'חדש קודם', 'החדש ביותר למעלה'],
+    ['old', 'ישן קודם', 'הוותיק ביותר למעלה'],
     ['sender', this.$grouped() ? 'לפי צ׳אט' : 'לפי שולח', 'סדר א׳–ב׳'],
   ]);
   public readonly $current = computed(

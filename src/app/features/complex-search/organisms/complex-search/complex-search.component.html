@@ -149,12 +149,12 @@
             >
               <svg
                 app-icon
-                [name]="search.pinned ? 'star' : 'filter'"
+                [name]="savedSearchesStore.isPinned(search.id) ? 'star' : 'filter'"
                 [size]="14"
               ></svg>
-              <span class="saved-complex-name">{{ search.name }}</span><span class="saved-complex-meta"
-                >{{ search.hits }} תוצאות</span
-              >
+              <span class="saved-complex-name">{{ search.name }}</span><span class="saved-complex-meta">{{
+                appsStore.appById(search.appId)?.name
+              }}</span>
               <button
                 class="complex-editor-button"
                 title="טען לעריכה בבונה"

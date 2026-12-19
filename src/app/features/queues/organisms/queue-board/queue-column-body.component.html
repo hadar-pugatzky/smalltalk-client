@@ -13,17 +13,17 @@
         </div>
       }
     </div>
-    @if (infinite.$busy()) {
+    @if (infinite.$busy() || $loadingMore()) {
       <ng-container *ngTemplateOutlet="skeleton; context: { rowCount: 2 }" /><app-skeleton-note text="טוען עוד…" />
     }
   } @else {
     <div class="queue-empty">
       <svg
         app-icon
-        [name]="$empty() ? 'queue' : 'check'"
+        name="queue"
         [size]="22"
       ></svg
-      ><span>{{ $empty() || 'אין פריטים ממתינים' }}</span>
+      ><span>{{ $empty() || 'אין הודעות מתאימות' }}</span>
     </div>
   }
 </div>

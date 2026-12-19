@@ -89,11 +89,6 @@ export const KBD_SPEC = [
       { keys: ['←', '→'], description: 'מעבר לתור הסמוך' },
       { keys: ['Enter'], description: 'פתיחת השיחה בפאנל (על עמודה מכווצת: הרחבה)' },
       { keys: ['Esc'], description: 'סגירת הפאנל וחזרה ללוח' },
-      {
-        keys: ['Alt+E'],
-        description: 'סמן כנראה — הצ׳אט הפתוח, או הכרטיס המסומן',
-        selector: '.queue-panel .queue-seen-all',
-      },
     ],
   },
   {

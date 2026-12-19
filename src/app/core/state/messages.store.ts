@@ -25,6 +25,25 @@ function joinDays(older: ChatDay[], newer: ChatDay[]): ChatDay[] {
   return [...older.slice(0, -1), { ...lastOlder, msgs: [...lastOlder.msgs, ...firstNewer.msgs] }, ...restNewer];
 }
 
+/** The days without `messageId` and everything after it; all of them when it is not there. */
+function daysBefore(days: ChatDay[], messageId: string): ChatDay[] {
+  const messages = days.flatMap((day) => day.msgs);
+  const position = messages.findIndex((message) => message.id === messageId);
+  const keptIds = new Set(messages.slice(0, position < 0 ? undefined : position).map((message) => message.id));
+  return days
+    .map((day) => ({ ...day, msgs: day.msgs.filter((message) => keptIds.has(message.id)) }))
+    .filter((day) => day.msgs.length);
+}
+
+/** What can still change in a message after it was sent. */
+const versionOf = (message: MessageDto): string =>
+  JSON.stringify([
+    message.content,
+    message.is_deleted,
+    message.is_edited,
+    message.attachments?.map((attachment) => [attachment._id, attachment.tziuah_status]),
+  ]);
+
 const firstMessageId = (days: ChatDay[]): string | undefined => days[0]?.msgs[0]?.id;
 
 const lastMessageId = (days: ChatDay[]): string | undefined => {
@@ -48,6 +67,18 @@ export const MessagesStore = signalStore(
     ) => {
       const setThread = (chatId: string, thread: Thread): void =>
         patchState(store, { threads: { ...store.threads(), [chatId]: thread } });
+
+      /** each loaded message as it was last read, to see what changed */
+      const versions = new Map<string, string>();
+      const remember = (messages: MessageDto[]): void =>
+        messages.forEach((message) => versions.set(message.id, versionOf(message)));
+
+      const loadGallery = async (chatId: string): Promise<void> => {
+        const files = await firstValueFrom(messageService.files(chatId)).catch(() => null);
+        if (files) {
+          patchState(store, { galleries: { ...store.galleries(), [chatId]: files.map(toGalleryItem).reverse() } });
+        }
+      };
 
       /** Up to `count` messages next to `messageId`, oldest first, and whether there are more beyond them. */
       const neighbors = async (
@@ -115,6 +146,7 @@ export const MessagesStore = signalStore(
             return;
           }
           peopleStore.addMissing(senders);
+          remember(page.messages);
           setThread(chatId, apply(current, toDays(page.messages, ownerId), page.hasOlder, page.hasNewer));
         } catch {
           /* keep what is shown; the next scroll or open tries again */
@@ -134,6 +166,21 @@ export const MessagesStore = signalStore(
           const message = day.msgs.find((candidate) => candidate.id === messageId);
           return message ? { day, message } : null;
         }, null);
+      };
+
+      const loadNewer = async (chatId: string): Promise<void> => {
+        const current = store.threads()[chatId];
+        const after = current && lastMessageId(current.days);
+        if (!current || !after || !current.hasNewer || current.isLoading) {
+          return;
+        }
+        setThread(chatId, { ...current, isLoading: true });
+        await readPage(chatId, current.ownerId, { after }, (latest, days, _hasOlder, hasNewer) => ({
+          ...(latest ?? current),
+          days: joinDays((latest ?? current).days, days),
+          hasNewer,
+          isLoading: false,
+        }));
       };
 
       return {
@@ -160,13 +207,7 @@ export const MessagesStore = signalStore(
          */
         async open(chatId: string, ownerId: string | null, aroundMessageId?: string): Promise<void> {
           if (!store.galleries()[chatId]) {
-            firstValueFrom(messageService.files(chatId))
-              .then((files) =>
-                patchState(store, {
-                  galleries: { ...store.galleries(), [chatId]: files.map(toGalleryItem).reverse() },
-                }),
-              )
-              .catch(() => undefined);
+            void loadGallery(chatId);
           }
           const current = store.threads()[chatId];
           const isSameOwner =
@@ -196,19 +237,55 @@ export const MessagesStore = signalStore(
             isLoading: false,
           }));
         },
-        async loadNewer(chatId: string): Promise<void> {
+        loadNewer,
+        /** Reads the newest page again: adds new messages, and shows edits and deletions. Only for a chat at its end. */
+        async refresh(chatId: string): Promise<void> {
           const current = store.threads()[chatId];
-          const after = current && lastMessageId(current.days);
-          if (!current || !after || !current.hasNewer || current.isLoading) {
+          if (!current || current.isLoading || current.hasNewer) {
             return;
           }
-          setThread(chatId, { ...current, isLoading: true });
-          await readPage(chatId, current.ownerId, { after }, (latest, days, _hasOlder, hasNewer) => ({
-            ...(latest ?? current),
-            days: joinDays((latest ?? current).days, days),
-            hasNewer,
-            isLoading: false,
+          const newest = (await firstValueFrom(messageService.newest(chatId, MESSAGE_PAGE_SIZE))).reverse();
+          const loaded = new Map(current.days.flatMap((day) => day.msgs).map((message) => [message.id, message]));
+          const loadedIds = [...loaded.keys()];
+          const isSame = (message: MessageDto): boolean =>
+            loaded.has(message.id) && versions.get(message.id) === versionOf(message);
+          const start = loadedIds.indexOf(newest[0]?.id);
+          const isUnchanged =
+            newest.every(isSame) && (start < 0 ? !newest.length : loadedIds.length - start === newest.length);
+          if (isUnchanged) {
+            return;
+          }
+          const senders = newest.map(toSender);
+          await peopleStore.ensure(senders.map((sender) => sender.id));
+          if (store.threads()[chatId] !== current) {
+            return;
+          }
+          /* more came in than one page holds: read on from the last loaded message, so that none is skipped */
+          if (loaded.size && !newest.some((message) => loaded.has(message.id))) {
+            setThread(chatId, { ...current, hasNewer: true });
+            await loadNewer(chatId);
+            return;
+          }
+          peopleStore.addMissing(senders);
+          /* unchanged messages keep their object: the views store generated text on it */
+          const page = toDays(newest, current.ownerId).map((day) => ({
+            ...day,
+            msgs: day.msgs.map((message, index) => {
+              const dto = newest.find(({ id }) => id === message.id);
+              return dto && isSame(dto) ? (loaded.get(message.id) ?? day.msgs[index]) : message;
+            }),
           }));
+          const isGalleryStale = newest.some((message) => message.attachments?.length && !isSame(message));
+          remember(newest);
+          const isInside = start >= 0;
+          setThread(chatId, {
+            ...current,
+            days: isInside ? joinDays(daysBefore(current.days, newest[0].id), page) : page,
+            hasOlder: isInside ? current.hasOlder : newest.length === MESSAGE_PAGE_SIZE,
+          });
+          if (isGalleryStale) {
+            await loadGallery(chatId);
+          }
         },
       };
     },

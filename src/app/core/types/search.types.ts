@@ -1,9 +1,10 @@
 import { EntityState } from '@ngrx/signals/entities';
-import { ChatDay, ChatSummaryDto, DateRange, Message, Person } from './chat.types';
-import { Query, QueryGroup } from './query.types';
+import { ChatroomDto, MessageDto } from './api.types';
+import { ChatDay, DateRange, Message } from './chat.types';
+import { Query } from './query.types';
 
 /**
- * The four searches. They share one server endpoint (`POST search`) and differ in scope:
+ * The four searches. They differ in scope (see `SearchService` for the endpoints):
  * - `complexSearch`: the complex-search window's query
  * - `generalSearch`: the top bar
  * - `combinedSearchQuery`: the search under the "צ׳אטים" title, inside the picked contact's chats
@@ -31,7 +32,7 @@ export type SearchQuery = {
   chatId?: string;
 };
 
-/** One matching message, as the server returns it: the message itself and its local day. */
+/** One matching message and its local day. */
 export type SearchHit = {
   id: string;
   chatId: string;
@@ -40,21 +41,26 @@ export type SearchHit = {
   message: Message;
 };
 
-/** One page of hits and the total, with the chats and people the hits mention. */
+/** A chat with matches, as a complex search lists it; `originalId` is its id in the source app. */
+export type MatchedChat = { appId: string; originalId: string; count: number };
+
+/** One page of matching messages (`total` counts all pages) and the rooms they bring. */
 export type SearchPage = {
-  items: SearchHit[];
+  messages: MessageDto[];
   total: number;
-  chats: Record<string, ChatSummaryDto>;
-  people: Record<string, Person>;
+  rooms: ChatroomDto[];
+  /** complex / general search: every chat with matches, and how many of them are loaded */
+  matchedChats: MatchedChat[];
+  chatsLoaded: number;
 };
 
 /** One search's state: its hits (as entities), what it asked for, and where the request stands. */
 export type SearchSlice = EntityState<SearchHit> & {
   query: SearchQuery | null;
   callState: CallState;
-  skip: number;
-  limit: number;
   total: number;
+  matchedChats: MatchedChat[];
+  chatsLoaded: number;
 };
 
 export type SearchState = {
@@ -63,17 +69,17 @@ export type SearchState = {
   searchMapper: Record<SearchType, SearchSlice>;
 };
 
-/** The body of `POST search`. */
+/** One page of a search, as `SearchService` runs it. */
 export type SearchRequest = {
   type: SearchType;
-  text?: string;
-  tree?: QueryGroup;
-  appIds?: string[] | null;
+  text: string;
+  complexQuery?: Query;
+  /** the applications searched */
+  appIds: string[];
   contactId?: string;
   chatId?: string;
-  chatIds?: string[];
-  senderIds?: string[];
-  dateRange: { from: string | null; to: string | null };
-  skip: number;
-  limit: number;
+  dateRange: DateRange;
+  /** absent for the first page */
+  matchedChats?: MatchedChat[];
+  chatsLoaded: number;
 };

@@ -15,11 +15,13 @@ import { ScopeChatsStore } from '../state/scope-chats.store';
 import { setChatSource } from '../domain/chat-lookup.util';
 import { readLocalStorage } from '../domain/local-storage.util';
 import { readHashParams } from '../domain/url-state.util';
-import { QueuesStore } from '../state/queues.store';
+import { LiveUpdatesService } from './live-updates.service';
+import { QueueItemsStore } from '../state/queue-items.store';
 
 /**
- * Loads what the app needs to start (capsules, permissions, applications, saved searches, alerts and queues), then
- * initialises the client state. Users, chats and messages load when a view asks for them.
+ * Loads what the app needs to start (capsules, permissions, applications, saved searches and alerts), then
+ * initialises the client state. Users, chats and messages load when a view asks for them;
+ * the queues' items follow in the background.
  */
 @Injectable({ providedIn: 'root' })
 export class BootService {
@@ -28,7 +30,8 @@ export class BootService {
   private _permissionsStore = inject(PermissionsStore);
   private _savedSearchesStore = inject(SavedSearchesStore);
   private _alertsStore = inject(AlertsStore);
-  private _queuesStore = inject(QueuesStore);
+  private _queueItemsStore = inject(QueueItemsStore);
+  private _liveUpdates = inject(LiveUpdatesService);
   private _appsStore = inject(AppsStore);
   private _peopleStore = inject(PeopleStore);
   private _usersStore = inject(UsersStore);
@@ -37,13 +40,11 @@ export class BootService {
 
   public async boot(): Promise<void> {
     await Promise.all([
-      Capsules.init(this._http),
+      /* a saved search's words can be a capsule's, so the capsules come first */
+      Capsules.init(this._http).then(() => this._savedSearchesStore.load()),
       this._permissionsStore.load(),
       this._appsStore.load(),
-      this._savedSearchesStore.load(),
       this._alertsStore.load(),
-      this._queuesStore.load(),
-      this._queuesStore.loadSeen(),
     ]);
     setPeopleSource(() => this._peopleStore.people());
     Nickname.init({
@@ -56,5 +57,7 @@ export class BootService {
     /* an id the server rejects only means that nobody is picked */
     await this._peopleStore.ensure(pickedIds.filter((id): id is string => !!id)).catch(() => undefined);
     this._store.init();
+    this._queueItemsStore.start();
+    this._liveUpdates.start();
   }
 }

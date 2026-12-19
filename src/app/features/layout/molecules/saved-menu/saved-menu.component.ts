@@ -52,7 +52,6 @@ export class SavedMenuComponent implements OnDestroy {
   public readonly $limit = signal(SAVED_SEARCH_PAGE);
   public readonly $loading = signal(false);
   public readonly $top = signal(0);
-  public readonly $teamPins = signal<string[]>([]);
   private _pinSnap = new Set<string>();
   private _timer: any = 0;
 
@@ -106,14 +105,7 @@ export class SavedMenuComponent implements OnDestroy {
     this._snap();
   }
   private _snap(): void {
-    this._pinSnap = new Set(
-      this.$tab() === 'mine'
-        ? this.savedSearchesStore
-            .mine()
-            .filter((savedSearch) => savedSearch.pinned)
-            .map((savedSearch) => savedSearch.id)
-        : this.$teamPins(),
-    );
+    this._pinSnap = new Set(this.savedSearchesStore.pinnedIds());
   }
   private _reset(): void {
     clearTimeout(this._timer);
@@ -133,17 +125,6 @@ export class SavedMenuComponent implements OnDestroy {
   public setQuery(value: string): void {
     this.$searchTerm.set(value);
     this._reset();
-  }
-  public isPin = (savedSearch: SavedSearch) =>
-    this.$tab() === 'mine' ? !!savedSearch.pinned : this.$teamPins().includes(savedSearch.id);
-  public togglePin(savedSearch: SavedSearch): void {
-    if (this.$tab() === 'mine') {
-      this.store.dispatch({ type: 'PIN_SEARCH', id: savedSearch.id });
-    } else {
-      this.$teamPins.update((pins) =>
-        pins.includes(savedSearch.id) ? pins.filter((pinId) => pinId !== savedSearch.id) : [...pins, savedSearch.id],
-      );
-    }
   }
   public highlight(name: string): [string, string, string] | null {
     const searchTerm = this.$normalizedSearchTerm();

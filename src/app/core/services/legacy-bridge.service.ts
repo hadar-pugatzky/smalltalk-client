@@ -5,7 +5,7 @@ import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { AlertsStore } from '@core/state/alerts.store';
-import { QueuesStore } from '@core/state/queues.store';
+import { QueueItemsStore } from '@core/state/queue-items.store';
 import { PeopleStore } from '@core/state/people.store';
 import { ScopeChatsStore } from '@core/state/scope-chats.store';
 import { UsersStore } from '@core/state/users.store';
@@ -24,7 +24,7 @@ export class LegacyBridge {
   private _searchStore = inject(SearchStore);
   private _savedSearchesStore = inject(SavedSearchesStore);
   private _alertsStore = inject(AlertsStore);
-  private _queuesStore = inject(QueuesStore);
+  private _queueItemsStore = inject(QueueItemsStore);
   private _peopleStore = inject(PeopleStore);
   private _scopeChatsStore = inject(ScopeChatsStore);
   private _usersStore = inject(UsersStore);
@@ -47,8 +47,7 @@ export class LegacyBridge {
         chatSearch: this._searchStore.chatSearchText(),
         savedSearches: this._savedSearchesStore.mine(),
         alerts: this._alertsStore.entities(),
-        queues: this._queuesStore.entities(),
-        queueSeen: this._queuesStore.seen(),
+        ...this._queueItemsStore.queueState(),
       };
     });
   }

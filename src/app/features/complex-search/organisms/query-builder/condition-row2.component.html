@@ -11,7 +11,7 @@
     [ngModel]="node.field"
     (ngModelChange)="setField($event)"
   >
-    @for (field of fieldList; track field[0]) {
+    @for (field of $fieldList(); track field[0]) {
       <option [value]="field[0]">{{ field[1].label }}</option>
     }
   </select>

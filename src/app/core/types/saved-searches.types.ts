@@ -1,31 +1,31 @@
 import { Observable } from 'rxjs';
+import { ApplicationDto, Message } from './chat.types';
+import { ComplexCondition } from './complex-search-api.types';
 import { QueryGroup } from './query.types';
+import { QueueLoad } from './queue-items.types';
 
-export type SearchQueueMeta = {
-  state: 'running' | 'queued' | 'pending' | 'idle';
-  pending: number;
-  next: string;
-  progress?: number;
+/** A saved search as `/queues` returns it; `GET /queues` expands `application`, the others return its id. */
+export type QueueDto = {
+  id: string;
+  name: string;
+  query: ComplexCondition;
+  application: string | ApplicationDto | null;
+  admins: string[];
+  createdAt: string;
 };
 
+/** What `POST /queues/save` takes; `PATCH /queues/:id` takes any part of it. */
+export type QueueFieldsDto = { name: string; query: ComplexCondition; application: string; admins: string[] };
+
+/** A saved search, on one application. The API calls it a queue; here a queue is one shown on the queue board. */
 export type SavedSearch = {
   id: string;
   name: string;
   appId: string;
-  contacts: string[];
-  rooms: string[];
-  note?: string;
-  created: string;
-  lastRun: string;
-  hits: number;
-  pinned?: boolean;
-  queue?: SearchQueueMeta;
   tree: QueryGroup;
-  owner?: string;
-  shared?: boolean;
-  subscriberCount?: number;
-  /** the signed-in user's own search (the server sets it) */
-  mine?: boolean;
+  /** emails of the users who may change it; one the signed-in user administers is "mine" */
+  admins: string[];
+  createdAt: string;
 };
 
 export type Alert = {
@@ -39,39 +39,27 @@ export type Alert = {
   mine?: boolean;
 };
 
-export type Queue = {
-  id: string;
-  searchId: string;
-  name: string;
-  color: string;
-  mine?: boolean;
-  owner?: string;
-  active: boolean;
-  words: string[];
-  max?: number;
-  /** a team queue every user sees */
-  shared?: boolean;
-};
-
 export type QueueItem = {
   id: string;
   queueId: string;
   chatId: string;
   messageId: string;
+  message: Message;
   sender: string;
   hit: string;
+  /** the message's local time, day label and date */
   sent: string;
-  queuedTime: string;
   day: string;
-  queuedIsoDate: string;
+  isoDate: string;
   key: string;
 };
 
-export type SeenRecord = { by: string; at: string };
+export type QueueStateLike = {
+  queues: SavedSearch[];
+  queueLoads: Record<string, QueueLoad>;
+};
 
-export type QueueStateLike = { queues: Queue[]; queueSeen: Record<string, SeenRecord> };
-
-/** The REST calls behind a server-backed list (saved searches, alerts, queues). */
+/** The REST calls behind a server-backed list (saved searches, alerts). */
 export type RemoteCollectionApi<Entity> = {
   list(): Observable<Entity[]>;
   create(fields: Partial<Entity>): Observable<Entity>;

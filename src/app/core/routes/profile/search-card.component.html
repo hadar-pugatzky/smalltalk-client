@@ -60,15 +60,11 @@
             [appKey]="search.appId"
             [size]="16"
         /></span>
-        @if ($any(app)?.multi) {
-          <span class="search-card-apps">{{ app?.name }}</span>
-        }
         <span class="search-card-meta">
-          @if ($owner(); as o) {
-            <span class="search-card-owner">{{ o.name }}</span><span class="search-card-dot"></span>
+          @if ($owner(); as owner) {
+            <span class="search-card-owner">{{ owner }}</span><span class="search-card-dot"></span>
           }
-          <span>{{ search.hits }} תוצאות</span><span class="search-card-dot"></span
-          ><span>הורץ {{ search.lastRun }}</span>
+          <span>נוצר {{ search.createdAt | date: 'dd.MM.yy' }}</span>
         </span>
       </div>
       <app-search-chips [search]="search" />
@@ -123,7 +119,7 @@
         <button
           class="search-card-edit"
           title="שמור עותק אצלי"
-          (click)="copyMine()"
+          (click)="store.dispatch({ type: 'DUPLICATE_SEARCH', id: search.id })"
         >
           <svg
             app-icon
@@ -135,37 +131,24 @@
     </div>
   </div>
   <div class="search-card-queue">
-    @if ($queue(); as queue) {
-      @if (queue.active) {
-        <app-switch
-          [on]="true"
-          (change)="toggleQueue()"
-        /><svg
-          app-icon
-          name="queue"
-          [size]="14"
-        ></svg
-        ><span class="search-card-queue-title">תור פעיל</span><span>{{ $pendingCount() }} ממתינים</span>
-        <div style="flex: 1"></div>
-        <button
-          class="search-card-queue-open"
-          (click)="store.dispatch({ type: 'OPEN_QUEUE', queueId: queue.id })"
-        >
-          פתח בעמוד התורים
-        </button>
-      } @else {
-        <button
-          class="search-card-add-queue"
-          (click)="toggleQueue()"
-        >
-          <svg
-            app-icon
-            name="queue"
-            [size]="13"
-          ></svg>
-          הפעל מחדש את התור
-        </button>
-      }
+    @if ($isQueue()) {
+      <app-switch
+        [on]="true"
+        (change)="toggleQueue()"
+      /><svg
+        app-icon
+        name="queue"
+        [size]="14"
+      ></svg
+      ><span class="search-card-queue-title">בעמוד התורים</span
+      ><span>{{ $messageCount() === 1 ? 'הודעה אחת' : $messageCount() + ' הודעות' }}</span>
+      <div style="flex: 1"></div>
+      <button
+        class="search-card-queue-open"
+        (click)="store.dispatch({ type: 'OPEN_QUEUE', queueId: search.id })"
+      >
+        פתח בעמוד התורים
+      </button>
     } @else {
       <button
         class="search-card-add-queue"
@@ -176,7 +159,7 @@
           name="queue"
           [size]="13"
         ></svg>
-        הפעל תור על החיפוש
+        הצג בעמוד התורים
       </button>
     }
   </div>
