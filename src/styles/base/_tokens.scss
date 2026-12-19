@@ -5,7 +5,7 @@
 }
 
 :root {
-  /* Smalltalk brand colour: every green in the app is this one */
+  /* Smalltalk brand colour: fills and selection. Green text and small icons use --c-accent-text, which is readable on white */
   --wa-green: #36d5b9;
   --wa-teal: #36d5b9;
   --wa-teal-dark: #36d5b9;
@@ -37,22 +37,24 @@
 /* ---------- LIGHT (default) ---------- */
 :root,
 [data-theme='light'] {
-  --c-bg: #d1d7db; /* outer backdrop */
+  --c-bg: #edf1f3; /* the one backdrop behind every panel */
   --c-surface: #ffffff; /* panels */
-  --c-surface-2: #f0f2f5; /* header bars / hover */
-  --c-surface-3: #e9edef; /* deeper hover / chips */
-  --c-chat-bg: #efeae2; /* conversation wallpaper base */
+  --c-surface-2: #f4f6f8; /* header bars / hover */
+  --c-surface-3: #e9eef0; /* deeper hover / chips */
+  --c-chat-bg: #f7f9fa; /* conversation background */
   --c-bubble-in: #ffffff;
   --c-bubble-out: #d7f7f1; /* light tint of the brand colour */
   --c-text: #111b21;
   --c-text-2: #667781;
   --c-text-3: #8696a0;
-  --c-border: #e9edef;
+  --c-border: #e6ebee;
   --c-border-2: #d1d7db;
   --c-rail: #ffffff;
   --c-rail-icon: #54656f;
   --c-accent: #36d5b9;
   --c-accent-2: #36d5b9;
+  --c-accent-text: #0a7a6a; /* the brand colour, dark enough for text */
+  --panel-radius: 14px;
   --c-link: #027eb5;
   --c-tick: #53bdeb;
   --c-online: #36d5b9;

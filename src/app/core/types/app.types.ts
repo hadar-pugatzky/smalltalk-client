@@ -55,7 +55,6 @@ export type AppState = {
   viewer: { chatId: string; fileId: string; attachment: GalleryItem | null } | null;
   pendingScroll: string | null;
   deepLinkMessageId: string | null;
-  wallpaper: boolean;
   pinnedChatIds: string[];
   pinnedUserIds: string[];
 };

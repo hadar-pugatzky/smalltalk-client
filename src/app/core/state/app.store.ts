@@ -187,7 +187,6 @@ export class AppStore {
       viewer: null,
       pendingScroll: hashParamChat && hashParams['m'] ? hashParams['m'] : null,
       deepLinkMessageId: hashParamChat && hashParams['m'] ? hashParams['m'] : null,
-      wallpaper: true,
       pinnedChatIds: Array.isArray(savedPinnedChatIds) ? savedPinnedChatIds : [],
       pinnedUserIds: Array.isArray(savedPinnedUserIds) ? savedPinnedUserIds : [],
     });
@@ -352,10 +351,10 @@ export class AppStore {
       this._last.subjectId = subjectId;
       untracked(() => {
         if (isAppChanged || (isSubjectChanged && !subjectId)) {
-          this.$userOpen.set(appId !== 'none');
+          this.setUsersOpen(appId !== 'none');
         }
-        if (isSubjectChanged) {
-          this.$chatOpen.set(!!subjectId);
+        if (isAppChanged || isSubjectChanged) {
+          this.setChatOpen(!!subjectId);
         }
       });
     });
@@ -539,6 +538,15 @@ export class AppStore {
     this.$filtersOpen.set(false);
     this.$resultsOpen.set(true);
     this.$reload.update((count) => count + 1);
+  }
+  /** The users column opens only once an app is chosen. */
+  public setUsersOpen(isOpen: boolean): void {
+    this.$userOpen.set(isOpen && this.$state().appId !== 'none');
+  }
+  /** The chats column opens only once a user of the chosen app is picked. */
+  public setChatOpen(isOpen: boolean): void {
+    const { appId, subjectId } = this.$state();
+    this.$chatOpen.set(isOpen && appId !== 'none' && !!subjectId);
   }
   public collapsePanes(): void {
     this.$userOpen.set(false);

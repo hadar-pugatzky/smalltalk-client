@@ -19,7 +19,7 @@
 }
 .word-chips.tone-must .word-chip {
   background: color-mix(in srgb, var(--c-accent-2) 18%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .word-chips.tone-not .word-chip {
   background: color-mix(in srgb, var(--c-danger) 15%, transparent);

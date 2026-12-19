@@ -208,12 +208,6 @@
                 }}</span>
               </div>
               <div class="second-line">
-                <span
-                  class="source"
-                  [style.background]="chat.app.color"
-                  [title]="chat.app.name"
-                  >{{ chat.app.letter }}</span
-                >
                 @if (row.source === 'voiceTranscript' || row.source === 'voiceTranscriptTranslation') {
                   <span
                     class="complex-result-translation-mark"

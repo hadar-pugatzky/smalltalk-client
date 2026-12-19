@@ -168,7 +168,7 @@
   white-space: nowrap;
   font-size: 12px;
   font-weight: 700;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   margin-bottom: 1px;
 }
 .queue-text {
@@ -221,7 +221,7 @@
   margin: 4px 0;
 }
 .queue-more:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .queue-gap {
   align-self: stretch;
@@ -245,5 +245,5 @@
   border-top: 1.5px dashed #b9b2a6;
 }
 .queue-gap:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }

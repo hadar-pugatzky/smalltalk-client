@@ -30,6 +30,14 @@
 .button-run.small {
   height: 32px;
   font-size: 12.5px;
+  background: transparent;
+  color: var(--c-accent-text);
+}
+.search-card:hover .search-card-actions .button-run,
+.search-card:focus-within .search-card-actions .button-run,
+.saved-rename .button-run.small {
+  background: var(--c-accent);
+  color: #fff;
 }
 
 // from styles/pages/profile
@@ -55,15 +63,15 @@
   overflow: hidden;
 }
 .search-card-main > .saved-star {
-  margin-top: 1px;
   flex: 0 0 auto;
 }
 .search-card-body {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
 }
 .search-card-first-line {
   display: flex;
@@ -71,6 +79,8 @@
   gap: 8px;
   min-width: 0;
   flex-wrap: wrap;
+  flex: 0 0 360px;
+  max-width: 100%;
 }
 .search-card-name {
   font-size: 14.5px;
@@ -141,7 +151,7 @@
 .search-card-edit:hover {
   border-color: var(--c-border);
   background: var(--c-surface);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .search-card-edit.danger:hover {
   border-color: #d9483f;
@@ -165,7 +175,7 @@
   cursor: pointer;
 }
 .search-card-add-queue:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   background: var(--c-surface-3);
 }
 @media (max-width: 760px) {
@@ -192,7 +202,7 @@
 .search-card-queue .search-card-queue-open {
   border: 0;
   background: transparent;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font: inherit;
   font-weight: 700;
   font-size: 12.5px;

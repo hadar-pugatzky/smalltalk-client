@@ -40,7 +40,7 @@
 }
 .bracket-group.operator-AND > .bracket-group-rail .bracket-group-operator {
   background: color-mix(in oklch, var(--c-accent) 16%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .bracket-group.operator-OR > .bracket-group-rail .bracket-group-operator {
   background: color-mix(in srgb, #5b8def 20%, transparent);

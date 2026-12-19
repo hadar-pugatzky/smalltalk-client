@@ -23,7 +23,6 @@
   width: 380px;
   flex: 0 0 380px;
   background: var(--c-surface);
-  border-inline-end: 1px solid var(--c-border);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -41,7 +40,7 @@
   gap: 14px;
   padding: 0 16px;
   border-bottom: 1px solid var(--c-border);
-  background: var(--c-surface-2);
+  background: var(--c-surface);
 }
 .details-head .details-title {
   font-weight: 600;
@@ -58,7 +57,7 @@
   align-items: center;
   gap: 10px;
   padding: 26px 20px 22px;
-  border-bottom: 8px solid var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
 }
 .details-hero .name {
   font-size: 20px;
@@ -71,7 +70,7 @@
 }
 .details-block {
   padding: 16px 20px;
-  border-bottom: 8px solid var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
 }
 .gallery-tabs {
   display: flex;
@@ -80,7 +79,7 @@
 }
 .gallery-tabs button.on {
   background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .gallery-grid {
   display: grid;
@@ -211,7 +210,7 @@
   place-items: center;
   flex: none;
   background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   border: 0;
   cursor: pointer;
 }
@@ -229,7 +228,7 @@
 }
 .nickname-field .label {
   font-size: 12.5px;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font-weight: 600;
 }
 .nickname-field .value {

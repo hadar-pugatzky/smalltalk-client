@@ -1,10 +1,5 @@
 @let chat = $chat();
 <div class="pane-conversation">
-  <div
-    class="conversation-wall"
-    [class.off]="!$state().wallpaper"
-  ></div>
-
   <!-- header -->
   <div class="conversation-head">
     <div
@@ -44,6 +39,7 @@
       </div>
     </div>
     <div class="head-actions">
+      <app-deep-link [chat]="chat" />
       <button
         class="icon-button"
         title="חיפוש בצ׳אט"
@@ -333,6 +329,4 @@
       </button>
     </div>
   }
-
-  <app-deep-link [chat]="chat" />
 </div>

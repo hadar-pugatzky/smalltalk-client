@@ -9,18 +9,18 @@ export const APP_NONE: AppSource = { id: 'none', name: 'בחר אפליקציה'
 /** The avatar colour of a scope of several apps. */
 export const APP_MULTI_COLOR = '#54656f';
 
-/** Avatar colours, picked by a hash of the id (the same list and hash as the server). */
+/** Avatar colours, picked by a hash of the id: one soft family, dark enough for a white letter. */
 export const AVATAR_COLORS = [
-  '#7d8cff',
-  '#9b6cd6',
-  '#3fb6c9',
-  '#b98a2e',
-  '#4a90a4',
-  '#c45fb0',
-  '#0a8d6e',
-  '#6aa84f',
-  '#5b8def',
-  '#e0a458',
-  '#e06b5e',
-  '#d9778b',
+  '#7482cf',
+  '#8d78c4',
+  '#4b9fb0',
+  '#a98d58',
+  '#5b8ba0',
+  '#ac74a0',
+  '#3f9382',
+  '#789f6a',
+  '#6a8fcb',
+  '#c4955c',
+  '#c67a70',
+  '#c07d90',
 ];

@@ -5,7 +5,7 @@
 // from styles/organisms/chat-list
 .chip.on {
   background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 
 // from styles/molecules/multi-app

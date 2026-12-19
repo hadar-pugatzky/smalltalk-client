@@ -88,7 +88,7 @@
 }
 .calendar-title-button:hover {
   background: var(--c-surface-2);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .calendar-month-grid {
   display: grid;
@@ -112,7 +112,7 @@
   cursor: default;
 }
 .calendar-month.today {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font-weight: 700;
 }
 .calendar-month.selected,

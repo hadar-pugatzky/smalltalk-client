@@ -5,7 +5,7 @@ import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { Chat } from '@core/types/chat.types';
 
-/** Molecule · deep-link bar under the conversation (the message in the centre + active searches) */
+/** Molecule · copies a link to the conversation (the message in the centre + active searches) */
 @Component({
   selector: 'app-deep-link',
   standalone: true,
@@ -23,9 +23,6 @@ export class DeepLinkComponent {
     () =>
       /* the first message, once the chat's messages have loaded */
       this.$state().deepLinkMessageId || this.$chat().days[0]?.msgs[0]?.id || '',
-  );
-  public readonly $segments = computed(() =>
-    `smalltalk://${this.$chat().app.id}/${this.$chat().id}/${this.$message()}`.split('/'),
   );
   public readonly $parts = computed(() => {
     const appState = this.$state(),

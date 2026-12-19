@@ -7,7 +7,6 @@
   flex: 1 1 auto;
   min-width: 0;
   background: var(--c-surface);
-  border-inline-start: 1px solid var(--c-border);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -16,12 +15,13 @@
   flex: 1 1 auto;
   overflow-y: auto;
   min-height: 0;
+  padding: 6px 6px 0;
 }
 .section-label {
   padding: 12px 16px 5px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--c-accent);
+  color: var(--c-text-2);
   letter-spacing: 0.02em;
 }
 .empty-list {
@@ -53,18 +53,18 @@
   opacity: 1;
 }
 .pin-button:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   background: var(--c-surface-3);
 }
 .pin-button.on {
   opacity: 1;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .section-label.pin-label {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--c-accent);
+  color: var(--c-text-2);
 }
 
 // from styles/molecules/multi-app
@@ -172,9 +172,9 @@
   align-items: center;
   gap: 6px;
   min-height: 27px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
-  color: var(--c-accent);
+  color: var(--c-text);
   min-width: 0;
   flex-wrap: wrap;
 }
@@ -201,20 +201,6 @@
   gap: 6px;
   color: var(--c-text-3);
 }
-.subject-dot {
-  flex: 0 0 auto;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  border: 1.6px solid var(--c-border-2);
-  display: grid;
-  place-items: center;
-  color: #fff;
-}
-.subject-dot.on {
-  background: var(--c-accent);
-  border-color: var(--c-accent);
-}
 .subject-body {
   flex: 1 1 auto;
   min-width: 0;
@@ -226,8 +212,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 600;
   color: var(--c-text);
   white-space: nowrap;
   overflow: hidden;
@@ -246,13 +232,6 @@
   text-align: start;
   unicode-bidi: plaintext;
 }
-.subject-bar {
-  display: block;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--c-surface-3);
-  overflow: hidden;
-}
 .subject-side {
   flex: 0 0 auto;
   display: flex;
@@ -261,13 +240,15 @@
   gap: 4px;
 }
 .subject-chat-count {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--c-text);
-  line-height: 1.05;
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--c-surface-3);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--c-text-2);
 }
 .subject-apps {
   display: flex;

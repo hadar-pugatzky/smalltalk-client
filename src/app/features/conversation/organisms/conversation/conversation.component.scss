@@ -19,22 +19,11 @@
 }
 
 // from styles/organisms/conversation
-.conversation-wall {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(var(--wallpaper-dot) 1px, transparent 1px);
-  background-size: 22px 22px;
-  opacity: 1;
-}
-.conversation-wall.off {
-  display: none;
-}
 .conversation-head {
   height: 60px;
   flex: 0 0 60px;
-  background: var(--c-surface-2);
-  border-inline-start: 1px solid var(--c-border);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
   display: flex;
   align-items: center;
   gap: 13px;
@@ -62,7 +51,7 @@
   white-space: nowrap;
 }
 .conversation-head .subtitle .on {
-  color: var(--c-online);
+  color: var(--c-accent-text);
   font-weight: 600;
 }
 .head-actions {
@@ -97,7 +86,7 @@
   flex: 1 1 auto;
   overflow-y: auto;
   min-height: 0;
-  padding: 14px 7% 56px;
+  padding: 14px 7% 24px;
   position: relative;
   z-index: 2;
   display: flex;
@@ -131,7 +120,7 @@
 }
 .load-bar .pill {
   background: color-mix(in srgb, var(--c-accent-2) 18%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
@@ -145,7 +134,7 @@ mark.highlight {
 }
 .floating-button-top {
   position: absolute;
-  bottom: 46px;
+  bottom: 16px;
   inset-inline-start: 24px;
   z-index: 8;
   width: 34px;
@@ -170,7 +159,7 @@ mark.highlight {
   pointer-events: auto;
 }
 .floating-button-top:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .floating-button-top .floating-button-badge {
   position: absolute;
@@ -210,7 +199,7 @@ mark.highlight {
 }
 .history-bar .pill {
   background: color-mix(in srgb, var(--c-accent-2) 18%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
@@ -326,7 +315,7 @@ mark.highlight[class*='term-'] {
 }
 .complex-match-pill {
   position: absolute;
-  bottom: 58px;
+  bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 40;

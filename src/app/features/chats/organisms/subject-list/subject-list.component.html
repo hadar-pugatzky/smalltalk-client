@@ -135,27 +135,16 @@
             class="subject-row"
             [class.on]="isActive"
             [class.pinned]="isPinned"
+            [attr.aria-pressed]="isActive"
             (click)="store.dispatch({ type: 'PICK_SUBJECT', id: subject.id, toggle: true })"
             (contextmenu)="menu($event, subject.id, isPinned)"
           >
-            <span
-              class="subject-dot"
-              [class.on]="isActive"
-            >
-              @if (isActive) {
-                <svg
-                  app-icon
-                  name="check"
-                  [size]="12"
-                ></svg>
-              }
-            </span>
             <div
               app-avatar
               [name]="subject.name"
               [letter]="subject.letter"
               [color]="subject.color"
-              [size]="34"
+              [size]="36"
             ></div>
             <span class="subject-body">
               <span class="subject-name"
@@ -182,10 +171,13 @@
                   />
                 </span>
               }
-              <span class="subject-bar"><i [style.width]="barWidth(subject) + '%'"></i></span>
             </span>
             <span class="subject-side">
-              <span class="subject-chat-count">{{ chatCountIn(subject) }}<small>צ׳אטים</small></span>
+              <span
+                class="subject-chat-count"
+                [title]="chatCountIn(subject) + ' צ׳אטים'"
+                >{{ chatCountIn(subject) }}</span
+              >
               @if ($multi()) {
                 <span class="subject-apps">
                   @for (appId of subject.appIds; track appId) {

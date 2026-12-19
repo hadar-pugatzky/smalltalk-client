@@ -124,10 +124,11 @@ app-root {
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 0 14px;
+  padding: 0 9px;
   height: var(--row-h);
   cursor: pointer;
   position: relative;
+  border-radius: 10px;
   transition: background 0.1s;
 }
 .chat-row:hover {
@@ -136,6 +137,8 @@ app-root {
 
 // from styles/organisms/conversation
 .pane-conversation {
+  // the toasts are centred on it
+  anchor-name: --conversation;
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
@@ -274,7 +277,7 @@ app-root {
   display: inline-flex;
 }
 .attachment-name-translation svg {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   flex: 0 0 auto;
 }
 @keyframes fcGrow {
@@ -323,10 +326,6 @@ app-root {
     transform: rotate(360deg);
   }
 }
-.deep-link .deep-link-url b {
-  color: var(--c-accent);
-  font-weight: 500;
-}
 /* default keyboard focus ring in the brand colour; zero specificity, so any component's own focus style wins */
 :where(button, a, [tabindex]):focus-visible {
   outline: 2px solid var(--c-accent);
@@ -366,7 +365,7 @@ app-root {
   margin: 0 0 12px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--c-accent);
+  color: var(--c-text);
   letter-spacing: 0.02em;
   display: flex;
   justify-content: space-between;
@@ -379,7 +378,7 @@ app-root {
   cursor: pointer;
 }
 .details-block h4 .details-more:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .gallery-tabs button {
   flex: 1;
@@ -473,7 +472,7 @@ app-root {
   color: var(--c-text-3);
 }
 .date-field-button.on svg {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .calendar-right {
   right: 0;
@@ -522,7 +521,7 @@ app-root {
 }
 .calendar-day.today {
   font-weight: 700;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .calendar-day.selected,
 .calendar-day.selected:hover {
@@ -534,7 +533,7 @@ app-root {
 .calendar-footer button {
   font-size: 13px;
   font-weight: 600;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   padding: 4px 8px;
   border-radius: 6px;
 }
@@ -648,10 +647,6 @@ app-root {
   opacity: 0.6;
   flex: none;
 }
-.deep-link-query b {
-  color: var(--c-accent);
-  font-weight: 600;
-}
 
 // from styles/molecules/multi-app
 .app-stack i {
@@ -747,21 +742,21 @@ app-root {
   opacity: 1;
 }
 .expression-operator {
-  color: #53bdeb;
+  color: var(--c-text-2);
   font-weight: 700;
 }
 .expression-not {
-  color: #f15c6d;
+  color: #c0392b;
   font-weight: 700;
 }
 .expression-parenthesis {
   color: #667781;
 }
 .expression-field {
-  color: #e9edef;
+  color: var(--c-text-2);
 }
 .expression-term {
-  color: #36d5b9;
+  color: var(--c-accent-text);
 }
 .expression-dim {
   color: #445;
@@ -876,7 +871,7 @@ app-root {
 }
 .filter-presets button:hover {
   border-color: var(--c-accent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .complex-match-pill button {
   width: 30px;
@@ -935,7 +930,7 @@ app-root {
   color: var(--c-text-3);
 }
 .saved-tabs button.on span {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .saved-search-input input {
   flex: 1;
@@ -988,11 +983,11 @@ app-root {
   gap: 8px;
   padding: 12px 0;
   border-inline-start: 1px solid var(--c-border);
-  background: var(--c-surface-2);
+  background: var(--c-surface);
   color: var(--c-text-2);
 }
 .filter-sidebar-rail:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   background: var(--c-surface-3);
 }
 .filter-sidebar-rail-title {
@@ -1041,7 +1036,7 @@ app-root {
   padding: 12px 0;
   background: var(--c-surface);
   border-inline-start: 1px solid var(--c-border);
-  color: var(--c-accent);
+  color: var(--c-text-2);
 }
 .complex-results-rail:hover {
   background: color-mix(in oklch, var(--c-accent) 10%, var(--c-surface));
@@ -1166,7 +1161,7 @@ app-root {
 .pane-divider.armed,
 .pane-divider.armed:hover {
   background: color-mix(in oklch, var(--c-accent) 34%, var(--c-surface-2));
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .pane-divider.armed .pane-divider-grip {
   background: var(--c-accent);
@@ -1186,6 +1181,27 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
   .main:has(.pane-zone.both) .pane-conversation {
     display: none;
   }
+}
+
+// The chats page: every column, its closed strip, the conversation and the details are white panels on one
+// backdrop. The gap between two open columns is the divider itself.
+.main:has(> .pane-zone) {
+  padding: 10px;
+}
+.main > .pane-zone .pane,
+.main .pane-conversation,
+.main > app-details-slot .pane-details {
+  border: 1px solid var(--c-border);
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+}
+.pane-slot > app-pane-rail > button {
+  margin-inline-end: 8px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--panel-radius);
+}
+.main .details-slot.on {
+  margin-inline-start: 10px;
 }
 
 // from styles/organisms/cx-builder
@@ -1213,7 +1229,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
   border: 1px dashed var(--c-border);
 }
 .bracket-group-add button:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   border-color: var(--c-accent);
   border-style: solid;
 }
@@ -1336,7 +1352,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
 }
 .step button:hover {
   background: var(--c-surface-2);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .step b {
   min-width: 64px;
@@ -1415,7 +1431,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
 }
 .searches-scope button.on em {
   background: color-mix(in oklch, var(--c-accent) 14%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .searches-find svg {
   color: var(--c-text-3);
@@ -1446,7 +1462,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
 }
 .search-card-main {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   padding: 12px 14px;
   min-width: 0;
@@ -1491,7 +1507,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
 }
 .settings-sub b {
   font-size: 15px;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font-variant-numeric: tabular-nums;
 }
 .settings-keys kbd {
@@ -1559,7 +1575,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
   border-top: 0;
 }
 .settings .search-card-main {
-  padding: 15px 18px;
+  padding: 9px 18px;
 }
 .settings .searches-grid .profile-page-empty {
   border: 0;
@@ -1613,9 +1629,9 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
   align-items: center;
   gap: 9px;
   width: 100%;
-  padding: 9px 11px;
+  padding: 8px 9px;
   text-align: start;
-  border-bottom: 1px solid var(--c-border);
+  border-radius: 10px;
   background: none;
   transition: background 0.16s ease;
 }
@@ -1624,10 +1640,6 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
 }
 .subject-row.on {
   background: color-mix(in oklch, var(--c-accent) 12%, var(--c-surface));
-  box-shadow: inset 3px 0 0 var(--c-accent);
-}
-[dir='rtl'] .subject-row.on {
-  box-shadow: inset -3px 0 0 var(--c-accent);
 }
 .subject-name-text {
   flex: 0 1 auto;
@@ -1650,18 +1662,6 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
   background: var(--c-accent);
   color: #fff;
 }
-.subject-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--c-accent);
-  opacity: 0.65;
-}
-.subject-chat-count small {
-  font-size: 9.5px;
-  font-weight: 700;
-  color: var(--c-text-3);
-}
 .subject-apps i {
   width: 15px;
   height: 15px;
@@ -1683,7 +1683,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
   padding: 12px 0;
   background: var(--c-surface);
   border-inline-start: 1px solid var(--c-border);
-  color: var(--c-accent);
+  color: var(--c-text-2);
   transition: background 0.18s ease;
 }
 .users-rail:hover {
@@ -1892,7 +1892,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
   background: var(--c-surface-2);
 }
 .chat-row.active .avatar-read-ticks > .read-ticks {
-  background: var(--c-surface-3);
+  background: color-mix(in oklch, var(--c-accent) 12%, var(--c-surface));
 }
 
 // from styles/organisms/message-types
@@ -1950,7 +1950,7 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
 .poll-attachment .poll-question svg {
   flex: 0 0 auto;
   margin-top: 2px;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .poll-attachment .poll-label b {
   font-weight: 600;
@@ -1970,7 +1970,7 @@ a {
   color: var(--c-link);
 }
 a:hover {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .preview-info-row span {
   color: rgba(255, 255, 255, 0.55);
@@ -2222,7 +2222,7 @@ body.preview-dragging {
   flex: 0 0 auto;
 }
 .smart-summary-meta b {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font-weight: 700;
 }
 .smart-summary-all svg {
@@ -2486,7 +2486,7 @@ body.preview-dragging {
   margin-inline-start: auto;
   border: 0;
   background: none;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -2749,7 +2749,7 @@ body.keyboard-on [data-keyboard-zone] :focus-visible {
 .keyboard-help-header a {
   font-size: 13px;
   font-weight: 600;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   text-decoration: none;
 }
 .keyboard-help-header a:hover {
@@ -2781,7 +2781,7 @@ body.keyboard-on [data-keyboard-zone] :focus-visible {
   margin: 0 0 6px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   letter-spacing: 0.02em;
 }
 .keyboard-help-row {
@@ -2928,7 +2928,7 @@ html.keyboard-modal body {
 .tour-topic {
   font-size: 12px;
   font-weight: 600;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -2984,7 +2984,7 @@ html.keyboard-modal body {
   text-wrap: pretty;
 }
 .tour-tip b {
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   font-weight: 700;
   flex: none;
 }
@@ -3029,7 +3029,7 @@ html.keyboard-modal body {
   margin-top: 12px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .tour-pulse {
   width: 9px;
@@ -3361,10 +3361,10 @@ html.keyboard-modal body {
   color: var(--c-text-3);
 }
 .queue-sort-item.on b {
-  color: var(--c-accent-2);
+  color: var(--c-accent-text);
 }
 .queue-sort-item svg {
-  color: var(--c-accent-2);
+  color: var(--c-accent-text);
   flex: 0 0 auto;
 }
 .queue-stack-layer {
@@ -3488,7 +3488,7 @@ html.keyboard-modal body {
 .queue-button.on {
   background: rgba(54, 213, 185, 0.12);
   border-color: var(--c-accent-2);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 // repeated class outranks the name component's own .person-name max-width
 .queue-sender.queue-sender.queue-sender * {

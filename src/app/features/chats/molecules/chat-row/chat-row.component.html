@@ -14,7 +14,7 @@
       [name]="$chat().title"
       [letter]="$chat().letter"
       [color]="$chat().color"
-      [size]="49"
+      [size]="44"
     ></div>
     <app-chat-read-ticks [chat]="$chat()"
   /></span>
@@ -54,12 +54,6 @@
       }
     </div>
     <div class="second-line">
-      <span
-        class="source"
-        [style.background]="$chat().app.color"
-        [title]="$chat().app.name"
-        >{{ $chat().app.letter }}</span
-      >
       <span class="preview">{{ $chat().preview }}</span>
       @if ($chat().unread > 0) {
         <span class="badge">{{ $chat().unread }}</span>

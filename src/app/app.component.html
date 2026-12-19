@@ -30,10 +30,8 @@
                   (isResultsOpen && isFiltersOpen ? ' both' : !isResultsOpen && !isFiltersOpen ? ' none' : '')
                 : 'plain users' + (isUsersOpen ? ' wide' : ''))
             "
-            [style.flex]="
-              layout.isUsersFill ? '1 1 auto' : (isComplexSearchOn ? '0 0 ' : '0 1 ') + layout.zoneWidth + 'px'
-            "
-            [style.width]="layout.isUsersFill ? 'auto' : layout.zoneWidth + 'px'"
+            [style.flex]="(isComplexSearchOn ? '0 0 ' : '0 1 ') + layout.zoneWidth + 'px'"
+            [style.width.px]="layout.zoneWidth"
             [style.min-width.px]="isComplexSearchOn ? null : layout.zoneWidth"
           >
             @if (!isComplexSearchOn) {
@@ -48,7 +46,7 @@
                   label="משתמשים"
                   [hidden]="isUsersOpen"
                   [count]="0"
-                  (pick)="store.$userOpen.set(true)"
+                  (pick)="store.setUsersOpen(true)"
                 />
                 <div
                   class="pane"
@@ -96,7 +94,7 @@
                   label="צ׳אטים"
                   [hidden]="chatOpen"
                   [count]="store.$visibleChats().length"
-                  (pick)="store.$chatOpen.set(true)"
+                  (pick)="openChats()"
                 />
               }
               <div

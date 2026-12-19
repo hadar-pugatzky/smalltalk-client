@@ -132,7 +132,7 @@
   }
 }
 .profile-page {
-  --pg-bg: color-mix(in oklch, var(--c-bg) 38%, var(--c-surface));
+  --pg-bg: var(--c-bg);
   background: var(--pg-bg);
 }
 .settings {
@@ -150,6 +150,6 @@
 }
 .smart-summary-segment button.on {
   background: var(--c-surface);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }

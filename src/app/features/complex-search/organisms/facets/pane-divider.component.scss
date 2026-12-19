@@ -9,9 +9,9 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  background: var(--c-surface-2);
+  background: transparent;
   color: var(--c-text-3);
-  border-inline-start: 1px solid var(--c-border);
+  border-radius: 7px;
   transition:
     background 0.18s ease,
     color 0.18s ease,

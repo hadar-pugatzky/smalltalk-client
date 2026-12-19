@@ -2,53 +2,16 @@
   display: contents;
 }
 
-// from styles/organisms/conversation
-.deep-link {
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  z-index: 9;
+.deep-link-button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--c-rail-icon);
+  transition: background 0.12s;
+}
+.deep-link-button:hover {
   background: var(--c-surface-2);
-  border-top: 1px solid var(--c-border);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 16px;
-}
-.deep-link .deep-link-icon {
-  color: var(--c-text-2);
-}
-.deep-link .deep-link-url {
-  flex: 1 1 auto;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--c-text-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.deep-link .deep-link-copy {
-  color: var(--c-text-2);
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-.deep-link .deep-link-copy:hover {
-  background: var(--c-surface-3);
-  color: var(--c-text);
-}
-
-// from styles/molecules/pin
-.deep-link-url {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.deep-link-query {
-  color: var(--c-text-2, #667781);
 }

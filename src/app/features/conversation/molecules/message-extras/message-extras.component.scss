@@ -33,7 +33,7 @@
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--c-accent-2) 16%, transparent);
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .call-attachment .call-icon.missed {
   background: color-mix(in srgb, var(--c-danger) 14%, transparent);
@@ -155,7 +155,7 @@
   padding-top: 7px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--c-accent);
+  color: var(--c-accent-text);
 }
 .link-attachment {
   display: flex;

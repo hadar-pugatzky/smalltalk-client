@@ -128,15 +128,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     const zoneWidth = isComplexSearchOn
       ? resultsWidth + filtersWidth + (isResultsOpen ? 14 : 0) + (isFiltersOpen ? 14 : 0)
       : userWidth + (isUserOpen ? 14 : 0) + chatWidth + (isChatOpen ? 14 : 0);
-    // narrow screen, users pane open and a chat open: the users zone takes the free room
-    const isUserFill = !isComplexSearchOn && isUserOpen && !!this.store.$activeChat() && window.innerWidth <= 1240;
     return {
       resultsWidth: resultsWidth,
       filtersWidth: filtersWidth,
       usersWidth: userWidth,
       chatWidth: chatWidth,
       zoneWidth: zoneWidth,
-      isUsersFill: isUserFill,
     };
   });
   public paneMin(open: boolean, pane: string, width: number): number {
@@ -152,10 +149,22 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /** the chats column belongs to a user: with nobody picked, the users column opens instead, to pick one */
+  public openChats(): void {
+    if (this.store.$state().subjectId) {
+      this.store.setChatOpen(true);
+      return;
+    }
+    this.store.setUsersOpen(true);
+    if (this.store.$userOpen()) {
+      this.store.push('בחר משתמש כדי לראות את הצ׳אטים שלו', 'user');
+    }
+  }
+
   public ngOnInit(): void {
     this._bridge.setPanes({
-      users: (isOpen) => this.store.$userOpen.set(isOpen),
-      chat: (isOpen) => this.store.$chatOpen.set(isOpen),
+      users: (isOpen) => this.store.setUsersOpen(isOpen),
+      chat: (isOpen) => this.store.setChatOpen(isOpen),
     });
     (window as any).STCollapsePanes = () => this.store.collapsePanes();
     this._unsubscribeNickname = Nickname.subscribe(() =>
@@ -203,7 +212,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       (event.code === 'KeyU' || event.code === 'KeyC')
     ) {
       event.preventDefault();
-      (event.code === 'KeyU' ? this.store.$userOpen : this.store.$chatOpen).update((isOpen) => !isOpen);
+      if (this.store.$state().appId === 'none') {
+        this._logoGuide.nudge(window.innerWidth / 2);
+      } else if (event.code === 'KeyU') {
+        this.store.setUsersOpen(!this.store.$userOpen());
+      } else if (this.store.$chatOpen()) {
+        this.store.setChatOpen(false);
+      } else {
+        this.openChats();
+      }
       return;
     }
     if (event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
