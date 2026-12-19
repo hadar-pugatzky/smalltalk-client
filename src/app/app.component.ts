@@ -17,6 +17,7 @@ import { LIST_PANE_MIN_WIDTH } from '@core/consts/layout.consts';
 import { Nickname } from '@core/domain/nickname.util';
 import { stateLabel } from '@core/domain/file-kinds.util';
 import { ContextMenuService } from '@core/services/context-menu.service';
+import { LogoGuideService } from '@core/services/logo-guide.service';
 import { LegacyBridge } from '@core/services/legacy-bridge.service';
 import { AppStore, copyMessageDetails } from '@core/state/app.store';
 import { ConversationBuildupComponent } from '@features/conversation/molecules/conversation-buildup/conversation-buildup.component';
@@ -24,6 +25,7 @@ import { WordmarkComponent } from '@features/layout/atoms/wordmark/wordmark.comp
 import { ContextMenuComponent } from '@features/layout/molecules/context-menu/context-menu.component';
 import { NicknameEditorComponent } from '@features/layout/molecules/nickname-editor/nickname-editor.component';
 import { ToastsComponent } from '@features/layout/molecules/toasts/toasts.component';
+import { LogoGuideComponent } from '@features/layout/organisms/logo-guide/logo-guide.component';
 import { NavbarComponent } from '@features/layout/organisms/navbar/navbar.component';
 import { TopBarComponent } from '@features/layout/organisms/top-bar/top-bar.component';
 import { SubjectListComponent } from '@features/chats/organisms/subject-list/subject-list.component';
@@ -51,6 +53,7 @@ import { MenuItem } from '@core/types/ui.types';
     NicknameEditorComponent,
     ToastsComponent,
     NavbarComponent,
+    LogoGuideComponent,
     TopBarComponent,
     SubjectListComponent,
     ChatListComponent,
@@ -76,6 +79,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly _usersStore = inject(UsersStore);
   public readonly store = inject(AppStore);
   public readonly context = inject(ContextMenuService);
+  private readonly _logoGuide = inject(LogoGuideService);
   private _bridge = inject(LegacyBridge);
   private _$mainElement = viewChild<ElementRef<HTMLElement>>('main');
   public readonly $nicknameEdit = signal<{ id: string; rect: DOMRect; openedAt: number } | null>(null);
@@ -137,6 +141,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   });
   public paneMin(open: boolean, pane: string, width: number): number {
     return open ? width : this._lastWidths[pane] || (this.store.$paneWidths() as any)[pane];
+  }
+
+  /** the users and chats columns are empty until an app is chosen: a click there makes the logo say so */
+  @HostListener('click', ['$event'])
+  public onColumnsClick(event: MouseEvent): void {
+    const isInColumns = !!(event.target as Element).closest('.pane-zone');
+    if (isInColumns && this.store.$state().appId === 'none' && !this.store.$complexSearchOn()) {
+      this._logoGuide.nudge(event.clientX);
+    }
   }
 
   public ngOnInit(): void {

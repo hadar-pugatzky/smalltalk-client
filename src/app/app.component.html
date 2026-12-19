@@ -7,6 +7,7 @@
 @let layout = $layout();
 <div class="app app-row">
   <app-navbar />
+  <app-logo-guide />
   <div class="app-col">
     @if (!$onProfile()) {
       <app-top-bar />
@@ -180,15 +181,6 @@
                   class="conversation-empty-wordmark"
                   [size]="28"
                 />
-                <p>
-                  {{
-                    state.appId === 'none'
-                      ? 'כל ההודעות שלך מכל האפליקציות, במקום אחד. בחר אפליקציה בסרגל העליון כדי להתחיל.'
-                      : state.subjectId
-                        ? 'בחר צ׳אט מהרשימה כדי לצפות בהודעות של המשתמש שנבחר.'
-                        : 'בחר משתמש בעמודה הימנית ואז את הצ׳אט שלו, או הרץ חיפוש מורכב על כל ההודעות.'
-                  }}
-                </p>
               </div>
             </div>
           }

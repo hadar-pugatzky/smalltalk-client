@@ -48,7 +48,6 @@ export class GlobalSearchPanelComponent implements OnDestroy {
   public readonly $parsed = input.required<NaturalLanguageParse>({ alias: 'parsed' });
   public readonly $results = input<GlobalSearchResult[]>([], { alias: 'results' });
   public readonly $keyboardIndex = input(-1, { alias: 'keyboardIndex' });
-  public readonly $noApp = input(false, { alias: 'noApp' });
   public readonly pick = output<GlobalSearchResult>();
   public readonly hover = output<number>();
   private _$results = viewChild<ElementRef<HTMLElement>>('results');

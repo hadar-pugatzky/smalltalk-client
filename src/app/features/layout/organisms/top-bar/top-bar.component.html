@@ -18,6 +18,7 @@
       $event.target === $event.currentTarget && $any($event.currentTarget).click()
     "
     class="app-picker-trigger"
+    [class.calling]="logoGuide.$isCalling()"
     #appRef
     (click)="toggleDropdown('app')"
   >
@@ -99,6 +100,8 @@
       data-globalSearch
       placeholder="חיפוש בכל ההודעות, צ׳אטים ומשתמשים… (“משלוח או סופר”, : לשדה, # לכמוסה, @ לשולח)"
       [value]="$globalSearchTerm()"
+      [readOnly]="$noApp()"
+      (mousedown)="onSearchPress($event)"
       (focus)="onFocus($event)"
       (scroll)="syncMirror()"
       (select)="snapSelection($any($event.target))"
@@ -336,7 +339,6 @@
         [keyboardIndex]="$keyboard()"
         (hover)="$keyboard.set($event)"
         (pick)="pickResult($event)"
-        [noApp]="$state().appId === 'none'"
       />
     }
   </div>

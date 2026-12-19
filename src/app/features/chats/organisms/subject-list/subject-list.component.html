@@ -87,16 +87,6 @@
     @if ($loading() && !$noApp()) {
       <app-skeleton-subject-rows [rowCount]="7" />
     }
-    @if ($noApp()) {
-      <div class="subject-no-app">
-        <svg
-          app-icon
-          name="user"
-          [size]="30"
-        ></svg
-        ><b>לא נבחרה אפליקציה</b><span>בחר אפליקציה בסרגל העליון כדי לראות יעדים</span>
-      </div>
-    }
     @if (!$loading() && !$noApp() && !$rows().length) {
       <div class="empty-list">
         {{ $searchTerm() ? 'אין יעד שתואם ל״' + $searchTerm() + '״' : 'אין יעדים נאספים באפליקציה הזו' }}

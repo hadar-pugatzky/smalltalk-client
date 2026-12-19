@@ -236,18 +236,6 @@
   }
 }
 
-// from styles/organisms/subject-pane
-.subject-no-app {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 54px 22px;
-  text-align: center;
-  color: var(--c-text-2);
-}
-
 // from styles/atoms/skeleton
 .global-search-loading {
   display: inline-flex;

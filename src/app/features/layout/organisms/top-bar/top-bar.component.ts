@@ -35,6 +35,7 @@ import { ChatsStore } from '@core/state/chats.store';
 import { ScopeChatsStore } from '@core/state/scope-chats.store';
 import { SearchPreviewStore } from '@core/state/search-preview.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
+import { LogoGuideService } from '@core/services/logo-guide.service';
 import { TourService } from '@core/services/tour.service';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -80,6 +81,7 @@ export class TopBarComponent implements OnDestroy {
   private readonly _appsStore = inject(AppsStore);
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
+  public readonly logoGuide = inject(LogoGuideService);
   private _tour = inject(TourService);
   public readonly fields = NATURAL_LANGUAGE_FIELDS;
 
@@ -100,6 +102,7 @@ export class TopBarComponent implements OnDestroy {
   private _previousCaret = 0;
 
   public readonly $state = computed(() => this.store.$state());
+  public readonly $noApp = computed(() => this.$state().appId === 'none');
   public readonly $globalSearchTerm = computed(() => this.$state().globalSearch);
   public readonly $globalSearchChats = inject(ScopeChatsStore).chats;
   private readonly _chatsStore = inject(ChatsStore);
@@ -255,6 +258,7 @@ export class TopBarComponent implements OnDestroy {
       const isOn = this.$globalSearchFocus() && !!text && appId !== 'none';
       untracked(() => (isOn ? this._searchPreviewStore.typed(text, appId, range) : this._searchPreviewStore.clear()));
     });
+    effect(() => this.logoGuide.$isPickerOpen.set(this.$dropdown() === 'app'));
     effect(() => {
       if (this.$state().complexSearchOpen && this.$dropdown() === 'saved') {
         this.$dropdown.set(null);
@@ -282,6 +286,7 @@ export class TopBarComponent implements OnDestroy {
   }
   public ngOnDestroy(): void {
     document.removeEventListener('selectionchange', this._onSelectionChange);
+    this.logoGuide.$isPickerOpen.set(false);
   }
 
   @HostListener('window:mousedown', ['$event']) public down(event: MouseEvent): void {
@@ -362,6 +367,13 @@ export class TopBarComponent implements OnDestroy {
     this._insertToken(this.$capsuleContext()!, '#' + Capsules.tokenName(capsule));
   }
 
+  /** no app chosen: there is nothing to search in yet, the logo says so */
+  public onSearchPress(event: MouseEvent): void {
+    if (this.$noApp()) {
+      event.preventDefault();
+      this.logoGuide.nudge(event.clientX);
+    }
+  }
   public onFocus(event: Event): void {
     this.$globalSearchFocus.set(true);
     this.$keyboard.set(-1);
@@ -437,6 +449,13 @@ export class TopBarComponent implements OnDestroy {
       isPick = key === 'Enter' || key === 'Tab',
       isEscape = key === 'Escape',
       isDown = key === 'ArrowDown';
+    const isTyping = (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) || key === 'Enter';
+    if (this.$noApp() && isTyping) {
+      event.preventDefault();
+      const searchBox = (event.target as HTMLElement).getBoundingClientRect();
+      this.logoGuide.nudge(searchBox.left + searchBox.width / 2);
+      return;
+    }
     const off = () => {
       event.preventDefault();
       event.stopPropagation();
@@ -509,7 +528,7 @@ export class TopBarComponent implements OnDestroy {
       this.pickCapsule(capsules[this.$capsuleIndex()]);
     } else if (this.$capsuleOn() && isEscape) {
       off();
-    } else if (isUpDown && this.$results().length && this.$state().appId !== 'none') {
+    } else if (isUpDown && this.$results().length) {
       event.preventDefault();
       this.$globalSearchFocus.set(true);
       const count = this.$results().length;
@@ -521,8 +540,7 @@ export class TopBarComponent implements OnDestroy {
         this.pickResult(searchResult);
         this.$keyboard.set(-1);
         (event.target as HTMLElement).blur();
-      } else if (this.$globalSearchTerm().trim() && this.$state().appId !== 'none') {
-        /* no app chosen: Enter does nothing and the panel keeps asking for an app */
+      } else if (this.$globalSearchTerm().trim()) {
         this.store.dispatch({ type: 'RUN_TEXT', text: this.$globalSearchTerm() });
         this.$globalSearchFocus.set(false);
         (event.target as HTMLElement).blur();

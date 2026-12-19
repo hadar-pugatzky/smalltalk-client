@@ -5,6 +5,7 @@ import { AppStore } from '@core/state/app.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { QueueItemsStore } from '@core/state/queue-items.store';
 import { EasterEggService } from '@core/services/easter-egg.service';
+import { LogoGuideService } from '@core/services/logo-guide.service';
 import { LOGO_DOUBLE_CLICK_MS } from '@core/consts/easter-egg.consts';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { LogoComponent } from '@shared/atoms/logo/logo.component';
@@ -25,6 +26,7 @@ export class NavbarComponent implements OnDestroy {
   public readonly savedSearchesStore = inject(SavedSearchesStore);
   public readonly queueItemsStore = inject(QueueItemsStore);
   public readonly easterEggs = inject(EasterEggService);
+  public readonly logoGuide = inject(LogoGuideService);
   private _brandClickTimer: ReturnType<typeof setTimeout> | undefined;
   public readonly $loaded = signal(false);
   public readonly $isSavedOpen = signal(false);
@@ -66,6 +68,12 @@ export class NavbarComponent implements OnDestroy {
     }
     if (event.detail === 1) {
       this._brandClickTimer = setTimeout(() => this.store.dispatch({ type: 'RESET_ALL' }), LOGO_DOUBLE_CLICK_MS);
+    }
+  }
+  /** the logo can't talk from its corner while it is out */
+  public onBrandDoubleClick(): void {
+    if (!this.logoGuide.$isAway()) {
+      this.easterEggs.logoTalk();
     }
   }
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { LogoFace } from '@shared/types/logo.types';
 
-/** Atom · the SmallTalk mark: a round speech bubble (short pointed tail bottom-left) with an "s", in a thick white border. Used as an attribute on <svg>: `<svg app-logo [size]="32">` */
+/** Atom · the SmallTalk mark: a round speech bubble (short pointed tail bottom-left) with an "s", in a thick white border. Used as an attribute on <svg>: `<svg app-logo [size]="32">`. With `face` the "s" turns into eyes; `--pupil-x` / `--pupil-y` on the host aim them. */
 @Component({
   selector: 'svg[app-logo]',
   standalone: true,
@@ -16,4 +17,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class LogoComponent {
   public readonly $size = input<number>(32, { alias: 'size' });
+  public readonly $face = input<LogoFace>('letter', { alias: 'face' });
 }

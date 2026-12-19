@@ -1,0 +1,35 @@
+<div
+  #mover
+  class="logo-guide"
+  aria-hidden="true"
+  [class.is-away]="guide.$isAway()"
+  [class.is-under]="$isUnder()"
+>
+  <div
+    #squash
+    class="logo-guide-squash"
+  >
+    <div
+      #roller
+      class="logo-guide-roller"
+    >
+      <svg
+        app-logo
+        [size]="size"
+        [face]="$face()"
+      ></svg>
+    </div>
+  </div>
+</div>
+@if ($speech(); as speech) {
+  <div
+    class="logo-guide-speech"
+    role="status"
+    [class.on-right]="speech.side === 'right'"
+    [style.top.px]="speech.top"
+    [style.left.px]="speech.side === 'right' ? speech.offset : null"
+    [style.right.px]="speech.side === 'left' ? speech.offset : null"
+  >
+    {{ speech.text }}
+  </div>
+}

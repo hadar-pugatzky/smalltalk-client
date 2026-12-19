@@ -125,19 +125,16 @@
       @for (viewKey of [$viewedSenderId() || 'results']; track viewKey) {
         <div [class]="'sender-view-slide' + ($savedSearchDirection() ? ' sender-view-' + $savedSearchDirection() : '')">
           @if (!$subject()) {
-            <div class="subject-no-app">
-              <svg
-                app-icon
-                [name]="$noApp() ? 'app' : 'user'"
-                [size]="30"
-              ></svg>
-              <b>{{ $noApp() ? 'לא נבחרה אפליקציה' : 'לא נבחר משתמש' }}</b>
-              <span>{{
-                $noApp()
-                  ? 'בחר אפליקציה בסרגל העליון כדי לראות צ׳אטים'
-                  : 'בחר משתמש בעמודה שלצד כדי לראות את הצ׳אטים שלו'
-              }}</span>
-            </div>
+            <!-- no app chosen: empty, the logo guide shows where to start -->
+            @if (!$noApp()) {
+              <div class="subject-no-app">
+                <svg
+                  app-icon
+                  name="user"
+                  [size]="30"
+                ></svg>
+              </div>
+            }
           } @else if ($loading()) {
             @if (!$searchTerm()) {
               <app-skeleton-chat-rows

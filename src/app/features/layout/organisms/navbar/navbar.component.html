@@ -4,9 +4,10 @@
       #brand
       type="button"
       class="brand button-reset"
+      [class.is-away]="logoGuide.$isAway()"
       aria-label="Smalltalk — איפוס הבחירה"
       (click)="onBrandClick($event)"
-      (dblclick)="easterEggs.logoTalk()"
+      (dblclick)="onBrandDoubleClick()"
     >
       <svg
         app-logo

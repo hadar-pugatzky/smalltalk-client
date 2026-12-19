@@ -1,198 +1,182 @@
-@if ($noApp()) {
-  <div class="global-search-panel">
-    <div
-      class="subject-no-app"
-      style="padding: 28px 16px"
+<div class="global-search-panel">
+  <div class="global-search-head">
+    @if (loading()) {
+      <span class="global-search-loading"><span class="spinner"></span> מחפש בכל ההודעות…</span>
+    } @else {
+      <span>{{ $results().length }} תוצאות בכל ההודעות</span>
+    }
+    <span class="global-search-hint"
+      ><span class="keyboard-key">Enter</span><span class="global-search-hint-line">לכל התוצאות ברשימה</span></span
     >
+  </div>
+  @if ($parsed().isStructured) {
+    <div class="global-search-parsed-bar">
       <svg
         app-icon
-        name="app"
-        [size]="30"
+        name="filter"
+        [size]="13"
       ></svg
-      ><b>לא נבחרה אפליקציה</b><span>בחר קודם אפליקציה בסרגל העליון כדי לחפש בהודעות</span>
-    </div>
-  </div>
-} @else {
-  <div class="global-search-panel">
-    <div class="global-search-head">
-      @if (loading()) {
-        <span class="global-search-loading"><span class="spinner"></span> מחפש בכל ההודעות…</span>
-      } @else {
-        <span>{{ $results().length }} תוצאות בכל ההודעות</span>
-      }
-      <span class="global-search-hint"
-        ><span class="keyboard-key">Enter</span><span class="global-search-hint-line">לכל התוצאות ברשימה</span></span
-      >
-    </div>
-    @if ($parsed().isStructured) {
-      <div class="global-search-parsed-bar">
-        <svg
-          app-icon
-          name="filter"
-          [size]="13"
-        ></svg
-        ><span>זוהה חיפוש מורכב:</span>
-        @for (term of $parsed().terms; track $index; let index = $index) {
-          @if (index > 0) {
-            @if (term.isMissing) {
-              <b
-                class="global-search-token global-search-missing"
-                title="חסר תנאי — הקלד או / וגם / בלי כדי לחבר את השולח לשאר החיפוש"
-                >?</b
-              >
-            } @else {
-              <b [class]="'global-search-token global-search-' + (term.connector === 'or' ? 'or' : 'and')">{{
-                term.connector === 'or' ? labels.or : labels.and
-              }}</b>
-            }
-          }
-          @if (term.isNegated) {
-            <b class="global-search-token global-search-not">{{ labels.not }}</b>
-          }
-          @if (term.capsule) {
-            <app-capsule-chip
-              [capsuleId]="term.capsule"
-              size="small"
-            />
-          } @else if (term.fieldKey) {
-            <span
-              class="global-search-parsed-term global-search-parsed-field"
-              [class.negated]="term.isNegated"
-              ><i class="global-search-field-key">{{ fields[term.fieldKey].label }}:</i>{{ term.word }}</span
-            >
-          } @else if (term.from) {
-            <span
-              class="global-search-parsed-term global-search-parsed-from"
-              [class.negated]="term.isNegated"
-              [class.missing]="term.isMissing"
-              ><div
-                app-avatar
-                [name]="$people()[term.from].name"
-                [letter]="$people()[term.from].letter"
-                [color]="$people()[term.from].color"
-                [size]="16"
-                [fontSize]="9"
-              ></div>
-              {{ $people()[term.from].name }}</span
+      ><span>זוהה חיפוש מורכב:</span>
+      @for (term of $parsed().terms; track $index; let index = $index) {
+        @if (index > 0) {
+          @if (term.isMissing) {
+            <b
+              class="global-search-token global-search-missing"
+              title="חסר תנאי — הקלד או / וגם / בלי כדי לחבר את השולח לשאר החיפוש"
+              >?</b
             >
           } @else {
-            <span
-              class="global-search-parsed-term"
-              [class.negated]="term.isNegated"
-              [class.missing]="term.isMissing"
-              >{{ term.word }}</span
-            >
+            <b [class]="'global-search-token global-search-' + (term.connector === 'or' ? 'or' : 'and')">{{
+              term.connector === 'or' ? labels.or : labels.and
+            }}</b>
           }
         }
-        @if ($parsed().isMissing) {
-          <span class="global-search-missing-hint">הקלד <b>או</b> / <b>וגם</b> / <b>בלי</b> ליד השולח</span>
+        @if (term.isNegated) {
+          <b class="global-search-token global-search-not">{{ labels.not }}</b>
         }
-      </div>
-    }
-    <div
-      #results
-      class="global-search-results scroll"
-      style="position: relative"
-    >
-      @if (loading()) {
-        <app-skeleton-global-search-rows [rowCount]="6" />
-      }
-      @if (!loading() && !$results().length) {
-        <div class="global-search-empty">לא נמצאו הודעות התואמות “{{ $searchTerm() }}”</div>
-      }
-      @if (!loading()) {
-        @for (result of infinite.$shown(); track result.message.id; let index = $index) {
-          <div
-            role="button"
-            tabindex="0"
-            (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
-            (keydown.space)="
-              $event.target === $event.currentTarget && $event.preventDefault();
-              $event.target === $event.currentTarget && $any($event.currentTarget).click()
-            "
-            class="global-search-result"
-            [class.global-search-active]="index === $keyboardIndex()"
-            (click)="pick.emit(result)"
-            (mousemove)="index !== $keyboardIndex() && hover.emit(index)"
+        @if (term.capsule) {
+          <app-capsule-chip
+            [capsuleId]="term.capsule"
+            size="small"
+          />
+        } @else if (term.fieldKey) {
+          <span
+            class="global-search-parsed-term global-search-parsed-field"
+            [class.negated]="term.isNegated"
+            ><i class="global-search-field-key">{{ fields[term.fieldKey].label }}:</i>{{ term.word }}</span
           >
-            <div
+        } @else if (term.from) {
+          <span
+            class="global-search-parsed-term global-search-parsed-from"
+            [class.negated]="term.isNegated"
+            [class.missing]="term.isMissing"
+            ><div
               app-avatar
-              [name]="result.chat.title"
-              [letter]="result.chat.letter"
-              [color]="result.chat.color"
-              [size]="42"
+              [name]="$people()[term.from].name"
+              [letter]="$people()[term.from].letter"
+              [color]="$people()[term.from].color"
+              [size]="16"
+              [fontSize]="9"
             ></div>
-            <div class="global-result-body">
-              <div class="global-result-top">
-                <span class="global-result-chat"
-                  ><app-multi-highlight
-                    [text]="result.chat.title"
-                    [terms]="$chatTerms()"
-                /></span>
-                <span class="global-result-app">{{ result.chat.app?.name }}</span>
-                <span class="global-result-time">{{ result.day.date }} · {{ TIME_ZONE(result.message.t) }}</span>
-              </div>
-              <div class="global-result-text">
-                <span class="global-result-sender"
-                  ><app-multi-highlight
-                    [text]="result.sender?.name?.split(' ')[0]"
-                    [terms]="$senderTerms()"
-                  />:
-                </span>
-                @if (SOURCE[result.source]; as source) {
-                  <span
-                    class="global-search-source-mark"
-                    [title]="'ההתאמה נמצאה ' + source.title"
-                    ><svg
-                      app-icon
-                      [name]="source.icon"
-                      [size]="12"
-                    ></svg
-                    >{{ source.label }}</span
-                  >
-                }
-                @if (result.message.attach && $fileField()) {
-                  <span
-                    class="global-search-file"
-                    [title]="kinds[result.message.attach.kind] || result.message.attach.kind"
-                    ><svg
-                      app-icon
-                      [name]="FILE_ICONS[result.message.attach.kind] || 'file'"
-                      [size]="12"
-                    ></svg
-                    ><span
-                      class="global-search-file-name"
-                      dir="auto"
-                      ><app-multi-highlight
-                        [text]="
-                          result.message.attach.name || kinds[result.message.attach.kind] || result.message.attach.kind
-                        "
-                        [terms]="$fileNameTerms()" /></span
-                  ></span>
-                }
-                @if ($parsed().capsules.length) {
-                  <app-capsule-tags
-                    [ids]="$parsed().capsules"
-                    [haystack]="haystack(result.message)"
-                  />
-                }
-                @if (!(result.message.attach && result.text === result.message.attach.name && $fileField())) {
-                  <span
-                    class="global-result-snippet"
-                    dir="auto"
-                    ><app-multi-highlight
-                      [text]="result.text"
-                      [terms]="$parsed().positive"
-                  /></span>
-                }
-              </div>
-            </div>
-          </div>
+            {{ $people()[term.from].name }}</span
+          >
+        } @else {
+          <span
+            class="global-search-parsed-term"
+            [class.negated]="term.isNegated"
+            [class.missing]="term.isMissing"
+            >{{ term.word }}</span
+          >
         }
-        <app-infinite-sentinel [infinite]="infinite"
-          ><app-skeleton-global-search-rows [rowCount]="2"
-        /></app-infinite-sentinel>
+      }
+      @if ($parsed().isMissing) {
+        <span class="global-search-missing-hint">הקלד <b>או</b> / <b>וגם</b> / <b>בלי</b> ליד השולח</span>
       }
     </div>
+  }
+  <div
+    #results
+    class="global-search-results scroll"
+    style="position: relative"
+  >
+    @if (loading()) {
+      <app-skeleton-global-search-rows [rowCount]="6" />
+    }
+    @if (!loading() && !$results().length) {
+      <div class="global-search-empty">לא נמצאו הודעות התואמות “{{ $searchTerm() }}”</div>
+    }
+    @if (!loading()) {
+      @for (result of infinite.$shown(); track result.message.id; let index = $index) {
+        <div
+          role="button"
+          tabindex="0"
+          (keydown.enter)="$event.target === $event.currentTarget && $any($event.currentTarget).click()"
+          (keydown.space)="
+            $event.target === $event.currentTarget && $event.preventDefault();
+            $event.target === $event.currentTarget && $any($event.currentTarget).click()
+          "
+          class="global-search-result"
+          [class.global-search-active]="index === $keyboardIndex()"
+          (click)="pick.emit(result)"
+          (mousemove)="index !== $keyboardIndex() && hover.emit(index)"
+        >
+          <div
+            app-avatar
+            [name]="result.chat.title"
+            [letter]="result.chat.letter"
+            [color]="result.chat.color"
+            [size]="42"
+          ></div>
+          <div class="global-result-body">
+            <div class="global-result-top">
+              <span class="global-result-chat"
+                ><app-multi-highlight
+                  [text]="result.chat.title"
+                  [terms]="$chatTerms()"
+              /></span>
+              <span class="global-result-app">{{ result.chat.app?.name }}</span>
+              <span class="global-result-time">{{ result.day.date }} · {{ TIME_ZONE(result.message.t) }}</span>
+            </div>
+            <div class="global-result-text">
+              <span class="global-result-sender"
+                ><app-multi-highlight
+                  [text]="result.sender?.name?.split(' ')[0]"
+                  [terms]="$senderTerms()"
+                />:
+              </span>
+              @if (SOURCE[result.source]; as source) {
+                <span
+                  class="global-search-source-mark"
+                  [title]="'ההתאמה נמצאה ' + source.title"
+                  ><svg
+                    app-icon
+                    [name]="source.icon"
+                    [size]="12"
+                  ></svg
+                  >{{ source.label }}</span
+                >
+              }
+              @if (result.message.attach && $fileField()) {
+                <span
+                  class="global-search-file"
+                  [title]="kinds[result.message.attach.kind] || result.message.attach.kind"
+                  ><svg
+                    app-icon
+                    [name]="FILE_ICONS[result.message.attach.kind] || 'file'"
+                    [size]="12"
+                  ></svg
+                  ><span
+                    class="global-search-file-name"
+                    dir="auto"
+                    ><app-multi-highlight
+                      [text]="
+                        result.message.attach.name || kinds[result.message.attach.kind] || result.message.attach.kind
+                      "
+                      [terms]="$fileNameTerms()" /></span
+                ></span>
+              }
+              @if ($parsed().capsules.length) {
+                <app-capsule-tags
+                  [ids]="$parsed().capsules"
+                  [haystack]="haystack(result.message)"
+                />
+              }
+              @if (!(result.message.attach && result.text === result.message.attach.name && $fileField())) {
+                <span
+                  class="global-result-snippet"
+                  dir="auto"
+                  ><app-multi-highlight
+                    [text]="result.text"
+                    [terms]="$parsed().positive"
+                /></span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+      <app-infinite-sentinel [infinite]="infinite"
+        ><app-skeleton-global-search-rows [rowCount]="2"
+      /></app-infinite-sentinel>
+    }
   </div>
-}
+</div>

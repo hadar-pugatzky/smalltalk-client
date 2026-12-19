@@ -9,3 +9,11 @@
   white-space: nowrap;
   user-select: none;
 }
+
+.wordmark-letters {
+  display: inline-flex;
+
+  .wordmark-letter {
+    transform-origin: 50% 90%;
+  }
+}

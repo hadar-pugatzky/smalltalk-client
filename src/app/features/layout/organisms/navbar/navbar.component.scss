@@ -43,6 +43,15 @@
         transform: scale(0.94);
       }
 
+      // the logo is out, showing where to start (logo guide): its place stays marked
+      &.is-away {
+        box-shadow: inset 0 0 0 1.5px var(--c-border-2);
+
+        svg {
+          opacity: 0;
+        }
+      }
+
       // double-click easter egg: the logo hops while it starts "typing"
       .logo-hop {
         animation: navbar-logo-hop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -131,6 +140,15 @@
         background: var(--c-text-3);
       }
     }
+  }
+}
+
+// the guide is hidden during the guided tour, so the logo shows in its place
+:host-context(.tour-on) .navbar .navbar-brand .brand.is-away {
+  box-shadow: none;
+
+  svg {
+    opacity: 1;
   }
 }
 
