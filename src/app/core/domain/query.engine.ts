@@ -1,6 +1,5 @@
-import { corpus } from '../data/corpus.db';
+import { knownChat } from './chat-lookup.util';
 import { knownPeople, knownPerson } from './people-lookup.util';
-import { appHas } from './app-scope.util';
 import { Capsules, capsuleTokenId, isCapsuleToken } from './capsules.util';
 import { Chat, ChatSummary, Message } from '../types/chat.types';
 import { CAPSULE_PREFIX } from '../consts/capsules.consts';
@@ -204,7 +203,7 @@ function evaluateCondition(condition: QueryCondition, matchRecord: MatchRecord):
       return condition.operator === 'isNot' ? !isHit : isHit;
     }
     case 'date':
-      return true; // mock corpus has no absolute dates
+      return true; // the server applies dates
     default:
       return true;
   }
@@ -220,6 +219,13 @@ export function evaluateNode(node: QueryNode, matchRecord: MatchRecord): boolean
   return node.operator === 'AND'
     ? children.every((queryNode) => evaluateNode(queryNode, matchRecord))
     : children.some((queryNode) => evaluateNode(queryNode, matchRecord));
+}
+/** The ids a query's conditions on `field` (`sender`, `chat`) name. */
+export function fieldValuesOf(node: QueryNode, field: string): string[] {
+  if (node.type === 'cond') {
+    return node.field === field ? node.values : [];
+  }
+  return node.children.flatMap((child) => fieldValuesOf(child, field));
 }
 /* ---------- expression string ---------- */
 export function expressionTokens(node: QueryNode, out: ExpressionToken[] = [], depth = 0): ExpressionToken[] {
@@ -253,7 +259,7 @@ export function expressionTokens(node: QueryNode, out: ExpressionToken[] = [], d
       node.field === 'sender'
         ? node.values.map((value) => knownPerson(value)?.name.split(' ')[0]).join('|')
         : node.field === 'chat'
-          ? node.values.map((value) => corpus.chatById[value]?.title).join('|')
+          ? node.values.map((value) => knownChat(value)?.title).join('|')
           : node.field === 'language'
             ? node.values.map((value) => LANGUAGES[value]).join('|')
             : node.field === 'attachment'
@@ -374,7 +380,7 @@ export function fieldValueContextAt(text: string, caret: number) {
   return { fieldKey, query: match[3], start, end };
 }
 /* value options for the fields that have a known vocabulary */
-export function fieldValues(fieldKey: string, chats: Chat[], query: string): any[] | null {
+export function fieldValues(fieldKey: string, chats: ChatSummary[], query: string): any[] | null {
   const needle = String(query || '')
     .replace(/_/g, ' ')
     .trim()
@@ -390,45 +396,20 @@ export function fieldValues(fieldKey: string, chats: Chat[], query: string): any
     : all.sort((first, second) => first.value.localeCompare(second.value, 'he'));
   return out.slice(0, 60);
 }
-function fieldValueOptions(fieldKey: string, chats: Chat[]): any[] | null {
+function fieldValueOptions(fieldKey: string, chats: ChatSummary[]): any[] | null {
   if (fieldKey === 'sender') {
-    const seen = new Set<string>();
-    chats.forEach((chat) =>
-      chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => seen.add(message.sender))),
-    );
-    return [...seen]
+    return [...new Set(chats.flatMap((chat) => chat.participants))]
       .map((id) => knownPerson(id))
       .filter(Boolean)
       .map((person) => ({
         value: person.name,
-        subtitle: person.phone || '',
         person: person,
         tokenValue: personToken(person),
       }));
   } else if (fieldKey === 'chat') {
     return chats.map((chat) => ({ value: chat.title, subtitle: chat.app ? chat.app.name : '', chat: chat }));
   } else if (fieldKey === 'kind') {
-    const has = new Set<string>();
-    chats.forEach((chat) =>
-      chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => message.attach && has.add(message.attach.kind))),
-    );
-    return Object.keys(KINDS)
-      .filter((kind) => has.has(kind))
-      .map((kind) => ({ value: KINDS[kind], subtitle: kind, tokenValue: kind }));
-  } else if (fieldKey === 'fileName') {
-    const out: any[] = [];
-    const seen = new Set<string>();
-    chats.forEach((chat) =>
-      chat.days.forEach((chatDay) =>
-        chatDay.msgs.forEach((message) => {
-          if (message.attach && message.attach.name && !seen.has(message.attach.name)) {
-            seen.add(message.attach.name);
-            out.push({ value: message.attach.name, subtitle: chat.title });
-          }
-        }),
-      ),
-    );
-    return out;
+    return Object.keys(KINDS).map((kind) => ({ value: KINDS[kind], subtitle: kind, tokenValue: kind }));
   }
   return null;
 }
@@ -658,27 +639,6 @@ export function parseNaturalLanguage(text: string): NaturalLanguageParse {
     isStructured: operators.length > 0 || capsules.length > 0 || from.length > 0 || fields.length > 0,
   };
 }
-export function naturalLanguageMatchMessage(message: Message, parsed: NaturalLanguageParse, chat?: Chat): boolean {
-  const haystack = fieldHaystack(message, 'core').toLowerCase();
-  const hit = (term: NaturalLanguageTerm) => {
-    if (term.from) {
-      return (message.sender === term.from) !== !!term.isNegated;
-    }
-    if (term.fieldKey) {
-      const isInHaystack = fieldHaystack(message, term.fieldKey, chat).toLowerCase().includes(term.word.toLowerCase());
-      return term.isNegated ? !isInHaystack : isInHaystack;
-    }
-    if (term.capsule) {
-      return Capsules.hit(term.capsule, haystack);
-    }
-    const isMatch = haystack.includes(term.word.toLowerCase());
-    return term.isNegated ? !isMatch : isMatch;
-  };
-  if (!parsed.groups || !parsed.groups.length) {
-    return true;
-  }
-  return parsed.groups.some((terms) => terms.every(hit));
-}
 export function naturalLanguageMatch(rawHaystack: string, parsed: NaturalLanguageParse): boolean {
   const haystack = (rawHaystack || '').toLowerCase();
   const hit = (term: NaturalLanguageTerm) => {
@@ -734,34 +694,6 @@ export function defaultQuery(appId: string): Query {
   const group = newGroup('AND');
   group.children = [Object.assign(newCondition('content'), { operator: 'all', words: [] })];
   return { appId: appId && appId !== 'none' ? appId : 'all', contacts: [], rooms: [], tree: group, name: '' };
-}
-export function queryScope(query: Query): Chat[] {
-  const appChats = corpus.chats.filter((chat) => appHas(query.appId || 'all', chat.appId));
-  return query.rooms && query.rooms.length ? appChats.filter((chat) => query.rooms.includes(chat.id)) : appChats;
-}
-export function runQuery(query: Query): RanQuery {
-  const terms = allTerms(query.tree);
-  const results: MatchRecord[] = [];
-  queryScope(query).forEach((chat) =>
-    chat.days.forEach((chatDay) =>
-      chatDay.msgs.forEach((message, index) => {
-        if (query.contacts && query.contacts.length && !query.contacts.includes(message.sender)) {
-          return;
-        }
-        const matchRecord: MatchRecord = {
-          chat: chat,
-          day: chatDay,
-          message: message,
-          before: chatDay.msgs[index - 1] || null,
-          after: chatDay.msgs[index + 1] || null,
-        };
-        if (evaluateNode(query.tree, matchRecord)) {
-          results.push(matchRecord);
-        }
-      }),
-    ),
-  );
-  return { results, terms, capsules: treeCapsules(query.tree), at: Date.now() };
 }
 /** which of the query terms actually appear in this message */
 export function hitTerms(matchRecord: MatchRecord, terms: string[]): string[] {

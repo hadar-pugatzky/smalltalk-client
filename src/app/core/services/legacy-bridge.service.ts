@@ -1,5 +1,4 @@
 import { Injectable, NgZone, effect, inject } from '@angular/core';
-import { corpus, chatInRange } from '@core/data/corpus.db';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { appHas } from '@core/domain/app-scope.util';
 import { AppStore } from '@core/state/app.store';
@@ -7,6 +6,10 @@ import { SearchStore } from '@core/state/search.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { AlertsStore } from '@core/state/alerts.store';
 import { QueuesStore } from '@core/state/queues.store';
+import { PeopleStore } from '@core/state/people.store';
+import { ScopeChatsStore } from '@core/state/scope-chats.store';
+import { UsersStore } from '@core/state/users.store';
+import { Chat, ChatSummary } from '@core/types/chat.types';
 import { startKeyboard } from './engines/keyboard.engine';
 import { startTour } from './engines/tour.engine';
 
@@ -22,14 +25,18 @@ export class LegacyBridge {
   private _savedSearchesStore = inject(SavedSearchesStore);
   private _alertsStore = inject(AlertsStore);
   private _queuesStore = inject(QueuesStore);
+  private _peopleStore = inject(PeopleStore);
+  private _scopeChatsStore = inject(ScopeChatsStore);
+  private _usersStore = inject(UsersStore);
   private _zone = inject(NgZone);
   private _isStarted = false;
   constructor() {
     const globalWindow = window as any;
-    globalWindow.STData = corpus;
+    globalWindow.STData = this._engineData();
     globalWindow.TIME_ZONE = TIME_ZONE;
     globalWindow.STAppHas = appHas;
-    globalWindow.STChatInRange = chatInRange;
+    /* `STData.chats` holds only the chats of the date range, plus the open one */
+    globalWindow.STChatInRange = (chat: ChatSummary) => !!this._scopeChatsStore.chatById(chat.id);
     globalWindow.STDispatch = (action: any) => this._zone.run(() => this._store.dispatch(action));
     effect(() => {
       /* the engines still read the searches, saved searches, alerts and queues under their old AppState keys */
@@ -44,6 +51,30 @@ export class LegacyBridge {
         queueSeen: this._queuesStore.seen(),
       };
     });
+  }
+  /** What the engines read as `STData`: the stores' current chats, people and users; only the open chat has messages. */
+  private _engineData(): object {
+    const chats = (): (Chat | ChatSummary)[] => {
+      const openChat = this._store.$activeChat();
+      const others = this._scopeChatsStore.chats().filter((chat) => chat.id !== openChat?.id);
+      return openChat ? [openChat, ...others] : others;
+    };
+    const people = () => this._peopleStore.people();
+    const users = () => this._usersStore.users();
+    return {
+      get chats() {
+        return chats();
+      },
+      get people() {
+        return people();
+      },
+      get subjects() {
+        return users();
+      },
+      get subjectById() {
+        return Object.fromEntries(users().map((user) => [user.id, user]));
+      },
+    };
   }
   /** panes API used by the tour helpers (set by the shell) */
   public setPanes(panes: { users: (on: boolean) => void; chat: (on: boolean) => void }): void {

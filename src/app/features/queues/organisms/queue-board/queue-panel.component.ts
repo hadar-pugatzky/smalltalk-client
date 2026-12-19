@@ -20,7 +20,8 @@ import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
 import { QueuePanelMarkComponent } from './queue-panel-mark.component';
 import { AppStore } from '@core/state/app.store';
 import { QueuesStore } from '@core/state/queues.store';
-import { corpus } from '@core/data/corpus.db';
+import { ChatsStore } from '@core/state/chats.store';
+import { MessagesStore } from '@core/state/messages.store';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
 import { QUEUE_PANEL_CONTEXT_LINES } from '@features/queues/consts/queue-board.consts';
@@ -37,7 +38,8 @@ import { QUEUE_PANEL_CONTEXT_LINES } from '@features/queues/consts/queue-board.c
 export class QueuePanelComponent {
   public readonly store = inject(AppStore);
   public readonly queuesStore = inject(QueuesStore);
-  public readonly corpus = corpus;
+  private readonly _chatsStore = inject(ChatsStore);
+  private readonly _messagesStore = inject(MessagesStore);
   public readonly translators = TRANSLATORS;
   public readonly appsStore = inject(AppsStore);
   public readonly TIME_ZONE = TIME_ZONE;
@@ -51,16 +53,15 @@ export class QueuePanelComponent {
   public byName = QueueModel.byName;
   public entry = QueueModel.entry;
   public entryFull = QueueModel.entryFull;
-  public readonly $chat = computed<any>(() => corpus.chats.find((chat) => chat.id === this.$chatId()) || null);
+  public readonly $chat = computed(() => this._chatsStore.chatById(this.$chatId()) ?? null);
   public readonly $queue = computed<any>(
     () => this.queuesStore.entities().find((queue: any) => queue.id === this.$queueId()) || null,
   );
   public readonly $key = computed(() => this.$queueId() + '|' + this.$chatId());
   public readonly $entries = computed(() => {
-    const chat = this.$chat();
-    return chat
-      ? chat.days.flatMap((day: any) => (day.msgs || []).map((message: any) => ({ message, day: day.date })))
-      : [];
+    return this._messagesStore
+      .days(this.$chatId())
+      .flatMap((day) => day.msgs.map((message: any) => ({ message, day: day.date })));
   });
   public readonly $seen = computed(() => this.queuesStore.seen());
   public readonly $items = computed(() => {

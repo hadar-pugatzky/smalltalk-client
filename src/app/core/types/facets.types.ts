@@ -31,7 +31,10 @@ export type ComplexSearchModes = Record<string, 'or' | 'and'>;
 
 export type FacetEntry = { id: string; count: number };
 
-export type FacetCounts = { [category: string]: any; period: { min: string; max: string; count: number; days: number } };
+export type FacetCounts = {
+  [category: string]: any;
+  period: { min: string; max: string; count: number; days: number };
+};
 
 /** derived facet context shared by every filter layout (the prototype's useFacetCtx) */
 export type FacetContext = {

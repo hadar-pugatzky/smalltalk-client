@@ -6,12 +6,10 @@ import { PersonNameComponent } from '@shared/molecules/person-name/person-name.c
 import { GalleryCellComponent } from './gallery-cell.component';
 import { AppStore } from '@core/state/app.store';
 import { Chat } from '@core/types/chat.types';
-import { corpus } from '@core/data/corpus.db';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { STATE_FILTER } from '@features/details/consts/details-pane.consts';
 import { REQUEST_SEND_ICON } from '@shared/consts/attachment.consts';
 import { Nickname, nicknameOn } from '@core/domain/nickname.util';
-import { buildHistory } from '@core/domain/history.util';
 import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kinds.util';
 import { openNicknameEditor } from '@core/domain/name-menu.util';
 
@@ -29,7 +27,6 @@ export class DetailsPaneComponent {
   public readonly store = inject(AppStore);
   public readonly $chat = input.required<Chat>({ alias: 'chat' });
   public readonly fileContext = output<{ event: MouseEvent; galleryItem: any }>();
-  public readonly corpus = corpus;
   public readonly TIME_ZONE = TIME_ZONE;
   public readonly STATE_FILTER = STATE_FILTER;
   public readonly REQUEST = REQUEST_SEND_ICON;
@@ -58,23 +55,8 @@ export class DetailsPaneComponent {
     );
     return items;
   });
-  public readonly $history = computed(() =>
-    buildHistory(this.$chat(), 380)
-      .filter((entry) => entry.message.attach && !entry.message.attach._extra)
-      .map(({ message, day }) => ({
-        id: message.id + '-f',
-        msgId: message.id,
-        ...message.attach,
-        sender: message.sender,
-        time: message.t,
-        day,
-      })),
-  );
   private _inGallery = (item: any) => isMediaKind(item.kind) || item.kind === 'pdf';
-  public readonly $galleryAll = computed(() => [
-    ...[...(this.$chat().gallery || [])].reverse(),
-    ...[...this.$history()].reverse(),
-  ]);
+  public readonly $galleryAll = computed<any[]>(() => [...this.$chat().gallery].reverse());
   public readonly $mediaAll = computed(() => this.$galleryAll().filter(this._inGallery));
   public readonly $filesAll = computed(() => [
     ...this.$galleryAll().filter((item) => !this._inGallery(item)),
@@ -121,7 +103,7 @@ export class DetailsPaneComponent {
   });
   public partOriginal(id: string): string {
     Nickname.version();
-    return nicknameOn(id) && Nickname.show ? Nickname.originalName(id) + ' · ' : '';
+    return nicknameOn(id) && Nickname.show ? Nickname.originalName(id) : '';
   }
 
   public requestFile(item: any): void {

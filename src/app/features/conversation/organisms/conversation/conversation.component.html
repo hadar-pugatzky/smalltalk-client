@@ -192,18 +192,9 @@
   }
 
   <!-- messages -->
-  @if ($jumping()) {
-    <div class="jump-veil">
-      <app-skeleton-messages [rowCount]="7" />
-      <div class="jump-pill">
-        <span class="history-spinner"></span>{{ $jumping() === 'top' ? 'טוען את תחילת השיחה…' : 'טוען את ההודעה…' }}
-      </div>
-    </div>
-  }
   <div
     #scroller
     class="conversation-scroll scroll"
-    [class.jumping]="!!$jumping()"
     (scroll)="onScroll()"
     (wheel)="stopLand()"
     (touchstart)="stopLand()"
@@ -212,13 +203,13 @@
     @if ($loading()) {
       <app-skeleton-messages [rowCount]="7" />
     } @else {
-      @if ($historyLeft() > 0) {
+      @if ($hasOlder()) {
         <button
           type="button"
           class="history-bar button-reset"
           (click)="loadOlder()"
         >
-          @if ($historyBusy()) {
+          @if ($pageLoading()) {
             <span class="history-spinner"></span><span>טוען הודעות קודמות…</span>
           } @else {
             <svg
@@ -226,23 +217,8 @@
               name="chevup"
               [size]="16"
             ></svg
-            ><span>גלול למעלה לטעינת {{ $historyLeft() < HISTORY_BATCH ? $historyLeft() : HISTORY_BATCH }} הודעות</span>
+            ><span>גלול למעלה לטעינת הודעות קודמות</span>
           }
-          <span class="pill">{{ $historyLeft() }} נותרו בטווח</span>
-        </button>
-      }
-      @if ($historyLeft() === 0 && $remaining().up > 0) {
-        <button
-          type="button"
-          class="load-bar button-reset"
-          (click)="extendBack()"
-        >
-          <svg
-            app-icon
-            name="chevup"
-            [size]="18"
-          ></svg
-          ><span>תחילת הטווח הנוכחי · הרחב חודש אחורה</span><span class="pill">{{ $remaining().up }} מעבר לטווח</span>
         </button>
       }
       @for (block of $model().blocks; track $index) {
@@ -272,18 +248,18 @@
           />
         }
       }
-      @if ($remaining().down > 0) {
+      @if ($hasNewer()) {
         <button
           type="button"
           class="load-bar button-reset"
-          (click)="extendForward()"
+          (click)="loadNewer()"
         >
           <svg
             app-icon
             name="chevdown"
             [size]="18"
           ></svg
-          ><span>טען הודעות חדשות יותר</span><span class="pill">{{ $remaining().down }} מעבר לטווח</span>
+          ><span>טען הודעות חדשות יותר</span>
         </button>
       }
     }
@@ -292,17 +268,14 @@
   <button
     class="floating-button-top"
     [class.show]="$showFab()"
-    title="לתחילת השיחה בטווח הנוכחי"
-    (click)="jumpToRangeTop()"
+    title="לראש ההודעות שנטענו"
+    (click)="jumpToTop()"
   >
     <svg
       app-icon
       name="arrowup"
       [size]="19"
     ></svg>
-    @if ($historyLeft() > 0) {
-      <span class="floating-button-badge">{{ $historyLeft() }}</span>
-    }
   </button>
 
   @if ($smartSummaryNavigation() && !$searchTerm()) {

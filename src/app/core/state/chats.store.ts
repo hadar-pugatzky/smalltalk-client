@@ -1,16 +1,16 @@
 import { computed, inject } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import { APP_NONE } from '../consts/apps.consts';
+import { toChatSummary, toSender } from '../domain/api-shape.util';
+import { appHas } from '../domain/app-scope.util';
 import { ChatroomService } from '../services/chatroom.service';
+import { MessageService } from '../services/message.service';
+import { ChatroomDto, MessageDto } from '../types/api.types';
 import { ChatSummary, ChatSummaryDto, DateRange, Person } from '../types/chat.types';
 import { CallState } from '../types/search.types';
 import { AppsStore } from './apps.store';
 import { PeopleStore } from './people.store';
-
-/** The answers that mean "no such chat for this user": missing, not allowed, or not an id. */
-const MISSING_CHAT_STATUSES = [400, 404];
 
 type ChatsState = {
   /** the current list, in server order */
@@ -23,7 +23,10 @@ type ChatsState = {
 
 export type ChatListQuery = { userId?: string; appScope: string; range: DateRange };
 
-/** Chat lists (`GET /chatroom`) and single chats (`GET /chatroom/:id`), without their messages. */
+/**
+ * Chat lists (`GET /chatroom`) and single chats (`GET /chatroom/:id`), without their messages. A chat shows at once;
+ * its preview follows when its last message arrives (`GET /message/last-message`).
+ */
 export const ChatsStore = signalStore(
   { providedIn: 'root' },
   withState<ChatsState>({ listIds: [], chatMap: {}, queryKey: '', callState: 'init' }),
@@ -34,10 +37,11 @@ export const ChatsStore = signalStore(
     (
       store,
       chatroomService = inject(ChatroomService),
+      messageService = inject(MessageService),
       appsStore = inject(AppsStore),
       peopleStore = inject(PeopleStore),
     ) => {
-      /** The app and the last sender as objects, from their stores. */
+      /** A search result's chat, with its app and last sender as objects. */
       const hydrate = ({ lastSenderId, ...chat }: ChatSummaryDto, people: Record<string, Person>): ChatSummary => ({
         ...chat,
         app: appsStore.appById(chat.appId) ?? APP_NONE,
@@ -48,6 +52,29 @@ export const ChatsStore = signalStore(
           patchState(store, {
             chatMap: { ...store.chatMap(), ...Object.fromEntries(chats.map((chat) => [chat.id, chat])) },
           });
+        }
+      };
+      /** The room as a chat; until `last` is here it keeps the preview it had. */
+      const toChat = (room: ChatroomDto, userId: string | undefined, last?: MessageDto): ChatSummary => {
+        const known = store.chatMap()[room.id];
+        const summary = toChatSummary(room, appsStore.appById(room.application) ?? APP_NONE, userId, last);
+        const lastSender = summary.lastSender ?? known?.lastSender ?? { id: '', name: '' };
+        return {
+          ...summary,
+          preview: summary.preview ?? known?.preview ?? '',
+          lastSender: peopleStore.person(lastSender.id) ?? lastSender,
+        };
+      };
+      /** Fills in one chat's preview; without the message the chat stays as it is. */
+      const loadPreview = async (
+        room: ChatroomDto,
+        userId: string | undefined,
+        isCurrent: () => boolean,
+      ): Promise<void> => {
+        const last = await firstValueFrom(messageService.last(room.id)).catch(() => null);
+        if (last && isCurrent()) {
+          peopleStore.addMissing([toSender(last)]);
+          upsert([toChat(room, userId, last)]);
         }
       };
       return {
@@ -74,16 +101,16 @@ export const ChatsStore = signalStore(
           }
           patchState(store, { queryKey, callState: 'loading' });
           try {
-            const { chats, people } = await firstValueFrom(
-              chatroomService.list(query.appScope, query.range, query.userId),
+            const rooms = (await firstValueFrom(chatroomService.list(query.range, query.userId))).filter((room) =>
+              appHas(query.appScope, room.application),
             );
+            await peopleStore.ensure(rooms.flatMap((room) => room.all_users));
             if (store.queryKey() !== queryKey) {
               return;
             }
-            peopleStore.upsert(people);
-            const hydrated = chats.map((chat) => hydrate(chat, people));
-            upsert(hydrated);
-            patchState(store, { listIds: hydrated.map((chat) => chat.id), callState: 'loaded' });
+            upsert(rooms.map((room) => toChat(room, query.userId)));
+            patchState(store, { listIds: rooms.map((room) => room.id), callState: 'loaded' });
+            rooms.forEach((room) => void loadPreview(room, query.userId, () => store.queryKey() === queryKey));
           } catch (error) {
             if (store.queryKey() === queryKey) {
               patchState(store, { callState: { error: String(error) } });
@@ -92,18 +119,15 @@ export const ChatsStore = signalStore(
         },
         /** One chat, from the server; null when it is missing or not allowed. */
         async loadOne(id: string, userId?: string): Promise<ChatSummary | null> {
-          try {
-            const { chat, people } = await firstValueFrom(chatroomService.one(id, userId));
-            peopleStore.upsert(people);
-            const hydrated = hydrate(chat, people);
-            upsert([hydrated]);
-            return hydrated;
-          } catch (error) {
-            if (error instanceof HttpErrorResponse && MISSING_CHAT_STATUSES.includes(error.status)) {
-              return null;
-            }
-            throw error;
+          const room = await firstValueFrom(chatroomService.one(id));
+          if (!room) {
+            return null;
           }
+          await peopleStore.ensure(room.all_users);
+          const chat = toChat(room, userId);
+          upsert([chat]);
+          void loadPreview(room, userId, () => store.chatMap()[id]?.owner === chat.owner);
+          return chat;
         },
       };
     },

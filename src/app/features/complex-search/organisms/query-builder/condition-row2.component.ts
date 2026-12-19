@@ -47,7 +47,6 @@ export class ConditionRow2Component {
         id,
         label: this._peopleStore.person(id).name,
         color: this._peopleStore.person(id).color,
-        subtitle: this._peopleStore.person(id).phone,
       }));
   });
   public readonly $chatOptions = computed<PickOption[]>(() =>

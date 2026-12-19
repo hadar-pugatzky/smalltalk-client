@@ -5,10 +5,16 @@ import { APP_ALL, APP_MULTI_COLOR, APP_NONE } from '../consts/apps.consts';
 import { avatarColor, avatarLetter } from '../domain/avatar.util';
 import { ApplicationService } from '../services/application.service';
 import { ChatroomService } from '../services/chatroom.service';
+import { ChatroomDto } from '../types/api.types';
 import { AppSource } from '../types/chat.types';
 import { CallState } from '../types/search.types';
 
-type AppsState = { applications: AppSource[]; callState: CallState };
+type AppsState = {
+  applications: AppSource[];
+  /** users per application, any date (the app picker's counts) */
+  userCounts: Record<string, number>;
+  callState: CallState;
+};
 
 /** A name for a scope of several apps: both names for two, a count for more. */
 function multiAppName(applications: AppSource[]): string {
@@ -20,7 +26,7 @@ function multiAppName(applications: AppSource[]): string {
 /** The applications the user may see (`GET /application`), with their chat counts. Loaded once at startup. */
 export const AppsStore = signalStore(
   { providedIn: 'root' },
-  withState<AppsState>({ applications: [], callState: 'init' }),
+  withState<AppsState>({ applications: [], userCounts: {}, callState: 'init' }),
   withComputed((store) => ({
     /** the app picker's list: every app first, then the apps in id order */
     apps: computed<AppSource[]>(() => [
@@ -37,20 +43,25 @@ export const AppsStore = signalStore(
     async load(): Promise<void> {
       patchState(store, { callState: 'loading' });
       try {
-        const [applications, chatCounts] = await firstValueFrom(
-          forkJoin([applicationService.list(), chatroomService.countByApp()]),
+        const [applications, rooms] = await firstValueFrom(
+          forkJoin([applicationService.list(), chatroomService.list({ from: null, to: null })]),
         );
+        const roomsOf = (applicationId: string): ChatroomDto[] =>
+          rooms.filter((room) => room.application === applicationId);
         /* id order, as the bootstrap had it: multi-app keys in pasted links stay the same */
         const sources = applications
           .map((application) => ({
-            id: application._id,
-            name: application.name,
-            letter: avatarLetter(application.name),
-            color: avatarColor(application._id),
-            chats: chatCounts[application._id] ?? 0,
+            id: application.id,
+            name: application.title,
+            letter: avatarLetter(application.title),
+            color: avatarColor(application.id),
+            chats: roomsOf(application.id).length,
           }))
           .sort((first, second) => first.id.localeCompare(second.id));
-        patchState(store, { applications: sources, callState: 'loaded' });
+        const userCounts = Object.fromEntries(
+          sources.map(({ id }) => [id, new Set(roomsOf(id).flatMap((room) => room.all_users)).size]),
+        );
+        patchState(store, { applications: sources, userCounts, callState: 'loaded' });
       } catch (error) {
         patchState(store, { callState: { error: String(error) } });
       }

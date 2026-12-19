@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input,
 import { PermissionsStore } from '@core/state/permissions.store';
 import { FormsModule } from '@angular/forms';
 import { AppsStore } from '@core/state/apps.store';
-import { UsersStore } from '@core/state/users.store';
 import { appList } from '@core/domain/app-scope.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -29,7 +28,6 @@ export class AppPickerComponent implements OnDestroy {
   public viewportWidth = innerWidth;
   private readonly _permissionsStore = inject(PermissionsStore);
   private readonly _appsStore = inject(AppsStore);
-  private readonly _usersStore = inject(UsersStore);
   /** the apps the user may see */
   public readonly real: AppSource[] = this._appsStore
     .apps()
@@ -67,7 +65,7 @@ export class AppPickerComponent implements OnDestroy {
       selectedAppIds.includes(id) ? selectedAppIds.filter((appId) => appId !== id) : [...selectedAppIds, id],
     );
   }
-  public userCount = (id: string) => this._usersStore.appUserCounts()[id] ?? 0;
+  public userCount = (id: string) => this._appsStore.userCounts()[id] ?? 0;
   public apply(): void {
     this.pick.emit(this.$allOn() ? 'all' : this._appsStore.appKey(this.$selectedAppIds()));
     this.closed.emit();

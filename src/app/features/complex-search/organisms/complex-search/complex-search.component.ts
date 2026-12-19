@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { corpus } from '@core/data/corpus.db';
-import { appHas } from '@core/domain/app-scope.util';
 import {
   countConditions,
   defaultQuery,
@@ -13,6 +11,7 @@ import {
 } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
+import { ScopeChatsStore } from '@core/state/scope-chats.store';
 import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { OutsideDirective } from '@shared/atoms/outside/outside.directive';
@@ -65,7 +64,7 @@ export class ComplexSearchComponent {
     const appState = this.store.$state();
     return this.savedSearchesStore.entityMap()[appState.complexSearchEditId ?? ''] || null;
   });
-  public readonly $scopeChats = computed(() => corpus.chats.filter((chat) => appHas(this.$appId(), chat.appId)));
+  public readonly $scopeChats = inject(ScopeChatsStore).chats;
   public readonly $hits = computed(() => {
     const slice = this._searchStore.searchMapper().complexSearch;
     return slice.query ? slice.total : null;

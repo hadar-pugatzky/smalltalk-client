@@ -3,26 +3,21 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { PermissionsState } from '../types/auth.types';
+import { AppsStore } from './apps.store';
 
 const INITIAL_PERMISSIONS_STATE: PermissionsState = {
-  username: '',
-  fullName: '',
   email: '',
-  groups: [],
-  firstName: '',
-  lastName: '',
-  displayName: '',
-  uniqueId: '',
-  allowedApps: [],
+  username: '',
+  userType: '',
   callState: 'init',
 };
 
-/** The signed-in user and the applications they may see (`GET /auth/me`). Loaded once at startup. */
+/** The signed-in user and the applications they may see (`GET /auth/me`; the list itself is `AppsStore`). Loaded once at startup. */
 export const PermissionsStore = signalStore(
   { providedIn: 'root' },
   withState(INITIAL_PERMISSIONS_STATE),
-  withComputed((store) => ({
-    allowedAppSet: computed(() => new Set(store.allowedApps())),
+  withComputed((_store, appsStore = inject(AppsStore)) => ({
+    allowedAppSet: computed(() => new Set(appsStore.applicationOrder())),
   })),
   withMethods((store, authService = inject(AuthService)) => ({
     async load(): Promise<void> {

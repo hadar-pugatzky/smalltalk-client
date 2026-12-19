@@ -194,10 +194,9 @@
                     @if ($savedSearchLoading()) {
                       טוען הודעות…
                     } @else {
-                      {{ $senderMessages().length }} {{ $senderMessages().length === 1 ? 'הודעה' : 'הודעות' }} שנשלחו
+                      {{ $senderMessageCount() }} {{ $senderMessageCount() === 1 ? 'הודעה' : 'הודעות' }} שנשלחו
                     }
-                    · {{ p.phone }}</span
-                  >
+                  </span>
                 </div>
               </div>
               @if ($savedSearchLoading()) {
@@ -311,7 +310,7 @@
                       sectionKey: 'users',
                       label: 'משתמשים',
                       count: $userMatches().length,
-                      tip: 'משתתפים בצ׳אטים של הנבדק ששמם או מספר הטלפון שלהם תואמים לחיפוש · לחיצה מציגה את ההודעות שלהם',
+                      tip: 'משתתפים בצ׳אטים של הנבדק ששמם תואם לחיפוש · לחיצה מציגה את ההודעות שלהם',
                     }
                   "
                 />
@@ -344,14 +343,18 @@
                           /></span>
                         </div>
                         <div class="second-line">
-                          <span class="preview"
-                            >{{ sender.person.phone }} · {{ sender.count }}
-                            {{ sender.count === 1 ? 'הודעה התקבלה' : 'הודעות התקבלו' }}</span
-                          ><span
-                            class="badge sender-badge"
-                            [title]="sender.count + ' הודעות התקבלו מ' + sender.person.name"
-                            >{{ sender.count }}</span
-                          >
+                          <span class="preview">
+                            @if (sender.count !== undefined) {
+                              {{ sender.count }} {{ sender.count === 1 ? 'הודעה התקבלה' : 'הודעות התקבלו' }}
+                            }
+                          </span>
+                          @if (sender.count !== undefined) {
+                            <span
+                              class="badge sender-badge"
+                              [title]="sender.count + ' הודעות התקבלו מ' + sender.person.name"
+                              >{{ sender.count }}</span
+                            >
+                          }
                         </div>
                         <span class="sender-chevron"
                           ><svg

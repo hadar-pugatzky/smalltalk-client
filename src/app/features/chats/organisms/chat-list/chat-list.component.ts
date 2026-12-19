@@ -18,13 +18,8 @@ import { messageMatchSource } from '@core/domain/list-search.util';
 import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
 import { ChatsStore } from '@core/state/chats.store';
-import {
-  hasGeneratedText,
-  isSearchLoading,
-  mergeMatchRecords,
-  sliceHits,
-  toMatchRecords,
-} from '@core/domain/search.util';
+import { SenderMessagesStore } from '@core/state/sender-messages.store';
+import { isSearchLoading, sliceHits, toMatchRecords } from '@core/domain/search.util';
 import { searchSkeleton, skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -38,7 +33,7 @@ import { SmartSummaryBarComponent } from '@features/smart-summary/organisms/smar
 import { SmartSummaryPanelComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-panel.component';
 import { ComplexSearchResultListComponent } from './complex-search-result-list.component';
 import { NgTemplateOutlet } from '@angular/common';
-import { Chat } from '@core/types/chat.types';
+import { ChatSummary } from '@core/types/chat.types';
 import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
@@ -71,6 +66,7 @@ export class ChatListComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   private _searchStore = inject(SearchStore);
   private readonly _chatsStore = inject(ChatsStore);
+  private readonly _senderMessagesStore = inject(SenderMessagesStore);
   private _$scrollRef = viewChild<ElementRef<HTMLElement>>('scroll');
 
   public readonly $state = computed(() => this.store.$state());
@@ -122,7 +118,7 @@ export class ChatListComponent implements OnDestroy {
           chat.title.toLowerCase().includes(searchTerm) ||
           chat.preview.toLowerCase().includes(searchTerm),
       );
-    const rank = (chat: Chat) => {
+    const rank = (chat: ChatSummary) => {
       const pinIndex = pins.indexOf(chat.id);
       return pinIndex < 0 ? 1e6 : pinIndex;
     };
@@ -137,29 +133,11 @@ export class ChatListComponent implements OnDestroy {
     if (!searchTerm) {
       return [];
     }
-    const chats = this.$chats();
-    const visibleChatIds = new Set(chats.map((chat) => chat.id));
+    const visibleChatIds = new Set(this.$chats().map((chat) => chat.id));
     const serverMatches = toMatchRecords(sliceHits(this._searchStore.searchMapper().combinedSearchQuery), (chatId) =>
       this._chatsStore.chatById(chatId),
     );
-    /* TEMPORARY: words only in browser-generated text (transcripts, file text) are not on the server */
-    const generatedMatches = chats.flatMap((chat) =>
-      chat.days.flatMap((day) =>
-        day.msgs
-          .map((message, index) => ({
-            chat,
-            day,
-            message,
-            before: day.msgs[index - 1] || null,
-            after: day.msgs[index + 1] || null,
-          }))
-          .filter(
-            (matchRecord) =>
-              hasGeneratedText(matchRecord.message) && !!messageMatchSource(matchRecord.message, searchTerm),
-          ),
-      ),
-    );
-    return mergeMatchRecords(serverMatches, generatedMatches)
+    return serverMatches
       .filter((matchRecord) => visibleChatIds.has(matchRecord.chat.id))
       .map((matchRecord) => {
         const source = messageMatchSource(matchRecord.message, searchTerm) || { text: matchRecord.message.text };
@@ -182,55 +160,37 @@ export class ChatListComponent implements OnDestroy {
     if (!searchTerm) {
       return [];
     }
-    const count = new Map<string, number>(),
+    const counts = this._senderMessagesStore.counts(),
       subject = this.$subject(),
       chats = this.$chats();
-    chats.forEach((chat) =>
-      chat.days.forEach((chatDay) =>
-        chatDay.msgs.forEach((message) => count.set(message.sender, (count.get(message.sender) || 0) + 1)),
-      ),
-    );
     const ids = new Set<string>();
     chats.forEach((chat) => (chat.participants || []).forEach((participantId) => ids.add(participantId)));
     return [...ids]
-      .map((id) => ({ id, person: this._peopleStore.person(id) as any, count: count.get(id) || 0 }))
+      .map((id) => ({ id, person: this._peopleStore.person(id) as any, count: counts[id] as number | undefined }))
       .filter(
         (sender) =>
           sender.person &&
           (subject ? sender.person.name !== subject.name : true) &&
-          ((sender.person.name || '').toLowerCase().includes(searchTerm) ||
-            (sender.person.phone || '').replace(/\D/g, '').includes(searchTerm.replace(/\D/g, '') || '\u0000')),
+          (sender.person.name || '').toLowerCase().includes(searchTerm),
       )
-      .sort((first, second) => second.count - first.count);
+      .sort((first, second) => first.person.name.localeCompare(second.person.name, 'he'));
   });
-  public readonly $senderMessages = computed(() => {
-    const viewedSenderId = this.$viewedSenderId();
-    if (!viewedSenderId) {
-      return [];
-    }
-    const out: any[] = [];
-    this.$chats().forEach((chat) =>
-      chat.days.forEach((chatDay) =>
-        chatDay.msgs.forEach((message: any) => {
-          if (message.sender === viewedSenderId) {
-            out.push({
-              chat: chat,
-              message: message,
-              day: chatDay,
-              text: message.text || message.translation || (message.attach ? message.attach.name : ''),
-            });
-          }
-        }),
-      ),
-    );
-    return out.reverse();
-  });
+  /** the opened sender's messages in the picked user's chats, newest first */
+  public readonly $senderMessages = computed(() =>
+    this._senderMessagesStore.messages().flatMap(({ chatId, day, message }) => {
+      const chat = this._chatsStore.chatById(chatId);
+      const text = message.text || message.translation || (message.attach ? message.attach.name : '');
+      return chat ? [{ chat, message, day, text }] : [];
+    }),
+  );
+  /** how many messages they sent in all (more than are loaded while the pages arrive) */
+  public readonly $senderMessageCount = computed(
+    () => this._senderMessagesStore.counts()[this.$viewedSenderId() ?? ''] ?? this.$senderMessages().length,
+  );
   public readonly $savedSearch = computed<any>(() =>
     this.$viewedSenderId() ? this._peopleStore.person(this.$viewedSenderId()!) : null,
   );
-  public readonly $savedSearchLoading = computed(
-    () => skeletonOwner('senderView', this.$viewedSenderId(), 750) && !!this.$savedSearch(),
-  );
+  public readonly $savedSearchLoading = computed(() => this._senderMessagesStore.isLoading() && !!this.$savedSearch());
   private _$infiniteKey = computed(
     () =>
       (this.$state().subjectId || '') +
@@ -243,7 +203,7 @@ export class ChatListComponent implements OnDestroy {
       '|' +
       JSON.stringify(this.$state().range || null),
   );
-  public readonly chatInfinite = new Infinite<Chat>(
+  public readonly chatInfinite = new Infinite<ChatSummary>(
     () => this.$chatMatches(),
     () => this._$infiniteKey(),
     20,
@@ -284,6 +244,23 @@ export class ChatListComponent implements OnDestroy {
   private _keyboardScroll: string | null = null;
 
   constructor() {
+    /* the message totals of the people shown */
+    effect(() => {
+      const senderIds = this.userInfinite.$shown().map((sender) => sender.id);
+      const { subjectId, range } = this.$state();
+      if (subjectId && senderIds.length) {
+        untracked(() => this._senderMessagesStore.loadCounts(senderIds, subjectId, range));
+      }
+    });
+    effect(() => {
+      const senderId = this.$viewedSenderId();
+      const { subjectId, range } = this.$state();
+      untracked(() =>
+        senderId && subjectId
+          ? void this._senderMessagesStore.open(senderId, subjectId, range)
+          : this._senderMessagesStore.close(),
+      );
+    });
     effect(() => {
       this.$state().subjectId;
       this.$state().appId;

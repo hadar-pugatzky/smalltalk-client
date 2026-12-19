@@ -1,8 +1,8 @@
-import { ChatDay, ChatSummary, DateRange } from '../types/chat.types';
-import { MatchRecord, Query, RanQuery } from '../types/query.types';
+import { ChatSummary, DateRange } from '../types/chat.types';
+import { MatchRecord, RanQuery } from '../types/query.types';
 import { SearchHit, SearchPage, SearchQuery, SearchRequest, SearchSlice, SearchType } from '../types/search.types';
 import { appList } from './app-scope.util';
-import { allTerms, runQuery, treeCapsules } from './query.engine';
+import { allTerms, treeCapsules } from './query.engine';
 
 /** The `POST search` body for one page of a search. */
 export function toSearchRequest(
@@ -65,12 +65,6 @@ export function searchError(slice: SearchSlice): string | null {
 /* ---------- hits → the match records the views render ---------- */
 const recordTime = (matchRecord: MatchRecord): string => matchRecord.day.iso + ' ' + matchRecord.message.t;
 
-/** Match records oldest first, each message once. */
-export function mergeMatchRecords(...lists: MatchRecord[][]): MatchRecord[] {
-  const byMessageId = new Map(lists.flat().map((matchRecord) => [matchRecord.message.id, matchRecord]));
-  return [...byMessageId.values()].sort((first, second) => recordTime(first).localeCompare(recordTime(second)));
-}
-
 /** The hits as match records, oldest first; a hit whose chat is not in the store is left out. */
 export function toMatchRecords(
   hits: SearchHit[],
@@ -83,36 +77,14 @@ export function toMatchRecords(
     .sort((first, second) => recordTime(first).localeCompare(recordTime(second)));
 }
 
-/* ---------- TEMPORARY: matches in browser-generated fields ----------
- * Voice transcripts, file text and sticker text are generated in the browser (`enrichCorpus`), not stored on the
- * server, so `POST search` cannot find words that are only there. Until it can, the client adds those matches itself.
- */
-export function hasGeneratedText(message: any): boolean {
-  return !!(message.voiceTranscriptText || (message.fileContent && message.fileContent.text) || message.stickerText);
-}
-
-const isInDateRange = (day: Pick<ChatDay, 'iso'>, dateRange: DateRange): boolean =>
-  (!dateRange.from || day.iso >= dateRange.from) && (!dateRange.to || day.iso <= dateRange.to);
-
-/** A complex / general query's matches among messages with generated text, in the date range. */
-export function generatedTextMatches(query: Query, dateRange: DateRange): MatchRecord[] {
-  return runQuery(query).results.filter(
-    (matchRecord) => hasGeneratedText(matchRecord.message) && isInDateRange(matchRecord.day, dateRange),
-  );
-}
-
-/** A complex / general search slice (plus `extraMatches`) in the shape the result views use; `null` without a query. */
-export function toRanQuery(
-  slice: SearchSlice,
-  chatById: (chatId: string) => ChatSummary | undefined,
-  extraMatches: MatchRecord[] = [],
-): RanQuery | null {
+/** A complex / general search slice in the shape the result views use; `null` without a query. */
+export function toRanQuery(slice: SearchSlice, chatById: (chatId: string) => ChatSummary | undefined): RanQuery | null {
   const complexQuery = slice.query?.complexQuery;
   if (!complexQuery) {
     return null;
   }
   return {
-    results: mergeMatchRecords(toMatchRecords(sliceHits(slice), chatById), extraMatches),
+    results: toMatchRecords(sliceHits(slice), chatById),
     terms: allTerms(complexQuery.tree),
     capsules: treeCapsules(complexQuery.tree),
     at: 0,

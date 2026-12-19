@@ -1,5 +1,5 @@
 import { range } from '@core/domain/array.util';
-import { Chat, Person } from '../types/chat.types';
+import { Chat, ChatSummary, Person } from '../types/chat.types';
 import { ATTACHMENT_LABELS, SMART_SUMMARY_AUTHOR } from '../consts/smart-summary.consts';
 import { SmartSummary } from '../types/smart-summary.types';
 import { SmartSummaryNavigationItem, SmartSummaryNavigationSource } from '../types/app.types';
@@ -10,7 +10,7 @@ export const smartSummarySpan = (days: number) =>
 export const smartSummaryAge = (date: string) =>
   date === 'היום' ? 0 : date === 'אתמול' ? 1 : /^יום /.test(date) ? 2 : 99;
 
-/* fallback for the generated corpus: one sentence per short exchange */
+/* one sentence per short exchange */
 function smartSummaryClean(text: string) {
   return (text || '')
     .replace(/[🌀-🫿☀-➿️]/gu, '')
@@ -22,7 +22,7 @@ function smartSummaryTopic(text: string) {
   const words = text.replace(/[?.!…]+$/, '').split(' ');
   return words.slice(0, 9).join(' ') + (words.length > 9 ? '…' : '');
 }
-function smartSummaryAuto(chat: Chat, dayIndex: number, peopleById: Record<string, Person>) {
+function smartSummaryAuto(chat: Pick<Chat, 'days'>, dayIndex: number, peopleById: Record<string, Person>) {
   const chatDay = chat.days[dayIndex];
   const first = (id: string) => (peopleById[id]?.name || '').split(' ')[0];
   const attachmentLabel = (attachment: any) => ATTACHMENT_LABELS[attachment.attach.kind] || 'קובץ';
@@ -54,7 +54,11 @@ function smartSummaryAuto(chat: Chat, dayIndex: number, peopleById: Record<strin
       ];
     });
 }
-export function smartSummaryBuild(chat: Chat, days: number, peopleById: Record<string, Person>): SmartSummary {
+export function smartSummaryBuild(
+  chat: Pick<Chat, 'id' | 'days'>,
+  days: number,
+  peopleById: Record<string, Person>,
+): SmartSummary {
   const author = SMART_SUMMARY_AUTHOR[chat.id];
   const raw =
     author ||
@@ -90,7 +94,11 @@ export function smartSummaryBuild(chat: Chat, days: number, peopleById: Record<s
     peopleCount: people.size,
   };
 }
-export function smartSummaryNavigationOf(chat: Chat, sum: SmartSummary, days: number): SmartSummaryNavigationSource {
+export function smartSummaryNavigationOf(
+  chat: ChatSummary,
+  sum: SmartSummary,
+  days: number,
+): SmartSummaryNavigationSource {
   const items: SmartSummaryNavigationItem[] = [];
   sum.sentences.forEach((sentence, index) => sentence.ids.forEach((id) => items.push({ id, sentenceIndex: index })));
   return { chatId: chat.id, title: chat.title, days, sentences: sum.sentences.map((sentence) => sentence.text), items };

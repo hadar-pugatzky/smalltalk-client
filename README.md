@@ -20,7 +20,6 @@ Requires Node 20.11 or later; Angular 19 is the newest major that runs on Node 2
 src/app/
   core/            singletons and app-wide logic
     api/             search API client state
-    data/            corpus database (apps, subjects, chats, messages, files)
     domain/          query engine, queues, capsules, saved searches, shared utils
     state/           AppStore — signal state + dispatch({type,...}) reducer
     ui-state/        skeleton clock

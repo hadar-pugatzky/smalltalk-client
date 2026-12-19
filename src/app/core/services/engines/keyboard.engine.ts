@@ -1049,13 +1049,12 @@ export function startKeyboard(): void {
     CMDS.forEach((c) => has(c.label) && out.push(c));
     if (t) {
       d.subjects
-        .filter((u) => has(u.name) || has(u.phone) || has(u.baseName))
+        .filter((u) => has(u.name) || has(u.baseName))
         .slice(0, 5)
         .forEach((u) =>
           out.push({
             g: 'משתמשים',
             label: u.baseName || u.name,
-            sub: u.phone,
             run: () =>
               ensureApp(() => {
                 disp({ type: 'PICK_SUBJECT', id: u.id });

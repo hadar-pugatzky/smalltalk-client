@@ -9,10 +9,10 @@ import {
   inject,
   signal,
   viewChild,
+  untracked,
 } from '@angular/core';
 import { PeopleStore } from '@core/state/people.store';
 import { AppsStore } from '@core/state/apps.store';
-import { corpus } from '@core/data/corpus.db';
 import { Capsules } from '@core/domain/capsules.util';
 import {
   atContextAt,
@@ -27,11 +27,13 @@ import {
   fieldSuggest,
   fieldValueContextAt,
   fieldValues,
-  naturalLanguageMatchMessage,
   parseNaturalLanguage,
   personToken,
 } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
+import { ChatsStore } from '@core/state/chats.store';
+import { ScopeChatsStore } from '@core/state/scope-chats.store';
+import { SearchPreviewStore } from '@core/state/search-preview.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { TourService } from '@core/services/tour.service';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -79,7 +81,6 @@ export class TopBarComponent implements OnDestroy {
   public readonly store = inject(AppStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
   private _tour = inject(TourService);
-  public readonly corpus = corpus;
   public readonly fields = NATURAL_LANGUAGE_FIELDS;
 
   public readonly $appRef = viewChild<ElementRef<HTMLElement>>('appRef');
@@ -100,7 +101,9 @@ export class TopBarComponent implements OnDestroy {
 
   public readonly $state = computed(() => this.store.$state());
   public readonly $globalSearchTerm = computed(() => this.$state().globalSearch);
-  public readonly $globalSearchChats = computed(() => this.store.$searchChats() || this.store.$visibleChats());
+  public readonly $globalSearchChats = inject(ScopeChatsStore).chats;
+  private readonly _chatsStore = inject(ChatsStore);
+  private readonly _searchPreviewStore = inject(SearchPreviewStore);
   public readonly $currentApp = computed<any>(() => this._appsStore.appById(this.$state().appId));
   public readonly $appTitle = computed(() => {
     const app = this.$currentApp();
@@ -160,20 +163,11 @@ export class TopBarComponent implements OnDestroy {
     if (!this.$atOn()) {
       return [];
     }
-    const seen = new Set<string>();
-    this.$globalSearchChats().forEach((chat) =>
-      chat.days.forEach((chatDay) => chatDay.msgs.forEach((message) => seen.add(message.sender))),
-    );
+    const memberIds = new Set(this.$globalSearchChats().flatMap((chat) => chat.participants));
     const searchTerm = this.$atContext()!.query.replace(/_/g, ' ').trim().toLowerCase();
-    return [...seen]
+    return [...memberIds]
       .map((id) => this._peopleStore.person(id))
-      .filter(
-        (person: any) =>
-          person &&
-          (!searchTerm ||
-            person.name.toLowerCase().includes(searchTerm) ||
-            (person.phone || '').replace(/\D/g, '').includes(searchTerm.replace(/\D/g, '') || '\u0000')),
-      )
+      .filter((person: any) => person && (!searchTerm || person.name.toLowerCase().includes(searchTerm)))
       .sort(
         (first: any, second: any) =>
           first.name.toLowerCase().indexOf(searchTerm) - second.name.toLowerCase().indexOf(searchTerm) ||
@@ -217,27 +211,26 @@ export class TopBarComponent implements OnDestroy {
     if (!this.$globalSearchTerm().trim()) {
       return [];
     }
-    const parsed = this.$parsed(),
-      out: GlobalSearchResult[] = [];
-    this.$globalSearchChats().forEach((chat) =>
-      chat.days.forEach((chatDay) =>
-        chatDay.msgs.forEach((message) => {
-          if (naturalLanguageMatchMessage(message, parsed, chat)) {
-            const matchText = findMatchText(message, parsed.positive, parsed.sources);
-            out.push({
-              chat: chat,
-              message: message,
-              day: chatDay,
-              sender: this._peopleStore.person(message.sender),
-              text: matchText.text,
-              source: matchText.source,
-            });
-          }
-        }),
-      ),
-    );
-    return out;
+    const parsed = this.$parsed();
+    return this._searchPreviewStore.hits().flatMap((hit): GlobalSearchResult[] => {
+      const chat = this._chatsStore.chatById(hit.chatId);
+      if (!chat) {
+        return [];
+      }
+      const matchText = findMatchText(hit.message, parsed.positive, parsed.sources);
+      return [
+        {
+          chat,
+          message: hit.message,
+          day: hit.day,
+          sender: this._peopleStore.person(hit.message.sender),
+          text: matchText.text,
+          source: matchText.source,
+        },
+      ];
+    });
   });
+  public readonly $resultsLoading = this._searchPreviewStore.isLoading;
   public readonly $panelOn = computed(
     () =>
       !this.$capsuleOn() &&
@@ -255,6 +248,13 @@ export class TopBarComponent implements OnDestroy {
     }
   };
   constructor() {
+    /* what is typed is previewed from the server, while the box has the focus */
+    effect(() => {
+      const text = this.$globalSearchTerm().trim();
+      const { appId, range } = this.$state();
+      const isOn = this.$globalSearchFocus() && !!text && appId !== 'none';
+      untracked(() => (isOn ? this._searchPreviewStore.typed(text, appId, range) : this._searchPreviewStore.clear()));
+    });
     effect(() => {
       if (this.$state().complexSearchOpen && this.$dropdown() === 'saved') {
         this.$dropdown.set(null);

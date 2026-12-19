@@ -1,6 +1,6 @@
 import { Person } from '../types/chat.types';
 
-/* the people store's record, registered at boot (see CorpusService) */
+/* the people store's record, registered at boot (see BootService) */
 const source: { people: () => Record<string, Person> } = { people: () => ({}) };
 
 /**

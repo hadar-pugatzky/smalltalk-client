@@ -1,3 +1,5 @@
+import { MessageDto } from './api.types';
+
 export type FileKind =
   'image' | 'video' | 'gif' | 'pdf' | 'audio' | 'doc' | 'xls' | 'csv' | 'ppt' | 'txt' | 'zip' | 'music';
 
@@ -16,12 +18,13 @@ export type AppSource = {
 export type Person = {
   id: string;
   name: string;
-  phone?: string;
   letter?: string;
   color?: string;
   subject?: boolean;
   /** display name without the "(id)" decoration */
   baseName?: string;
+  /** the handle shown next to the name */
+  original_id?: string;
   /* nickname layer (see NickService) */
   nickname?: string | null;
   originalName?: string;
@@ -122,7 +125,7 @@ type ChatFields = {
   left: string[];
   time: string;
   unread: number;
-  /** the selected user when they are a member, else null (see assignOwner) */
+  /** the selected user when they are a member, else null */
   owner: string | null;
   preview: string;
 };
@@ -145,26 +148,18 @@ export type Subject = Person & {
   since?: string;
   chatIds: string[];
   nChats: number;
-  nMsgs: number;
   appIds: string[];
   unread: number;
   lastIso: string;
   lastTime: string;
 };
 
-/** A chat as the server sends it: the app and the last sender are ids, resolved through the stores. */
+/** A chat as `POST /search` sends it: the app and the last sender are ids, resolved through the stores. */
 export type ChatSummaryDto = ChatFields & { lastSenderId: string };
 
-/** `GET /chatroom` */
-export type ChatroomListDto = { chats: ChatSummaryDto[]; people: Record<string, Person> };
-
-/** `GET /chatroom/:id` */
-export type ChatroomOneDto = { chat: ChatSummaryDto; people: Record<string, Person> };
-
-/** `GET /chatroom/:id/messages`: one page, in local days, oldest first. */
-export type MessagePageDto = {
-  days: ChatDay[];
-  people: Record<string, Person>;
+/** One page of a chat's messages, oldest first, as the server sends them. */
+export type MessagePage = {
+  messages: MessageDto[];
   hasOlder: boolean;
   hasNewer: boolean;
 };
@@ -172,8 +167,8 @@ export type MessagePageDto = {
 /** Where to read a page of messages from: the newest, or next to / around a message id. */
 export type MessagePageCursor = { before?: string; after?: string; around?: string };
 
-/** A Watson application as `GET /application` returns it. */
-export type ApplicationDto = { _id: string; name: string; original_id: string };
+/** An application as `GET /application` returns it. */
+export type ApplicationDto = { id: string; title: string; operations: string[]; isPinned: boolean };
 
 export type Notification = {
   id: string;
@@ -196,37 +191,3 @@ export type Zone = { id: string; label: string; city: string; utcOffset: number 
 export type DateRange = { from: string | null; to: string | null; preset?: string };
 
 export type TimeZoneSetting = { mode: 'zone' | 'utc'; zone?: string; offset: number };
-
-export type CorpusDto = {
-  apps: AppSource[];
-  appNone: AppSource;
-  people: Record<string, Person>;
-  chats: (ChatFields & { days: ChatDay[]; gallery: GalleryItem[]; lastSenderId: string })[];
-  subjects: Subject[];
-  notifications: Notification[];
-  translators: Translator[];
-  zones: Zone[];
-  dateRange: DateRange;
-  today: string;
-};
-
-/**
- * In-memory corpus shared by the whole client (the prototype's `window.STData`).
- * Filled once at startup from `/api/v1/bootstrap` (see CorpusService) and then read
- * synchronously everywhere — the corpus is read-only investigative data.
- */
-export type Db = {
-  apps: AppSource[];
-  /** lookup by id; also resolves multi-app scopes such as "wm,tg" */
-  appById: Record<string, AppSource>;
-  people: Record<string, Person>;
-  chats: Chat[];
-  chatById: Record<string, Chat>;
-  subjects: Subject[];
-  subjectById: Record<string, Subject>;
-  notifications: Notification[];
-  translators: Translator[];
-  zones: Zone[];
-  dateRange: DateRange;
-  today: string;
-};

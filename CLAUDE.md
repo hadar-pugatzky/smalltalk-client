@@ -51,7 +51,7 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`.
 - **Direct imports**: always import from the specific file path — no `index.ts` barrels
 - No spec/test files (`.spec.ts`)
 - Prettier: `semi: true`, `arrowParens: always`, `useTabs: false`, `bracketSpacing: true`, `printWidth: 120`, `singleQuote: true`, `trailingComma: "all"`, `tabWidth: 2`, `singleAttributePerLine: true`
-- Types live in the owning area's `types/` folder (or `shared/types/` if used by 2+ features). Related types share one `<topic>.types.ts` file (e.g. `corpus.types.ts`); don't make one file per type
+- Types live in the owning area's `types/` folder (or `shared/types/` if used by 2+ features). Related types share one `<topic>.types.ts` file (e.g. `chat.types.ts`); don't make one file per type
 - Use `type`, never `interface`
 - **Every component has 3 separate files**: `.ts`, `.html`, `.scss` (even if empty)
 - **No inline templates/styles**: always use `templateUrl` and `styleUrl`
@@ -86,13 +86,14 @@ Path aliases: `@core/*`, `@features/*`, `@shared/*`.
 - `combinedSearchQuery`: the search under the "צ׳אטים" title, inside the picked contact's chats (needs a contact)
 - `chatSearch`: find in the open chat
 
-`dateRange` is shared and sent with every search; `SET_RANGE` re-runs the active ones. Requests go through `core/services/search.service.ts` (HttpClient in the constructor). Hits are message ids; `core/domain/search.util.ts` turns them back into the corpus `MatchRecord`s the views render (`AppStore.$complexSearchRun`). Typed searches are debounced; `AppStore` clears a typed search when its contact / chat is no longer selected. `LegacyBridge` still exposes `complexSearchRun`, `listSearch` and `chatSearch` on `window.STState` for the engines.
+`dateRange` is shared and sent with every search; `SET_RANGE` re-runs the active ones. Requests go through `core/services/search.service.ts` (HttpClient in the constructor). Hits are message ids; `core/domain/search.util.ts` turns them into the `MatchRecord`s the views render (`AppStore.$complexSearchRun`). Typed searches are debounced; `AppStore` clears a typed search when its contact / chat is no longer selected. `LegacyBridge` still exposes `complexSearchRun`, `listSearch` and `chatSearch` on `window.STState` for the engines.
 
 **The URL is the shareable view.** One effect in `AppStore` rebuilds the hash from state on every change; `init()` reads every part back (`readHashParams`, `core/domain/url-state.util.ts`). Keys: `q` (complex query) or `gs` (general text), `rf` (results filters + modes), `sort`, `cw` (complex window open), `from` / `to` / `preset` (date range, when not the default), `page`, `app`, `u`, `us`, `ls`, `c`, `m`, `cs`. New view state that should survive a pasted link goes in both places; don't write `location.hash` anywhere else.
 
 ## Server-backed stores
-Root `@ngrx/signals` stores in `core/state/`, loaded once at boot (`CorpusService.boot`):
-- `PermissionsStore`: `GET /auth/me`, the user and their allowed apps (`canSeeApp`, `canUseAppScope`). A pasted link or saved default app the user may not see falls back to the default; the app picker lists only allowed apps. The general search does not run while no app is chosen.
+Root `@ngrx/signals` stores in `core/state/`, loaded at boot (`BootService.boot`) or when a view needs them:
+- The server sends documents as stored (`core/types/api.types.ts`); `core/domain/api-shape.util.ts`, `subjects.util.ts` and `day-label.util.ts` turn them into the shapes the views render (`chat.types.ts`). `ChatsStore` reads `GET /chatroom` and filters by app scope in the browser (the API has no app parameter); previews follow from `GET /message/last-message`. `UsersStore` builds the users column from the same rooms. `MessagesStore` pages with `/message` and `/message/neighbors`. `PeopleStore.ensure` loads names from `POST /user/ids`. `ScopeChatsStore` holds every chat in the app scope and date range, `SenderMessagesStore` one sender's messages, `SearchPreviewStore` the live results while typing. There is no startup corpus.
+- `PermissionsStore`: the user from `GET /auth/me`; the allowed apps are the ones `GET /application` returned (`canSeeApp`, `canUseAppScope`). A pasted link or saved default app the user may not see falls back to the default; the app picker lists only allowed apps. The general search does not run while no app is chosen.
 - `SavedSearchesStore` (`mine()`, `team()`), `AlertsStore`, `QueuesStore` (plus `seen` and `queueState()` for `QueueModel`): server lists built on `withRemoteCollection` (`remote-collection.feature.ts`). Changes show at once with a temporary id and roll back with a toast when the server refuses. They are not in `AppState`; the `*_SEARCH` / `*_ALERT` / `*_QUEUE` actions call them, and `LegacyBridge` still puts `savedSearches` (the user's own), `alerts`, `queues` and `queueSeen` on `window.STState`.
 
 ## Legacy layer

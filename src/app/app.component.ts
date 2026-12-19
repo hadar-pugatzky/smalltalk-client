@@ -279,16 +279,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       label: record ? 'העתק שם מקורי' : 'העתק שם',
       onClick: () => clip(nickname.originalName(id), 'השם הועתק'),
     });
-    if (person && person.phone) {
-      items.push({ icon: 'phone', label: 'העתק מספר', onClick: () => clip(person.phone, 'המספר הועתק') });
-    }
     this.context.open({
       x,
       y,
       items,
-      head: record
-        ? record.nickname + ' · מקור: ' + nickname.originalName(id)
-        : nickname.originalName(id) + (person && person.phone ? ' · ' + person.phone : ''),
+      head: record ? record.nickname + ' · מקור: ' + nickname.originalName(id) : nickname.originalName(id),
     });
   }
   @HostListener('window:app-nickname-edit', ['$event'])

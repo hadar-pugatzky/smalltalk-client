@@ -10,16 +10,9 @@ import {
   emptySearchSlice,
 } from '../consts/search.consts';
 import { DateRange } from '../types/chat.types';
-import { MatchRecord, RanQuery } from '../types/query.types';
+import { RanQuery } from '../types/query.types';
 import { ResultsSearchType, SearchPage, SearchQuery, SearchSlice, SearchType } from '../types/search.types';
-import {
-  generatedTextMatches,
-  isSearchLoading,
-  sliceHasMore,
-  toRanQuery,
-  toSearchRequest,
-  withPage,
-} from '../domain/search.util';
+import { isSearchLoading, sliceHasMore, toRanQuery, toSearchRequest, withPage } from '../domain/search.util';
 
 const SEARCH_TYPES: SearchType[] = ['complexSearch', 'generalSearch', 'combinedSearchQuery', 'chatSearch'];
 
@@ -39,31 +32,18 @@ export const SearchStore = signalStore(
           ? 'generalSearch'
           : null,
     );
-    /** TEMPORARY: the active search's matches in browser-generated text, which the server cannot see */
-    const generatedMatches = computed<MatchRecord[]>(() => {
-      const type = activeResultsType();
-      const complexQuery = type ? store.searchMapper()[type].query?.complexQuery : null;
-      return complexQuery ? generatedTextMatches(complexQuery, store.dateRange()) : [];
-    });
     const ranQuery = computed<RanQuery | null>(() => {
       const type = activeResultsType();
-      return type
-        ? toRanQuery(store.searchMapper()[type], (chatId) => chatsStore.chatById(chatId), generatedMatches())
-        : null;
+      return type ? toRanQuery(store.searchMapper()[type], (chatId) => chatsStore.chatById(chatId)) : null;
     });
     return {
       activeResultsType,
       /** the active complex / general search as the result views use it */
       ranQuery,
-      /** the active search's total: the server's, plus generated-text matches it does not have loaded */
+      /** how many messages the active search matches on the server */
       resultsTotal: computed(() => {
         const type = activeResultsType();
-        if (!type) {
-          return 0;
-        }
-        const slice = store.searchMapper()[type];
-        const extraCount = generatedMatches().filter((matchRecord) => !slice.entityMap[matchRecord.message.id]).length;
-        return slice.total + extraCount;
+        return type ? store.searchMapper()[type].total : 0;
       }),
       combinedSearchText: computed(() => store.searchMapper().combinedSearchQuery.query?.text ?? ''),
       chatSearchText: computed(() => store.searchMapper().chatSearch.query?.text ?? ''),

@@ -7,7 +7,7 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { HighlightComponent } from '@shared/atoms/highlight/highlight.component';
 import { NicknameTagComponent } from '@shared/molecules/nickname-tag/nickname-tag.component';
 import { ChatReadTicksComponent } from '@shared/molecules/read-ticks/chat-read-ticks.component';
-import { Chat } from '@core/types/chat.types';
+import { ChatSummary } from '@core/types/chat.types';
 
 /** Molecule · one chat in the chat list (pin, read ticks, smart-summary toggle) */
 @Component({
@@ -20,7 +20,7 @@ import { Chat } from '@core/types/chat.types';
 })
 export class ChatRowComponent {
   private readonly _peopleStore = inject(PeopleStore);
-  public readonly $chat = input.required<Chat>({ alias: 'chat' });
+  public readonly $chat = input.required<ChatSummary>({ alias: 'chat' });
   public readonly $active = input(false, { alias: 'active' });
   public readonly $searchTerm = input('', { alias: 'searchTerm' });
   public readonly $pinned = input(false, { alias: 'pinned' });

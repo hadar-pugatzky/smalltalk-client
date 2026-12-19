@@ -1,4 +1,17 @@
+import { DEFAULT_RANGE_DAYS, DEFAULT_RANGE_PRESET } from '@core/consts/date-range.consts';
+import { MILLISECONDS_PER_DAY } from '@core/consts/api-shape.consts';
 import { DateRange } from '@core/types/chat.types';
+import { localIso } from './day-label.util';
+
+/** The range a fresh visit opens with: the last `DEFAULT_RANGE_DAYS` local days, today included. */
+export function defaultDateRange(): DateRange {
+  const now = Date.now();
+  return {
+    from: localIso(now - (DEFAULT_RANGE_DAYS - 1) * MILLISECONDS_PER_DAY),
+    to: localIso(now),
+    preset: DEFAULT_RANGE_PRESET,
+  };
+}
 
 /** `2026-09-20` → `20.09.26` */
 function shortDate(isoDate: string | null): string {

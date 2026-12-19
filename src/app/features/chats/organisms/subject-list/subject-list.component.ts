@@ -69,9 +69,7 @@ export class SubjectListComponent implements OnDestroy {
     const list: any[] = (
       searchTerm
         ? this.$pool().filter((subject: any) =>
-            (subject.name + ' ' + (subject.originalName || '') + ' ' + subject.phone)
-              .toLowerCase()
-              .includes(searchTerm),
+            (subject.name + ' ' + (subject.originalName || '')).toLowerCase().includes(searchTerm),
           )
         : this.$pool().slice()
     ).filter((subject: any) => !(isMulti && appFilter.length) || appFilter.includes(subject.appIds[0]));
@@ -138,7 +136,7 @@ export class SubjectListComponent implements OnDestroy {
       this._searchTermLoading() ||
       this._usersStore.callState() === 'loading',
   );
-  public readonly $top = computed(() => Math.max(1, ...this.$pool().map((subject: any) => subject.nMsgs)));
+  public readonly $top = computed(() => Math.max(1, ...this.$pool().map((subject: any) => subject.nChats)));
   public readonly $selection = computed(() =>
     this.$state().subjectId ? this._usersStore.userOrPerson(this.$state().subjectId!) : null,
   );
@@ -182,7 +180,7 @@ export class SubjectListComponent implements OnDestroy {
   public setQuery(value: string): void {
     this.store.dispatch({ type: 'SET', usersSearch: value });
   }
-  public barWidth = (subject: any) => Math.max(5, Math.round((100 * subject.nMsgs) / this.$top()));
+  public barWidth = (subject: any) => Math.max(5, Math.round((100 * subject.nChats) / this.$top()));
   public groupHead(index: number): any {
     const rows = this.$listed(),
       pinCount = this.$pinnedCount();

@@ -48,7 +48,7 @@
         <input
           [value]="$searchTerm()"
           (input)="setQuery($any($event.target).value)"
-          placeholder="חיפוש שם או מספר…"
+          placeholder="חיפוש שם…"
         />
         @if ($searchTerm()) {
           <button
@@ -136,93 +136,91 @@
             ><i
               class="app-badge"
               [style.background]="g.color"
-              >{{ g.letter }}</i>{{ g.name }}<span class="section-count">{{ groupCount(g.id) }} משתמשים</span>
+              >{{ g.letter }}</i
+            >{{ g.name }}<span class="section-count">{{ groupCount(g.id) }} משתמשים</span>
           </button>
         }
         @if (!(index >= pinnedCount && $multi() && isCollapsed(subject.appIds[0]))) {
-        <button
-          class="subject-row"
-          [class.on]="isActive"
-          [class.pinned]="isPinned"
-          (click)="store.dispatch({ type: 'PICK_SUBJECT', id: subject.id, toggle: true })"
-          (contextmenu)="menu($event, subject.id, isPinned)"
-        >
-          <span
-            class="subject-dot"
+          <button
+            class="subject-row"
             [class.on]="isActive"
+            [class.pinned]="isPinned"
+            (click)="store.dispatch({ type: 'PICK_SUBJECT', id: subject.id, toggle: true })"
+            (contextmenu)="menu($event, subject.id, isPinned)"
           >
-            @if (isActive) {
-              <svg
-                app-icon
-                name="check"
-                [size]="12"
-              ></svg>
-            }
-          </span>
-          <div
-            app-avatar
-            [name]="subject.name"
-            [letter]="subject.letter"
-            [color]="subject.color"
-            [size]="34"
-          ></div>
-          <span class="subject-body">
-            <span class="subject-name"
-              ><app-person-name
-                [personId]="subject.id"
-                [text]="subject.baseName || subject.name"
-                className="subject-name-text"
-                noMenu
-              />
-              @if (subject.original_id) {
-                <bdi
-                  class="subject-id"
-                  dir="ltr"
-                  >({{ subject.original_id }})</bdi
-                >
+            <span
+              class="subject-dot"
+              [class.on]="isActive"
+            >
+              @if (isActive) {
+                <svg
+                  app-icon
+                  name="check"
+                  [size]="12"
+                ></svg>
               }
             </span>
-            <span class="subject-sub">
-              @if (originalHit(subject)) {
-                מקור:
-                <app-highlight
-                  [text]="subject.originalBaseName"
-                  [searchTerm]="$searchTerm().trim()"
+            <div
+              app-avatar
+              [name]="subject.name"
+              [letter]="subject.letter"
+              [color]="subject.color"
+              [size]="34"
+            ></div>
+            <span class="subject-body">
+              <span class="subject-name"
+                ><app-person-name
+                  [personId]="subject.id"
+                  [text]="subject.baseName || subject.name"
+                  className="subject-name-text"
+                  noMenu
                 />
-                · {{ subject.phone }}
-              } @else {
-                {{ subject.phone }}
-              }
-            </span>
-            <span class="subject-bar"><i [style.width]="barWidth(subject) + '%'"></i></span>
-          </span>
-          <span class="subject-side">
-            <span class="subject-chat-count">{{ chatCountIn(subject) }}<small>צ׳אטים</small></span>
-            @if ($multi()) {
-              <span class="subject-apps">
-                @for (appId of subject.appIds; track appId) {
-                  <i
-                    [style.background]="app(appId).color"
-                    [title]="app(appId).name"
-                    >{{ app(appId).letter }}</i
+                @if (subject.original_id) {
+                  <bdi
+                    class="subject-id"
+                    dir="ltr"
+                    >({{ subject.original_id }})</bdi
                   >
                 }
               </span>
-            }
-          </span>
-          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pin inside the row button: a nested button is invalid HTML -->
-          <span
-            class="pin-button subject-pin"
-            [class.on]="isPinned"
-            [title]="isPinned ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
-            (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: subject.id })"
-            ><svg
-              app-icon
-              name="pin"
-              [size]="13"
-            ></svg
-          ></span>
-        </button>
+              @if (originalHit(subject)) {
+                <span class="subject-sub">
+                  מקור:
+                  <app-highlight
+                    [text]="subject.originalBaseName"
+                    [searchTerm]="$searchTerm().trim()"
+                  />
+                </span>
+              }
+              <span class="subject-bar"><i [style.width]="barWidth(subject) + '%'"></i></span>
+            </span>
+            <span class="subject-side">
+              <span class="subject-chat-count">{{ chatCountIn(subject) }}<small>צ׳אטים</small></span>
+              @if ($multi()) {
+                <span class="subject-apps">
+                  @for (appId of subject.appIds; track appId) {
+                    <i
+                      [style.background]="app(appId).color"
+                      [title]="app(appId).name"
+                      >{{ app(appId).letter }}</i
+                    >
+                  }
+                </span>
+              }
+            </span>
+            <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- pin inside the row button: a nested button is invalid HTML -->
+            <span
+              class="pin-button subject-pin"
+              [class.on]="isPinned"
+              [title]="isPinned ? 'בטל הצמדה' : 'הצמד לראש הרשימה'"
+              (click)="$event.stopPropagation(); store.dispatch({ type: 'TOGGLE_PIN_USER', id: subject.id })"
+              ><svg
+                app-icon
+                name="pin"
+                [size]="13"
+              ></svg
+            ></span>
+          </button>
         }
       }
       @if (!$noApp()) {

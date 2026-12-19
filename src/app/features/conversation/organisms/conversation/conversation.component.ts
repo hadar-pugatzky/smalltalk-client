@@ -15,15 +15,14 @@ import {
 } from '@angular/core';
 import { TRANSLATORS } from '@core/consts/translators.consts';
 import { PeopleStore } from '@core/state/people.store';
-import { corpus } from '@core/data/corpus.db';
 import { Nickname, nicknameOn } from '@core/domain/nickname.util';
 import { nameTranslation } from '@core/domain/name-translate.util';
 import { hitTerms } from '@core/domain/query.engine';
 import { attachContent, attachTranscript } from '@core/domain/file-content.util';
-import { buildHistory, loadedAttachment, makeOlderDay } from '@core/domain/history.util';
 import { SearchStore } from '@core/state/search.store';
 import { applyFacets } from '@core/domain/facets.util';
 import { AppStore } from '@core/state/app.store';
+import { MessagesStore } from '@core/state/messages.store';
 import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -35,7 +34,8 @@ import { DeepLinkComponent } from '@features/conversation/molecules/deep-link/de
 import { SmartSummaryNavigationPillComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-pill.component';
 import { MessageComponent } from './message.component';
 import { Chat } from '@core/types/chat.types';
-import { HISTORY_BATCH } from '@core/consts/history.consts';
+import { SearchHit } from '@core/types/search.types';
+import { sliceHits } from '@core/domain/search.util';
 import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
 import { Block } from '@features/conversation/types/conversation.types';
 
@@ -88,36 +88,32 @@ export class ConversationComponent implements OnDestroy {
   public readonly $scroller = viewChild<ElementRef<HTMLElement>>('scroller');
   private _$translationRef = viewChild<ElementRef<HTMLElement>>('translationRef');
   public readonly messageElements: Record<string, HTMLElement> = {};
-  public readonly corpus = corpus;
   public readonly translators = TRANSLATORS;
-  public readonly HISTORY_BATCH = HISTORY_BATCH;
 
   public readonly $state = computed(() => this.store.$state());
   public readonly $translationOpen = signal(false);
-  public readonly $olderDays = signal(0);
-  public readonly $remaining = signal({ up: 47, down: 12 });
-  public readonly $loading = computed(() =>
-    skeletonOwner('conversation', this.$chat().id, SKELETON_MILLISECONDS.conversation),
+  private readonly _messagesStore = inject(MessagesStore);
+  /** the open chat's id: `$chat` is a new object on every state change, so effects about switching chats read this */
+  private readonly _$chatId = computed(() => this.$chat().id);
+  public readonly $loading = computed(
+    () =>
+      skeletonOwner('conversation', this._$chatId(), SKELETON_MILLISECONDS.conversation) ||
+      (this._messagesStore.isLoading(this._$chatId()) && !this.$chat().days.length),
   );
 
-  /* ---- upward infinite scroll over the current date range ---- */
-  public readonly $historyPool = computed(() => {
-    const chat = this.$chat();
-    return untracked(() => buildHistory(chat, 380));
-  });
-  public readonly $historyLoaded = signal(HISTORY_BATCH);
-  public readonly $historyBusy = signal(false);
-  public readonly $jumping = signal<false | true | 'top'>(false);
+  /* ---- the chat loads a page at a time, in both directions ---- */
+  public readonly $hasOlder = computed(() => this._messagesStore.hasOlder(this._$chatId()));
+  public readonly $hasNewer = computed(() => this._messagesStore.hasNewer(this._$chatId()));
+  public readonly $pageLoading = computed(() => this._messagesStore.isLoading(this._$chatId()));
   private _isBusy = false;
   private _landUntil = 0;
-  public readonly $historyLeft = computed(() => this.$historyPool().length - this.$historyLoaded());
   public readonly $showFab = signal(false);
 
   private _searchStore = inject(SearchStore);
   /** find in this chat (`chatSearch`): the text as typed */
   public readonly $chatSearchText = computed(() => {
     const query = this._searchStore.searchMapper().chatSearch.query;
-    return query && query.chatId === this.$chat().id ? query.text : '';
+    return query && query.chatId === this._$chatId() ? query.text : '';
   });
   public readonly $searchTerm = computed(() => (this.$state().chatSearchOpen ? this.$chatSearchText().trim() : ''));
   /** the messages the server matched; only they count as matches (highlighting still marks each occurrence) */
@@ -145,10 +141,7 @@ export class ConversationComponent implements OnDestroy {
   };
   public readonly $model = computed(() => {
     const chat = this.$chat(),
-      searchTerm = this.$searchTerm(),
-      older = this.$olderDays(),
-      pool = this.$historyPool(),
-      loaded = this.$historyLoaded();
+      searchTerm = this.$searchTerm();
     const blocks: Block[] = [],
       matches: { msgId: string; unloaded?: boolean }[] = [];
     const counter = { base: 0 };
@@ -159,28 +152,32 @@ export class ConversationComponent implements OnDestroy {
       matches.push(...Array.from({ length: count }, () => ({ msgId: message.id })));
       return item;
     };
-    /* older days count down: older, older-1 … 1 */
-    Array.from({ length: older }, (_, offset) => older - offset).forEach((daysBack) => {
-      const olderDay = makeOlderDay(chat, daysBack);
-      blocks.push({ date: olderDay.date, messages: olderDay.msgs.map(push) });
-    });
-    // unloaded history in range: count its matches (totals cover the whole range) but don't render it
-    pool.slice(0, pool.length - loaded).forEach(({ message }) => {
+    /* the server's hits outside the loaded pages count too; stepping onto one loads the messages around it */
+    const unloaded = this._unloadedHits(chat, searchTerm);
+    const countUnloaded = ({ message }: SearchHit) => {
       const count = this._countMatches(message, searchTerm);
       counter.base += count;
       matches.push(...Array.from({ length: count }, () => ({ msgId: message.id, unloaded: true })));
-    });
-    pool.slice(pool.length - loaded).forEach(({ message, day }) => {
-      const last = blocks[blocks.length - 1];
-      if (last && last.date === day) {
-        last.messages.push(push(message));
-      } else {
-        blocks.push({ date: day, messages: [push(message)] });
-      }
-    });
+    };
+    unloaded.older.forEach(countUnloaded);
     chat.days.forEach((chatDay) => blocks.push({ date: chatDay.date, messages: chatDay.msgs.map(push) }));
+    unloaded.newer.forEach(countUnloaded);
     return { blocks, matches };
   });
+  /** The chat search's hits that are not on screen yet, oldest first, split around the loaded messages. */
+  private _unloadedHits(chat: Chat, searchTerm: string): { older: SearchHit[]; newer: SearchHit[] } {
+    if (!searchTerm) {
+      return { older: [], newer: [] };
+    }
+    const loadedIds = new Set(chat.days.flatMap((chatDay) => chatDay.msgs.map((message) => message.id)));
+    const [firstDay] = chat.days;
+    const start = firstDay ? firstDay.iso + firstDay.msgs[0].t : '';
+    const hits = sliceHits(this._searchStore.searchMapper().chatSearch)
+      .filter((hit) => !loadedIds.has(hit.id))
+      .reverse();
+    const isOlder = (hit: SearchHit) => hit.day.iso + hit.message.t <= start;
+    return { older: hits.filter(isOlder), newer: hits.filter((hit) => !isOlder(hit)) };
+  }
   public readonly $totalMatches = computed(() => this.$model().matches.length);
   public readonly $activeMatchIndex = signal(0);
   private _navigationKey = '';
@@ -209,7 +206,7 @@ export class ConversationComponent implements OnDestroy {
   public readonly $complexSearchRows = computed(() => {
     const ranQuery = this.store.$complexSearchRun(),
       appliedState = this.store.$appliedState(),
-      chatId = this.$chat().id;
+      chatId = this._$chatId();
     if (!ranQuery) {
       return [];
     }
@@ -233,7 +230,7 @@ export class ConversationComponent implements OnDestroy {
   public readonly $pillOff = signal(false);
   public readonly $smartSummaryNavigation = computed(() => {
     const summaryNavigation = this.$state().smartSummaryNavigation;
-    return summaryNavigation && summaryNavigation.chatId === this.$chat().id ? summaryNavigation : null;
+    return summaryNavigation && summaryNavigation.chatId === this._$chatId() ? summaryNavigation : null;
   });
   public readonly $smartSummaryIds = computed(
     () => new Set(this.$smartSummaryNavigation() ? this.$smartSummaryNavigation()!.items.map((item) => item.id) : []),
@@ -283,12 +280,9 @@ export class ConversationComponent implements OnDestroy {
   constructor() {
     // chat switch: reset the loaded window + translation, land at the bottom
     effect(() => {
-      this.$chat().id;
+      this._$chatId();
       untracked(() => {
-        this.$historyLoaded.set(HISTORY_BATCH);
         this._isBusy = false;
-        this.$historyBusy.set(false);
-        this.$olderDays.set(0);
         this._resetTranslation();
         requestAnimationFrame(() => {
           const element = this.$scroller()?.nativeElement;
@@ -302,28 +296,9 @@ export class ConversationComponent implements OnDestroy {
       this.$state().translationTimerId;
       untracked(() => this._resetTranslation());
     });
-    // attachments of what's rendered (details-pane gallery / viewer)
-    effect(() => {
-      const attachment: any[] = [];
-      this.$model().blocks.forEach((block) =>
-        block.messages.forEach(({ message: message }) => {
-          if (message.attach) {
-            attachment.push({
-              id: message.id + '-f',
-              msgId: message.id,
-              ...message.attach,
-              sender: message.sender,
-              time: message.t,
-              day: block.date,
-            });
-          }
-        }),
-      );
-      loadedAttachment.set({ chatId: this.$chat().id, items: attachment });
-    });
     effect(() => {
       this.$searchTerm();
-      this.$chat().id;
+      this._$chatId();
       this._$chatSearchHitIds();
       untracked(() => this.$activeMatchIndex.set(Math.max(0, this.$model().matches.length - 1)));
     });
@@ -335,7 +310,7 @@ export class ConversationComponent implements OnDestroy {
       if (!searchTerm || !total) {
         return;
       }
-      const key = this.$chat().id + '\u0000' + searchTerm,
+      const key = this._$chatId() + '\u0000' + searchTerm,
         isFresh = this._navigationKey !== key;
       this._navigationKey = key;
       if (isFresh) {
@@ -344,7 +319,7 @@ export class ConversationComponent implements OnDestroy {
       untracked(() =>
         requestAnimationFrame(() => {
           const scroller = this.$scroller()?.nativeElement,
-            target = scroller?.querySelector(`[data-hlidx="${current}"]`);
+            target = scroller?.querySelector(`[data-highlight-index="${current}"]`);
           if (target) {
             scrollToElement(scroller, target.closest('.message-row') as HTMLElement, { center: true });
           } else if (this.$model().matches[current]) {
@@ -358,7 +333,7 @@ export class ConversationComponent implements OnDestroy {
     effect(() => {
       const id = this.$state().pendingScroll,
         isLoading = this.$loading();
-      this.$chat().id;
+      this._$chatId();
       scrollTimers.pending.forEach(clearTimeout);
       scrollTimers.pending = [];
       if (!id || isLoading) {
@@ -384,7 +359,7 @@ export class ConversationComponent implements OnDestroy {
     // translation scanning while on
     effect(() => {
       const isOn = this.$state().translationOn;
-      this.$chat().id;
+      this._$chatId();
       clearInterval(this._translationInterval);
       if (!isOn) {
         return;
@@ -478,98 +453,40 @@ export class ConversationComponent implements OnDestroy {
       this.store.dispatch({ type: 'SET', pendingScroll: null });
       return;
     }
-    // not in the loaded window — pull in the history around it, then land on it
-    const pool = this.$historyPool(),
-      index = pool.findIndex((entry) => entry.message.id === id);
-    if (index < 0) {
-      this.store.dispatch({ type: 'SET', pendingScroll: null });
-      return;
-    }
-    const need = Math.min(pool.length, pool.length - index + Math.floor(HISTORY_BATCH / 2));
-    this._isBusy = true;
-    this.$jumping.set(true);
-    timers.push(
-      setTimeout(() => {
-        this.$historyLoaded.set(Math.max(this.$historyLoaded(), need));
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            const secondElement = this.messageElements[id];
-            if (secondElement) {
-              land(secondElement);
-            }
-            this._isBusy = false;
-            this.$jumping.set(false);
-            this.store.dispatch({ type: 'SET', pendingScroll: null });
-          }),
-        );
-      }, 450),
-    );
+    /* the app store loads the messages around it (which restarts this); still missing means it is gone: show the newest */
+    this.store.dispatch({ type: 'SET', pendingScroll: null, markedMessageId: null, deepLinkMessageId: null });
   }
 
-  public loadOlder(batch?: number): void {
-    const pool = this.$historyPool();
-    if (this._isBusy || Date.now() < this._landUntil || this.$historyLoaded() >= pool.length) {
+  /** The page before the first message; the reading position stays. */
+  public async loadOlder(): Promise<void> {
+    if (this._isBusy || Date.now() < this._landUntil || !this.$hasOlder()) {
       return;
     }
     this._isBusy = true;
-    this.$historyBusy.set(true);
-    setTimeout(() => {
-      const scroller = this.$scroller()?.nativeElement,
-        previousHeight = scroller ? scroller.scrollHeight : 0,
-        previousTop = scroller ? scroller.scrollTop : 0;
-      this.$historyLoaded.set(Math.min(pool.length, this.$historyLoaded() + (batch || HISTORY_BATCH)));
-      requestAnimationFrame(() => {
-        const element = this.$scroller()?.nativeElement;
-        if (element) {
-          element.scrollTop = previousTop + (element.scrollHeight - previousHeight);
-        } // keep the reading position
-        this._isBusy = false;
-        this.$historyBusy.set(false);
-      });
-    }, 420);
-  }
-  public jumpToRangeTop(): void {
+    await this._messagesStore.loadOlder(this._$chatId());
     const scroller = this.$scroller()?.nativeElement,
-      pool = this.$historyPool();
-    if (this.$historyLoaded() < pool.length) {
-      this._isBusy = true;
-      this.$jumping.set('top');
-      setTimeout(() => {
-        this.$historyLoaded.set(pool.length);
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            const element = this.$scroller()?.nativeElement;
-            if (element) {
-              element.scrollTop = 0;
-            }
-            this._isBusy = false;
-            this.$jumping.set(false);
-          }),
-        );
-      }, 180);
-    } else if (scroller) {
-      if (scroller.scrollTop > scroller.clientHeight * 3) {
-        scroller.scrollTop = scroller.clientHeight;
-      }
-      scroller.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }
-  public extendBack(): void {
-    const scroller = this.$scroller()?.nativeElement,
-      anchor = scroller ? { scrollHeight: scroller.scrollHeight, scrollTop: scroller.scrollTop } : null;
-    this.$olderDays.update((count) => count + 1);
-    this.$remaining.update((remaining) => ({ ...remaining, up: Math.max(0, remaining.up - 18) }));
-    this.store.dispatch({ type: 'TOAST', text: 'הטווח הורחב בחודש אחורה · נטענו הודעות קודמות' });
+      previousHeight = scroller?.scrollHeight ?? 0,
+      previousTop = scroller?.scrollTop ?? 0;
     requestAnimationFrame(() => {
       const element = this.$scroller()?.nativeElement;
-      if (element && anchor) {
-        element.scrollTop = anchor.scrollTop + (element.scrollHeight - anchor.scrollHeight);
+      if (element) {
+        element.scrollTop = previousTop + (element.scrollHeight - previousHeight);
       }
+      this._isBusy = false;
     });
   }
-  public extendForward(): void {
-    this.store.dispatch({ type: 'TOAST', text: 'הטווח הורחב בחודש קדימה · נטענו הודעות נוספות' });
-    this.$remaining.update((remaining) => ({ ...remaining, down: Math.max(0, remaining.down - 12) }));
+  /** The page after the last message, when the chat was opened on an older one. */
+  public async loadNewer(): Promise<void> {
+    if (this._isBusy || Date.now() < this._landUntil || !this.$hasNewer()) {
+      return;
+    }
+    this._isBusy = true;
+    await this._messagesStore.loadNewer(this._$chatId());
+    requestAnimationFrame(() => (this._isBusy = false));
+  }
+  /** To the first loaded message; getting there loads the page before it. */
+  public jumpToTop(): void {
+    this.$scroller()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   private _resetTranslation(): void {
@@ -672,7 +589,11 @@ export class ConversationComponent implements OnDestroy {
     }
     this.$showFab.set(scroller.scrollTop > 240);
     if (scroller.scrollTop < Math.max(900, scroller.clientHeight * 1.5) && !this.$loading()) {
-      this.loadOlder();
+      void this.loadOlder();
+    }
+    const distanceToEnd = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+    if (distanceToEnd < scroller.clientHeight && !this.$loading()) {
+      void this.loadNewer();
     }
     if (this.$state().translationOn) {
       this._scanVisible();
@@ -738,7 +659,7 @@ export class ConversationComponent implements OnDestroy {
   public openAttachment(message: any, attachment: any): void {
     this.store.dispatch({
       type: 'OPEN_VIEWER',
-      chatId: this.$chat().id,
+      chatId: this._$chatId(),
       fileId: message.id + '-f',
       attachment: { ...attachment, msgId: message.id, sender: message.sender, time: message.t },
     });

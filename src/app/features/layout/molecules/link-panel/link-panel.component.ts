@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { corpus } from '@core/data/corpus.db';
 import { copyText } from '@core/domain/query.engine';
 import { AppStore } from '@core/state/app.store';
 import { AppsStore } from '@core/state/apps.store';
+import { ChatsStore } from '@core/state/chats.store';
 import { UsersStore } from '@core/state/users.store';
 import { SearchStore } from '@core/state/search.store';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
@@ -24,6 +24,7 @@ export class LinkPanelComponent {
   private _searchStore = inject(SearchStore);
   private _appsStore = inject(AppsStore);
   private _usersStore = inject(UsersStore);
+  private _chatsStore = inject(ChatsStore);
   public rect!: DOMRect;
   public left = 8;
   public url = location.href;
@@ -59,7 +60,7 @@ export class LinkPanelComponent {
       rows.push(['search', 'חיפוש צ׳אטים', listSearch]);
     }
     if (appState.activeChat) {
-      rows.push(['msgmatch', 'צ׳אט', (corpus.chatById[appState.activeChat] || ({} as any)).title]);
+      rows.push(['msgmatch', 'צ׳אט', this._chatsStore.chatById(appState.activeChat)?.title ?? '']);
     }
     if (appState.chatSearchOpen && chatSearch) {
       rows.push(['search', 'חיפוש בצ׳אט', chatSearch]);

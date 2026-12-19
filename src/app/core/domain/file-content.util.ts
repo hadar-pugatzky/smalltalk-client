@@ -1,4 +1,3 @@
-import { corpus } from '../data/corpus.db';
 import { Chat, Message, VoiceTranscriptSegment } from '../types/chat.types';
 import {
   PREVIEW_INVOICE,
@@ -311,16 +310,4 @@ export function findMatchText(
       message.text || message.translation || message.voiceTranscriptText || (message.attach ? message.attach.name : ''),
     source: 'text',
   };
-}
-
-/** enrich the corpus once at load: voice transcripts + searchable file contents */
-export function enrichCorpus(): void {
-  corpus.chats.forEach((chat) =>
-    chat.days.forEach((chatDay) =>
-      chatDay.msgs.forEach((message) => {
-        attachTranscript(message, chat);
-        attachContent(message);
-      }),
-    ),
-  );
 }

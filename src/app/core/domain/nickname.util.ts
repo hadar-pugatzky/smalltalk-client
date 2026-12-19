@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { readLocalStorage, writeLocalStorage } from './local-storage.util';
-import { Chat, Person } from '../types/chat.types';
+import { ChatSummary, Person } from '../types/chat.types';
 import { NicknameRecord, NicknamePeopleSource } from '../types/nickname.types';
 import { DAY, GROUP, STORAGE_KEY, SHOW_STORAGE_KEY, ME } from '../consts/nickname.consts';
 
@@ -160,7 +160,7 @@ export const Nickname = {
     }
     return pad(date.getDate()) + '.' + pad(date.getMonth() + 1) + '.' + String(date.getFullYear()).slice(2);
   },
-  dmPeer: (chat: Chat | null): string | null =>
+  dmPeer: (chat: ChatSummary | null): string | null =>
     chat && chat.type === 'dm'
       ? chat.participants.find((participant) => participant !== (chat.owner || 'noam')) || null
       : null,

@@ -22,7 +22,8 @@ import { QueueColumnBodyComponent } from './queue-column-body.component';
 import { QueueSortComponent } from './queue-sort.component';
 import { AppStore } from '@core/state/app.store';
 import { QueuesStore } from '@core/state/queues.store';
-import { corpus } from '@core/data/corpus.db';
+import { ChatsStore } from '@core/state/chats.store';
+import { MessagesStore } from '@core/state/messages.store';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { readLocalStorage, writeLocalStorage } from '@core/domain/local-storage.util';
 import { queuePanelName, queuePanelMessageText, QueueModel } from '@core/domain/queues.model';
@@ -51,6 +52,8 @@ import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 export class QueueBoardComponent implements AfterViewInit, OnDestroy {
   public readonly store = inject(AppStore);
   public readonly queuesStore = inject(QueuesStore);
+  private readonly _chatsStore = inject(ChatsStore);
+  private readonly _messagesStore = inject(MessagesStore);
   public readonly TIME_ZONE = TIME_ZONE;
   public min = Math.min;
   public name = queuePanelName;
@@ -102,7 +105,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
       config = this.$config();
     return panel &&
       this.$columns().some((queue) => queue.id === panel.queueId && !config.collapsed[queue.id]) &&
-      corpus.chats.some((chat) => chat.id === panel.chatId)
+      !!this._chatsStore.chatById(panel.chatId)
       ? panel
       : null;
   });
@@ -192,7 +195,7 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
         ).rows
       : items.map((item) => ({ queueId: queueId, chatId: item.chatId, items: [item] }));
     const sort = config.sort[queueId] || 'new',
-      title = (id: string) => (corpus.chats.find((chat) => chat.id === id) || ({} as any)).title || '';
+      title = (id: string) => this._chatsStore.chatById(id)?.title ?? '';
     groupRows.sort(
       sort === 'old'
         ? (firstRow, secondRow) =>
@@ -207,13 +210,12 @@ export class QueueBoardComponent implements AfterViewInit, OnDestroy {
     return groupRows;
   }
   public cardModel(groupRow: QueueGroupRow): any {
-    const chat: any = corpus.chats.find((candidate) => candidate.id === groupRow.chatId);
+    const chat = this._chatsStore.chatById(groupRow.chatId);
     if (!chat) {
       return null;
     }
     const item = groupRow.items[0],
-      message =
-        chat.days.flatMap((day: any) => day.msgs || []).find((candidate: any) => candidate.id === item.messageId) || {};
+      message = this._messagesStore.find(chat.id, item.messageId)?.message ?? {};
     return { chat, item, message, count: groupRow.items.length, key: groupRow.queueId + groupRow.chatId + item.id };
   }
   public isSelected(groupRow: QueueGroupRow): boolean {

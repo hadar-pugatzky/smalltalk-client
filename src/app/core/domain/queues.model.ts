@@ -1,4 +1,3 @@
-import { corpus } from '../data/corpus.db';
 import { knownPeople, knownPerson } from './people-lookup.util';
 import { TIME_ZONE } from './time-zone.util';
 import { Reads } from './read-receipts.util';
@@ -10,56 +9,10 @@ import { Queue, QueueItem, QueueStateLike } from '../types/saved-searches.types'
  */
 const format = (minutes: number) =>
   String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
-const cache: Record<string, QueueItem[]> = {};
 
-function itemsOf(queue: Queue | null | undefined): QueueItem[] {
-  if (!queue) {
-    return [];
-  }
-  if (cache[queue.id]) {
-    return cache[queue.id];
-  }
-  const words = (queue.words || []).map((word) => word.toLowerCase()),
-    hits: any[] = [];
-  if (words.length) {
-    corpus.chats.forEach((chat) =>
-      chat.days.forEach((chatDay) =>
-        (chatDay.msgs || []).forEach((message) => {
-          const text = message.text || '',
-            lowerText = text.toLowerCase(),
-            hitWord = words.find((word) => lowerText.includes(word));
-          if (hitWord && message.t) {
-            hits.push({
-              chat,
-              chatDay,
-              message,
-              hit: text.substr(lowerText.indexOf(hitWord), hitWord.length),
-            });
-          }
-        }),
-      ),
-    );
-  }
-  hits.sort((first, second) =>
-    ((second.chatDay.iso || '') + second.message.t).localeCompare((first.chatDay.iso || '') + first.message.t),
-  );
-  return (cache[queue.id] = hits.slice(0, queue.max || 99).map((hit, index) => {
-    const [hours, minutes] = hit.message.t.split(':').map(Number),
-      totalMinutes = Math.min(1439, hours * 60 + minutes + ((index * 7 + hit.message.id.length * 3) % 31) + 2);
-    return {
-      id: queue.id + '|' + hit.message.id,
-      queueId: queue.id,
-      chatId: hit.chat.id,
-      messageId: hit.message.id,
-      sender: hit.message.sender,
-      hit: hit.hit,
-      sent: hit.message.t,
-      queuedTime: format(totalMinutes),
-      day: hit.chatDay.date,
-      queuedIsoDate: hit.chatDay.iso,
-      key: (hit.chatDay.iso || '') + format(totalMinutes),
-    };
-  }));
+/** A queue's messages: none until the queues service exists, since nothing pushes messages into a queue yet. */
+function itemsOf(_queue: Queue | null | undefined): QueueItem[] {
+  return [];
 }
 const active = (queueState: QueueStateLike) => (queueState.queues || []).filter((queue) => queue.active);
 const pending = (queueState: QueueStateLike, queueId: string) =>

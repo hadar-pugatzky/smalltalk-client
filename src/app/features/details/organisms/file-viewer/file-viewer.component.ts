@@ -15,12 +15,12 @@ import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { PreviewInfoComponent } from './preview-info.component';
 import { VIEWER_STAGES } from './viewer-stages.util';
 import { AppStore } from '@core/state/app.store';
-import { corpus } from '@core/data/corpus.db';
+import { ChatsStore } from '@core/state/chats.store';
+import { MessagesStore } from '@core/state/messages.store';
 import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { REQUEST_SEND_ICON } from '@shared/consts/attachment.consts';
 import { isMediaKind, fileKindColor, fileKindIcon } from '@core/domain/file-kinds.util';
 import { previewExtension } from '@core/domain/file-content.util';
-import { loadedAttachment } from '@core/domain/history.util';
 import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directive';
 
 /* ---------- the viewer shell ---------- */
@@ -35,7 +35,8 @@ import { StopClickDirective } from '@shared/atoms/stop-click/stop-click.directiv
 export class FileViewerComponent implements OnDestroy {
   public readonly peopleStore = inject(PeopleStore);
   public readonly store = inject(AppStore);
-  public readonly corpus = corpus;
+  private readonly _chatsStore = inject(ChatsStore);
+  private readonly _messagesStore = inject(MessagesStore);
   public readonly TIME_ZONE = TIME_ZONE;
   public readonly REQUEST = REQUEST_SEND_ICON;
   public isMedia = isMediaKind;
@@ -45,9 +46,9 @@ export class FileViewerComponent implements OnDestroy {
   public down: EventTarget | null = null;
 
   public readonly $viewer = computed(() => this.store.$state().viewer);
-  public readonly $chat = computed<any>(() => {
+  public readonly $chat = computed(() => {
     const view = this.$viewer();
-    return view ? corpus.chats.find((chat) => chat.id === view.chatId) : null;
+    return view ? this._chatsStore.chatById(view.chatId) : null;
   });
   public readonly $items = computed<any[]>(() => {
     const view = this.$viewer(),
@@ -55,16 +56,12 @@ export class FileViewerComponent implements OnDestroy {
     if (!view) {
       return [];
     }
-    const loadedState = untracked(loadedAttachment);
-    const loaded =
-      loadedState && chat && loadedState.chatId === chat.id
-        ? loadedState.items
-        : chat
-          ? chat.gallery.filter((item: any) => item.msgId)
-          : [];
-    const list = [...loaded].reverse().filter((item: any) => item.kind !== 'location');
+    const list: any[] = this._messagesStore
+      .gallery(view.chatId)
+      .filter((item) => item.msgId)
+      .reverse();
     const attachment = view.attachment;
-    if (attachment && !list.some((item: any) => item.id === view.fileId)) {
+    if (attachment && !list.some((item) => this._isOpened(item, view.fileId))) {
       list.unshift({
         id: view.fileId,
         ...attachment,
@@ -86,8 +83,7 @@ export class FileViewerComponent implements OnDestroy {
     if (current.day) {
       return current.day;
     }
-    const day = chat.days.find((day: any) => day.msgs.some((message: any) => message.id === current.msgId));
-    return day ? day.date : '';
+    return this._messagesStore.find(chat.id, current.msgId)?.day.date ?? '';
   });
   public readonly $info = signal(window.innerWidth > 1150);
   public readonly $translation = signal<'off' | 'loading' | 'on'>('off');
@@ -104,7 +100,7 @@ export class FileViewerComponent implements OnDestroy {
         this.$index.set(
           Math.max(
             0,
-            items.findIndex((item) => item.id === view.fileId),
+            items.findIndex((item) => this._isOpened(item, view.fileId)),
           ),
         ),
       );
@@ -119,6 +115,10 @@ export class FileViewerComponent implements OnDestroy {
     });
   }
 
+  /** A conversation opens a file by its message (`<message id>-f`), the details pane by the file's own id. */
+  private _isOpened(item: { id: string; msgId?: string }, fileId: string): boolean {
+    return item.id === fileId || item.msgId + '-f' === fileId;
+  }
   public setIndex(index: number): void {
     this.$index.set(Math.max(0, Math.min(this.$items().length - 1, index)));
   }

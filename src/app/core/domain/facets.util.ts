@@ -1,4 +1,5 @@
-import { corpus } from '../data/corpus.db';
+import { knownChat } from './chat-lookup.util';
+import { localIso } from './day-label.util';
 import { knownPeople, knownPerson } from './people-lookup.util';
 import { hitTerms } from './query.engine';
 import { MatchRecord } from '../types/query.types';
@@ -18,10 +19,9 @@ import {
    Post-search facets — filter categories over complex-search results
    ============================================================ */
 
-export const corpusToday = () => corpus.today || '2024-09-12';
 export const dateToIso = (date: Date) => date.toISOString().slice(0, 10);
 export function dayDate(label: string): string {
-  const date = new Date(corpusToday() + 'T00:00:00Z');
+  const date = new Date(localIso(Date.now()) + 'T00:00:00Z');
   if (label === 'היום') {
     return dateToIso(date);
   }
@@ -63,7 +63,6 @@ export const FACETS: Facet[] = [
     ui: 'people',
     values: (matchRecord) => [matchRecord.message.sender],
     labelFor: (id) => (knownPerson(id) || ({} as any)).name || id,
-    subtitleFor: (id) => (knownPerson(id) || ({} as any)).phone,
     colorFor: (id) => (knownPerson(id) || ({} as any)).color,
   },
   {
@@ -73,15 +72,15 @@ export const FACETS: Facet[] = [
     ui: 'people',
     values: (matchRecord) => [matchRecord.chat.id],
     labelFor: (id) => {
-      const chat = corpus.chatById[id];
+      const chat = knownChat(id);
       return chat ? chat.title : id;
     },
     subtitleFor: (id) => {
-      const chat = corpus.chatById[id];
+      const chat = knownChat(id);
       return chat ? (chat.type === 'group' ? chat.participants.length + ' משתתפים' : 'שיחה אישית') : '';
     },
-    letterFor: (id) => corpus.chatById[id]?.letter,
-    colorFor: (id) => corpus.chatById[id]?.color,
+    letterFor: (id) => knownChat(id)?.letter,
+    colorFor: (id) => knownChat(id)?.color,
   },
   {
     id: 'term',
@@ -247,7 +246,7 @@ export function facetContext(
   };
 }
 export function presetPeriod(days: number): Period {
-  const date = new Date(corpusToday() + 'T00:00:00Z');
+  const date = new Date(localIso(Date.now()) + 'T00:00:00Z');
   const to = dateToIso(date);
   date.setUTCDate(date.getUTCDate() - (days - 1));
   return { from: dateToIso(date), to };

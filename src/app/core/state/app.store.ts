@@ -1,5 +1,4 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { corpus, assignOwner, chatInRange, isChatMember, ownerOf } from '../data/corpus.db';
 import { TIME_ZONE, timeZoneLabel, timeZoneState } from '../domain/time-zone.util';
 import { appHas } from '../domain/app-scope.util';
 import { readLocalStorage, writeLocalStorage } from '../domain/local-storage.util';
@@ -11,12 +10,12 @@ import { DateRange } from '../types/chat.types';
 import { toAppIds } from '../domain/search.util';
 import { SearchStore } from './search.store';
 import { PermissionsStore } from './permissions.store';
-import { dateRangeLabel } from '../domain/date-range.util';
+import { dateRangeLabel, defaultDateRange } from '../domain/date-range.util';
 import { Query } from '../types/query.types';
 import { ResultsSearchType, SearchQuery } from '../types/search.types';
 import { QueueModel } from '../domain/queues.model';
 import { ToastService } from '../services/toast.service';
-import { Chat, Message, Notification, Person, TimeZoneSetting } from '../types/chat.types';
+import { Chat, ChatSummary, Message, Notification, Person, TimeZoneSetting } from '../types/chat.types';
 import { QUEUE_COLORS } from '../consts/saved-searches.consts';
 import { SavedSearch } from '../types/saved-searches.types';
 import { SavedSearchesStore } from './saved-searches.store';
@@ -24,6 +23,9 @@ import { AlertsStore } from './alerts.store';
 import { QueuesStore } from './queues.store';
 import { AppsStore } from './apps.store';
 import { UsersStore } from './users.store';
+import { ChatsStore } from './chats.store';
+import { MessagesStore } from './messages.store';
+import { ScopeChatsStore } from './scope-chats.store';
 import { temporaryId } from './remote-collection.feature';
 import { Action, AppState, Page, PaneWidths } from '../types/app.types';
 import { CLOSED_CHAT, FILTERS_VARIANT, URL_PAGES } from '../consts/app.consts';
@@ -43,6 +45,9 @@ export class AppStore {
   private _queuesStore = inject(QueuesStore);
   private _appsStore = inject(AppsStore);
   private _usersStore = inject(UsersStore);
+  private _chatsStore = inject(ChatsStore);
+  private _messagesStore = inject(MessagesStore);
+  private _scopeChatsStore = inject(ScopeChatsStore);
 
   public readonly $state = signal<AppState>(null as any);
 
@@ -60,9 +65,9 @@ export class AppStore {
   });
   public readonly $notifications = signal<Notification[]>([]);
   public readonly $reload = signal(0);
-  /** filters actually applied to the results (the sidebar edits a draft until "apply") */
   /** counts finished complex / general search runs, so the results header can show that it reloaded */
   public readonly $resultsRunCount = signal(0);
+  /** filters actually applied to the results (the sidebar edits a draft until "apply") */
   public readonly $complexSearchApplied = signal<{ filters: ComplexSearchFilters; modes: ComplexSearchModes } | null>(
     null,
   );
@@ -82,31 +87,52 @@ export class AppStore {
       : appState;
   });
   /** visible chats: app + selected target (a target must be picked) */
-  public readonly $visibleChats = computed<Chat[]>(() => {
-    const appState = this.$state();
-    if (!appState || !appState.subjectId) {
-      return [];
-    }
-    return corpus.chats.filter(
-      (chat) =>
-        appHas(appState.appId, chat.appId) &&
-        isChatMember(chat, appState.subjectId) &&
-        chatInRange(chat, appState.range),
-    );
-  });
-  public readonly $searchChats = computed<Chat[]>(() => {
-    const appState = this.$state();
-    if (!appState || appState.appId === 'none') {
-      return [];
-    }
-    return corpus.chats.filter((chat) => appHas(appState.appId, chat.appId) && chatInRange(chat, appState.range));
-  });
+  /** the picked user's chats in the app scope and range (`ChatsStore`, loaded by an effect in the constructor) */
+  public readonly $visibleChats = computed<ChatSummary[]>(() =>
+    this.$state()?.subjectId ? this._chatsStore.chats() : [],
+  );
+  /** the open chat: its summary plus the pages of messages and the files loaded so far */
   public readonly $activeChat = computed<Chat | null>(() => {
-    const appState = this.$state();
-    return (appState && appState.activeChat && corpus.chatById[appState.activeChat]) || null;
+    const chatId = this.$state()?.activeChat;
+    const summary = chatId ? this._chatsStore.chatById(chatId) : undefined;
+    return summary && chatId
+      ? { ...summary, days: this._messagesStore.days(chatId), gallery: this._messagesStore.gallery(chatId) }
+      : null;
   });
 
-  /** call once the corpus is loaded */
+  /** The picked user when they are in the chat, else nobody (opening a chat of someone else clears the pick). */
+  private _ownerFor(chatId: string): string | null {
+    const subjectId = this.$state()?.subjectId ?? null;
+    const chat = this._chatsStore.chatById(chatId) ?? this._scopeChatsStore.chatById(chatId);
+    return subjectId && chat?.participants.includes(subjectId) ? subjectId : null;
+  }
+
+  /** After a range change the picked user stays only when they still have a chat in it. */
+  private async _dropSubjectOutsideRange(range: DateRange): Promise<void> {
+    await this._scopeChatsStore.load(this.$state().appId, range);
+    const { subjectId, range: currentRange } = this.$state();
+    const isStale = currentRange !== range || this._scopeChatsStore.callState() !== 'loaded';
+    if (!subjectId || isStale || this._scopeChatsStore.chats().some((chat) => chat.participants.includes(subjectId))) {
+      return;
+    }
+    writeLocalStorage('st.subject', null);
+    this.set({ ...CLOSED_CHAT, subjectId: null });
+  }
+
+  private async _openChat(chatId: string, ownerId: string | null, aroundMessageId?: string): Promise<void> {
+    if (!this._chatsStore.chatById(chatId)) {
+      const chat = await this._chatsStore.loadOne(chatId, ownerId ?? undefined);
+      if (!chat) {
+        if (this.$state().activeChat === chatId) {
+          this.set({ ...CLOSED_CHAT, deepLinkMessageId: null });
+        }
+        return;
+      }
+    }
+    await this._messagesStore.open(chatId, ownerId, aroundMessageId);
+  }
+
+  /** call once the startup data is loaded (see BootService) */
   public init(): void {
     const storedDefaultApp = readLocalStorage('st.defaultApp', 'none');
     const savedDefaultApp = this._permissionsStore.canUseAppScope(storedDefaultApp) ? storedDefaultApp : 'none';
@@ -118,12 +144,12 @@ export class AppStore {
     const hashRange: DateRange =
       hashParams['from'] || hashParams['to']
         ? { from: hashParams['from'] || null, to: hashParams['to'] || null, preset: hashParams['preset'] || undefined }
-        : corpus.dateRange;
+        : defaultDateRange();
     const hashPage = URL_PAGES.includes(hashParams['page'] as Page) ? (hashParams['page'] as Page) : 'chats';
-    const hashParamChat = hashParams['c'] && corpus.chatById[hashParams['c']] ? hashParams['c'] : null;
+    /* checked against the server once the store is up (see the open-chat effect) */
+    const hashParamChat = hashParams['c'] || null;
     const hashParamSubject = hashParams['u'] && this._usersStore.userOrPerson(hashParams['u']) ? hashParams['u'] : null;
     timeZoneState.offset = savedTimeZone.offset;
-    this.$notifications.set(corpus.notifications);
     this.$state.set({
       page: hashPage,
       /* a link to an app the user may not see falls back to the default app */
@@ -179,17 +205,19 @@ export class AppStore {
       this.setChatSearch(hashParams['cs']);
     }
 
-    this._restoreResultsFromHash(hashParams);
+    void this._restoreResultsFromHash(hashParams);
   }
 
   /** a shared link (`gs=` general text or `q=` complex query, with `rf=` filters and `sort=`) runs on load */
-  private _restoreResultsFromHash(hashParams: Record<string, string>): void {
+  private async _restoreResultsFromHash(hashParams: Record<string, string>): Promise<void> {
     /* the general search needs an app scope: with none (or a forbidden app in the link) it does not run */
     const generalText = this.$state().appId === 'none' ? '' : (hashParams['gs'] || '').trim();
     const complexQuery = generalText ? null : hashParams['q'] ? decodeQuery(hashParams['q']) : null;
     if (!generalText && !complexQuery) {
       return;
     }
+    /* `@name` in the text is matched against the people of the scope, so they come first */
+    await this._scopeChatsStore.load(this.$state().appId, this.$state().range);
     /* older links kept the filters and sort inside q= */
     const legacy = complexQuery?.viewState || {};
     const resultsFilters = decodeUrlJson<{ filters: ComplexSearchFilters; modes: ComplexSearchModes }>(
@@ -279,6 +307,37 @@ export class AppStore {
         });
       }
     });
+    /* every chat in the app scope and range, for the search pickers and the keyboard / tour engines */
+    effect(() => {
+      const appState = this.$state();
+      if (!appState) {
+        return;
+      }
+      const { appId, range } = appState;
+      untracked(() => void this._scopeChatsStore.load(appId, range));
+    });
+    /* the picked user's chats, for the app scope and range */
+    effect(() => {
+      const appState = this.$state();
+      if (!appState?.subjectId) {
+        return;
+      }
+      const query = { userId: appState.subjectId, appScope: appState.appId, range: appState.range };
+      untracked(() => void this._chatsStore.loadList(query));
+    });
+    /* the open chat: its summary (a missing or forbidden one closes, `c` and `m` leave the URL), then its messages
+       with the picked user as "me", around the linked message when there is one */
+    effect(() => {
+      const appState = this.$state();
+      const chatId = appState?.activeChat;
+      if (!chatId) {
+        return;
+      }
+      const ownerId = appState.subjectId ?? null;
+      const aroundMessageId =
+        appState.pendingScroll || appState.markedMessageId || appState.deepLinkMessageId || undefined;
+      untracked(() => void this._openChat(chatId, ownerId, aroundMessageId));
+    });
     /* picking a user makes them "me" in their chats and re-opens the chats column */
     effect(() => {
       const appState = this.$state();
@@ -287,7 +346,6 @@ export class AppStore {
       }
       if (appState.subjectId !== this._last.subjectId) {
         this._last.subjectId = appState.subjectId;
-        assignOwner(appState.subjectId ?? null);
         if (appState.subjectId) {
           untracked(() => this.$chatOpen.set(true));
         }
@@ -341,7 +399,8 @@ export class AppStore {
         add('sort', appState.complexSearchSort !== 'hits' ? appState.complexSearchSort : '');
       }
       add('cw', appState.complexSearchOpen ? '1' : '');
-      const isDefaultRange = appState.range.from === corpus.dateRange.from && appState.range.to === corpus.dateRange.to;
+      const defaultRange = defaultDateRange();
+      const isDefaultRange = appState.range.from === defaultRange.from && appState.range.to === defaultRange.to;
       if (!isDefaultRange) {
         add('from', appState.range.from);
         add('to', appState.range.to);
@@ -507,16 +566,8 @@ export class AppStore {
         this.set({ ...CLOSED_CHAT, appId: action['appId'], subjectId: null });
         break;
       case 'SET_RANGE':
-        this.$state.update((appState) => {
-          const isInRange = (chat: Chat) => chatInRange(chat, action['range']) && appHas(appState.appId, chat.appId);
-          const isSubjectOk =
-            appState.subjectId &&
-            corpus.chats.some((chat) => isChatMember(chat, appState.subjectId) && isInRange(chat));
-          if (!isSubjectOk && appState.subjectId) {
-            writeLocalStorage('st.subject', null);
-          }
-          return { ...appState, ...CLOSED_CHAT, range: action['range'], ...(isSubjectOk ? {} : { subjectId: null }) };
-        });
+        this.set({ ...CLOSED_CHAT, range: action['range'] });
+        void this._dropSubjectOutsideRange(action['range']);
         this._searchStore.setDateRange(action['range']);
         this.push('התאריכים עודכנו · נטענים רק משתמשים וצ׳אטים עם הודעות בטווח', 'calendar');
         break;
@@ -557,7 +608,7 @@ export class AppStore {
         }
         this.set({
           activeChat: action['chatId'],
-          subjectId: ownerOf(action['chatId']),
+          subjectId: this._ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           globalSearch: '',
           chatSearchOpen: !!action['query'],
@@ -575,7 +626,7 @@ export class AppStore {
         );
         this.set({
           activeChat: action['notification'].chatId,
-          subjectId: ownerOf(action['notification'].chatId),
+          subjectId: this._ownerFor(action['notification'].chatId),
           pendingScroll: action['notification'].targetMessageId,
           markedMessageId: action['notification'].targetMessageId,
           chatSearchOpen: false,
@@ -730,7 +781,7 @@ export class AppStore {
         this.push('החיפוש השמור נמחק');
         break;
       case 'TOGGLE_PIN_CHAT': {
-        const chat = corpus.chatById[action['chatId']],
+        const chat = this._chatsStore.chatById(action['chatId']),
           isOn = snapshot.pinnedChatIds.includes(action['chatId']);
         const next = isOn
           ? snapshot.pinnedChatIds.filter((id) => id !== action['chatId'])
@@ -931,7 +982,7 @@ export class AppStore {
           complexSearchModes: emptyModes(),
           complexSearchSort: 'hits',
           activeChat: action['chatId'],
-          subjectId: ownerOf(action['chatId']),
+          subjectId: this._ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
@@ -965,7 +1016,7 @@ export class AppStore {
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
-          subjectId: ownerOf(action['chatId']),
+          subjectId: this._ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: null,
           chatSearchOpen: false,
@@ -1071,7 +1122,7 @@ export class AppStore {
       case 'SCROLL_TO_MESSAGE':
         this.set({
           activeChat: action['chatId'],
-          subjectId: ownerOf(action['chatId']),
+          subjectId: this._ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
         });
@@ -1080,7 +1131,7 @@ export class AppStore {
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
-          subjectId: ownerOf(action['chatId']),
+          subjectId: this._ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,
@@ -1120,7 +1171,7 @@ export class AppStore {
         this.set({
           page: 'chats',
           activeChat: action['chatId'],
-          subjectId: ownerOf(action['chatId']),
+          subjectId: this._ownerFor(action['chatId']),
           pendingScroll: action['msgId'],
           markedMessageId: action['msgId'],
           chatSearchOpen: false,

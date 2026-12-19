@@ -5,7 +5,7 @@ import { registerLocaleData } from '@angular/common';
 import he from '@angular/common/locales/he';
 import { he_IL, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzConfig } from 'ng-zorro-antd/core/config';
-import { CorpusService } from './core/services/corpus.service';
+import { BootService } from './core/services/boot.service';
 
 registerLocaleData(he);
 
@@ -16,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideNzI18n(he_IL),
     provideNzConfig({ message: { nzTop: 70 }, notification: { nzPlacement: 'bottomLeft' } }),
-    provideAppInitializer(() => inject(CorpusService).boot()),
+    provideAppInitializer(() => inject(BootService).boot()),
   ],
 };
 

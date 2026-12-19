@@ -1,5 +1,12 @@
-import { Chat } from '@core/types/chat.types';
+import { ChatSummary } from '@core/types/chat.types';
 
 export type Dropdown = 'app' | 'date' | 'link' | 'saved' | null;
 
-export type GlobalSearchResult = { chat: Chat; message: any; day: any; sender: any; text: string; source: string };
+export type GlobalSearchResult = {
+  chat: ChatSummary;
+  message: any;
+  day: any;
+  sender: any;
+  text: string;
+  source: string;
+};
