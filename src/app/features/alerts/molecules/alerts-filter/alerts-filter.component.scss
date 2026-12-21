@@ -1,0 +1,43 @@
+:host {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.alerts-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-text-3);
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--c-text);
+    font: inherit;
+    font-size: 13.5px;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--c-text-2);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--c-surface-3);
+    }
+  }
+}

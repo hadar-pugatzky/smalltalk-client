@@ -9,12 +9,14 @@
   <app-navbar />
   <app-logo-guide />
   <div class="app-col">
-    @if (!$onProfile()) {
+    @if (!$isBarHidden()) {
       <app-top-bar />
     }
     <div class="app-shell">
       @if ($onProfile()) {
         <div class="main"><app-profile-page /></div>
+      } @else if (state.page === 'alerts') {
+        <div class="main"><app-alerts-page /></div>
       } @else if (state.page === 'queues') {
         <div class="main"><app-queues-page /></div>
       } @else {

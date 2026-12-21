@@ -1,0 +1,175 @@
+:host {
+  display: contents;
+}
+
+.alerts {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+
+  .alerts-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 10px;
+
+    app-alerts-filter {
+      flex: 0 1 400px;
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      background: var(--c-surface);
+    }
+
+    .alerts-only-unseen {
+      flex: 0 0 auto;
+      padding: 0 14px;
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      background: var(--c-surface);
+      color: var(--c-text-2);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--c-text);
+      }
+
+      &.on {
+        border-color: var(--c-accent-text);
+        background: color-mix(in oklch, var(--c-accent-2) 13%, var(--c-surface));
+        color: var(--c-accent-text);
+      }
+    }
+  }
+
+  .alerts-panels {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 12px;
+    min-height: 0;
+
+    .alerts-folders,
+    .alerts-list {
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+      border-radius: 12px;
+      background: var(--c-surface);
+    }
+
+    .alerts-folders {
+      flex: 0 0 236px;
+    }
+
+    .alerts-list {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      container: alerts-list / inline-size;
+
+      // alert (in all the alerts), user, app, chat, message, time
+      app-alert-sort-bar,
+      .alerts-body {
+        --alert-columns: 180px 110px 190px minmax(0, 1fr) 56px;
+      }
+
+      &.is-named app-alert-sort-bar,
+      &.is-named .alerts-body {
+        --alert-columns: 170px 170px 100px 150px minmax(0, 1fr) 56px;
+      }
+
+      // from here on the message has a line of its own
+      @container alerts-list (max-width: 900px) {
+        app-alert-sort-bar,
+        .alerts-body {
+          --alert-columns: minmax(0, 1fr) 100px minmax(0, 1fr) 56px;
+        }
+
+        &.is-named app-alert-sort-bar,
+        &.is-named .alerts-body {
+          --alert-columns: minmax(0, 1fr) minmax(0, 1fr) 100px minmax(0, 1fr) 56px;
+        }
+      }
+
+      @container alerts-list (max-width: 640px) {
+        app-alert-sort-bar,
+        .alerts-body {
+          --alert-columns: minmax(0, 1fr) 64px minmax(0, 1.2fr) 56px;
+        }
+
+        &.is-named app-alert-sort-bar,
+        &.is-named .alerts-body {
+          --alert-columns: minmax(0, 1.1fr) minmax(0, 1fr) 64px minmax(0, 1fr) 56px;
+        }
+      }
+
+      @container alerts-list (max-width: 460px) {
+        app-alert-sort-bar,
+        .alerts-body {
+          --alert-columns: minmax(0, 1fr) 56px;
+        }
+
+        &.is-named app-alert-sort-bar,
+        &.is-named .alerts-body {
+          --alert-columns: minmax(0, 1fr) minmax(0, 1fr) 56px;
+        }
+      }
+
+      .alerts-title {
+        flex: 0 0 52px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--c-border);
+
+        h2 {
+          flex: 1 1 auto;
+          min-width: 0;
+          margin: 0;
+          overflow: hidden;
+          font-size: 16px;
+          font-weight: 700;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .alerts-all-seen {
+          flex: 0 0 auto;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          height: 32px;
+          padding: 0 12px;
+          border: 1px solid var(--c-border-2);
+          border-radius: 8px;
+          background: var(--c-surface);
+          color: var(--c-text);
+          font: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+
+          &:hover {
+            background: var(--c-surface-2);
+          }
+        }
+      }
+
+      .alerts-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+      }
+    }
+  }
+
+  &.is-panel-open .alerts-panels .alerts-folders {
+    flex-basis: 184px;
+  }
+}

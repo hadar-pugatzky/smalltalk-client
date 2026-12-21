@@ -167,20 +167,6 @@ export type MessagePageCursor = { before?: string; after?: string; around?: stri
 /** An application as `GET /application` returns it. */
 export type ApplicationDto = { id: string; title: string; operations: string[]; isPinned: boolean };
 
-export type Notification = {
-  id: string;
-  rule: string;
-  hit: string;
-  source: string;
-  chatId: string;
-  appId: string;
-  sender: string;
-  text: string;
-  time: string;
-  unread: boolean;
-  targetMessageId: string | null;
-};
-
 export type Translator = { id: string; name: string };
 
 export type Zone = { id: string; label: string; city: string; utcOffset: number };

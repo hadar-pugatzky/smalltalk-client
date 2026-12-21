@@ -1,0 +1,124 @@
+:host {
+  display: contents;
+}
+
+.alerts-page {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px;
+  background: var(--c-bg);
+
+  // the profile page's column, wider for the folders, the list and the open message
+  .alerts-column {
+    flex: 0 1 980px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+
+    &.is-wide {
+      flex-basis: 1500px;
+    }
+
+    .alerts-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 40px;
+
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .alerts-tabs {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--c-border);
+        border-radius: 10px;
+        background: var(--c-surface-2);
+
+        button {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          height: 32px;
+          padding: 0 14px;
+          border: 0;
+          border-radius: 8px;
+          background: transparent;
+          color: var(--c-text-2);
+          font: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+
+          &.on {
+            background: var(--c-surface);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+            color: var(--c-accent-text);
+          }
+
+          em {
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: color-mix(in oklch, var(--c-accent) 14%, transparent);
+            color: var(--c-accent-text);
+            font-size: 11px;
+            font-style: normal;
+            font-weight: 700;
+          }
+        }
+      }
+
+      .alerts-new {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--c-accent);
+        color: #fff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    }
+
+    .alerts-missing {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 60px 20px;
+      border: 1px solid var(--c-border);
+      border-radius: 12px;
+      background: var(--c-surface);
+      color: var(--c-text-2);
+
+      button {
+        height: 32px;
+        padding: 0 14px;
+        border: 1px solid var(--c-border-2);
+        border-radius: 8px;
+        background: var(--c-surface);
+        color: var(--c-text);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    }
+  }
+}

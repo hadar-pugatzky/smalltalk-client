@@ -1,8 +1,12 @@
+import { AlertSort } from './alerts.types';
 import { DateRange, GalleryItem, TimeZoneSetting } from './chat.types';
 import { Query } from './query.types';
 import { ComplexSearchFilters, ComplexSearchModes } from './facets.types';
 
 export type Page = 'chats' | 'profile' | 'alerts' | 'queues';
+
+/** The alerts page: the alerts that came in, the rules behind them, or the form of one rule. */
+export type AlertsView = 'inbox' | 'rules' | 'form';
 
 /** Smart-summary navigator over the source messages of one summary sentence. */
 export type SmartSummaryNavigationItem = { id: string; sentenceIndex: number };
@@ -23,6 +27,12 @@ export type SmartSummaryNavigation = SmartSummaryNavigationSource & {
 
 export type AppState = {
   page: Page;
+  alertsView: AlertsView;
+  /** the rule in the alerts form; `null` for a new one */
+  alertRuleId: string | null;
+  /** the folder open in the received alerts: an alert's name; `null` for all of them */
+  alertFolder: string | null;
+  alertSort: AlertSort;
   appId: string;
   defaultApp: string;
   complexSearchAutoOpen: boolean;
@@ -33,7 +43,6 @@ export type AppState = {
   /** queue board: open context panel (queue id + chat id) */
   queuePanel: { queueId: string; chatId: string } | null;
   queueFocus: { queueId: string; time: number } | null;
-  newAlertFor: string | null;
   complexQuery: Query | null;
   complexSearchOpen: boolean;
   complexSearchKey: number;

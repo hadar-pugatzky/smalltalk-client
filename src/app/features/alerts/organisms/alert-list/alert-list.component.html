@@ -1,0 +1,140 @@
+@let selected = $selected();
+@let folder = $folder();
+@let isEmpty = !alertsStore.alerts().length;
+<div
+  class="alerts"
+  [class.is-panel-open]="!!selected"
+>
+  @if (!isEmpty || $isWaiting()) {
+    <div class="alerts-toolbar">
+      <app-alerts-filter [(searchTerm)]="$searchTerm" />
+      <button
+        type="button"
+        class="alerts-only-unseen"
+        [class.on]="$isOnlyUnseen()"
+        [attr.aria-pressed]="$isOnlyUnseen()"
+        (click)="toggleOnlyUnseen()"
+      >
+        {{ labels.onlyUnseen }}
+      </button>
+    </div>
+  }
+  <div class="alerts-panels">
+    @if (!isEmpty) {
+      <div class="alerts-folders">
+        <app-alert-folders
+          [folders]="$folders()"
+          [selected]="folder"
+          (picked)="openFolder($event)"
+        />
+      </div>
+    } @else if ($isWaiting()) {
+      <div class="alerts-folders"><app-alert-skeleton kind="folders" /></div>
+    }
+    <section
+      class="alerts-list"
+      [class.is-named]="folder === null"
+    >
+      @if (!isEmpty) {
+        <header class="alerts-title">
+          <h2>{{ folder ?? labels.all }}</h2>
+          @if ($isAnyUnseen() && !alertsStore.hasMore()) {
+            <button
+              type="button"
+              class="alerts-all-seen"
+              (click)="setSeen($alerts(), true)"
+            >
+              <svg
+                app-icon
+                name="check"
+                [size]="14"
+              ></svg
+              >{{ labels.allSeen }}
+            </button>
+          }
+        </header>
+        <app-alert-sort-bar
+          [sort]="$sort()"
+          [isNamed]="folder === null"
+          (sorted)="sort($event)"
+        />
+      }
+      <div
+        class="alerts-body scroll"
+        (scroll)="onScroll($event)"
+      >
+        @for (alert of $rows(); track alert.id) {
+          <app-alert-row
+            [alert]="alert"
+            [match]="alertsStore.matches()[alert.id]"
+            [sender]="senderOf(alert)"
+            [chat]="chatsStore.chatById(alert.chatId)"
+            [isNamed]="folder === null"
+            [isSelected]="alert.id === selected?.id"
+            (picked)="pick(alert)"
+            (seenToggled)="setSeen([alert], !alert.isSeen)"
+          />
+        } @empty {
+          @if ($isFailed()) {
+            <app-alerts-empty
+              [title]="errorLabels.error"
+              [action]="errorLabels.retry"
+              (picked)="reload()"
+            />
+          } @else if (isEmpty && $isWaiting()) {
+            <app-alert-skeleton kind="inbox" />
+          } @else if (!isEmpty) {
+            @if (!$searchTerm().trim()) {
+              <app-alerts-empty
+                icon="check"
+                [title]="labels.noneUnseen"
+                [text]="labels.noneUnseenHint"
+                [action]="labels.showAll"
+                (picked)="toggleOnlyUnseen()"
+              />
+            } @else if (!$isSearching()) {
+              <app-alerts-empty
+                icon="search"
+                [title]="filterLabels.noMatch"
+                [text]="filterLabels.noMatchHint"
+                [action]="filterLabels.clear"
+                (picked)="$searchTerm.set('')"
+              />
+            }
+          } @else if (alertRulesStore.rules().length) {
+            <app-alerts-empty
+              [title]="labels.empty"
+              [text]="$isAnyActive() ? labels.emptyWatching : labels.emptyAllOff"
+              [action]="labels.manage"
+              (picked)="openRules('rules')"
+            />
+          } @else {
+            <app-alerts-empty
+              [title]="labels.noRules"
+              [text]="labels.noRulesHint"
+              [action]="labels.createFirst"
+              (picked)="openRules('form')"
+            />
+          }
+        }
+        @if (alertsStore.alerts().length) {
+          @if ($isSearching()) {
+            <app-skeleton-note [text]="filterLabels.searching" />
+          } @else if ($isSorting()) {
+            <app-skeleton-note [text]="labels.sorting" />
+          } @else if (alertsStore.hasMore()) {
+            <app-skeleton-note [text]="labels.loadingMore" />
+          }
+        }
+      </div>
+    </section>
+    @if (selected && $selectedMatch(); as match) {
+      <app-alert-panel
+        [alert]="selected"
+        [match]="match"
+        (closed)="select(null)"
+        (seenToggled)="setSeen([selected], !selected.isSeen)"
+      />
+    }
+  </div>
+</div>

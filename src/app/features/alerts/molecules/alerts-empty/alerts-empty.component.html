@@ -1,0 +1,21 @@
+<div class="alerts-empty">
+  <span class="alerts-empty-icon">
+    <svg
+      app-icon
+      [name]="$icon()"
+      [size]="34"
+    ></svg>
+  </span>
+  <h2>{{ $title() }}</h2>
+  @if ($text()) {
+    <p>{{ $text() }}</p>
+  }
+  @if ($action()) {
+    <button
+      type="button"
+      (click)="picked.emit()"
+    >
+      {{ $action() }}
+    </button>
+  }
+</div>

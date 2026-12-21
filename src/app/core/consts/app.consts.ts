@@ -1,4 +1,4 @@
-import { Page } from '../types/app.types';
+import { AlertsView, Page } from '../types/app.types';
 import { AppSource } from '../types/chat.types';
 
 /** Filter-results layout variant (the prototype shipped "sidebar"). */
@@ -28,6 +28,9 @@ export const isQueuesEnabled: boolean = false;
 
 /** Pages a shared link can open (`page=` in the URL hash). */
 export const URL_PAGES: Page[] = ['chats', 'profile', 'alerts', ...(isQueuesEnabled ? (['queues'] as const) : [])];
+
+/** Parts of the alerts page a shared link can open (`av=` in the URL hash). */
+export const URL_ALERTS_VIEWS: AlertsView[] = ['inbox', 'rules', 'form'];
 
 /** Shown for an app id the user cannot see (not allowed, removed, or an old saved search's id). */
 export const UNKNOWN_APP: AppSource = {

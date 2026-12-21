@@ -1,0 +1,41 @@
+<section class="rules">
+  <app-alerts-filter [(searchTerm)]="$searchTerm" />
+  <div class="rules-list scroll">
+    @for (rule of $rules(); track rule.id) {
+      <app-alert-rule-card
+        [rule]="rule"
+        [appName]="appsStore.appById(rule.appId)?.name ?? ''"
+        [isEditable]="alertRulesStore.canEdit(rule)"
+        [isDeletable]="alertRulesStore.isCreator(rule)"
+        (toggled)="alertRulesStore.setActive(rule, $event)"
+        (opened)="open(rule.id)"
+        (deleted)="alertRulesStore.remove(rule)"
+      />
+    } @empty {
+      @if ($isLoading()) {
+        <app-alert-skeleton kind="rules" />
+      } @else if ($isFailed()) {
+        <app-alerts-empty
+          [title]="labels.error"
+          [action]="labels.retry"
+          (picked)="alertRulesStore.load()"
+        />
+      } @else if (alertRulesStore.rules().length) {
+        <app-alerts-empty
+          icon="search"
+          [title]="filterLabels.noMatch"
+          [text]="filterLabels.noMatchHint"
+          [action]="filterLabels.clear"
+          (picked)="$searchTerm.set('')"
+        />
+      } @else {
+        <app-alerts-empty
+          [title]="emptyLabels.noRules"
+          [text]="emptyLabels.noRulesHint"
+          [action]="emptyLabels.createFirst"
+          (picked)="open(null)"
+        />
+      }
+    }
+  </div>
+</section>

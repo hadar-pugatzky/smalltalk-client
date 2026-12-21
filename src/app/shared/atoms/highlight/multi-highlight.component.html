@@ -2,6 +2,6 @@
   @if (segment.term != null) {
     <mark [class]="'highlight term-' + segment.term">{{ segment.text }}</mark>
   } @else {
-    {{ segment.text }}
+    <ng-container>{{ segment.text }}</ng-container>
   }
 }

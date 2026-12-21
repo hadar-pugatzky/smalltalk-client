@@ -1,0 +1,139 @@
+@let alert = $alert();
+@let chat = $chat();
+<section class="alert-panel">
+  <header class="alert-panel-header">
+    @if (chat) {
+      <div
+        app-avatar
+        [name]="chat.title"
+        [letter]="chat.letter"
+        [color]="chat.color"
+        [size]="36"
+        [square]="chat.type === 'group'"
+      ></div>
+      <div class="alert-panel-title">
+        <b>{{ alert.ruleName }}</b><span class="alert-panel-place"
+          ><span class="alert-panel-chat">{{ chat.title }}</span
+          ><app-app-stack
+            [appKey]="chat.appId"
+            [size]="15"
+          />{{ chat.app.name }}</span
+        >
+      </div>
+    }
+    <button
+      type="button"
+      class="alert-panel-close"
+      [title]="labels.close"
+      [attr.aria-label]="labels.close"
+      (click)="closed.emit()"
+    >
+      <svg
+        app-icon
+        name="close"
+        [size]="18"
+      ></svg>
+    </button>
+  </header>
+  <div class="alert-panel-toolbar">
+    <button
+      type="button"
+      class="alert-panel-button"
+      [class.is-seen]="alert.isSeen"
+      [title]="alert.isSeen ? labels.markUnseen : labels.markSeen"
+      [attr.aria-pressed]="alert.isSeen"
+      (click)="seenToggled.emit()"
+    >
+      <svg
+        app-icon
+        name="check"
+        [size]="14"
+      ></svg
+      >{{ alert.isSeen ? labels.seen : labels.markSeen }}
+    </button>
+    <button
+      type="button"
+      class="alert-panel-button"
+      (click)="openInChat()"
+    >
+      <svg
+        app-icon
+        name="goto"
+        [size]="14"
+      ></svg
+      >{{ labels.openInChat }}
+    </button>
+  </div>
+  <div
+    #body
+    class="alert-panel-body scroll"
+  >
+    @if (!$rows().length) {
+      @if ($isLoading()) {
+        <app-skeleton-note [text]="labels.loadingMessages" />
+      } @else {
+        <div class="alert-panel-missing">{{ labels.missingMessage }}</div>
+      }
+    }
+    @if ($hasBefore()) {
+      <button
+        type="button"
+        class="alert-more"
+        (click)="showBefore()"
+      >
+        <svg
+          app-icon
+          name="chevup"
+          [size]="14"
+        ></svg
+        >{{ labels.before }}
+      </button>
+    }
+    @for (row of $rows(); track row.message.id) {
+      @let message = row.message;
+      @if (row.day) {
+        <div class="alert-day">{{ row.day }}</div>
+      }
+      <div
+        class="alert-message"
+        [class.is-out]="message.dir === 'out'"
+        [class.is-hit]="row.isHit"
+      >
+        <div class="alert-bubble">
+          @if (message.dir !== 'out') {
+            <div class="alert-message-sender">
+              <app-person-name
+                [personId]="message.sender"
+                [noMenu]="true"
+              />
+            </div>
+          }
+          <div
+            class="alert-message-text"
+            dir="auto"
+          >
+            <app-highlight-or
+              [text]="describe(message)"
+              [terms]="row.isHit ? $match().matchedWords : []"
+            />
+          </div>
+          <div class="alert-message-time">{{ TIME_ZONE(message.t) }}</div>
+        </div>
+      </div>
+    }
+    @if ($hasAfter()) {
+      <button
+        type="button"
+        class="alert-more"
+        (click)="showAfter()"
+      >
+        <svg
+          app-icon
+          name="chevdown"
+          [size]="14"
+        ></svg
+        >{{ labels.after }}
+      </button>
+    }
+  </div>
+</section>

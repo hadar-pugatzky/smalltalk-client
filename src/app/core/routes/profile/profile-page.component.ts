@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { SwitchComponent } from './switch.component';
-import { DefaultAppSelectComponent } from './default-app-select.component';
+import { SwitchComponent } from '@shared/atoms/switch/switch.component';
+import { AppSelectComponent } from '@shared/molecules/app-select/app-select.component';
 import { SearchesSectionComponent } from './searches-section.component';
 import { AppStore } from '@core/state/app.store';
 import { TIME_ZONES } from '@core/consts/time-zones.consts';
@@ -15,7 +15,7 @@ import { smartSummarySpan } from '@core/domain/smart-summary.util';
 @Component({
   selector: 'app-profile-page',
   standalone: true,
-  imports: [FormsModule, SwitchComponent, DefaultAppSelectComponent, SearchesSectionComponent],
+  imports: [FormsModule, SwitchComponent, AppSelectComponent, SearchesSectionComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './profile-page.component.scss',
   templateUrl: './profile-page.component.html',

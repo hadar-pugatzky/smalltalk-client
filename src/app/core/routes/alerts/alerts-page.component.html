@@ -1,0 +1,78 @@
+@let view = $view();
+@let rule = $rule();
+<div class="alerts-page">
+  <div
+    class="alerts-column"
+    [class.is-wide]="view === 'inbox'"
+  >
+    <header class="alerts-bar">
+      <div class="alerts-tabs">
+        <button
+          type="button"
+          [class.on]="view === 'inbox'"
+          (click)="show('inbox')"
+        >
+          {{ labels.inbox }}
+          @if (alertsStore.unseenCount() > 0) {
+            <em>{{ alertsStore.unseenCount() }}</em>
+          }
+        </button>
+        <button
+          type="button"
+          [class.on]="view !== 'inbox'"
+          (click)="show('rules')"
+        >
+          {{ labels.rules }}
+        </button>
+      </div>
+      @if (view === 'form') {
+        <h1>{{ $isReadOnly() ? labels.view : $ruleId() ? labels.edit : labels.create }}</h1>
+      } @else {
+        <button
+          type="button"
+          class="alerts-new"
+          (click)="show('form')"
+        >
+          <svg
+            app-icon
+            name="plus"
+            [size]="15"
+          ></svg
+          >{{ labels.create }}
+        </button>
+      }
+    </header>
+    @switch (view) {
+      @case ('inbox') {
+        <app-alert-list />
+      }
+      @case ('rules') {
+        <app-alert-rules />
+      }
+      @case ('form') {
+        @if (!$ruleId()) {
+          <app-alert-rule-form />
+        } @else if (rule) {
+          @for (ruleId of [rule.id]; track ruleId) {
+            <app-alert-rule-form
+              [rule]="rule"
+              [isReadOnly]="$isReadOnly()"
+            />
+          }
+        } @else if ($isRuleLoading()) {
+          <app-alert-skeleton kind="form" />
+        } @else {
+          <div class="alerts-missing">
+            <b>{{ labels.missing }}</b>
+            <button
+              type="button"
+              (click)="show('rules')"
+            >
+              {{ labels.back }}
+            </button>
+          </div>
+        }
+      }
+    }
+  </div>
+</div>

@@ -3,6 +3,7 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { isQueuesEnabled } from '@core/consts/app.consts';
 import { QueueModel } from '@core/domain/queues.model';
 import { AppStore } from '@core/state/app.store';
+import { AlertsStore } from '@core/state/alerts.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
 import { QueueItemsStore } from '@core/state/queue-items.store';
 import { EasterEggService } from '@core/services/easter-egg.service';
@@ -24,6 +25,7 @@ import { LogoSpeechComponent } from '@features/easter-eggs/molecules/logo-speech
 })
 export class NavbarComponent implements OnDestroy {
   public readonly store = inject(AppStore);
+  public readonly alertsStore = inject(AlertsStore);
   public readonly savedSearchesStore = inject(SavedSearchesStore);
   public readonly queueItemsStore = inject(QueueItemsStore);
   public readonly easterEggs = inject(EasterEggService);
@@ -37,7 +39,7 @@ export class NavbarComponent implements OnDestroy {
     { page: 'chats', match: ['chats'], icon: 'home', label: 'עמוד ראשי', shortcut: 'Alt+1', count: 0, load: false },
     {
       page: 'profile',
-      match: ['profile', 'alerts'],
+      match: ['profile'],
       icon: 'user',
       label: 'הפרופיל שלי',
       shortcut: 'Alt+2',

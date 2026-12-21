@@ -2,26 +2,24 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE } from '../consts/app.consts';
-import { Alert, RemoteCollectionApi } from '../types/saved-searches.types';
+import { AlertDto } from '../types/alerts.types';
 
-/** The user's alerts on saved searches. */
+/** The user's alerts: messages that matched their alert rules. The paths are the API's, spelling included. */
 @Injectable({ providedIn: 'root' })
-export class AlertService implements RemoteCollectionApi<Alert> {
+export class AlertService {
   constructor(private readonly _httpClient: HttpClient) {}
 
-  public list(): Observable<Alert[]> {
-    return this._httpClient.get<Alert[]>(`${API_BASE}/alert`);
+  /** Newest first. */
+  public list(skip: number, limit: number): Observable<AlertDto[]> {
+    return this._httpClient.get<AlertDto[]>(`${API_BASE}/alert`, { params: { skip, limit } });
   }
 
-  public create(fields: Partial<Alert>): Observable<Alert> {
-    return this._httpClient.post<Alert>(`${API_BASE}/alert`, fields);
+  public unseenCount(): Observable<number> {
+    return this._httpClient.get<number>(`${API_BASE}/alert/notReadenCount`);
   }
 
-  public update(id: string, patch: Partial<Alert>): Observable<Alert> {
-    return this._httpClient.patch<Alert>(`${API_BASE}/alert/${id}`, patch);
-  }
-
-  public remove(id: string): Observable<void> {
-    return this._httpClient.delete<void>(`${API_BASE}/alert/${id}`);
+  /** The alert as it was before; `null` when it is missing. */
+  public setSeen(alertId: string, isSeen: boolean): Observable<AlertDto | null> {
+    return this._httpClient.post<AlertDto | null>(`${API_BASE}/alert/markReaden`, { alertId, isReaden: isSeen });
   }
 }

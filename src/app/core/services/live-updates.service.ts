@@ -6,6 +6,8 @@ import {
   CHAT_LISTS_POLL_MILLISECONDS,
   OPEN_CHAT_POLL_MILLISECONDS,
 } from '../consts/live-updates.consts';
+import { ALERTS_POLL_MILLISECONDS } from '../consts/alerts.consts';
+import { AlertsStore } from '../state/alerts.store';
 import { AppStore } from '../state/app.store';
 import { ChatsStore } from '../state/chats.store';
 import { MessagesStore } from '../state/messages.store';
@@ -26,12 +28,15 @@ export class LiveUpdatesService {
   private readonly _chatsStore = inject(ChatsStore);
   private readonly _scopeChatsStore = inject(ScopeChatsStore);
   private readonly _usersStore = inject(UsersStore);
+  private readonly _alertsStore = inject(AlertsStore);
   private _listsReadAt = Date.now();
 
   /** Call once, when the app has started. */
   public start(): void {
+    void this._refreshAlerts();
     this._every(OPEN_CHAT_POLL_MILLISECONDS, () => this._refreshOpenChat());
     this._every(CHAT_LISTS_POLL_MILLISECONDS, () => this._refreshLists());
+    this._every(ALERTS_POLL_MILLISECONDS, () => this._refreshAlerts());
   }
 
   /** Runs `task` while the tab is visible, never twice at the same time. A failed run is left to the next one. */
@@ -42,6 +47,10 @@ export class LiveUpdatesService {
         exhaustMap(() => from(task()).pipe(catchError(() => EMPTY))),
       )
       .subscribe();
+  }
+
+  private _refreshAlerts(): Promise<void> {
+    return this._alertsStore.refresh(this._appStore.$state().page === 'alerts');
   }
 
   private async _refreshOpenChat(): Promise<void> {

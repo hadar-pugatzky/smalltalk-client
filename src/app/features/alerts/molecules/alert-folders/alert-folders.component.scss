@@ -1,0 +1,77 @@
+:host {
+  display: contents;
+}
+
+.alert-folders {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 6px;
+  overflow-y: auto;
+
+  .alert-folder {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 42px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--c-text);
+    font: inherit;
+    font-size: 14px;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--c-surface-2);
+    }
+
+    &.on {
+      background: color-mix(in oklch, var(--c-accent-2) 13%, var(--c-surface));
+      color: var(--c-accent-text);
+      font-weight: 700;
+    }
+
+    svg {
+      flex: 0 0 auto;
+    }
+
+    // as wide as the bell, so that the names line up
+    .alert-folder-dot {
+      flex: 0 0 auto;
+      width: 9px;
+      height: 9px;
+      margin-inline: 3px;
+      border-radius: 50%;
+    }
+
+    .alert-folder-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .alert-folder-count {
+      flex: 0 0 auto;
+      min-width: 26px;
+      padding: 1px 8px;
+      border-radius: 9px;
+      background: var(--c-surface-3);
+      color: var(--c-text-2);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+
+      &.is-unseen {
+        background: var(--c-accent-text);
+        color: #fff;
+      }
+    }
+  }
+}

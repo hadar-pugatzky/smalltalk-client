@@ -1,0 +1,61 @@
+:host {
+  flex: 0 0 auto;
+  display: block;
+}
+
+// the same columns as the alert rows
+.alert-sort-bar {
+  display: grid;
+  grid-template-columns: var(--alert-columns);
+  gap: 12px;
+  align-items: center;
+  height: 34px;
+  padding-inline: 52px 12px;
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  color: var(--c-text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &.on {
+      color: var(--c-accent-text);
+    }
+
+    &.on {
+      font-weight: 700;
+    }
+
+    &:last-child {
+      justify-content: flex-end;
+    }
+  }
+
+  @container alerts-list (max-width: 900px) {
+    .alert-sort-message {
+      display: none;
+    }
+  }
+
+  @container alerts-list (max-width: 460px) {
+    .is-app,
+    .is-chat {
+      display: none;
+    }
+  }
+}

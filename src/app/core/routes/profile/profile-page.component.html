@@ -57,7 +57,7 @@
             <div class="settings-label">
               <b>אפליקציה ברירת מחדל</b><span>נטענת בכל כניסה מחדש. נשמר במחשב שלך.</span>
             </div>
-            <app-default-app-select
+            <app-app-select
               [appId]="state.defaultApp"
               (pick)="store.dispatch({ type: 'SET_DEFAULT_APP', appId: $event })"
             />

@@ -40,6 +40,7 @@ import { PaneRailComponent } from '@features/complex-search/organisms/facets/pan
 import { DetailsSlotComponent } from '@features/layout/organisms/details-slot/details-slot.component';
 import { ProfilePageComponent } from '@core/routes/profile/profile-page.component';
 import { QueuesPageComponent } from '@core/routes/queues/queues-page.component';
+import { AlertsPageComponent } from '@core/routes/alerts/alerts-page.component';
 import { MenuItem } from '@core/types/ui.types';
 
 /** Template · application shell (nav drawer · top bar · panes · conversation · overlays) */
@@ -67,6 +68,7 @@ import { MenuItem } from '@core/types/ui.types';
     DetailsSlotComponent,
     ProfilePageComponent,
     QueuesPageComponent,
+    AlertsPageComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
   // Holds the app-wide rules no single component owns: keyboard/tour engine classes, page-level
@@ -91,8 +93,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public readonly $onProfile = computed(() => {
     const page = this.store.$state().page;
-    return page === 'profile' || page === 'alerts';
+    return page === 'profile';
   });
+  /** pages about the whole account, not one app: no top bar */
+  public readonly $isBarHidden = computed(() => this.$onProfile() || this.store.$state().page === 'alerts');
   /** pane widths; on narrow screens users+chats share at most 52% of the main area */
   public readonly $layout = computed(() => {
     const paneWidths = this.store.$paneWidths(),

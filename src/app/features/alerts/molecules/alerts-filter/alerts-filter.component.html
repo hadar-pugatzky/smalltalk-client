@@ -1,0 +1,27 @@
+<label class="alerts-filter">
+  <svg
+    app-icon
+    name="search"
+    [size]="15"
+  ></svg>
+  <input
+    type="text"
+    [placeholder]="labels.placeholder"
+    [ngModel]="$searchTerm()"
+    (ngModelChange)="$searchTerm.set($event)"
+  />
+  @if ($searchTerm()) {
+    <button
+      type="button"
+      [title]="labels.clear"
+      [attr.aria-label]="labels.clear"
+      (click)="$searchTerm.set('')"
+    >
+      <svg
+        app-icon
+        name="close"
+        [size]="14"
+      ></svg>
+    </button>
+  }
+</label>

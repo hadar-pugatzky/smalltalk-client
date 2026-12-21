@@ -28,17 +28,6 @@ export type SavedSearch = {
   createdAt: string;
 };
 
-export type Alert = {
-  id: string;
-  name: string;
-  searchId: string;
-  channels: string[];
-  active: boolean;
-  lastTriggered: string;
-  hitsLast24Hours: number;
-  mine?: boolean;
-};
-
 export type QueueItem = {
   id: string;
   queueId: string;
@@ -59,7 +48,7 @@ export type QueueStateLike = {
   queueLoads: Record<string, QueueLoad>;
 };
 
-/** The REST calls behind a server-backed list (saved searches, alerts). */
+/** The REST calls behind a server-backed list (saved searches). */
 export type RemoteCollectionApi<Entity> = {
   list(): Observable<Entity[]>;
   create(fields: Partial<Entity>): Observable<Entity>;

@@ -50,6 +50,25 @@
       </button>
     }
     <button
+      type="button"
+      class="navbar-item"
+      nz-tooltip
+      nzTooltipTitle="התראות"
+      nzTooltipPlacement="left"
+      [class.on]="$state().page === 'alerts'"
+      (click)="store.dispatch({ type: 'SET', page: 'alerts', alertsView: 'inbox' })"
+    >
+      <svg
+        app-icon
+        name="bell"
+        [size]="20"
+      ></svg>
+      <span class="navbar-label">התראות</span>
+      @if (alertsStore.unseenCount() > 0) {
+        <span class="navbar-count">{{ alertsStore.unseenCount() > 99 ? '99+' : alertsStore.unseenCount() }}</span>
+      }
+    </button>
+    <button
       #savedRef
       type="button"
       class="navbar-item"

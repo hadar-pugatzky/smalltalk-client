@@ -1,0 +1,102 @@
+@let alert = $alert();
+@let match = $match();
+@let chat = $chat();
+@let face = $sender() ?? chat;
+<div
+  class="alert-row"
+  [class.is-seen]="alert.isSeen"
+  [class.is-selected]="$isSelected()"
+>
+  <button
+    type="button"
+    class="alert-tick"
+    [title]="alert.isSeen ? labels.markUnseen : labels.markSeen"
+    [attr.aria-label]="alert.isSeen ? labels.markUnseen : labels.markSeen"
+    [attr.aria-pressed]="alert.isSeen"
+    (click)="seenToggled.emit()"
+  >
+    <svg
+      app-icon
+      name="check"
+      [size]="15"
+    ></svg>
+  </button>
+  <button
+    type="button"
+    class="alert-line"
+    [disabled]="match === undefined"
+    (click)="picked.emit()"
+  >
+    @if ($isNamed()) {
+      <b
+        class="alert-rule"
+        [title]="alert.ruleName"
+        >{{ alert.ruleName }}</b
+      >
+    }
+    <span class="alert-user">
+      <span class="alert-face">
+        @if (match === undefined) {
+          <span
+            app-skeleton
+            [width]="30"
+            [height]="30"
+            circle
+          ></span>
+        } @else {
+          <span
+            app-avatar
+            [name]="$faceName()"
+            [letter]="face?.letter ?? ''"
+            [color]="face?.color ?? ''"
+            [size]="30"
+          ></span>
+        }
+      </span>
+      <span class="alert-sender">
+        @if (match) {
+          <app-person-name
+            [personId]="match.message.sender"
+            [noMenu]="true"
+          />
+        }
+      </span>
+    </span>
+    <span
+      class="alert-app"
+      [title]="chat?.app?.name ?? ''"
+    >
+      @if (chat) {
+        <app-app-stack
+          [appKey]="chat.appId"
+          [size]="16"
+        />
+        <span class="alert-app-name">{{ chat.app.name }}</span>
+      }
+    </span>
+    <span
+      class="alert-chat"
+      [title]="chat?.title ?? ''"
+      >{{ chat?.title }}</span
+    >
+    @if (match) {
+      <span
+        class="alert-text"
+        dir="auto"
+        ><app-highlight-or
+          [text]="$text()"
+          [terms]="match.matchedWords"
+      /></span>
+    } @else if (match === null) {
+      <span class="alert-text is-missing">{{ labels.missingMessage }}</span>
+    } @else {
+      <span class="alert-text"
+        ><span
+          app-skeleton
+          width="60%"
+        ></span
+      ></span>
+    }
+    <span class="alert-time">{{ time() }}</span>
+  </button>
+</div>

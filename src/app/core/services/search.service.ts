@@ -73,6 +73,15 @@ export class SearchService {
     );
   }
 
+  /** The newest message of the chat, not after `until`, that `tree` matches; `null` when none of the last ones does. */
+  public newestMatch(chatId: string, tree: QueryGroup, until: string): Observable<MessageDto | null> {
+    return this._httpClient
+      .get<MessageDto[]>(`${API_BASE}/message`, {
+        params: { chatRoomId: chatId, toDatetime: until, limit: MATCH_PAGE_SIZE },
+      })
+      .pipe(map((messages) => messages.find((message) => this._isMatch(message, tree)) ?? null));
+  }
+
   private _chatSearch({ chatId, text, dateRange }: SearchRequest): Observable<SearchPage> {
     return this._httpClient
       .get<ChatroomSearchDto>(`${API_BASE}/chatroom/search`, {

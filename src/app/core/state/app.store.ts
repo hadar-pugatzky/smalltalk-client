@@ -1,3 +1,4 @@
+import { alertSortParam, parseAlertSort } from '../domain/alerts.util';
 import { runnableTree } from '../domain/complex-request.util';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { TIME_ZONE, timeZoneLabel, timeZoneState } from '../domain/time-zone.util';
@@ -15,10 +16,9 @@ import { dateRangeLabel, defaultDateRange } from '../domain/date-range.util';
 import { Query } from '../types/query.types';
 import { ResultsSearchType, SearchQuery } from '../types/search.types';
 import { ToastService } from '../services/toast.service';
-import { Chat, ChatSummary, Message, Notification, Person, TimeZoneSetting } from '../types/chat.types';
+import { Chat, ChatSummary, Message, Person, TimeZoneSetting } from '../types/chat.types';
 import { SavedSearch } from '../types/saved-searches.types';
 import { SavedSearchesStore } from './saved-searches.store';
-import { AlertsStore } from './alerts.store';
 import { AppsStore } from './apps.store';
 import { UsersStore } from './users.store';
 import { ChatsStore } from './chats.store';
@@ -26,7 +26,7 @@ import { MessagesStore } from './messages.store';
 import { ScopeChatsStore } from './scope-chats.store';
 import { temporaryId } from './remote-collection.feature';
 import { Action, AppState, Page, PaneWidths } from '../types/app.types';
-import { CLOSED_CHAT, FILTERS_VARIANT, URL_PAGES } from '../consts/app.consts';
+import { CLOSED_CHAT, FILTERS_VARIANT, URL_ALERTS_VIEWS, URL_PAGES } from '../consts/app.consts';
 
 /**
  * Global application store — the prototype's `App` state + `dispatch`,
@@ -39,7 +39,6 @@ export class AppStore {
   private _searchStore = inject(SearchStore);
   private _permissionsStore = inject(PermissionsStore);
   private _savedSearchesStore = inject(SavedSearchesStore);
-  private _alertsStore = inject(AlertsStore);
   private _appsStore = inject(AppsStore);
   private _usersStore = inject(UsersStore);
   private _chatsStore = inject(ChatsStore);
@@ -61,7 +60,6 @@ export class AppStore {
     filters: 334,
     ...readLocalStorage('st.paneWidths', {}),
   });
-  public readonly $notifications = signal<Notification[]>([]);
   public readonly $reload = signal(0);
   /** counts finished complex / general search runs, so the results header can show that it reloaded */
   public readonly $resultsRunCount = signal(0);
@@ -150,6 +148,10 @@ export class AppStore {
     timeZoneState.offset = savedTimeZone.offset;
     this.$state.set({
       page: hashPage,
+      alertsView: URL_ALERTS_VIEWS.find((view) => view === hashParams['av']) ?? 'inbox',
+      alertRuleId: hashParams['ar'] || null,
+      alertFolder: hashParams['af'] || null,
+      alertSort: parseAlertSort(hashParams['as']),
       /* a link to an app the user may not see falls back to the default app */
       appId:
         hashParams['app'] && this._permissionsStore.canUseAppScope(hashParams['app'])
@@ -164,7 +166,6 @@ export class AppStore {
       timeZone: savedTimeZone,
       queuePanel: null,
       queueFocus: null,
-      newAlertFor: null,
       complexQuery: null,
       complexSearchOpen: false,
       complexSearchKey: 0,
@@ -414,6 +415,12 @@ export class AppStore {
         add('preset', appState.range.preset);
       }
       add('page', appState.page !== 'chats' ? appState.page : '');
+      if (appState.page === 'alerts') {
+        add('av', appState.alertsView !== 'inbox' ? appState.alertsView : '');
+        add('ar', appState.alertsView === 'form' ? appState.alertRuleId : '');
+        add('af', appState.alertsView === 'inbox' ? appState.alertFolder : '');
+        add('as', appState.alertsView === 'inbox' ? alertSortParam(appState.alertSort) : '');
+      }
       add('app', appState.appId !== 'none' ? appState.appId : '');
       add('u', appState.subjectId);
       add('us', appState.usersSearch);
@@ -644,24 +651,22 @@ export class AppStore {
           this.setChatSearch(action['query']);
         }
         break;
-      case 'OPEN_NOTIFICATION':
-        this.$notifications.update((notifications) =>
-          notifications.map((notification) =>
-            notification.id === action['notification'].id ? { ...notification, unread: false } : notification,
-          ),
-        );
+      case 'OPEN_ALERT_MESSAGE':
+        /* alerts come from every app: switch to the message's one */
+        if (this._permissionsStore.canUseAppScope(action['appId'])) {
+          this.dispatch({ type: 'SET_APP', appId: action['appId'] });
+        }
         this.set({
-          activeChat: action['notification'].chatId,
-          subjectId: this.ownerFor(action['notification'].chatId),
-          pendingScroll: action['notification'].targetMessageId,
-          markedMessageId: action['notification'].targetMessageId,
+          page: 'chats',
+          activeChat: action['chatId'],
+          subjectId: this.ownerFor(action['chatId']),
+          pendingScroll: action['msgId'],
+          markedMessageId: action['msgId'],
           chatSearchOpen: false,
         });
-        this.push('נפתח מתוך התראה · ההודעה מסומנת', 'bell');
-        break;
-      case 'READ_ALL_NOTIFICATIONS':
-        this.$notifications.update((notifications) =>
-          notifications.map((notification) => ({ ...notification, unread: false })),
+        this.push(
+          action['msgId'] ? 'נפתח מתוך התראה · ההודעה מסומנת' : 'ההודעה של ההתראה לא נמצאה · נפתח הצ׳אט',
+          'bell',
         );
         break;
       case 'SET_TIME_ZONE':
@@ -1086,25 +1091,6 @@ export class AppStore {
         }));
         break;
       }
-      case 'ADD_ALERT':
-        void this._alertsStore.add({ ...action['alert'], id: temporaryId() });
-        this.push('ההתראה נוצרה', 'bell');
-        break;
-      case 'UPDATE_ALERT':
-        void this._alertsStore.update(action['alert'].id, action['alert']);
-        this.push('ההתראה עודכנה', 'bell');
-        break;
-      case 'TOGGLE_ALERT': {
-        const alertTarget = this._alertsStore.entityMap()[action['id']];
-        if (alertTarget) {
-          void this._alertsStore.update(alertTarget.id, { active: !alertTarget.active });
-        }
-        break;
-      }
-      case 'DELETE_ALERT':
-        void this._alertsStore.remove(action['id']);
-        this.push('ההתראה נמחקה');
-        break;
       case 'NAVIGATE_CHAT': {
         const list = this.$visibleChats();
         const index = list.findIndex((chat) => chat.id === snapshot.activeChat);

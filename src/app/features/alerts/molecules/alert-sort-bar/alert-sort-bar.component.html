@@ -1,0 +1,25 @@
+<div class="alert-sort-bar">
+  @for (key of $keys(); track key) {
+    @let isOn = key === $sort().key;
+    @if (key === 'time') {
+      <span class="alert-sort-message">{{ labels.message }}</span>
+    }
+    <button
+      type="button"
+      [class]="'is-' + key"
+      [class.on]="isOn"
+      [title]="labels.sortBy + ' ' + labels[key]"
+      [attr.aria-pressed]="isOn"
+      (click)="sortBy(key)"
+    >
+      {{ labels[key] }}
+      @if (isOn) {
+        <svg
+          app-icon
+          [name]="$sort().isDescending ? 'chevdown' : 'chevup'"
+          [size]="13"
+        ></svg>
+      }
+    </button>
+  }
+</div>

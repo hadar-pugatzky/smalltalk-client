@@ -1,0 +1,109 @@
+:host {
+  display: block;
+}
+
+.email-chips {
+  position: relative;
+
+  .email-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 5px 8px;
+    border: 1px solid var(--c-border-2);
+    border-radius: 8px;
+    background: var(--c-surface);
+
+    &:focus-within {
+      border-color: var(--c-accent);
+    }
+
+    &.is-invalid {
+      border-color: var(--c-danger);
+    }
+
+    .email-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding-inline: 9px 5px;
+      border-radius: 7px;
+      background: var(--c-surface-3);
+      font-size: 12.5px;
+
+      button {
+        display: grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--c-text-2);
+        cursor: pointer;
+
+        &:hover {
+          color: var(--c-danger);
+        }
+      }
+    }
+
+    input {
+      flex: 1 1 150px;
+      min-width: 0;
+      height: 26px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--c-text);
+      font: inherit;
+      font-size: 13px;
+      text-align: right;
+    }
+  }
+
+  .email-error {
+    display: block;
+    margin-top: 4px;
+    color: var(--c-danger);
+    font-size: 12px;
+  }
+
+  .email-suggestions {
+    position: absolute;
+    z-index: 20;
+    inset-inline: 0;
+    // upwards: the field is the last one above the form's footer
+    bottom: calc(100% + 4px);
+    display: flex;
+    flex-direction: column;
+    max-height: 200px;
+    padding: 5px;
+    overflow-y: auto;
+    border: 1px solid var(--c-border);
+    border-radius: 10px;
+    background: var(--c-menu);
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.18);
+
+    button {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--c-text);
+      font: inherit;
+      font-size: 13px;
+      text-align: right;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--c-menu-hover);
+      }
+    }
+  }
+}

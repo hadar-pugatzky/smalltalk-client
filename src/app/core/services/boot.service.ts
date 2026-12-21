@@ -5,7 +5,6 @@ import { Nickname } from '../domain/nickname.util';
 import { AppStore } from '../state/app.store';
 import { PermissionsStore } from '../state/permissions.store';
 import { SavedSearchesStore } from '../state/saved-searches.store';
-import { AlertsStore } from '../state/alerts.store';
 import { AppsStore } from '../state/apps.store';
 import { PeopleStore } from '../state/people.store';
 import { setPeopleSource } from '../domain/people-lookup.util';
@@ -20,7 +19,7 @@ import { isQueuesEnabled } from '../consts/app.consts';
 import { QueueItemsStore } from '../state/queue-items.store';
 
 /**
- * Loads what the app needs to start (capsules, permissions, applications, saved searches and alerts), then
+ * Loads what the app needs to start (capsules, permissions, applications and saved searches), then
  * initialises the client state. Users, chats and messages load when a view asks for them;
  * the queues' items follow in the background.
  */
@@ -30,7 +29,6 @@ export class BootService {
   private _store = inject(AppStore);
   private _permissionsStore = inject(PermissionsStore);
   private _savedSearchesStore = inject(SavedSearchesStore);
-  private _alertsStore = inject(AlertsStore);
   private _queueItemsStore = inject(QueueItemsStore);
   private _liveUpdates = inject(LiveUpdatesService);
   private _appsStore = inject(AppsStore);
@@ -45,7 +43,6 @@ export class BootService {
       Capsules.init(this._http).then(() => this._savedSearchesStore.load()),
       this._permissionsStore.load(),
       this._appsStore.load(),
-      this._alertsStore.load(),
     ]);
     setPeopleSource(() => this._peopleStore.people());
     Nickname.init({

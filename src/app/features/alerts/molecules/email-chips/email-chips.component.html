@@ -1,0 +1,52 @@
+<div
+  class="email-chips"
+  (appOutside)="leave()"
+>
+  <div
+    class="email-field"
+    [class.is-invalid]="$isInvalid()"
+  >
+    @for (email of $emails(); track email) {
+      <span class="email-chip"
+        >{{ email }}
+        <button
+          type="button"
+          [title]="labels.removeEmail"
+          [attr.aria-label]="labels.removeEmail + ' ' + email"
+          (click)="remove(email)"
+        >
+          <svg
+            app-icon
+            name="close"
+            [size]="11"
+          ></svg></button
+      ></span>
+    }
+    <input
+      type="text"
+      dir="auto"
+      [placeholder]="labels.emailPlaceholder"
+      [attr.aria-label]="$label()"
+      [ngModel]="$draft()"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="type($event)"
+      (focus)="$isOpen.set(true)"
+      (keydown)="onKey($event)"
+    />
+  </div>
+  @if ($isInvalid()) {
+    <span class="email-error">{{ labels.emailInvalid }}</span>
+  }
+  @if ($isOpen() && $matches().length) {
+    <div class="email-suggestions">
+      @for (email of $matches(); track email) {
+        <button
+          type="button"
+          (click)="add(email)"
+        >
+          {{ email }}
+        </button>
+      }
+    </div>
+  }
+</div>

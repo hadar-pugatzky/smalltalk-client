@@ -5,7 +5,6 @@ import { AppsStore } from '@core/state/apps.store';
 import { AppStore } from '@core/state/app.store';
 import { SearchStore } from '@core/state/search.store';
 import { SavedSearchesStore } from '@core/state/saved-searches.store';
-import { AlertsStore } from '@core/state/alerts.store';
 import { QueueItemsStore } from '@core/state/queue-items.store';
 import { PeopleStore } from '@core/state/people.store';
 import { ScopeChatsStore } from '@core/state/scope-chats.store';
@@ -25,7 +24,6 @@ export class LegacyBridge {
   private _appsStore = inject(AppsStore);
   private _searchStore = inject(SearchStore);
   private _savedSearchesStore = inject(SavedSearchesStore);
-  private _alertsStore = inject(AlertsStore);
   private _queueItemsStore = inject(QueueItemsStore);
   private _peopleStore = inject(PeopleStore);
   private _scopeChatsStore = inject(ScopeChatsStore);
@@ -41,14 +39,13 @@ export class LegacyBridge {
     globalWindow.STChatInRange = (chat: ChatSummary) => !!this._scopeChatsStore.chatById(chat.id);
     globalWindow.STDispatch = (action: any) => this._zone.run(() => this._store.dispatch(action));
     effect(() => {
-      /* the engines still read the searches, saved searches, alerts and queues under their old AppState keys */
+      /* the engines still read the searches, saved searches and queues under their old AppState keys */
       globalWindow.STState = {
         ...this._store.$state(),
         complexSearchRun: this._store.$complexSearchRun(),
         listSearch: this._searchStore.combinedSearchText(),
         chatSearch: this._searchStore.chatSearchText(),
         savedSearches: this._savedSearchesStore.mine(),
-        alerts: this._alertsStore.entities(),
         ...this._queueItemsStore.queueState(),
       };
     });

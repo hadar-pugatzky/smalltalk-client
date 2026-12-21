@@ -1,0 +1,34 @@
+<nav
+  class="alert-folders scroll"
+  [attr.aria-label]="labels.folders"
+>
+  @for (folder of $folders(); track folder.name) {
+    <button
+      type="button"
+      class="alert-folder"
+      [class.on]="folder.name === $selected()"
+      [attr.aria-current]="folder.name === $selected() ? 'true' : null"
+      (click)="picked.emit(folder.name)"
+    >
+      @if (folder.name === null) {
+        <svg
+          app-icon
+          name="bell"
+          [size]="15"
+        ></svg>
+      } @else {
+        <span
+          class="alert-folder-dot"
+          [style.background]="folder.color"
+        ></span>
+      }
+      <span class="alert-folder-name">{{ folder.label }}</span>
+      <span
+        class="alert-folder-count"
+        [class.is-unseen]="folder.unseen > 0"
+        [title]="folder.unseen ? labels.countUnseen : labels.countAll"
+        >{{ folder.unseen || folder.total }}</span
+      >
+    </button>
+  }
+</nav>

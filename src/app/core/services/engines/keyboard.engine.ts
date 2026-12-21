@@ -769,6 +769,10 @@ export function startKeyboard(): void {
     if (e.ctrlKey || e.metaKey || $('.viewer')) {
       return;
     }
+    // an open alert: up and down move to the next one (alert-list component)
+    if ($('.alert-panel') && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !popup()) {
+      return;
+    }
     if (!inF && e.code === 'Slash' && e.shiftKey) {
       stop(e);
       H.show();

@@ -1,0 +1,85 @@
+@let rule = $rule();
+<article
+  class="rule-card"
+  [class.is-off]="!rule.isActive"
+>
+  <div class="rule-main">
+    <div class="rule-title">
+      <b>{{ rule.name }}</b>
+      <span
+        class="rule-app"
+        [title]="$appName()"
+        ><app-app-stack
+          [appKey]="rule.appId"
+          [size]="16"
+        />{{ $appName() }}</span
+      >
+    </div>
+    <app-search-chips [search]="rule" />
+    <div class="rule-meta">
+      <span>{{ labels.createdBy }} {{ rule.creatorName }}</span>
+      <span>{{ rule.createdAt | date: 'dd.MM.yy HH:mm' }}</span>
+      @for (destination of $destinations(); track destination) {
+        <span class="rule-destination">{{ destination }}</span>
+      }
+    </div>
+  </div>
+  <div class="rule-actions">
+    @if ($isConfirming()) {
+      <span class="rule-confirm">{{ labels.confirmDelete }}</span>
+      <button
+        type="button"
+        class="rule-button is-danger"
+        (click)="deleted.emit()"
+      >
+        {{ labels.confirm }}
+      </button>
+      <button
+        type="button"
+        class="rule-button"
+        (click)="$isConfirming.set(false)"
+      >
+        {{ labels.cancel }}
+      </button>
+    } @else {
+      <div
+        class="rule-toggle"
+        [attr.inert]="$isEditable() ? null : ''"
+      >
+        <span>{{ rule.isActive ? labels.on : labels.off }}</span>
+        <app-switch
+          [on]="rule.isActive"
+          (change)="toggled.emit($event)"
+        />
+      </div>
+      <button
+        type="button"
+        class="rule-icon"
+        [title]="$openLabel()"
+        [attr.aria-label]="$openLabel() + ' ' + rule.name"
+        (click)="opened.emit()"
+      >
+        <svg
+          app-icon
+          [name]="$isEditable() ? 'edit' : 'eye'"
+          [size]="16"
+        ></svg>
+      </button>
+      @if ($isDeletable()) {
+        <button
+          type="button"
+          class="rule-icon is-danger"
+          [title]="labels.deleteTitle"
+          [attr.aria-label]="labels.deleteTitle + ' ' + rule.name"
+          (click)="$isConfirming.set(true)"
+        >
+          <svg
+            app-icon
+            name="trash"
+            [size]="16"
+          ></svg>
+        </button>
+      }
+    }
+  </div>
+</article>
