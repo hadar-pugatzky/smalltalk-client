@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smalltalk · loader ideas & easter eggs</title>
+<style>
+  :root {
+    --accent: #36d5b9;
+    --accent-tint: #d7f7f1;
+    --tick: #53bdeb;
+    --hl: #ffe600;
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface-3: #e9edef;
+    --text: #111b21;
+    --text-2: #667781;
+    --text-3: #8696a0;
+    --border: #e9edef;
+    --chat-bg: #efeae2;
+    --font: 'Assistant', 'Heebo', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); }
+  header { padding: 48px 32px 24px; max-width: 1180px; margin: 0 auto; display: flex; gap: 20px; align-items: center; }
+  header .brand { width: 64px; height: 64px; cursor: pointer; flex: none; }
+  header h1 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
+  header p { margin: 4px 0 0; color: var(--text-2); }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 32px 80px; }
+  h2 { font-size: 20px; margin: 40px 0 6px; }
+  h2 + .lede { color: var(--text-2); margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(11,20,26,.08); display: flex; flex-direction: column; }
+  .stage { height: 170px; display: grid; place-items: center; background: var(--chat-bg); position: relative; overflow: hidden;
+    background-image: radial-gradient(rgba(17,27,33,.05) 1px, transparent 1px); background-size: 14px 14px; }
+  .card .body { padding: 14px 16px 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 16px; }
+  .card p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
+    background: var(--accent-tint); color: #0a7d69; padding: 2px 8px; border-radius: 99px; margin-top: 10px; margin-inline-end: 4px; }
+  .tag.alt { background: var(--surface-3); color: var(--text-2); }
+  button.try { margin-top: 12px; border: 1px solid var(--accent); background: none; color: #0a7d69; font: inherit; font-size: 13px;
+    font-weight: 600; padding: 5px 12px; border-radius: 99px; cursor: pointer; }
+  button.try:hover { background: var(--accent-tint); }
+  kbd { font-family: var(--mono); font-size: 12px; background: var(--surface-3); border-radius: 4px; padding: 1px 5px; }
+
+  /* shared logo shape */
+  .logo-bubble { fill: var(--accent); }
+  .logo-letter { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 1. liquid fill */
+  .fill svg { width: 96px; height: 96px; }
+  .fill .wave { animation: rise 2.6s ease-in-out infinite; }
+  .fill .wave path { animation: slosh 1.2s linear infinite; }
+  @keyframes rise { 0% { transform: translateY(24px); } 80%, 100% { transform: translateY(0); } }
+  @keyframes slosh { from { transform: translateX(0); } to { transform: translateX(-12px); } }
+
+  /* 2. typing dots in the bubble */
+  .typing svg { width: 96px; height: 96px; }
+  .typing circle.dot { fill: #fff; animation: bob 1.2s ease-in-out infinite; }
+  .typing circle.dot:nth-of-type(2) { animation-delay: .15s; }
+  .typing circle.dot:nth-of-type(3) { animation-delay: .3s; }
+  @keyframes bob { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-2.2px); opacity: 1; } }
+  .typing .dot { transform-box: fill-box; }
+
+  /* 3. ticks */
+  .ticks { flex-direction: column; gap: 10px; }
+  .ticks svg { width: 72px; height: 44px; }
+  .ticks path { fill: none; stroke: var(--text-3); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 30; stroke-dashoffset: 30; }
+  .ticks .t1 { animation: tick1 3s ease infinite; }
+  .ticks .t2 { animation: tick2 3s ease infinite; }
+  .ticks .label { font-size: 13px; color: var(--text-2); font-family: var(--mono); height: 18px; }
+  @keyframes tick1 { 0% { stroke-dashoffset: 30; stroke: var(--text-3); } 15%, 55% { stroke-dashoffset: 0; stroke: var(--text-3); }
+    65%, 90% { stroke-dashoffset: 0; stroke: var(--tick); } 100% { stroke-dashoffset: 0; stroke: var(--tick); opacity: 0; } }
+  @keyframes tick2 { 0%, 25% { stroke-dashoffset: 30; stroke: var(--text-3); } 40%, 55% { stroke-dashoffset: 0; stroke: var(--text-3); }
+    65%, 90% { stroke-dashoffset: 0; stroke: var(--tick); } 100% { stroke-dashoffset: 0; stroke: var(--tick); opacity: 0; } }
+
+  /* 4. app orbit */
+  .orbit .center { width: 54px; height: 54px; position: absolute; animation: pulse 2.4s ease-in-out infinite; }
+  .orbit .ring { position: absolute; width: 130px; height: 130px; animation: spin 2.4s cubic-bezier(.6,0,.4,1) infinite; }
+  .orbit .app { position: absolute; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700;
+    display: grid; place-items: center; left: 52px; top: 52px; animation: converge 2.4s cubic-bezier(.6,0,.4,1) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes converge { 0%, 100% { transform: rotate(var(--angle)) translateY(-58px) rotate(calc(-1 * var(--angle))); opacity: 1; }
+    70% { transform: rotate(var(--angle)) translateY(0) rotate(calc(-1 * var(--angle))) scale(.3); opacity: 0; }
+    71% { opacity: 0; } }
+  @keyframes pulse { 0%, 60%, 100% { transform: scale(1); } 72% { transform: scale(1.18); } }
+
+  /* 5. highlighter sweep */
+  .marker { padding: 0 22px; }
+  .marker .line { font-size: 17px; line-height: 1.9; direction: rtl; text-align: right; }
+  .marker mark { background: linear-gradient(var(--hl), var(--hl)) no-repeat right / 0% 100%; color: inherit; padding: 0 2px;
+    animation: sweep 2.4s ease-in-out infinite; }
+  .marker mark.second { animation-delay: .6s; }
+  @keyframes sweep { 0% { background-size: 0% 100%; } 35%, 75% { background-size: 100% 100%; } 100% { background-size: 0% 100%; background-position: left; } }
+
+  /* 6. stroke-drawn S */
+  .draw svg { width: 96px; height: 96px; }
+  .draw .outline { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 80; animation: dash 2.8s ease-in-out infinite; }
+  .draw .letter { stroke: var(--accent); stroke-dasharray: 30; animation: dash-letter 2.8s ease-in-out infinite; }
+  .draw .solid { fill: var(--accent); animation: solid 2.8s ease-in-out infinite; }
+  @keyframes dash { 0% { stroke-dashoffset: 80; } 45%, 100% { stroke-dashoffset: 0; } }
+  @keyframes dash-letter { 0%, 35% { stroke-dashoffset: 30; } 70%, 100% { stroke-dashoffset: 0; } }
+  @keyframes solid { 0%, 70% { opacity: 0; } 85%, 92% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* 7. conversation builds up: every bubble is "typing", in different sizes */
+  .convo { display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 10px 22px; direction: rtl; align-items: stretch; }
+  .egg .stage.convo, .stage.convo { height: 200px; }
+  .convo .bubble { position: relative; height: 34px; border-radius: 8px 0 8px 8px; background: #fff;
+    box-shadow: 0 1px .5px rgba(11,20,26,.13); align-self: flex-start; display: flex; align-items: center; justify-content: flex-start;
+    gap: 5px; padding: 0 14px; transform-origin: right top; animation: pop 3.6s ease infinite both; }
+  .convo .bubble::before { content: ''; position: absolute; top: 0; right: -7px; width: 7px; height: 11px; background: inherit;
+    clip-path: polygon(0 0, 100% 0, 0 100%); }
+  /* sent: the green of your own messages */
+  .convo .bubble.out { background: #c6f2e8; align-self: flex-end; transform-origin: left top; border-radius: 0 8px 8px 8px; }
+  .convo .bubble.out::before { right: auto; left: -7px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .convo .bubble span { width: 8px; height: 8px; border-radius: 50%; background: #8696a0; animation: wa-dot 1.4s ease-in-out infinite; }
+  .convo .bubble.out span { background: #5f9e90; }
+  .convo .bubble span:nth-child(2) { animation-delay: .2s; }
+  .convo .bubble span:nth-child(3) { animation-delay: .4s; }
+  .convo .bubble.short { width: 26%; }
+  .convo .bubble.medium { width: 48%; }
+  .convo .bubble.long { width: 72%; height: 46px; align-items: flex-start; padding-top: 12px; }
+  .convo .bubble:nth-child(2) { animation-delay: .35s; }
+  .convo .bubble:nth-child(3) { animation-delay: .7s; }
+  .convo .bubble:nth-child(4) { animation-delay: 1.05s; }
+  @keyframes pop { 0% { transform: scale(0); opacity: 0; } 12%, 78% { transform: scale(1); opacity: 1; } 92%, 100% { transform: scale(.9); opacity: 0; } }
+
+  /* 8. skeleton chat rows */
+  .skeleton { padding: 0 18px; display: flex; flex-direction: column; justify-content: center; gap: 14px; align-items: stretch; }
+  .skeleton .row { display: flex; gap: 10px; align-items: center; direction: rtl; }
+  .skeleton .avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+  .skeleton .lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .skeleton .bar { height: 9px; border-radius: 5px; }
+  .skeleton .bar.short { width: 45%; }
+  .shimmer { background: linear-gradient(90deg, #e3e7e9 0%, #f4f6f7 40%, #e3e7e9 80%); background-size: 300% 100%;
+    animation: shimmer 1.4s linear infinite; }
+  .skeleton .row:nth-child(1) .avatar { background: #36d5b955; animation: none; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+  /* 9. sending clock → tick */
+  .sending .bubble { background: var(--accent-tint); border-radius: 8px; padding: 8px 12px; font-size: 15px; direction: rtl;
+    display: flex; gap: 8px; align-items: flex-end; box-shadow: 0 1px .5px rgba(11,20,26,.13); }
+  .sending .meta { display: inline-flex; gap: 3px; align-items: center; color: var(--text-3); font-size: 11px; }
+  .sending svg { width: 16px; height: 16px; }
+  .sending .clock-hand { transform-origin: 8px 8px; animation: spin 1s linear infinite; stroke: var(--text-3); stroke-width: 1.4; stroke-linecap: round; }
+  .sending .clock-face { fill: none; stroke: var(--text-3); stroke-width: 1.2; }
+
+  /* 10. flying messages from apps */
+  .merge .target { width: 62px; height: 62px; position: absolute; z-index: 1; }
+  .merge .msg { position: absolute; width: 30px; height: 18px; border-radius: 7px; animation: fly 2.2s ease-in infinite; }
+  .merge .msg::after { content: ''; position: absolute; left: 6px; right: 6px; top: 7px; height: 3px; border-radius: 2px; background: #ffffff99; }
+  @keyframes fly { 0% { transform: translate(var(--from-x), var(--from-y)) scale(1); opacity: 0; }
+    15% { opacity: 1; } 80% { transform: translate(0, 0) scale(.3); opacity: 1; } 85%, 100% { transform: translate(0, 0) scale(0); opacity: 0; } }
+
+  /* WhatsApp-style typing bubble (reused by the double-click egg) */
+  .wa-typing { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; direction: rtl; }
+  .wa-typing .chat-header { display: flex; align-items: center; gap: 10px; background: #f0f2f5; padding: 10px 14px; }
+  .wa-typing .chat-header .avatar { width: 34px; height: 34px; border-radius: 50%; background: #9b6cd6; color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .wa-typing .chat-header .name { font-size: 15px; font-weight: 600; }
+  .wa-typing .chat-header .status { font-size: 13px; color: #0a7d69; }
+  .wa-typing .chat-header .status::after { content: ''; display: inline-block; width: 1.2em; text-align: start;
+    animation: ellipsis 1.2s steps(4, end) infinite; }
+  @keyframes ellipsis { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
+  .wa-typing .chat-body { flex: 1; padding: 18px 18px 0; display: flex; }
+  .typing-bubble { position: relative; background: #fff; border-radius: 0 8px 8px 8px; padding: 12px 14px; display: inline-flex;
+    gap: 4px; align-items: center; box-shadow: 0 1px .5px rgba(11,20,26,.13); height: 38px; animation: bubble-in .3s ease-out both; }
+  [dir='rtl'] .typing-bubble, .wa-typing .typing-bubble { border-radius: 8px 0 8px 8px; }
+  .typing-bubble::before { content: ''; position: absolute; top: 0; width: 8px; height: 13px; background: #fff;
+    inset-inline-start: -8px; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+  .wa-typing .typing-bubble::before { inset-inline-start: auto; right: -8px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .typing-bubble span { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: wa-dot 1.4s ease-in-out infinite; }
+  .typing-bubble span:nth-child(2) { animation-delay: .2s; }
+  .typing-bubble span:nth-child(3) { animation-delay: .4s; }
+  @keyframes wa-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+  @keyframes bubble-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* double-click egg: a speech bubble from the logo */
+  .logo-wrap { position: relative; display: inline-block; user-select: none; -webkit-user-select: none; }
+  .say { position: absolute; bottom: 70%; left: 78%; z-index: 5; white-space: nowrap; }
+  .say .text { background: #fff; border-radius: 8px 8px 8px 0; padding: 8px 12px; font-size: 15px; box-shadow: 0 1px 2px rgba(11,20,26,.2);
+    animation: bubble-in .25s ease-out both; display: inline-block; }
+  .say .typing-bubble { border-radius: 8px 8px 8px 0; box-shadow: 0 1px 2px rgba(11,20,26,.2); }
+  .say .typing-bubble::before { display: none; }
+  .say.leaving { animation: say-out .3s ease-in forwards; }
+  @keyframes say-out { to { transform: translateY(-10px); opacity: 0; } }
+  .hop { animation: hop .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes hop { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-10px) scale(1.08, .94); } }
+
+  /* easter egg stages */
+  .egg .stage { height: 150px; }
+  .toast { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%) translateY(60px); background: #111b21; color: #fff;
+    border-radius: 8px; padding: 7px 14px; font-size: 13px; white-space: nowrap; transition: transform .35s cubic-bezier(.3,1.4,.5,1); direction: rtl; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .wobble { animation: wobble .8s ease; }
+  @keyframes wobble { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(10deg); }
+    60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+
+  /* the logo as a character: S, open eyes, closed eyes, dizzy eyes */
+  .character { width: 70px; height: 70px; display: block; overflow: visible; }
+  .character .face { transition: opacity .2s; }
+  .character .open, .character .closed, .character .dizzy-eyes { opacity: 0; }
+  .character.looking .letter-s, .character.sleeping .letter-s, .character.dizzy .letter-s { opacity: 0; }
+  .character.looking .open { opacity: 1; }
+  .character.sleeping .open, .character.dizzy .open { opacity: 0; }
+  .character.sleeping .closed { opacity: 1; }
+  .character.dizzy .dizzy-eyes { opacity: 1; }
+  .character .eye { fill: #fff; }
+  .character .pupil { fill: #111b21; }
+  .character .pupils { transition: transform .12s; }
+  .character .closed path { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
+  .character .dizzy-eyes path { fill: none; stroke: #fff; stroke-width: .8; stroke-linecap: round; transform-box: fill-box;
+    transform-origin: center; animation: spin .7s linear infinite; }
+  .character.dizzy { animation: woozy 1s ease-in-out infinite; }
+  @keyframes woozy { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  .character.sleeping { animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04, .97); } }
+  .character.blink .eye, .character.blink .pupil { transform: scaleY(.1); transform-box: fill-box; transform-origin: center; }
+  .zzz { position: absolute; font-weight: 700; color: #0a7d69; pointer-events: none; animation: float-z 2.2s ease-out forwards; z-index: 4; }
+  @keyframes float-z { from { transform: translate(0, 0) scale(.6); opacity: 0; } 20% { opacity: 1; }
+    to { transform: translate(26px, -60px) scale(1.3); opacity: 0; } }
+  .card.wide { grid-column: span 2; }
+  .card.full { grid-column: 1 / -1; }
+
+  /* follows your typing */
+  .follow { flex-direction: column; gap: 12px; display: flex; align-items: center; justify-content: center; }
+  .follow .character { width: 54px; height: 54px; }
+  .follow .say { left: auto; right: 85%; }
+  .follow .say .text, .follow .say .typing-bubble { border-radius: 8px 8px 0 8px; }
+  .egg-input { width: 220px; border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 7px 12px; font: inherit;
+    font-size: 14px; outline: none; }
+  .egg-input:focus { border-color: var(--accent); }
+  body.rolling { animation: roll 1.4s cubic-bezier(.45,0,.3,1); }
+  @keyframes roll { to { transform: rotate(360deg); } }
+
+  /* the whole app falls asleep */
+  .egg .stage.mock { height: 270px; }
+  .mock { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; direction: rtl;
+    background: #fff; padding: 0; }
+  .mock-top { height: 42px; flex: none; background: #f0f2f5; display: flex; align-items: center; gap: 12px; padding: 0 12px;
+    border-bottom: 1px solid var(--border); }
+  .mock-top .character { width: 28px; height: 28px; }
+  .mock-search { flex: 1; max-width: 240px; background: #fff; border-radius: 6px; font-size: 12px; color: var(--text-3); padding: 5px 10px; }
+  .mock-body { flex: 1; display: flex; min-height: 0; }
+  .mock-list { width: 38%; border-inline-end: 1px solid var(--border); background: #fff; }
+  .mock-row { display: flex; gap: 8px; align-items: center; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  .mock-row .avatar { width: 30px; height: 30px; flex: none; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 700;
+    display: grid; place-items: center; transition: transform .9s cubic-bezier(.4,0,.3,1); }
+  .mock-row .lines { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .mock-row .bar { height: 7px; border-radius: 4px; background: #e3e7e9; }
+  .mock-row .bar.short { width: 55%; }
+  .mock-chat { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; background: var(--chat-bg);
+    background-image: radial-gradient(rgba(17,27,33,.05) 1px, transparent 1px); background-size: 14px 14px; }
+  .mock-chat .bubble { height: 24px; border-radius: 8px; background: #fff; box-shadow: 0 1px .5px rgba(11,20,26,.13); align-self: flex-start;
+    transform-origin: right top; transition: transform 1s cubic-bezier(.4,0,.3,1), opacity 1s; }
+  .mock-chat .bubble.out { background: var(--accent-tint); align-self: flex-end; transform-origin: left top; }
+  .mock-night { position: absolute; inset: 0; background: #0b1428; opacity: 0; transition: opacity 1.4s; pointer-events: none; z-index: 2; }
+  .mock-sleeper { position: absolute; top: 42px; bottom: 0; left: 0; width: 62%; display: grid; place-items: center; z-index: 3;
+    opacity: 0; transition: opacity .8s; pointer-events: none; }
+  .mock-sleeper .character { width: 96px; height: 96px; }
+  .mock-moon { position: absolute; top: 8px; left: 14px; z-index: 3; font-size: 20px; opacity: 0; transition: opacity 1.4s; }
+  .mock.asleep .mock-night { opacity: .62; }
+  .mock.asleep .mock-sleeper, .mock.asleep .mock-moon { opacity: 1; }
+  .mock.asleep .mock-row .avatar { transform: rotate(-24deg) translateY(3px); }
+  .mock.asleep .mock-row:nth-child(2) .avatar { transition-delay: .2s; }
+  .mock.asleep .mock-row:nth-child(3) .avatar { transition-delay: .4s; }
+  .mock.asleep .mock-row:nth-child(4) .avatar { transition-delay: .6s; }
+  .mock.asleep .mock-chat .bubble { transform: rotate(-4deg) translateY(6px); opacity: .7; }
+  .mock.asleep .mock-chat .bubble.out { transform: rotate(4deg) translateY(6px); }
+  .mock.waking .mock-night { animation: lights-on .7s steps(1) both; }
+  @keyframes lights-on { 0% { opacity: .62; } 20% { opacity: 0; } 35% { opacity: .5; } 50%, 100% { opacity: 0; } }
+  .mock.waking .mock-sleeper { opacity: 1; }
+
+  /* ---------- more conversation loaders ---------- */
+  .cv { direction: rtl; }
+  .cv .msg { position: relative; border-radius: 8px 0 8px 8px; background: #fff; box-shadow: 0 1px .5px rgba(11,20,26,.13); }
+  .cv .msg.out { background: #c6f2e8; border-radius: 0 8px 8px 8px; }
+  .cv .dots { display: inline-flex; gap: 5px; }
+  .cv .dots i { width: 8px; height: 8px; border-radius: 50%; background: #8696a0; animation: wa-dot 1.4s ease-in-out infinite; }
+  .cv .out .dots i { background: #5f9e90; }
+  .cv .dots i:nth-child(2) { animation-delay: .2s; }
+  .cv .dots i:nth-child(3) { animation-delay: .4s; }
+  .cv .text-line { display: block; height: 6px; border-radius: 3px; background: #11182722; }
+
+  /* A. scrolling chat */
+  .cv-scroll { display: block; padding: 0 22px; }
+  .cv-scroll .track { width: 100%; display: flex; flex-direction: column; gap: 8px; animation: cv-scroll 7s linear infinite; padding-top: 10px; }
+  .cv-scroll .msg { height: 32px; display: flex; align-items: center; padding: 0 12px; align-self: flex-start; }
+  .cv-scroll .msg.out { align-self: flex-end; }
+  .cv-scroll .msg.tall { height: 46px; }
+  .cv-scroll::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(var(--chat-bg) 0, transparent 22%, transparent 78%, var(--chat-bg) 100%); }
+  @keyframes cv-scroll { to { transform: translateY(-50%); } }
+
+  /* B. one bubble hops between sides */
+  .cv-hop { display: block; }
+  .cv-hop .msg { position: absolute; top: 64px; height: 40px; display: flex; align-items: center; padding: 0 14px;
+    transition: left .55s cubic-bezier(.5,0,.3,1), width .55s cubic-bezier(.5,0,.3,1), background-color .55s, border-radius .55s; }
+  .cv-hop .msg.jump { animation: cv-jump .55s cubic-bezier(.5,0,.3,1); }
+  @keyframes cv-jump { 50% { transform: translateY(-34px) scale(.92); } }
+
+  /* C. shimmering conversation */
+  .cv-shimmer { display: flex; flex-direction: column; gap: 8px; justify-content: center; align-items: stretch; padding: 0 22px; }
+  .cv-shimmer .msg { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; align-self: flex-start; }
+  .cv-shimmer .msg.out { align-self: flex-end; }
+  .cv-shimmer .text-line { background: linear-gradient(90deg, #11182714 0%, #11182730 40%, #11182714 80%); background-size: 300% 100%;
+    animation: shimmer 1.4s linear infinite; }
+
+  /* D. wave of little bubbles */
+  .cv-wave { gap: 10px; display: flex; align-items: center; justify-content: center; }
+  .cv-wave .msg { width: 34px; height: 26px; animation: cv-wave 1.3s ease-in-out infinite; }
+  .cv-wave .msg:nth-child(2) { animation-delay: .12s; }
+  .cv-wave .msg:nth-child(3) { animation-delay: .24s; }
+  .cv-wave .msg:nth-child(4) { animation-delay: .36s; }
+  .cv-wave .msg:nth-child(5) { animation-delay: .48s; }
+  @keyframes cv-wave { 0%, 60%, 100% { transform: translateY(0); } 25% { transform: translateY(-16px); } }
+
+  /* E. a message being written, then sent */
+  .cv-write { display: block; }
+  .cv-write .msg { position: absolute; left: 22px; top: 58px; width: 62%; padding: 12px 14px 22px; display: flex; flex-direction: column; gap: 7px;
+    animation: cv-send 3.4s ease-in-out infinite; }
+  .cv-write .text-line { width: 0; animation: cv-line 3.4s ease-out infinite; }
+  .cv-write .text-line:nth-child(1) { --to: 92%; }
+  .cv-write .text-line:nth-child(2) { --to: 58%; animation-name: cv-line-2; }
+  .cv-write .tick { position: absolute; left: 10px; bottom: 5px; font-size: 11px; color: #8696a0; opacity: 0; animation: cv-tick 3.4s infinite; }
+  .cv-write .reply { position: absolute; right: 22px; top: 70px; height: 34px; display: flex; align-items: center; padding: 0 12px;
+    opacity: 0; animation: cv-reply 3.4s ease-out infinite; }
+  @keyframes cv-line { 0% { width: 0; } 30%, 100% { width: var(--to); } }
+  @keyframes cv-line-2 { 0%, 25% { width: 0; } 50%, 100% { width: var(--to); } }
+  @keyframes cv-tick { 0%, 55% { opacity: 0; color: #8696a0; } 60%, 68% { opacity: 1; color: #8696a0; } 72%, 100% { opacity: 1; color: #53bdeb; } }
+  @keyframes cv-send { 0%, 78% { transform: translateY(0); opacity: 1; } 92% { transform: translateY(-40px); opacity: 0; } 100% { opacity: 0; } }
+  @keyframes cv-reply { 0%, 80% { opacity: 0; transform: scale(.6); } 88%, 100% { opacity: 1; transform: scale(1); } }
+
+  /* F. two people chatting */
+  .cv-people { display: block; }
+  .cv-people .person { position: absolute; bottom: 16px; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 700;
+    display: grid; place-items: center; font-size: 15px; }
+  .cv-people .person.me { left: 22px; background: #36d5b9; }
+  .cv-people .person.them { right: 22px; background: #9b6cd6; }
+  .cv-people .msg { position: absolute; height: 38px; display: flex; align-items: center; padding: 0 13px; transform-origin: bottom right;
+    animation: cv-say 3.2s ease infinite both; }
+  .cv-people .msg.them { right: 40px; bottom: 60px; border-radius: 8px 8px 0 8px; }
+  .cv-people .msg.out { left: 40px; bottom: 60px; border-radius: 8px 8px 8px 0; transform-origin: bottom left; animation-delay: 1.6s; }
+  @keyframes cv-say { 0% { transform: scale(0); opacity: 0; } 8%, 42% { transform: scale(1); opacity: 1; } 50%, 100% { transform: scale(.7); opacity: 0; } }
+
+  /* ---------- offline Snake (same game as the app) ---------- */
+  .egg .stage.snake { height: 390px; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .snake-header { width: 484px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; direction: rtl; }
+  .snake-header .score { color: #0a7d69; }
+  .snake-header .best { color: var(--text-2); }
+  .snake-board { position: relative; width: 484px; height: 308px; padding: 0; border: 1px solid #d1d7db; border-radius: 12px; overflow: hidden;
+    cursor: pointer; background-color: var(--chat-bg); background-image: radial-gradient(rgba(17,27,33,.05) 1px, transparent 1px);
+    background-size: 22px 22px; box-sizing: content-box; font: inherit; }
+  .snake-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .snake-part, .snake-food { position: absolute; width: 22px; height: 22px; padding: 1px; }
+  .snake-part::before { content: ''; display: block; width: 100%; height: 100%; border-radius: 5px; background: var(--accent); opacity: .85; }
+  .snake-part.head { z-index: 1; }
+  .snake-part.head::before { border-radius: 50%; opacity: 1; box-shadow: 0 1px 2px rgba(11,20,26,.25); }
+  .snake-part.head::after { content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; }
+  .snake-part.head[data-direction='left']::after { box-shadow: -4px -4px 0 #fff, -4px 4px 0 #fff; }
+  .snake-part.head[data-direction='right']::after { box-shadow: 4px -4px 0 #fff, 4px 4px 0 #fff; }
+  .snake-part.head[data-direction='up']::after { box-shadow: -4px -4px 0 #fff, 4px -4px 0 #fff; }
+  .snake-part.head[data-direction='down']::after { box-shadow: -4px 4px 0 #fff, 4px 4px 0 #fff; }
+  .snake-part.head.dead::before { background: #ea4335; }
+  .snake-food::before { content: ''; position: absolute; inset: 4px 3px 6px 3px; border-radius: 4px 4px 4px 0; background: #fff;
+    box-shadow: 0 1px 1px rgba(11,20,26,.2); animation: snake-food 1.2s ease-in-out infinite; }
+  .snake-food::after { content: ''; position: absolute; left: 7px; right: 7px; top: 9px; height: 2px; border-radius: 1px; background: #8696a0; }
+  @keyframes snake-food { 50% { transform: scale(1.12); } }
+  .snake-overlay { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; direction: rtl; background: rgba(255,255,255,.72); color: var(--text); }
+  .snake-overlay .title { font-size: 20px; font-weight: 700; }
+  .snake-overlay .hint { font-size: 14px; color: var(--text-2); }
+
+  footer { color: var(--text-3); font-size: 13px; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <path id="bubble" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+    <path id="letter" d="M16 7.9c-.7-.9-1.8-1.4-3.1-1.4-1.8 0-3 .9-3 2.2 0 2.9 6.3 1.6 6.3 4.7 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.6-.6-3.3-1.6"/>
+    <symbol id="logo" viewBox="0 0 24 24">
+      <use href="#bubble" class="logo-bubble"/>
+      <use href="#letter" class="logo-letter" transform="translate(-1 .9)"/>
+    </symbol>
+    <clipPath id="bubble-clip"><use href="#bubble"/></clipPath>
+  </defs>
+</svg>
+
+<header>
+  <span class="logo-wrap"><svg class="brand" id="brand" viewBox="0 0 24 24"><title>Double-click me</title><use href="#logo"/></svg></span>
+  <div>
+    <h1>Loader ideas & easter eggs</h1>
+    <p>Ten loaders built from the Smalltalk bubble, ticks and highlight colour, plus a few secrets hiding in the logo. Every loader is live CSS you could lift into a component.</p>
+  </div>
+</header>
+
+<main>
+  <h2>Loaders</h2>
+  <p class="lede">Grouped by where they would show: app boot, search, and lists.</p>
+
+  <div class="grid">
+    <!-- 1 -->
+    <div class="card">
+      <div class="stage fill">
+        <svg viewBox="0 0 24 24">
+          <use href="#bubble" fill="#36d5b933"/>
+          <g clip-path="url(#bubble-clip)">
+            <g class="wave"><path fill="#36d5b9" d="M0 6 q3 -2 6 0 t6 0 t6 0 t6 0 t6 0 V30 H0 Z"/></g>
+          </g>
+          <use href="#letter" class="logo-letter" transform="translate(-1 .9)"/>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Filling bubble</h3>
+        <p>The logo fills with teal like a glass of water. Can be tied to real boot progress (corpus, permissions, stores) instead of looping.</p>
+        <span class="tag">App boot</span><span class="tag alt">Can show progress</span>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="card">
+      <div class="stage typing">
+        <svg viewBox="0 0 24 24">
+          <use href="#bubble" class="logo-bubble"/>
+          <circle class="dot" cx="8" cy="12" r="1.5"/>
+          <circle class="dot" cx="12" cy="12" r="1.5"/>
+          <circle class="dot" cx="16" cy="12" r="1.5"/>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Logo is typing…</h3>
+        <p>The S swaps for the "typing" dots every chat app has. Familiar, calm, and it says "something's coming" without a spinner.</p>
+        <span class="tag">App boot</span><span class="tag">Chat opening</span>
+      </div>
+    </div>
+
+    <!-- 2b -->
+    <div class="card">
+      <div class="stage wa-typing">
+        <div class="chat-header">
+          <div class="avatar">ד</div>
+          <div>
+            <div class="name">דנה</div>
+            <div class="status">מקליד/ה</div>
+          </div>
+        </div>
+        <div class="chat-body">
+          <div class="typing-bubble"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="body">
+        <h3>WhatsApp typing</h3>
+        <p>The real thing: an incoming white bubble with a tail and three grey dots bouncing one after another, plus "מקליד/ה…" in the header. Fits the conversation pane while a chat loads.</p>
+        <span class="tag">Chat opening</span><span class="tag">Search</span>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="card">
+      <div class="stage ticks" style="display:flex">
+        <svg viewBox="0 0 36 22">
+          <path class="t1" d="M3 12 l5 5 l10 -11"/>
+          <path class="t2" d="M13 15 l2 2 l10 -11"/>
+        </svg>
+        <div class="label" id="tick-label">sent</div>
+      </div>
+      <div class="body">
+        <h3>Sent → delivered → read</h3>
+        <p>Three loading stages mapped to the three tick states: request sent, data arriving, ready (blue). Great for slow searches.</p>
+        <span class="tag">Search</span><span class="tag alt">Staged</span>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="card">
+      <div class="stage orbit">
+        <div class="ring" id="orbit-ring"></div>
+        <svg class="center" viewBox="0 0 24 24"><use href="#logo"/></svg>
+      </div>
+      <div class="body">
+        <h3>Apps fall into the bubble</h3>
+        <p>App avatars circle, then get pulled into the logo. Tells the product story (all your apps in one place) while it loads.</p>
+        <span class="tag">App boot</span><span class="tag">App switch</span>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="card">
+      <div class="stage marker">
+        <div class="line">נפגשים <mark>מחר</mark> בשמונה, אל תשכח להביא את <mark class="second">המפתחות</mark></div>
+      </div>
+      <div class="body">
+        <h3>Highlighter sweep</h3>
+        <p>The yellow search highlight sweeps across placeholder text while results load, so loading looks like the result it is about to show.</p>
+        <span class="tag">Search</span><span class="tag">Find in chat</span>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="card">
+      <div class="stage draw">
+        <svg viewBox="0 0 24 24">
+          <use href="#bubble" class="solid"/>
+          <use href="#bubble" class="outline"/>
+          <use href="#letter" class="logo-letter letter" transform="translate(-1 .9)"/>
+        </svg>
+      </div>
+      <div class="body">
+        <h3>Hand-drawn logo</h3>
+        <p>The bubble outline draws itself, then the S, then it fills solid. Good as a one-shot splash rather than a loop.</p>
+        <span class="tag">App boot</span><span class="tag alt">One-shot</span>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="card">
+      <div class="stage convo">
+        <div class="bubble medium"><span></span><span></span><span></span></div>
+        <div class="bubble out long"><span></span><span></span><span></span></div>
+        <div class="bubble short"><span></span><span></span><span></span></div>
+        <div class="bubble out medium"><span></span><span></span><span></span></div>
+      </div>
+      <div class="body">
+        <h3>Conversation builds up</h3>
+        <p>Bubbles pop in on alternating sides and fade away, each one with the WhatsApp "typing" dots inside. Fits the empty conversation pane.</p>
+        <span class="tag">Chat opening</span>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="card">
+      <div class="stage skeleton">
+        <div class="row"><div class="avatar shimmer"></div><div class="lines"><div class="bar shimmer"></div><div class="bar short shimmer"></div></div></div>
+        <div class="row"><div class="avatar shimmer"></div><div class="lines"><div class="bar shimmer"></div><div class="bar short shimmer"></div></div></div>
+        <div class="row"><div class="avatar shimmer"></div><div class="lines"><div class="bar shimmer"></div><div class="bar short shimmer"></div></div></div>
+      </div>
+      <div class="body">
+        <h3>Skeleton chat rows</h3>
+        <p>The honest one: shimmering rows the exact height of the chat list (<kbd>--row-h</kbd>), so nothing jumps when data lands. RTL-aware.</p>
+        <span class="tag">Chat list</span><span class="tag">Contacts</span>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="card">
+      <div class="stage sending">
+        <div class="bubble">
+          <span>מחפש בכל ההודעות</span>
+          <span class="meta">
+            <span id="sending-time">12:04</span>
+            <svg viewBox="0 0 16 16"><circle class="clock-face" cx="8" cy="8" r="6"/><line class="clock-hand" x1="8" y1="8" x2="8" y2="4.5"/></svg>
+          </span>
+        </div>
+      </div>
+      <div class="body">
+        <h3>Pending message</h3>
+        <p>The loading text sits in an outgoing bubble with the little clock a message shows before it's sent. Becomes a tick when done.</p>
+        <span class="tag">Search</span><span class="tag">Saving</span>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="card">
+      <div class="stage merge" id="merge-stage">
+        <svg class="target" viewBox="0 0 24 24"><use href="#logo"/></svg>
+      </div>
+      <div class="body">
+        <h3>Messages fly home</h3>
+        <p>Little coloured message bubbles (one colour per app) fly in from the edges and get swallowed by the logo.</p>
+        <span class="tag">App boot</span><span class="tag">Sync</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>More conversation loaders</h2>
+  <p class="lede">Six more ways to say "your chat is loading" with chat bubbles. Green bubbles are your own messages.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="stage cv cv-scroll"><div class="track"><div class="msg" style="width:44%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg out tall" style="width:66%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg" style="width:30%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg out" style="width:50%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg tall" style="width:58%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg out" style="width:34%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg" style="width:44%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg out tall" style="width:66%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg" style="width:30%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg out" style="width:50%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg tall" style="width:58%"><span class="dots"><i></i><i></i><i></i></span></div><div class="msg out" style="width:34%"><span class="dots"><i></i><i></i><i></i></span></div></div></div>
+      <div class="body">
+        <h3>A · Scrolling chat</h3>
+        <p>A conversation of "typing" bubbles in all sizes scrolls up endlessly, fading at the top and bottom, like a chat flying by while it loads.</p>
+        <span class="tag">Chat opening</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage cv cv-hop" id="cv-hop"><div class="msg"><span class="dots"><i></i><i></i><i></i></span></div></div>
+      <div class="body">
+        <h3>B · Hopping bubble</h3>
+        <p>One "typing" bubble jumps from side to side: white when they type, green when you do, a different length every time.</p>
+        <span class="tag">Chat opening</span><span class="tag">Search</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage cv cv-shimmer">
+        <div class="msg" style="width:58%"><span class="text-line" style="width:100%"></span><span class="text-line" style="width:60%"></span></div>
+        <div class="msg out" style="width:40%"><span class="text-line" style="width:100%"></span></div>
+        <div class="msg" style="width:72%"><span class="text-line" style="width:100%"></span><span class="text-line" style="width:85%"></span><span class="text-line" style="width:40%"></span></div>
+        <div class="msg out" style="width:30%"><span class="text-line" style="width:100%"></span></div>
+      </div>
+      <div class="body">
+        <h3>C · Shimmering conversation</h3>
+        <p>The skeleton of a real chat: bubbles of different sizes with grey "text" lines that shimmer. Calm, and nothing jumps when the messages land.</p>
+        <span class="tag">Chat opening</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage cv cv-wave">
+        <div class="msg"></div><div class="msg out"></div><div class="msg"></div><div class="msg out"></div><div class="msg"></div>
+      </div>
+      <div class="body">
+        <h3>D · Bubble wave</h3>
+        <p>Five little chat bubbles, white and green, bounce one after the other in a wave. Small enough for a button or a list row.</p>
+        <span class="tag">Inline</span><span class="tag alt">Small</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage cv cv-write">
+        <div class="msg out"><span class="text-line"></span><span class="text-line"></span><span class="tick">✓✓</span></div>
+        <div class="msg reply"><span class="dots"><i></i><i></i><i></i></span></div>
+      </div>
+      <div class="body">
+        <h3>E · Writing and sending</h3>
+        <p>A green bubble "writes" its text line by line, gets two ticks that turn blue, flies off, and the other side starts typing.</p>
+        <span class="tag">Saving</span><span class="tag">Search</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage cv cv-people">
+        <div class="msg them"><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="msg out"><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="person them">ד</div>
+        <div class="person me">א</div>
+      </div>
+      <div class="body">
+        <h3>F · Two people talking</h3>
+        <p>Two avatars take turns: a "typing" bubble pops up over one, then over the other. Friendly for an empty state or first load.</p>
+        <span class="tag">App boot</span><span class="tag">Empty state</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Easter eggs</h2>
+  <p class="lede">The logo is a little character that only comes out if you play with it. Everything here works on this page.</p>
+
+  <div class="grid">
+    <div class="card egg">
+      <div class="stage" id="watch-stage"><span class="logo-wrap" data-character="70"></span></div>
+      <div class="body">
+        <h3>It watches you</h3>
+        <p>Hover over the logo for a moment: the S turns into two eyes that follow your cursor around the screen, and blink now and then.</p>
+        <span class="tag alt">Hover the logo above</span>
+      </div>
+    </div>
+
+    <div class="card egg">
+      <div class="stage">
+        <span class="logo-wrap"><svg id="dbl-logo" viewBox="0 0 24 24" style="width:60px;height:60px;cursor:pointer;display:block"><use href="#logo"/></svg></span>
+      </div>
+      <div class="body">
+        <h3>Double-click the logo</h3>
+        <p>It hops, "types" for a moment with the WhatsApp dots, then says something. A different line each time. Works on the big logo up top as well.</p>
+        <button class="try" id="dbl-try">Try it</button>
+      </div>
+    </div>
+
+    <div class="card egg">
+      <div class="stage" id="dizzy-stage"><span class="logo-wrap" data-character="70"></span></div>
+      <div class="body">
+        <h3>Shake it, it gets dizzy</h3>
+        <p>Shake the mouse fast over the logo: its eyes turn into spinning spirals and it sways for a bit. "וואו... לאט 😵‍💫"</p>
+        <span class="tag alt">Shake the mouse above</span>
+      </div>
+    </div>
+
+    <div class="card egg">
+      <div class="stage follow" id="follow-stage">
+        <span class="logo-wrap" data-character="54"></span>
+        <input class="egg-input" id="follow-input" dir="rtl" placeholder="חפשו משהו… (נסו: סיסמה)">
+      </div>
+      <div class="body">
+        <h3>It reads along, but it's polite</h3>
+        <p>While you type a search, the eyes follow the text. Type something like <kbd>סיסמה</kbd> or <kbd>password</kbd> and it shuts its eyes: "לא מסתכל 🙈". Inspired by ReadMe's owl.</p>
+        <span class="tag alt">Type above</span>
+      </div>
+    </div>
+
+    <div class="card egg">
+      <div class="stage">
+        <input class="egg-input" id="roll-input" placeholder="type: do a barrel roll">
+      </div>
+      <div class="body">
+        <h3>Do a barrel roll</h3>
+        <p>Search <kbd>do a barrel roll</kbd> (or <kbd>גלגול</kbd>) and the whole app does a full spin, like Google's famous one.</p>
+        <button class="try" id="roll-try">Try it</button>
+      </div>
+    </div>
+
+    <div class="card egg">
+      <div class="stage" style="flex-direction:column">
+        <svg id="egg-logo" viewBox="0 0 24 24" style="width:60px;height:60px;cursor:pointer"><use href="#logo"/></svg>
+        <div class="toast" id="logo-toast">נו, מה? 👋</div>
+      </div>
+      <div class="body">
+        <h3>Poke the logo</h3>
+        <p>Click the logo 7 times: it wobbles and says hi in a toast.</p>
+        <button class="try" onclick="pokeLogo(document.getElementById('egg-logo'), document.getElementById('logo-toast'), true)">Try it</button>
+      </div>
+    </div>
+
+    <div class="card egg wide">
+      <div class="stage mock" id="mock">
+        <div class="mock-top">
+          <span class="logo-wrap" data-character="28"></span>
+          <div class="mock-search">חיפוש בכל ההודעות</div>
+        </div>
+        <div class="mock-body">
+          <div class="mock-list">
+            <div class="mock-row"><div class="avatar" style="background:#9b6cd6">ד</div><div class="lines"><div class="bar"></div><div class="bar short"></div></div></div>
+            <div class="mock-row"><div class="avatar" style="background:#3fb6c9">א</div><div class="lines"><div class="bar"></div><div class="bar short"></div></div></div>
+            <div class="mock-row"><div class="avatar" style="background:#e0a458">מ</div><div class="lines"><div class="bar"></div><div class="bar short"></div></div></div>
+            <div class="mock-row"><div class="avatar" style="background:#e06b5e">י</div><div class="lines"><div class="bar"></div><div class="bar short"></div></div></div>
+          </div>
+          <div class="mock-chat">
+            <div class="bubble" style="width:55%"></div>
+            <div class="bubble out" style="width:40%"></div>
+            <div class="bubble" style="width:65%"></div>
+            <div class="bubble out" style="width:30%"></div>
+          </div>
+        </div>
+        <div class="mock-night"></div>
+        <div class="mock-moon">🌙</div>
+        <div class="mock-sleeper"><span class="logo-wrap" data-character="96"></span></div>
+      </div>
+      <div class="body">
+        <h3>The whole app falls asleep</h3>
+        <p>Leave it alone for 2 minutes and the lights go down: the avatars nod off, the bubbles droop, a moon comes up and a big logo snores in the middle of the chat. Move the mouse and the lights flicker back on: "אני ער, אני ער!"</p>
+        <button class="try" id="sleep-try">Put it to sleep</button>
+      </div>
+    </div>
+
+    <div class="card egg full">
+      <div class="stage snake">
+        <div class="snake-header"><span class="best" id="snake-best">שיא: 0</span><span class="score" id="snake-score">הודעות שנאספו: 0</span></div>
+        <button type="button" class="snake-board" id="snake-board" aria-label="משחק סנייק"></button>
+      </div>
+      <div class="body">
+        <h3>Offline? Play Snake</h3>
+        <p>The same game the app shows when the server can't be reached: collect messages with the arrows or WASD, don't hit the walls or yourself. It speeds up as it grows, and keeps your best score. Click the board to start.</p>
+        <span class="tag alt">Server down</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Smalltalk · brand colour #36d5b9 · highlight #ffe600 · read tick #53bdeb</footer>
+
+<script>
+  // the logo as a character, put into every [data-character] slot
+  const characterSvg = (size) => `<svg class="character" viewBox="0 0 24 24" style="width:${size}px;height:${size}px">
+      <use href="#bubble" class="logo-bubble"/>
+      <use href="#letter" class="logo-letter face letter-s" transform="translate(-1 .9)"/>
+      <g class="face open">
+        <ellipse class="eye" cx="8.8" cy="11" rx="2.3" ry="2.7"/><ellipse class="eye" cx="15.2" cy="11" rx="2.3" ry="2.7"/>
+        <g class="pupils"><circle class="pupil" cx="8.8" cy="11" r="1.2"/><circle class="pupil" cx="15.2" cy="11" r="1.2"/></g>
+      </g>
+      <g class="face closed"><path d="M6.8 11.4q2 1.6 4 0"/><path d="M13.2 11.4q2 1.6 4 0"/></g>
+      <g class="face dizzy-eyes">
+        <path d="M8.8 11m-.3 0a.3 .3 0 1 1 .6 0a.8 .8 0 1 1 -1.6 0a1.3 1.3 0 1 1 2.6 0a1.8 1.8 0 1 1 -3.6 0"/>
+        <path d="M15.2 11m-.3 0a.3 .3 0 1 1 .6 0a.8 .8 0 1 1 -1.6 0a1.3 1.3 0 1 1 2.6 0a1.8 1.8 0 1 1 -3.6 0"/>
+      </g>
+    </svg>`;
+  document.querySelectorAll('[data-character]').forEach((slot) => (slot.innerHTML = characterSvg(slot.dataset.character)));
+  const lookAt = (character, clientX, clientY) => {
+    const box = character.getBoundingClientRect();
+    const deltaX = clientX - (box.left + box.width / 2);
+    const deltaY = clientY - (box.top + box.height * 0.46);
+    const distance = Math.hypot(deltaX, deltaY) || 1;
+    const reach = Math.min(1, distance / 120);
+    character.querySelector('.pupils').setAttribute('transform',
+      `translate(${(deltaX / distance) * 1.1 * reach} ${(deltaY / distance) * 1.4 * reach})`);
+  };
+
+  // orbit: app avatars around the logo
+  const APPS = [['W', '#25b07a'], ['T', '#3fa4e0'], ['M', '#7d8cff'], ['S', '#e0a458'], ['I', '#d9778b'], ['G', '#e06b5e']];
+  const ring = document.getElementById('orbit-ring');
+  APPS.forEach(([letter, color], index) => {
+    const app = document.createElement('div');
+    app.className = 'app';
+    app.textContent = letter;
+    app.style.background = color;
+    app.style.setProperty('--angle', `${(360 / APPS.length) * index}deg`);
+    ring.appendChild(app);
+  });
+
+  // flying messages from the edges
+  const mergeStage = document.getElementById('merge-stage');
+  APPS.forEach(([, color], index) => {
+    const message = document.createElement('div');
+    const angle = (Math.PI * 2 * index) / APPS.length;
+    message.className = 'msg';
+    message.style.background = color;
+    message.style.setProperty('--from-x', `${Math.cos(angle) * 150}px`);
+    message.style.setProperty('--from-y', `${Math.sin(angle) * 90}px`);
+    message.style.animationDelay = `${index * 0.33}s`;
+    mergeStage.appendChild(message);
+  });
+
+  // tick stage label, synced with the 3s animation
+  const tickLabel = document.getElementById('tick-label');
+  const TICK_STAGES = [[0, 'sent'], [1200, 'delivered'], [1950, 'read']];
+  const cycleTicks = () => TICK_STAGES.forEach(([delay, text]) => setTimeout(() => (tickLabel.textContent = text), delay));
+  cycleTicks();
+  setInterval(cycleTicks, 3000);
+
+  // pending message clock shows the real time
+  const now = new Date();
+  document.getElementById('sending-time').textContent =
+    `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  // toast helper
+  const showToast = (toast, text) => {
+    if (text) {
+      toast.textContent = text;
+    }
+    toast.classList.add('show');
+    clearTimeout(toast.hideTimer);
+    toast.hideTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  };
+
+  // poke the logo 7 times
+  const pokeLogo = (logo, toast, isInstant) => {
+    logo.pokes = isInstant ? 7 : (logo.pokes || 0) + 1;
+    if (logo.pokes < 7) {
+      return;
+    }
+    logo.pokes = 0;
+    logo.classList.remove('wobble');
+    void logo.getBoundingClientRect();
+    logo.classList.add('wobble');
+    if (toast) {
+      showToast(toast);
+    }
+  };
+  const eggLogo = document.getElementById('egg-logo');
+  eggLogo.addEventListener('click', () => pokeLogo(eggLogo, document.getElementById('logo-toast'), false));
+  const brand = document.getElementById('brand');
+  brand.addEventListener('click', () => pokeLogo(brand, document.getElementById('logo-toast'), false));
+
+  // double-click: hop, type, then talk
+  const LOGO_LINES = ['היי! 👋', 'מה קורה?', 'small talk? 😄', 'אני שומר על כל ההודעות שלך 🫡', 'עוד פעם? 😅', 'דאבל קליק = דאבל וי ✔✔'];
+  const say = (logo) => {
+    const lineIndex = (say.next = ((say.next ?? -1) + 1) % LOGO_LINES.length);
+    logo.classList.remove('hop', 'wobble');
+    void logo.getBoundingClientRect();
+    logo.classList.add('hop');
+    sayLine(logo, LOGO_LINES[lineIndex], 1100);
+  };
+  const dblLogo = document.getElementById('dbl-logo');
+  // a double-click would also select the words next to the logo
+  [dblLogo, brand].forEach((logo) => logo.addEventListener('mousedown', (event) => event.detail > 1 && event.preventDefault()));
+  dblLogo.addEventListener('dblclick', () => say(dblLogo));
+  brand.addEventListener('dblclick', () => say(brand));
+  document.getElementById('dbl-try').addEventListener('click', () => say(dblLogo));
+
+  // say a line next to a logo (typing dots first)
+  const sayLine = (logo, text, typingMs = 900) => {
+    const wrap = logo.parentElement;
+    wrap.querySelector('.say')?.remove();
+    const bubble = document.createElement('div');
+    bubble.className = 'say';
+    bubble.innerHTML = '<div class="typing-bubble"><span></span><span></span><span></span></div>';
+    wrap.appendChild(bubble);
+    setTimeout(() => (bubble.innerHTML = `<div class="text" dir="auto">${text}</div>`), typingMs);
+    setTimeout(() => bubble.classList.add('leaving'), typingMs + 1900);
+    setTimeout(() => bubble.remove(), typingMs + 2200);
+  };
+
+  // shared helpers for the character eggs
+  const restart = (element, className) => {
+    element.classList.remove(className);
+    void element.getBoundingClientRect();
+    element.classList.add(className);
+  };
+  const spawnZ = (container, left, top) => {
+    const letter = document.createElement('span');
+    letter.className = 'zzz';
+    letter.textContent = 'z';
+    letter.style.fontSize = `${12 + Math.random() * 10}px`;
+    letter.style.left = left;
+    letter.style.top = top;
+    container.appendChild(letter);
+    setTimeout(() => letter.remove(), 2200);
+  };
+
+  // it watches you: eyes follow the cursor while hovered
+  const watcher = document.querySelector('#watch-stage .character');
+  const watchStage = document.getElementById('watch-stage');
+  watchStage.addEventListener('mouseenter', () => {
+    clearTimeout(watcher.leaveTimer);
+    watcher.enterTimer = setTimeout(() => watcher.classList.add('looking'), 300);
+  });
+  watchStage.addEventListener('mouseleave', () => {
+    clearTimeout(watcher.enterTimer);
+    watcher.leaveTimer = setTimeout(() => watcher.classList.remove('looking'), 1500);
+  });
+  document.addEventListener('mousemove', (event) => {
+    if (watcher.classList.contains('looking')) {
+      lookAt(watcher, event.clientX, event.clientY);
+    }
+  });
+  setInterval(() => {
+    if (watcher.classList.contains('looking')) {
+      watcher.classList.add('blink');
+      setTimeout(() => watcher.classList.remove('blink'), 140);
+    }
+  }, 2600);
+
+  // shake it: fast back-and-forth mouse moves make it dizzy
+  const dizzyStage = document.getElementById('dizzy-stage');
+  const dizzy = dizzyStage.querySelector('.character');
+  const reversals = [];
+  dizzyStage.addEventListener('mousemove', (event) => {
+    const direction = Math.sign(event.movementX);
+    if (direction && dizzyStage.lastDirection && direction !== dizzyStage.lastDirection && Math.abs(event.movementX) > 3) {
+      reversals.push(Date.now());
+    }
+    dizzyStage.lastDirection = direction || dizzyStage.lastDirection;
+    reversals.splice(0, reversals.filter((time) => Date.now() - time > 1000).length);
+    if (reversals.length >= 6 && !dizzy.classList.contains('dizzy')) {
+      makeDizzy(dizzy, 'וואו... לאט 😵‍💫');
+    }
+  });
+  const makeDizzy = (character, line) => {
+    reversals.length = 0;
+    character.classList.add('dizzy');
+    if (line) {
+      sayLine(character, line, 0);
+    }
+    setTimeout(() => character.classList.remove('dizzy'), 2600);
+  };
+
+  // reads along, shuts its eyes on secrets
+  const followInput = document.getElementById('follow-input');
+  const follower = document.querySelector('#follow-stage .character');
+  const SECRET = /סיסמ|סוד|password|secret/i;
+  const followText = () => {
+    const isSecret = SECRET.test(followInput.value);
+    follower.classList.toggle('sleeping', isSecret);
+    follower.classList.toggle('looking', !isSecret);
+    if (isSecret && !follower.isShy) {
+      sayLine(follower, 'לא מסתכל 🙈', 0);
+    }
+    follower.isShy = isSecret;
+    // RTL: the text starts on the right and grows to the left
+    const progress = Math.min(followInput.value.length / 22, 1);
+    follower.querySelector('.pupils').setAttribute('transform', `translate(${1.1 - progress * 2.2} 1.3)`);
+  };
+  followInput.addEventListener('focus', followText);
+  followInput.addEventListener('input', followText);
+  followInput.addEventListener('blur', () => follower.classList.remove('looking', 'sleeping'));
+
+  // do a barrel roll
+  const rollInput = document.getElementById('roll-input');
+  const barrelRoll = () => {
+    restart(document.body, 'rolling');
+    setTimeout(() => document.body.classList.remove('rolling'), 1500);
+  };
+  rollInput.addEventListener('input', () => {
+    if (/do a barrel roll|גלגול/i.test(rollInput.value)) {
+      barrelRoll();
+    }
+  });
+  document.getElementById('roll-try').addEventListener('click', () => {
+    rollInput.value = 'do a barrel roll';
+    barrelRoll();
+  });
+
+  // the whole app falls asleep, wakes on mouse move
+  const mock = document.getElementById('mock');
+  const bigSleeper = mock.querySelector('.mock-sleeper .character');
+  const topLogo = mock.querySelector('.mock-top .character');
+  const fallAsleep = () => {
+    if (mock.classList.contains('asleep')) {
+      return;
+    }
+    mock.classList.remove('waking');
+    mock.classList.add('asleep');
+    [bigSleeper, topLogo].forEach((character) => character.classList.add('sleeping'));
+    mock.asleepAt = Date.now();
+    mock.zTimer = setInterval(() => spawnZ(mock, 'calc(31% + 40px)', '38%'), 700);
+  };
+  const wakeUp = () => {
+    if (!mock.classList.contains('asleep') || Date.now() - mock.asleepAt < 1500) {
+      return;
+    }
+    clearInterval(mock.zTimer);
+    mock.classList.remove('asleep');
+    mock.classList.add('waking');
+    [bigSleeper, topLogo].forEach((character) => {
+      character.classList.remove('sleeping');
+      character.classList.add('looking');
+      character.querySelector('.pupils').setAttribute('transform', 'translate(0 0)');
+    });
+    restart(bigSleeper, 'hop');
+    sayLine(bigSleeper, 'אני ער, אני ער!', 0);
+    setTimeout(() => {
+      mock.classList.remove('waking');
+      [bigSleeper, topLogo].forEach((character) => character.classList.remove('looking'));
+    }, 2200);
+  };
+  document.getElementById('sleep-try').addEventListener('click', fallAsleep);
+  document.addEventListener('mousemove', wakeUp);
+  // on this page too: 2 minutes without input puts the mock app to sleep
+  const resetIdle = () => {
+    clearTimeout(resetIdle.timer);
+    resetIdle.timer = setTimeout(fallAsleep, 120000);
+  };
+  ['mousemove', 'keydown', 'scroll'].forEach((type) => document.addEventListener(type, resetIdle));
+  resetIdle();
+
+  // B. hopping bubble: alternate sides, new length each time
+  const hopStage = document.getElementById('cv-hop');
+  const hopBubble = hopStage.querySelector('.msg');
+  const HOPS = [['in', 120], ['out', 180], ['in', 90], ['out', 140], ['in', 200], ['out', 100]];
+  const hop = (index) => {
+    const [side, width] = HOPS[index % HOPS.length];
+    const left = side === 'in' ? hopStage.clientWidth - 22 - width : 22;
+    hopBubble.classList.toggle('out', side === 'out');
+    hopBubble.style.width = `${width}px`;
+    hopBubble.style.left = `${left}px`;
+    restart(hopBubble, 'jump');
+    setTimeout(() => hop(index + 1), 1500);
+  };
+  hop(0);
+
+  // offline Snake: the same rules as core/domain/snake.util.ts in the app
+  const SNAKE_COLUMNS = 22;
+  const SNAKE_ROWS = 14;
+  const SNAKE_CELL = 22;
+  const SNAKE_STEPS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const SNAKE_OPPOSITES = { up: 'down', down: 'up', left: 'right', right: 'left' };
+  const SNAKE_KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
+  const snakeBoard = document.getElementById('snake-board');
+  const snakeScore = document.getElementById('snake-score');
+  const snakeBest = document.getElementById('snake-best');
+  const isSameCell = (first, second) => first.x === second.x && first.y === second.y;
+  const randomFreeCell = (snake) => {
+    const free = Array.from({ length: SNAKE_COLUMNS * SNAKE_ROWS }, (_value, index) => ({ x: index % SNAKE_COLUMNS, y: Math.floor(index / SNAKE_COLUMNS) }))
+      .filter((cell) => !snake.some((part) => isSameCell(part, cell)));
+    return free[Math.floor(Math.random() * free.length)];
+  };
+  const newSnakeGame = () => {
+    const snake = [0, 1, 2].map((index) => ({ x: SNAKE_COLUMNS - 4 + index, y: Math.floor(SNAKE_ROWS / 2) }));
+    return { snake, food: randomFreeCell(snake), direction: 'left', score: 0, isDead: false };
+  };
+  const snakeState = { game: newSnakeGame(), status: 'ready', turns: [], timer: null, best: Number(localStorage.getItem('smalltalk.snake.best')) || 0 };
+  const stepSnake = (game, direction) => {
+    const [stepX, stepY] = SNAKE_STEPS[direction];
+    const head = { x: game.snake[0].x + stepX, y: game.snake[0].y + stepY };
+    const isEating = isSameCell(head, game.food);
+    const body = isEating ? game.snake : game.snake.slice(0, -1);
+    const isOutside = head.x < 0 || head.y < 0 || head.x >= SNAKE_COLUMNS || head.y >= SNAKE_ROWS;
+    if (isOutside || body.some((part) => isSameCell(part, head))) {
+      return { ...game, direction, isDead: true };
+    }
+    const snake = [head, ...body];
+    return { snake, direction, isDead: false, score: game.score + (isEating ? 1 : 0), food: isEating ? randomFreeCell(snake) : game.food };
+  };
+  const drawSnake = () => {
+    const { game, status } = snakeState;
+    const cell = (part) => `left:${part.x * SNAKE_CELL}px;top:${part.y * SNAKE_CELL}px`;
+    const parts = game.snake.map((part, index) => index === 0
+      ? `<span class="snake-part head${game.isDead ? ' dead' : ''}" data-direction="${game.direction}" style="${cell(part)}"></span>`
+      : `<span class="snake-part" style="${cell(part)}"></span>`).join('');
+    const collected = game.score === 0 ? 'לא אספת אף הודעה' : game.score === 1 ? 'אספת הודעה אחת' : `אספת ${game.score} הודעות`;
+    const overlay = status === 'playing' ? '' : status === 'over'
+      ? `<span class="snake-overlay"><span class="title">אופס, התנגשת!</span><span>${collected}</span><span class="hint">רווח או קליק כדי לשחק שוב</span></span>`
+      : '<span class="snake-overlay"><span class="hint">רווח, חץ או קליק כדי להתחיל</span></span>';
+    snakeBoard.innerHTML = `<span class="snake-food" style="${cell(game.food)}"></span>${parts}${overlay}`;
+    snakeScore.textContent = `הודעות שנאספו: ${game.score}`;
+    snakeBest.textContent = `שיא: ${snakeState.best}`;
+  };
+  const moveSnake = () => {
+    const game = snakeState.game;
+    snakeState.game = stepSnake(game, snakeState.turns.shift() ?? game.direction);
+    if (snakeState.game.isDead) {
+      snakeState.status = 'over';
+      if (snakeState.game.score > snakeState.best) {
+        snakeState.best = snakeState.game.score;
+        localStorage.setItem('smalltalk.snake.best', String(snakeState.best));
+      }
+      drawSnake();
+      return;
+    }
+    drawSnake();
+    snakeState.timer = setTimeout(moveSnake, Math.max(70, 140 - snakeState.game.score * 3));
+  };
+  const startSnake = () => {
+    clearTimeout(snakeState.timer);
+    Object.assign(snakeState, { game: newSnakeGame(), status: 'playing', turns: [] });
+    snakeBoard.focus();
+    drawSnake();
+    snakeState.timer = setTimeout(moveSnake, 140);
+  };
+  snakeBoard.addEventListener('click', () => {
+    if (snakeState.status !== 'playing') {
+      startSnake();
+    }
+  });
+  // keys only steer while the board has focus, so the arrows still scroll the rest of the page
+  snakeBoard.addEventListener('keydown', (event) => {
+    const direction = SNAKE_KEYS[event.code];
+    if (direction) {
+      event.preventDefault();
+      if (snakeState.status === 'ready') {
+        startSnake();
+      }
+      const last = snakeState.turns.at(-1) ?? snakeState.game.direction;
+      if (snakeState.status === 'playing' && snakeState.turns.length < 2 && direction !== last && SNAKE_OPPOSITES[last] !== direction) {
+        snakeState.turns.push(direction);
+      }
+      return;
+    }
+    if ((event.code === 'Space' || event.code === 'Enter') && snakeState.status !== 'playing') {
+      event.preventDefault();
+      startSnake();
+    }
+    if (event.code === 'Space' || event.code === 'Enter') {
+      event.preventDefault();
+    }
+  });
+  drawSnake();
+</script>
+</body>
+</html>
