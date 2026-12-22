@@ -1,0 +1,381 @@
+:host {
+  display: contents;
+}
+
+// over everything, popups included (moved to <body>; above the tour, ng-zorro overlays and the nickname editor), and never in the
+// way: clicks go through
+.app-sleep {
+  position: fixed;
+  inset: 0;
+  z-index: 10500;
+  pointer-events: none;
+
+  .app-sleep-night {
+    position: absolute;
+    inset: 0;
+    background: #0b1428;
+    opacity: 0.62;
+    animation: app-sleep-dusk 1.4s ease both;
+  }
+
+  .app-sleep-box {
+    position: fixed;
+    display: grid;
+    place-items: center;
+
+    // in the middle, above the sleeping logo: it rises as the lights go down
+    .app-sleep-sky {
+      position: absolute;
+      top: calc(50% - 210px);
+      left: 50%;
+      width: 150px;
+      height: 110px;
+      margin-left: -75px;
+      animation: app-sleep-moonrise 1.6s cubic-bezier(0.3, 0, 0.3, 1) 0.4s both;
+
+      .app-sleep-moon {
+        position: absolute;
+        top: 10px;
+        left: 43px;
+        width: 64px;
+        height: 64px;
+        overflow: visible;
+        filter: drop-shadow(0 0 10px rgba(255, 228, 140, 0.55)) drop-shadow(0 0 28px rgba(255, 228, 140, 0.25));
+        transform-origin: 50% 60%;
+        animation: app-sleep-sway 6s ease-in-out infinite;
+
+        .app-sleep-moon-crater {
+          fill: #e0bd4f;
+          opacity: 0.35;
+        }
+      }
+
+      // four-pointed sparkles that twinkle in turn
+      .app-sleep-star {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: #fff6d0;
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        filter: drop-shadow(0 0 3px rgba(255, 240, 190, 0.9));
+        animation: app-sleep-twinkle 2.6s ease-in-out infinite;
+
+        &:nth-of-type(1) {
+          top: 4px;
+          left: 18px;
+        }
+
+        &:nth-of-type(2) {
+          top: 26px;
+          right: 10px;
+          width: 7px;
+          height: 7px;
+          animation-delay: 0.9s;
+        }
+
+        &:nth-of-type(3) {
+          bottom: 14px;
+          left: 6px;
+          width: 6px;
+          height: 6px;
+          animation-delay: 1.7s;
+        }
+      }
+
+      // shown only while waking: rises where the moon was, its rays turning
+      .app-sleep-sun {
+        position: absolute;
+        top: 2px;
+        left: 35px;
+        width: 80px;
+        height: 80px;
+        overflow: visible;
+        filter: drop-shadow(0 0 14px rgba(255, 190, 70, 0.7));
+        animation: app-sleep-sunrise 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 0.2s both;
+
+        .app-sleep-sun-rays {
+          stroke: #ffc94a;
+          stroke-width: 3.5;
+          stroke-linecap: round;
+          transform-origin: 32px 32px;
+          animation: app-sleep-spin 6s linear infinite;
+        }
+      }
+    }
+
+    // the logo flies here from its place (--home-x / --home-y / --home-scale), then breathes
+    .app-sleep-sleeper {
+      position: relative;
+      animation: app-sleep-leave-home 1s cubic-bezier(0.4, 0, 0.3, 1) both;
+
+      .app-sleep-logo {
+        display: block;
+        transform-origin: center bottom;
+        animation: app-sleep-breathe 2.4s ease-in-out 1s infinite;
+      }
+
+      // three z's float up from the logo's top right, one after another
+      .app-sleep-z {
+        position: absolute;
+        top: 6px;
+        left: 70px;
+        font-weight: 700;
+        color: var(--wa-accent);
+        opacity: 0;
+        animation: app-sleep-float-z 2.2s ease-out 1s infinite;
+
+        &:nth-of-type(1) {
+          font-size: 14px;
+        }
+
+        &:nth-of-type(2) {
+          font-size: 19px;
+          animation-delay: 1.73s;
+        }
+
+        &:nth-of-type(3) {
+          font-size: 24px;
+          animation-delay: 2.46s;
+        }
+      }
+
+      // nobody guesses the shake: a faint line under the logo, after a while
+      .app-sleep-hint {
+        position: absolute;
+        top: calc(100% + 18px);
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        font-size: 14px;
+        white-space: nowrap;
+        text-shadow: 0 1px 4px rgba(11, 20, 40, 0.9);
+        opacity: 0.85;
+        animation: app-sleep-fade-in 0.8s ease 4s both;
+      }
+
+      // an incoming bubble, its tail at the logo
+      .app-sleep-line {
+        position: absolute;
+        bottom: 78%;
+        left: 82%;
+        padding: 8px 12px;
+        background: var(--c-bubble-in);
+        color: var(--c-text);
+        border-radius: 8px 8px 8px 0;
+        box-shadow: 0 2px 10px rgba(11, 20, 26, 0.18);
+        font-size: 15px;
+        white-space: nowrap;
+        transform-origin: left bottom;
+        animation: app-sleep-pop 0.25s ease-out both;
+      }
+    }
+  }
+
+  // waking: a smooth dawn (no flashing), the moon sets and a sun rises, the logo hops and talks, then flies back to its place
+  &.waking {
+    .app-sleep-night {
+      animation: app-sleep-dawn 1.4s ease-out both;
+    }
+
+    .app-sleep-box {
+      .app-sleep-sky {
+        animation: app-sleep-fade-out 0.4s ease-in 1.5s both;
+
+        .app-sleep-moon {
+          animation: app-sleep-moonset 0.5s ease-in both;
+        }
+
+        .app-sleep-star {
+          animation: app-sleep-fade-out 0.3s ease-in both;
+        }
+      }
+
+      .app-sleep-sleeper {
+        animation: app-sleep-go-home 0.7s cubic-bezier(0.5, 0, 0.6, 1) 1.3s both;
+
+        // no app chosen: the side nav spot stays empty, so once home it fades away
+        &.is-away {
+          animation:
+            app-sleep-go-home 0.7s cubic-bezier(0.5, 0, 0.6, 1) 1.3s both,
+            app-sleep-fade-out 0.25s ease-in 1.95s both;
+        }
+
+        .app-sleep-logo {
+          animation: app-sleep-hop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+        }
+
+        .app-sleep-line {
+          animation:
+            app-sleep-pop 0.25s ease-out both,
+            app-sleep-fade-out 0.15s ease-in 1.15s forwards;
+        }
+      }
+    }
+  }
+}
+
+@keyframes app-sleep-dusk {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes app-sleep-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes app-sleep-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes app-sleep-leave-home {
+  from {
+    transform: translate(var(--home-x), var(--home-y)) scale(var(--home-scale));
+  }
+}
+
+@keyframes app-sleep-go-home {
+  to {
+    transform: translate(var(--home-x), var(--home-y)) scale(var(--home-scale));
+  }
+}
+
+@keyframes app-sleep-moonrise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes app-sleep-sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes app-sleep-twinkle {
+  0%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes app-sleep-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04, 0.97);
+  }
+}
+
+@keyframes app-sleep-float-z {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(26px, -60px) scale(1.3);
+    opacity: 0;
+  }
+}
+
+// night blue warms to a soft sunrise orange as it clears
+@keyframes app-sleep-dawn {
+  0% {
+    background: #0b1428;
+    opacity: 0.62;
+  }
+  45% {
+    background: #ff9b4a;
+    opacity: 0.22;
+  }
+  100% {
+    background: #ffd08a;
+    opacity: 0;
+  }
+}
+
+@keyframes app-sleep-moonset {
+  to {
+    transform: translateY(26px) rotate(-30deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes app-sleep-sunrise {
+  from {
+    transform: translateY(30px) scale(0.3) rotate(-60deg);
+    opacity: 0;
+  }
+}
+
+@keyframes app-sleep-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes app-sleep-hop {
+  40% {
+    transform: translateY(-10px) scale(1.08, 0.94);
+  }
+}
+
+@keyframes app-sleep-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sleep .app-sleep-box .app-sleep-sleeper,
+  .app-sleep .app-sleep-box .app-sleep-sleeper .app-sleep-logo,
+  .app-sleep.waking .app-sleep-box .app-sleep-sleeper .app-sleep-logo {
+    animation: none;
+  }
+
+  .app-sleep.waking .app-sleep-box .app-sleep-sleeper,
+  .app-sleep.waking .app-sleep-box .app-sleep-sleeper.is-away {
+    animation: app-sleep-fade-out 0.3s ease-in 1.6s both;
+  }
+
+  .app-sleep .app-sleep-box .app-sleep-sleeper .app-sleep-z {
+    display: none;
+  }
+
+  .app-sleep .app-sleep-box .app-sleep-sleeper .app-sleep-hint,
+  .app-sleep .app-sleep-box .app-sleep-sky,
+  .app-sleep .app-sleep-box .app-sleep-sky .app-sleep-moon,
+  .app-sleep .app-sleep-box .app-sleep-sky .app-sleep-star,
+  .app-sleep .app-sleep-box .app-sleep-sky .app-sleep-sun,
+  .app-sleep .app-sleep-box .app-sleep-sky .app-sleep-sun .app-sleep-sun-rays {
+    animation: none;
+  }
+
+  .app-sleep.waking .app-sleep-box .app-sleep-sky .app-sleep-moon {
+    opacity: 0;
+  }
+
+  .app-sleep.waking .app-sleep-night {
+    animation: app-sleep-fade-out 0.6s ease both;
+  }
+}

@@ -3570,3 +3570,48 @@ html.keyboard-modal body {
     transform: none;
   }
 }
+
+/* ----- the app falls asleep (easter egg, features/easter-eggs/organisms/app-sleep): the logo leaves its place to sleep
+   big in the middle of the screen (and flies back), avatars nod off, bubbles droop ----- */
+.app.is-asleep,
+.app.is-waking {
+  .navbar .brand svg,
+  .logo-guide-roller svg {
+    visibility: hidden;
+  }
+
+  .av {
+    transition: transform 0.9s cubic-bezier(0.4, 0, 0.3, 1);
+  }
+
+  .message-row .bubble {
+    transition:
+      transform 1s cubic-bezier(0.4, 0, 0.3, 1),
+      opacity 1s;
+  }
+}
+
+.app.is-asleep {
+  .av {
+    transform: rotate(-24deg) translateY(3px);
+  }
+
+  .message-row.in .bubble {
+    transform-origin: right top;
+    transform: rotate(-4deg) translateY(6px);
+    opacity: 0.7;
+  }
+
+  .message-row.out .bubble {
+    transform-origin: left top;
+    transform: rotate(4deg) translateY(6px);
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app.is-asleep .av,
+  .app.is-asleep .message-row .bubble {
+    transform: none;
+  }
+}

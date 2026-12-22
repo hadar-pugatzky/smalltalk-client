@@ -5,7 +5,12 @@
 @let isResultsOpen = store.$resultsOpen();
 @let isFiltersOpen = store.$filtersOpen();
 @let layout = $layout();
-<div class="app app-row">
+@let sleepPhase = easterEggs.$sleepPhase();
+<div
+  class="app app-row"
+  [class.is-asleep]="sleepPhase === 'asleep'"
+  [class.is-waking]="sleepPhase === 'waking'"
+>
   <app-navbar />
   <app-logo-guide />
   <div class="app-col">
@@ -216,4 +221,5 @@
     }
   }
   <app-toasts />
+  <app-sleep />
 </div>

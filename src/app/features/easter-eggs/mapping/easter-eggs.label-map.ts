@@ -15,3 +15,8 @@ export const OFFLINE_LABELS = {
   retry: 'לנסות עכשיו',
   checking: 'בודק…',
 };
+
+export const SLEEP_LABELS = {
+  wake: 'אני ער, אני ער!',
+  hint: 'נערו את העכבר כדי להעיר אותי',
+};
