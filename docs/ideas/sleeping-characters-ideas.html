@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smalltalk · sleep mode ideas</title>
+<style>
+  :root {
+    --accent: #36d5b9;
+    --accent-dark: #0a7d69;
+    --accent-tint: #d7f7f1;
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface-3: #e9edef;
+    --text: #111b21;
+    --text-2: #667781;
+    --text-3: #8696a0;
+    --border: #e9edef;
+    --chat-bg: #f7f8fa;
+    --font: 'Assistant', 'Heebo', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); }
+  header { padding: 44px 32px 18px; max-width: 1220px; margin: 0 auto; display: flex; gap: 20px; align-items: center; }
+  header svg { width: 64px; height: 64px; flex: none; overflow: visible; margin-top: 10px; }
+  header h1 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
+  header p { margin: 4px 0 0; color: var(--text-2); max-width: 820px; line-height: 1.5; }
+  main { max-width: 1220px; margin: 0 auto; padding: 0 32px 80px; }
+  h2 { font-size: 20px; margin: 36px 0 6px; }
+  .lede { color: var(--text-2); margin: 0 0 16px; line-height: 1.5; }
+  kbd { font-family: var(--mono); font-size: 12px; background: var(--surface-3); border-radius: 4px; padding: 1px 5px; }
+
+  /* ---------- demo controls ---------- */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 14px; }
+  .tabs { display: inline-flex; background: var(--surface); border-radius: 99px; padding: 4px; box-shadow: 0 1px 2px rgba(11,20,26,.08); }
+  .tabs button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2);
+    padding: 6px 14px; border-radius: 99px; cursor: pointer; }
+  .tabs button.on { background: var(--accent-tint); color: var(--accent-dark); }
+  .act { border: 1px solid var(--accent); background: var(--surface); color: var(--accent-dark); font: inherit; font-size: 13px;
+    font-weight: 600; padding: 6px 14px; border-radius: 99px; cursor: pointer; }
+  .act:hover { background: var(--accent-tint); }
+  .hint { color: var(--text-3); font-size: 13px; }
+  .where { margin: 12px 2px 0; color: var(--text-2); font-size: 14px; line-height: 1.5; min-height: 21px; }
+  .where b { color: var(--text); }
+
+  /* ---------- the mock app ---------- */
+  .mock { position: relative; height: 600px; border-radius: 16px; overflow: hidden; background: var(--bg); display: flex;
+    direction: rtl; box-shadow: 0 2px 10px rgba(11,20,26,.1); user-select: none; }
+  .m-nav { width: 58px; flex: none; background: var(--surface); display: flex; flex-direction: column; align-items: center;
+    gap: 18px; padding-top: 10px; border-inline-start: 1px solid var(--border); }
+  .m-brand { width: 38px; height: 38px; }
+  .m-brand.hop { animation: hop .5s cubic-bezier(.3,1.6,.5,1); }
+  .m-nav i { width: 22px; height: 22px; border-radius: 7px; background: var(--surface-3); display: block; }
+  .m-nav i.on { background: var(--accent-tint); }
+  .m-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .m-top { height: 56px; flex: none; background: var(--surface); display: flex; align-items: center; gap: 14px; padding: 0 16px;
+    border-bottom: 1px solid var(--border); }
+  .m-word { font-weight: 700; font-size: 22px; letter-spacing: .5px; direction: ltr; }
+  .m-picker { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--border); border-radius: 10px; padding: 5px 10px;
+    font-size: 14px; }
+  .m-picker.call { border-color: var(--accent); }
+  .m-picker .app { width: 22px; height: 22px; border-radius: 7px; background: #c0915a; color: #fff; font-size: 12px; font-weight: 700;
+    display: grid; place-items: center; }
+  .m-picker .app.none { background: var(--text-3); }
+  .m-date { color: var(--text-2); font-size: 13px; direction: ltr; }
+  .m-search { flex: 1; height: 36px; border: 1px solid var(--border); border-radius: 9px; display: flex; align-items: center;
+    padding: 0 12px; color: var(--text-3); font-size: 13px; }
+  .m-body { flex: 1; display: flex; padding: 12px; gap: 12px; min-height: 0; }
+
+  .panel { background: var(--surface); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+  .p-head { padding: 14px 16px 8px; font-weight: 700; font-size: 15px; }
+  .p-search { margin: 0 14px 8px; height: 32px; border-radius: 8px; background: var(--surface-3); color: var(--text-3); font-size: 13px;
+    display: flex; align-items: center; padding: 0 10px; }
+  .floor { flex: 1; min-height: 40px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 9px 14px; }
+  .row.on { background: var(--accent-tint); }
+  .av { width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 15px; display: grid; place-items: center; flex: none; }
+  .row .txt { flex: 1; min-width: 0; }
+  .row .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .sub { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { min-width: 22px; height: 22px; border-radius: 11px; background: var(--surface-3); color: var(--text-2); font-size: 12px;
+    font-weight: 700; display: grid; place-items: center; padding: 0 6px; }
+  .count.hot { background: var(--accent); color: #fff; }
+  .time { font-size: 11px; color: var(--text-3); align-self: flex-start; margin-top: 3px; }
+
+  .divider { width: 5px; height: 64px; border-radius: 3px; background: #d5dadd; align-self: center; flex: none; margin: 0 -4px; }
+  .convo { flex: 1; min-width: 0; background: var(--chat-bg); }
+  .c-head { height: 58px; flex: none; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center;
+    gap: 10px; padding: 0 16px; }
+  .c-head .name { font-weight: 700; font-size: 15px; }
+  .c-head .sub { font-size: 12px; color: var(--text-2); }
+  .c-head .tools { margin-inline-start: auto; display: flex; gap: 14px; }
+  .c-head .tools i { width: 18px; height: 18px; border-radius: 5px; background: var(--surface-3); display: block; }
+  .c-msgs { flex: 1; padding: 44px 28px 16px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+  .day { align-self: center; background: var(--surface); border-radius: 8px; padding: 4px 12px; font-size: 12px; color: var(--text-2);
+    box-shadow: 0 1px .5px rgba(11,20,26,.1); margin-bottom: 30px; }
+  .msg { max-width: 46%; padding: 7px 10px 5px; border-radius: 8px; font-size: 14px; line-height: 1.4; box-shadow: 0 1px .5px rgba(11,20,26,.13); }
+  .msg .t { display: block; text-align: left; font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .msg.in { align-self: flex-start; background: var(--surface); border-top-right-radius: 0; }
+  .msg.out { align-self: flex-end; background: #d4f5ec; border-top-left-radius: 0; }
+  .msg.gap { margin-top: 16px; }
+
+  .rail { width: 44px; flex: none; background: var(--surface); border-radius: 12px; display: flex; flex-direction: column; align-items: center;
+    padding-top: 14px; gap: 10px; }
+  .rail i { width: 16px; height: 16px; border-radius: 4px; background: var(--text-3); display: block; opacity: .7; }
+  .rail span { writing-mode: vertical-rl; font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .rail .floor { align-self: stretch; }
+  .empty { align-items: center; justify-content: center; gap: 34px; }
+  .buildup { width: 300px; display: flex; flex-direction: column; gap: 10px; }
+  .buildup div { height: 34px; border-radius: 10px; background: #fff; box-shadow: 0 1px .5px rgba(11,20,26,.1); width: 60%; }
+  .buildup div.out { align-self: flex-end; background: #d4f5ec; width: 70%; }
+  .buildup div:nth-child(3) { width: 34%; }
+  .wordmark { font-size: 40px; font-weight: 600; letter-spacing: 1px; direction: ltr; }
+
+  .alerts { flex: 1; display: flex; flex-direction: column; padding: 30px 26px 16px; gap: 14px; min-width: 0; }
+  .a-top { display: flex; align-items: center; justify-content: space-between; }
+  .a-tabs { display: flex; gap: 6px; background: var(--surface); border-radius: 10px; padding: 4px; }
+  .a-tabs span { padding: 6px 12px; border-radius: 7px; font-size: 14px; color: var(--text-2); }
+  .a-tabs span.on { background: var(--accent-tint); color: var(--accent-dark); font-weight: 700; }
+  .a-new { background: var(--accent); color: #fff; border-radius: 9px; padding: 8px 16px; font-weight: 700; font-size: 14px; }
+  .a-filter { display: flex; gap: 10px; }
+  .a-filter .m-search { background: var(--surface); flex: none; width: 420px; }
+  .chip { position: relative; z-index: 2; background: var(--surface); border-radius: 9px; padding: 0 14px; height: 36px; display: flex;
+    align-items: center; font-size: 13px; color: var(--text-2); }
+  .a-main { flex: 1; display: flex; gap: 12px; min-height: 0; }
+  .folders { width: 250px; flex: none; padding-top: 6px; }
+  .folder { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 14px; }
+  .folder.on { background: var(--accent-tint); color: var(--accent-dark); font-weight: 700; border-radius: 8px; margin: 0 6px; }
+  .folder .dot { width: 8px; height: 8px; border-radius: 50%; background: #6b76c9; }
+  .folder .count { margin-inline-start: auto; }
+  .table { flex: 1; min-width: 0; }
+  .t-row { display: grid; grid-template-columns: 30px 1.3fr 1fr 1.8fr 56px; gap: 12px; align-items: center; padding: 11px 16px;
+    border-top: 1px solid var(--border); font-size: 13px; }
+  .t-row.headrow { color: var(--text-2); font-size: 12px; border-top: 0; }
+  .t-row .ok { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--text-3); }
+  .t-row .ok.seen { background: var(--accent); border-color: var(--accent); }
+  .t-row .hl { background: #fff3a8; border-radius: 3px; padding: 0 2px; }
+  .t-row .when { color: var(--text-3); text-align: left; }
+  .t-row.bold { font-weight: 700; }
+
+  /* ---------- the sleeping characters ---------- */
+  .sleeper { position: absolute; z-index: 5; pointer-events: none; }
+  .sleeper.behind { z-index: 1; }
+  .pose, .breath { width: 100%; height: 100%; }
+  .pose { transition: transform .5s cubic-bezier(.4,0,.3,1); }
+  .breath { transform-origin: 50% 85%; }
+  .sleeper svg { display: block; width: 100%; height: 100%; overflow: visible; transition: transform .5s cubic-bezier(.4,0,.3,1); }
+  .ch-outline { fill: #cfd6da; stroke: #cfd6da; stroke-width: 5.4; stroke-linejoin: round; }
+  .ch-border { fill: #fff; stroke: #fff; stroke-width: 4.4; stroke-linejoin: round; }
+  .ch-bubble { fill: var(--accent); }
+  .ch-closed { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; opacity: 0; transition: opacity .2s; }
+  .ch-open { transition: opacity .2s; }
+  .ch-cap-cone { fill: #6f82d4; stroke: #fff; stroke-width: .9; stroke-linejoin: round; }
+  .ch-cap-stripe { fill: none; stroke: #a9b6ec; stroke-width: 1.1; stroke-linecap: round; }
+  .ch-cap-band, .ch-cap-pompom { fill: #f4f6fb; stroke: #c9d0e8; stroke-width: .5; }
+  .ch-snot { fill: rgba(190, 228, 255, .8); stroke: #fff; stroke-width: .35; opacity: 0;
+    transform-box: fill-box; transform-origin: 15% 15%; }
+  .ch-open ellipse { fill: #fff; }
+  .ch-open circle { fill: #111b21; }
+
+  .sleeper.settled .ch-open { opacity: 0; }
+  .sleeper.settled .ch-closed { opacity: 1; }
+  .sleeper.settled .breath { animation: breathe 3.8s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+  .sleeper.settled .ch-snot { animation: snot 3.8s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+  .sleeper.settled.lying .pose, .sleeper.settled.floor .pose { transform-origin: 50% 100%; transform: rotate(var(--tilt, -16deg)); }
+  .sleeper.settled.sitting .pose, .sleeper.settled.corner .pose, .sleeper.settled.leaning .pose {
+    transform-origin: 50% 100%; transform: rotate(var(--tilt, 0deg)); }
+  .sleeper.settled.hanging .pose { transform-origin: 50% 0; animation: swing 3.4s ease-in-out infinite; }
+  .sleeper.settled.hanging svg { transform: rotate(180deg); }
+  .sleeper.settled.hanging .breath { animation: none; }
+  .sleeper.waking .breath { animation: hop .45s cubic-bezier(.3,1.6,.5,1); }
+
+  .z { position: absolute; top: -18%; left: 4%; font-weight: 800; color: #5b6fc4; opacity: 0; pointer-events: none;
+    font-size: calc(var(--size) * .34); }
+  .sleeper.settled .z { animation: float-z 3.6s ease-out infinite; animation-delay: calc(var(--delay, 0s) + .3s); }
+  .sleeper.settled .z:nth-of-type(2) { animation-delay: calc(var(--delay, 0s) + 1.5s); font-size: calc(var(--size) * .44); }
+  .sleeper.settled .z:nth-of-type(3) { animation-delay: calc(var(--delay, 0s) + 2.7s); font-size: calc(var(--size) * .54); }
+  .sleeper.hanging .z { top: 60%; left: -24%; }
+
+  @keyframes breathe { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(-4deg) translateY(1px); } }
+  @keyframes snot { 0%, 8% { transform: scale(.15); opacity: 0; } 15% { opacity: 1; } 55% { transform: scale(1); opacity: 1; }
+    62% { transform: scale(.55); } 86% { transform: scale(1.25); opacity: 1; } 89%, 100% { transform: scale(1.6); opacity: 0; } }
+  @keyframes swing { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+  @keyframes hop { 40% { transform: translateY(-9px); } }
+  @keyframes float-z { 0% { transform: translate(0, 0) scale(.6) rotate(0); opacity: 0; } 20% { opacity: .9; }
+    100% { transform: translate(-18px, -44px) scale(1.2) rotate(-14deg); opacity: 0; } }
+
+  /* ---------- poses gallery ---------- */
+  .poses { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .pose-card { background: var(--surface); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(11,20,26,.08); }
+  .mini { position: relative; height: 150px; background: var(--chat-bg); direction: rtl; display: flex; align-items: center;
+    justify-content: center; }
+  .pose-card .body { padding: 12px 14px 14px; }
+  .pose-card h3 { margin: 0 0 3px; font-size: 15px; }
+  .pose-card p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+  .mini .msg { max-width: none; width: 150px; margin-top: 30px; }
+  .mini .day { margin: 34px 0 0; }
+  .mini .bar { position: absolute; top: 0; left: 0; right: 0; height: 46px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .mini .divider { height: 70px; margin: 0; }
+  .mini .box { width: 120px; height: 100px; background: var(--surface); border-radius: 12px; align-self: flex-end; margin-bottom: 0;
+    border-radius: 12px 12px 0 0; }
+  .mini .chip { margin-top: 40px; }
+  .mini .wordmark { font-size: 30px; margin-top: 34px; }
+
+  /* ---------- more ideas ---------- */
+  .i-nav { position: absolute; top: 0; bottom: 0; right: 0; width: 52px; background: var(--surface); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 62px; }
+  .i-nav i { width: 18px; height: 18px; border-radius: 6px; background: var(--surface-3); display: block; }
+  .i-lines { position: absolute; left: 18px; right: 70px; top: 30px; display: flex; flex-direction: column; gap: 10px; }
+  .i-lines div { height: 26px; border-radius: 8px; background: #fff; box-shadow: 0 1px .5px rgba(11,20,26,.1); width: 70%; }
+  .i-lines div.out { align-self: flex-end; background: #d4f5ec; width: 55%; }
+  .i-night { position: absolute; top: 0; left: 0; right: 0; height: 52px; background: linear-gradient(90deg, #1a2547, #2e3f72);
+    border-bottom: 1px solid #10182f; overflow: hidden; }
+  .i-night .i-moon { position: absolute; left: 22px; top: 11px; width: 26px; height: 26px; border-radius: 50%;
+    box-shadow: inset -7px 4px 0 0 #f7dc7a; transform: rotate(-20deg); filter: drop-shadow(0 0 6px rgba(255, 228, 140, .6)); }
+  .i-night .i-word { position: absolute; right: 16px; top: 13px; color: #e8ecff; font-weight: 700; font-size: 18px; direction: ltr; }
+  .spark { position: absolute; width: 8px; height: 8px; background: #fff6d0;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle 2.4s ease-in-out infinite; }
+  .i-night ~ .i-lines { top: 70px; }
+  .i-ledge { position: absolute; left: 0; right: 0; top: 62px; height: 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .i-rows { position: absolute; left: 14px; right: 14px; top: 84px; display: flex; flex-direction: column; gap: 8px; }
+  .i-rows div { height: 22px; border-radius: 6px; background: #fff; opacity: .9; }
+  .i-rod { position: absolute; top: 34px; height: 3px; width: 58px; background: #9b7650; border-radius: 2px; transform-origin: 100% 50%;
+    transform: rotate(24deg); }
+  .i-line { position: absolute; width: 1px; background: #8696a0; transform-origin: 50% 0; animation: bob 2.4s ease-in-out infinite; }
+  .i-line::after { content: ''; position: absolute; bottom: -10px; left: -6px; width: 13px; height: 10px; border-radius: 6px 6px 6px 0;
+    background: var(--accent); }
+  .i-sheep { position: absolute; bottom: 22px; left: 50%; width: 30px; height: 20px; margin-left: -15px; border-radius: 11px; background: #fff;
+    box-shadow: 0 1px 2px rgba(11,20,26,.25), -7px -3px 0 -2px #fff, 7px -3px 0 -2px #fff; animation: sheep 1.8s ease-in-out infinite; }
+  .i-sheep::before { content: ''; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #3d4a52; }
+  .i-ground { position: absolute; bottom: 18px; left: 0; right: 0; height: 4px; background: #e2e6e9; }
+  .i-fence { position: absolute; bottom: 18px; left: 50%; width: 6px; height: 46px; margin-left: -3px; border-radius: 3px; background: #d5dadd; }
+  .i-count { position: absolute; top: 12px; left: 14px; font-size: 13px; font-weight: 700; color: var(--text-2); }
+  .i-tabs { position: absolute; top: 34px; left: 12px; right: 12px; display: flex; gap: 6px; direction: ltr; }
+  .i-tab { flex: 1; position: relative; height: 34px; border-radius: 9px 9px 0 0; background: #dfe3e7; display: flex; align-items: center;
+    gap: 7px; padding: 0 8px 0 32px; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+  .i-tab.on { flex: 1.6; background: #fff; color: var(--text); font-weight: 600; }
+  .i-tab .dot { position: absolute; left: 10px; top: 9px; width: 16px; height: 16px; border-radius: 4px; background: #e46b5e; }
+  .i-tab .sleeper { left: 7px; top: 6px; }
+  .i-tab-body { position: absolute; top: 68px; left: 12px; right: 12px; bottom: 0; background: #fff; }
+  .i-status { position: absolute; top: 0; left: 0; right: 0; height: 64px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .i-status .who { display: flex; flex-direction: column; }
+  .i-status b { font-size: 15px; direction: ltr; text-align: right; }
+  .i-status span { font-size: 12px; color: var(--text-2); }
+  .i-status .face { width: 36px; height: 36px; position: relative; flex: none; }
+  .i-status .face .sleeper { left: 0; top: 0; }
+  .i-snore { position: absolute; top: 88px; right: 24px; height: 36px; padding: 0 14px; border-radius: 10px; background: #fff;
+    box-shadow: 0 1px .5px rgba(11,20,26,.13); display: flex; align-items: center; gap: 6px; font-weight: 800; color: #5b6fc4; }
+  .i-snore i { font-style: normal; display: inline-block; animation: snore-z 2.4s ease-in-out infinite; }
+  .i-snore i:nth-child(2) { animation-delay: .25s; font-size: 1.15em; }
+  .i-snore i:nth-child(3) { animation-delay: .5s; font-size: 1.3em; }
+  @keyframes twinkle { 0%, 100% { transform: scale(.5); opacity: .3; } 50% { transform: scale(1); opacity: 1; } }
+  @keyframes bob { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.12); } }
+  @keyframes sheep { 0% { transform: translate(70px, 0); opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(0, -48px); }
+    88% { opacity: 1; } 100% { transform: translate(-70px, 0); opacity: 0; } }
+  @keyframes snore-z { 0%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-5px); opacity: 1; } }
+
+  /* ---------- full-screen sleep options ---------- */
+  .options { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .opt { text-align: right; direction: ltr; border: 1.5px solid transparent; background: var(--surface); border-radius: 12px; padding: 12px 14px;
+    font: inherit; color: inherit; cursor: pointer; box-shadow: 0 1px 2px rgba(11,20,26,.08); display: flex; flex-direction: column;
+    gap: 4px; position: relative; text-align: left; }
+  .opt:hover { border-color: #b8eee3; }
+  .opt.on { border-color: var(--accent); background: #f3fdfb; }
+  .opt .num { position: absolute; top: 11px; right: 13px; font-size: 12px; font-weight: 700; color: var(--text-3); }
+  .opt b { font-size: 15px; padding-right: 26px; }
+  .opt .txt { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+  .opt .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tag { font-size: 11px; border-radius: 99px; padding: 2px 8px; background: var(--surface-3); color: var(--text-2); }
+  .tag.ok { background: #dff5ea; color: #1e7a4f; }
+  .tag.warn { background: #fdecdc; color: #a4561c; }
+
+  #stage .m-main, #stage .m-nav { position: relative; z-index: 1; }
+  #stage .convo { transition: background 1.4s; }
+  #stage .msg { position: relative; }
+  #stage.brand-away .stage-brand { visibility: hidden; }
+  .zz-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; transition: opacity .6s; }
+  #stage.waking .zz-layer { opacity: 0; }
+  .zz-layer .sleeper.at-brand .z { top: 20%; left: -34%; }
+  .zz-layer .sleeper { transform-origin: 0 0; }
+  .zz-layer .sleeper .ch-cap { transition: opacity .35s, transform .35s; }
+  .zz-layer .sleeper.cap-off .ch-cap { opacity: 0; transform: translateY(-5px); }
+  .zz-bang { position: absolute; top: -34%; left: 50%; margin-left: -6px; font-weight: 900; font-size: 26px; color: #e4574a;
+    animation: bang 1.2s ease-out both; }
+  @keyframes bang { 0% { transform: translateY(8px) scale(.3); opacity: 0; } 20% { transform: translateY(-4px) scale(1.25); opacity: 1; }
+    75% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
+  .zz-layer .sleeper.big-napper { transform-origin: 50% 50%; }
+  .zz-must-go { position: absolute; z-index: 9; padding: 8px 12px; background: #fff; border-radius: 10px 10px 0 10px; direction: rtl;
+    box-shadow: 0 2px 10px rgba(11,20,26,.18); font-size: 16px; font-weight: 600; white-space: nowrap; transform-origin: right bottom;
+    animation: pop-in .25s ease-out .1s both, must-go-out .2s ease-in 1.4s forwards; }
+  @keyframes must-go-out { to { opacity: 0; } }
+  .zz-layer .sleeper.big-napper { pointer-events: auto; cursor: pointer; }
+  .zz-layer .sleeper.big-napper:hover svg { animation: wobble .5s ease-in-out; }
+  .zz-rest { position: absolute; z-index: 4; width: 112px; height: 54px; display: flex; align-items: center; justify-content: flex-end; gap: 9px;
+    direction: ltr; padding-right: 16px; background: #fff; border-radius: 12px 0 12px 12px; box-shadow: 0 1px .5px rgba(11,20,26,.13), 0 6px 16px rgba(11,20,26,.14);
+    animation: pop-in .5s cubic-bezier(.3,1.5,.5,1) both; transition: opacity .4s; }
+  /* white incoming message: sharp top right corner and its tail; the dots sit at the right, clear of the head */
+  .zz-rest::after { content: ''; position: absolute; right: -9px; top: 0; width: 9px; height: 12px; background: #fff; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .zz-rest i { width: 11px; height: 11px; border-radius: 50%; background: var(--text-3); animation: rest-dot 2.4s ease-in-out infinite; }
+  .zz-rest i:nth-child(2) { animation-delay: .3s; }
+  .zz-rest i:nth-child(3) { animation-delay: .6s; }
+  .zz-rest.out { opacity: 0; }
+  @keyframes rest-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+  .zz-small-moon { position: absolute; z-index: 4; width: 70px; height: 60px; animation: moon-rise 1.2s ease-out 2.2s both; transition: opacity .5s, transform .5s; }
+  .zz-small-moon.out { opacity: 0; transform: translateY(20px); }
+  .zz-crescent { position: absolute; left: 18px; top: 12px; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset -10px 6px 0 0 #f5d76e;
+    filter: drop-shadow(0 0 8px rgba(255, 214, 90, .6)); animation: moon-sway 6s ease-in-out infinite; }
+  .zz-star { position: absolute; width: 9px; height: 9px; background: #f5d76e; left: 4px; top: 6px;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle 2.6s ease-in-out infinite; }
+  .zz-star + .zz-star { left: 58px; top: 40px; width: 7px; height: 7px; animation-delay: 1.2s; }
+  @keyframes moon-rise { from { transform: translateY(20px); opacity: 0; } }
+  @keyframes moon-sway { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(-14deg); } }
+  @keyframes wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  .sleeper.walking .breath { animation: walk-bob .34s ease-in-out infinite; }
+  .sleeper.glow::before { content: ''; position: absolute; inset: -45%; border-radius: 50%;
+    background: radial-gradient(rgba(255, 214, 90, .5), rgba(255, 214, 90, 0) 68%); animation: glow 3.8s ease-in-out infinite; }
+
+  /* 2 night top bar */
+  .zz-sky { position: absolute; left: 0; right: 0; top: 0; background: linear-gradient(90deg, #18224a, #2e3f72 70%, #3b4f8a);
+    overflow: hidden; animation: fade-in 1.2s ease both; }
+  .zz-sky .zz-moon { position: absolute; left: 42%; top: 11px; width: 32px; height: 32px; border-radius: 50%;
+    box-shadow: inset -9px 5px 0 0 #f7dc7a; transform: rotate(-20deg); filter: drop-shadow(0 0 8px rgba(255, 228, 140, .6)); }
+  .zz-sky-word { position: absolute; right: 76px; top: 50%; transform: translateY(-50%); color: #e8ecff; font-weight: 700; font-size: 22px;
+    letter-spacing: .5px; }
+  .zz-sky-hint { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); color: #aab4e6; font-size: 13px; direction: rtl; }
+
+  /* 3 nightstand clock */
+  .zz-clock { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, #2b3a6b, #121a33 72%); display: grid;
+    place-items: center; animation: fade-in 1.4s ease both; overflow: hidden; }
+  .zz-clock .spark { opacity: .7; }
+  .zz-clock-box { position: relative; text-align: center; color: #e8ecff; direction: rtl; }
+  .zz-clock-box .sleeper { position: relative; margin: 0 auto 4px; }
+  .zz-clock .z { color: #aab4ff; }
+  .zz-time { display: flex; gap: 8px; justify-content: center; align-items: center; direction: ltr; }
+  .zz-flip { width: 84px; height: 116px; border-radius: 14px; background: linear-gradient(#26325e 50%, #1e2950 50%); position: relative;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35); font-size: 84px; font-weight: 700; display: grid; place-items: center; color: #f3f5ff;
+    font-variant-numeric: tabular-nums; }
+  .zz-flip::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #121a33; }
+  .zz-time i { font-style: normal; font-size: 64px; color: #8f9ad0; margin: 0 4px; animation: blink-colon 2s steps(1) infinite; }
+  .zz-date { margin-top: 14px; font-size: 18px; color: #aab4e6; }
+  .zz-summary { margin-top: 18px; display: flex; gap: 8px; justify-content: center; }
+  .zz-summary span { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); border-radius: 99px; padding: 5px 12px;
+    font-size: 13px; }
+  .zz-summary span:first-child { background: var(--accent); color: #06352c; font-weight: 700; border-color: transparent; }
+  .zz-hint { margin-top: 22px; font-size: 12px; color: #7d88bd; }
+
+  /* 4 walks off for a nap */
+  .zz-pillow { position: absolute; z-index: 4; background: #fff; border-radius: 50% 50% 44% 44% / 62% 62% 38% 38%;
+    box-shadow: 0 2px 6px rgba(11,20,26,.18); animation: fade-in .5s both; }
+  .zz-quilt { position: absolute; z-index: 6; border-radius: 10px 10px 6px 6px; transform-origin: 0 100%;
+    background: repeating-linear-gradient(135deg, #8fa0e6 0 8px, #a9b6ec 8px 16px); box-shadow: 0 2px 6px rgba(11,20,26,.2);
+    animation: quilt-in .7s ease both; }
+
+  /* 5 dreaming */
+  .zz-dream { position: absolute; z-index: 6; width: 250px; background: #fff; border-radius: 38px; padding: 16px 22px 18px; direction: rtl;
+    filter: drop-shadow(0 6px 14px rgba(91,111,196,.28)); animation: pop-in .7s 1.1s cubic-bezier(.3,1.4,.5,1) both; }
+  .zz-dream::before, .zz-dream::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+  .zz-dream::before { width: 56px; height: 40px; top: -14px; right: 54px; }
+  .zz-dream::after { width: 74px; height: 50px; top: -20px; left: 64px; }
+  .zz-dream b { position: relative; z-index: 1; display: block; font-size: 12px; color: #5b6fc4; margin-bottom: 4px; }
+  .zz-dream-text { position: relative; z-index: 1; margin: 0; font-size: 15px; line-height: 1.4; min-height: 42px; }
+  .zz-dream-text span { display: block; font-weight: 700; font-size: 13px; color: var(--text-2); }
+  .zz-dream-text.in { animation: fade-in .7s ease both; }
+  .zz-dot { position: absolute; z-index: 6; border-radius: 50%; background: #fff; filter: drop-shadow(0 3px 6px rgba(91,111,196,.28));
+    animation: pop-in .4s cubic-bezier(.3,1.6,.5,1) both; }
+
+  /* 6 blanket */
+  .zz-blanket { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; transform-origin: 50% 100%;
+    background: radial-gradient(circle at 10px 10px, rgba(255,255,255,.6) 1.6px, transparent 2.2px) 0 0 / 20px 20px,
+      repeating-linear-gradient(0deg, #8fa0e6 0 18px, #a9b6ec 18px 36px, #f4f6fb 36px 42px, #a9b6ec 42px 60px);
+    -webkit-mask: radial-gradient(13px at 50% 0, transparent 97%, #000) 50% 0 / 26px 100% repeat-x;
+    mask: radial-gradient(13px at 50% 0, transparent 97%, #000) 50% 0 / 26px 100% repeat-x;
+    animation: blanket-up 1.4s cubic-bezier(.3,1.1,.4,1) both, blanket-breathe 4s 1.4s ease-in-out infinite; }
+  .zz-rise { animation: rise 1.4s cubic-bezier(.3,1.1,.4,1) both; }
+
+  /* 7 fireflies */
+  .zz-fly { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ffc83d; box-shadow: 0 0 10px 5px rgba(255, 190, 40, .55);
+    animation: fly var(--duration) ease-in-out var(--delay) infinite alternate, blink 2.6s ease-in-out var(--delay) infinite; }
+
+  /* 8 snoring in the chat */
+  .zz-typing { position: absolute; z-index: 6; display: flex; align-items: flex-end; gap: 8px; direction: rtl; animation: pop-in .5s ease both; }
+  .zz-typing .sleeper { position: relative; flex: none; }
+  .zz-snore { background: #fff; border-radius: 12px 0 12px 12px; padding: 8px 14px; box-shadow: 0 1px .5px rgba(11,20,26,.13); display: flex;
+    gap: 5px; font-weight: 800; color: #5b6fc4; font-size: 15px; }
+  .zz-snore i { font-style: normal; display: inline-block; animation: snore-z 1.6s ease-in-out infinite; }
+  .zz-snore i:nth-child(2) { animation-delay: .2s; font-size: 1.15em; }
+  .zz-snore i:nth-child(3) { animation-delay: .4s; font-size: 1.3em; }
+
+  /* 9 counting sheep */
+  .zz-ground { position: absolute; height: 3px; border-radius: 2px; background: #dfe4e8; animation: fade-in .6s both; }
+  .zz-fence { position: absolute; width: 8px; height: 44px; border-radius: 3px; background: #cdb894; animation: fade-in .6s both; }
+  .zz-fence::before, .zz-fence::after { content: ''; position: absolute; left: -14px; width: 36px; height: 5px; border-radius: 3px; background: #cdb894; }
+  .zz-fence::before { top: 9px; }
+  .zz-fence::after { top: 25px; }
+  .zz-sheep { position: absolute; width: 34px; height: 22px; border-radius: 12px; background: #fff;
+    box-shadow: 0 1px 3px rgba(11,20,26,.25), -8px -4px 0 -3px #fff, 8px -4px 0 -3px #fff, 0 -7px 0 -3px #fff;
+    animation: sheep-jump 3.2s linear both; }
+  .zz-sheep::before { content: ''; position: absolute; left: -8px; top: 3px; width: 12px; height: 11px; border-radius: 50%; background: #3d4a52; }
+  .zz-sheep i { position: absolute; bottom: -6px; left: 7px; width: 3px; height: 7px; border-radius: 2px; background: #3d4a52; box-shadow: 16px 0 #3d4a52; }
+  .zz-sheep-count { position: absolute; background: #fff; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 700;
+    color: var(--text-2); box-shadow: 0 1px 3px rgba(11,20,26,.15); direction: rtl; animation: fade-in .6s both; }
+
+  /* 10 messages doze off */
+  .sleep-doze.asleep .msg, .sleep-doze.asleep .day { animation: doze 4s ease-in-out infinite; transform-origin: 50% 100%; }
+  .sleep-doze.asleep .msg:nth-child(2n) { animation-delay: -1.3s; }
+  .sleep-doze.asleep .msg:nth-child(3n) { animation-delay: -2.6s; }
+  .sleep-doze.asleep .msg::after { content: 'z'; position: absolute; top: -12px; left: 8px; font-weight: 800; color: #5b6fc4; font-size: 13px;
+    opacity: 0; animation: float-z 3.4s ease-out infinite; animation-delay: inherit; }
+  .sleep-doze.asleep .msg.out::after { left: auto; right: 8px; }
+  .sleep-doze.asleep .av { animation: nod 4s ease-in-out infinite; }
+  .sleep-doze.asleep .row:nth-child(2n) .av { animation-delay: -2s; }
+
+  /* 11 dreamy backdrop */
+  .zz-aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #e8ebf7; animation: fade-in 1.6s ease both; }
+  .zz-aurora.out { opacity: 0; transition: opacity .6s; }
+  .zz-aurora i { position: absolute; width: 60%; height: 75%; border-radius: 50%; filter: blur(50px); opacity: .9;
+    animation: drift 14s ease-in-out infinite alternate; }
+  .zz-aurora i:nth-child(1) { background: #a9e6d8; left: -10%; top: -15%; }
+  .zz-aurora i:nth-child(2) { background: #c3ccff; right: -12%; top: 15%; animation-duration: 18s; animation-delay: -6s; }
+  .zz-aurora i:nth-child(3) { background: #e4ccff; left: 22%; bottom: -25%; animation-duration: 22s; animation-delay: -11s; }
+  .sleep-aurora.asleep .convo { background: rgba(255, 255, 255, .12); }
+
+  /* 12 do-not-disturb hanger */
+  .zz-hanger { position: absolute; z-index: 8; transform-origin: 50% 0;
+    animation: hanger-drop 1s cubic-bezier(.3,1.5,.5,1) both, hanger-swing 4.4s 1s ease-in-out infinite; }
+  .zz-string { display: block; width: 2px; height: 34px; background: #b5a08a; margin: 0 auto; }
+  .zz-card { width: 156px; background: #fff; border-radius: 16px; padding: 24px 12px 14px; text-align: center; position: relative;
+    box-shadow: 0 6px 20px rgba(11,20,26,.18); border: 2px solid #e4e8f6; margin-top: -4px; direction: rtl; }
+  .zz-hole { position: absolute; top: 7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+    background: var(--chat-bg); border: 2px solid #e4e8f6; }
+  .zz-card .sleeper { position: relative; margin: 8px auto 8px; }
+  .zz-card b { display: block; font-size: 16px; }
+  .zz-card small { display: block; font-size: 11px; color: var(--text-2); margin-top: 3px; }
+
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes pop-in { from { transform: scale(.3); opacity: 0; } }
+  @keyframes rise { from { transform: translateY(var(--rise, 120px)); } }
+  @keyframes walk-bob { 50% { transform: translateY(-5px) rotate(-5deg); } }
+  @keyframes glow { 50% { transform: scale(1.12); opacity: .75; } }
+  @keyframes blink-colon { 50% { opacity: .25; } }
+  @keyframes quilt-in { from { transform: scaleX(0); } }
+  @keyframes blanket-up { from { transform: translateY(100%); } }
+  @keyframes blanket-breathe { 50% { transform: scaleY(1.05); } }
+  @keyframes fly { to { transform: translate(var(--move-x), var(--move-y)); } }
+  @keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes sheep-jump { 0% { transform: translateX(var(--run)); opacity: 0; } 8% { opacity: 1; }
+    38% { transform: translateX(calc(var(--run) * .24)) translateY(0); } 50% { transform: translateX(0) translateY(-54px); }
+    62% { transform: translateX(calc(var(--run) * -.24)) translateY(0); } 92% { opacity: 1; } 100% { transform: translateX(calc(var(--run) * -1)); opacity: 0; } }
+  @keyframes doze { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(-1.4deg) translateY(2px); } }
+  @keyframes nod { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(16deg) translateY(2px); } }
+  @keyframes drift { to { transform: translate(18%, 12%) scale(1.2); } }
+  @keyframes hanger-drop { from { transform: translateY(-260px) rotate(-12deg); } }
+  @keyframes hanger-swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+  /* ---------- head rest ideas ---------- */
+  .rests { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .rest-card { background: var(--surface); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(11,20,26,.08); }
+  .rest-scene { position: relative; height: 190px; background: var(--chat-bg); direction: rtl; overflow: hidden; }
+  .rest-scene .sleeper { z-index: 3; }
+  .rest-card .body { padding: 10px 14px 14px; }
+  .rest-card h3 { margin: 0 0 3px; font-size: 15px; }
+  .rest-card p { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+  .rb { position: absolute; z-index: 2; left: 112px; bottom: 16px; min-width: 120px; padding: 10px 14px 7px; border-radius: 10px;
+    font-size: 14px; line-height: 1.35; box-shadow: 0 1px .5px rgba(11,20,26,.13), 0 4px 12px rgba(11,20,26,.1); direction: rtl; }
+  .rb .rb-time { display: flex; justify-content: flex-start; gap: 3px; align-items: center; font-size: 11px; color: var(--text-3); margin-top: 2px; direction: ltr; }
+  .rb .rb-ticks { color: #53bdeb; font-size: 12px; letter-spacing: -3px; }
+  .rb.in { background: #fff; border-top-right-radius: 0; }
+  .rb.in::before { content: ''; position: absolute; top: 0; right: -8px; width: 8px; height: 10px; background: #fff; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .rb.out { background: #d4f5ec; border-top-left-radius: 0; }
+  .rb.out::before { content: ''; position: absolute; top: 0; left: -8px; width: 8px; height: 10px; background: #d4f5ec; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .rb.dots { display: flex; gap: 7px; justify-content: center; align-items: center; height: 44px; padding: 0 18px; min-width: 96px; }
+  .rb.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); animation: rest-dot 2.4s ease-in-out infinite; }
+  .rb.dots i:nth-child(2) { animation-delay: .3s; }
+  .rb.dots i:nth-child(3) { animation-delay: .6s; }
+  .rb.voice { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+  .rb.voice .play { width: 0; height: 0; border-left: 10px solid var(--text-2); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+  .rb.voice .wave { display: flex; gap: 2px; align-items: center; height: 20px; }
+  .rb.voice .wave i { width: 3px; border-radius: 2px; background: #9fb0ba; animation: wave 1.8s ease-in-out infinite; }
+  @keyframes wave { 50% { transform: scaleY(.45); } }
+  .rb.stack-back { left: 124px; bottom: 58px; }
+  .rb.round { border-radius: 24px 24px 24px 6px; background: #fff; padding: 12px 18px; font-weight: 700; color: #5b6fc4; letter-spacing: 2px; }
+
+  ul.rules { color: var(--text-2); line-height: 1.6; padding-inline-start: 20px; margin: 6px 0 0; }
+  ul.rules b { color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sleeper .breath, .sleeper .pose, .sleeper .z, .sleeper .ch-snot { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="-1 -1 26 26" aria-hidden="true">
+    <path class="ch-outline" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+    <path class="ch-border" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+    <path class="ch-bubble" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+    <path d="M6.8 11.6q2 1.4 4 0M13.2 11.6q2 1.4 4 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <path class="ch-cap-cone" d="M5.4 4.2C6 -2.6 11.6 -6.8 17 -5C20.8 -3.7 23.2 0 23.4 4.6C21.6 2 19.8 1.8 18.4 3.8Z"/>
+    <path class="ch-cap-stripe" d="M7.4 -0.6Q12 -3 16.6 -1.4M9.6 -3.8Q13.4 -5.4 17.2 -4.2"/>
+    <path class="ch-cap-band" d="M4.2 5.8Q11.8 1 19.6 5.6L19 3.4Q11.8 -1 4.8 3.6Z"/>
+    <circle class="ch-cap-pompom" cx="23.4" cy="5.4" r="2.1"/>
+  </svg>
+  <div>
+    <h1>Sleep mode ideas</h1>
+    <p>What the whole app could do after two minutes with no input. The rule from the last round: no dimming, the app has to stay readable. So most of these leave every message where it is and only add something small, or change what's around the content. Pick one and watch it fall asleep; shake the mouse over it (or press a key) to wake it.</p>
+  </div>
+</header>
+
+<main>
+  <h2>Full-screen sleep: 14 options</h2>
+  <p class="lede">Each card is one way the whole screen could fall asleep. Click one: the mock below is awake for a moment, then falls asleep. Green tag = every message stays readable. The second tag is where the idea comes from.</p>
+  <div class="options" id="options"></div>
+  <div class="controls">
+    <button class="act" id="opt-sleep">Fall asleep</button>
+    <button class="act" id="opt-wake">Wake up</button>
+    <span class="hint" id="opt-status"></span>
+  </div>
+  <div class="mock" id="stage">
+    <nav class="m-nav">
+      <svg class="m-brand stage-brand" viewBox="-1 -1 26 26" aria-hidden="true">
+        <path class="ch-outline" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+        <path class="ch-border" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+        <path class="ch-bubble" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+        <path d="M16 7.9c-.7-.9-1.8-1.4-3.1-1.4-1.8 0-3 .9-3 2.2 0 2.9 6.3 1.6 6.3 4.7 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.6-.6-3.3-1.6"
+          transform="translate(-1 .9)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <i class="on"></i><i></i><i></i><i></i>
+    </nav>
+    <div class="m-main" id="stage-main"></div>
+    <div class="zz-layer" id="stage-layer"></div>
+  </div>
+
+  <h2>What it rests its head on: message ideas</h2>
+  <p class="lede">For the big nap in the corner. Each one is a message under its head (tilted right). Pick a letter.</p>
+  <div class="rests" id="rests"></div>
+
+  <h2>The first idea: sleeping characters around the view</h2>
+  <p class="lede">Pick a screen. They fly out of the logo and fall asleep 3 seconds later (2 minutes in the app). Each screen offers more spots than it needs; they take the ones farthest apart, so they spread over the whole screen, a bit differently every time. <b>Shake the mouse</b> or press a key and they wake up one by one, then fly back into the logo.</p>
+
+  <div class="controls">
+    <div class="tabs" id="tabs">
+      <button data-state="chat" class="on">Chat open</button>
+      <button data-state="none">No app chosen</button>
+      <button data-state="alerts">Alerts</button>
+    </div>
+    <button class="act" id="sleep-now">Fall asleep</button>
+    <button class="act" id="wake-now">Wake up</button>
+    <span class="hint" id="status"></span>
+  </div>
+
+  <div class="mock" id="mock">
+    <nav class="m-nav">
+      <svg class="m-brand" id="brand" viewBox="-1 -1 26 26" aria-hidden="true">
+        <path class="ch-outline" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+        <path class="ch-border" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+        <path class="ch-bubble" d="M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z"/>
+        <path d="M16 7.9c-.7-.9-1.8-1.4-3.1-1.4-1.8 0-3 .9-3 2.2 0 2.9 6.3 1.6 6.3 4.7 0 1.4-1.3 2.4-3.2 2.4-1.4 0-2.6-.6-3.3-1.6"
+          transform="translate(-1 .9)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <i class="on"></i><i></i><i></i><i></i>
+    </nav>
+    <div class="m-main" id="m-main"></div>
+  </div>
+  <p class="where" id="where"></p>
+
+  <h2>The poses</h2>
+  <p class="lede">Each one only uses a free edge, so the text around it stays readable.</p>
+  <div class="poses" id="poses"></div>
+
+  <h2>More ideas for an app left alone</h2>
+  <p class="lede">Other ways to show the app is idle without touching what's on screen. They can be mixed with the sleepers or used instead.</p>
+  <div class="poses" id="ideas"></div>
+
+  <h2>Rules that keep it readable</h2>
+  <ul class="rules">
+    <li><b>No dimming, no overlay.</b> The app looks exactly the same; only a few small characters appear.</li>
+    <li><b>Edges only.</b> They sit on top edges, hang under bars, lean on dividers or curl in empty space at the bottom of a list. Never on top of text.</li>
+    <li><b>A handful, spread out.</b> 6 to 8 characters, 28–42px. Each screen lists more free spots than it needs, and they take the ones farthest apart from each other.</li>
+    <li><b>The screen decides.</b> Each screen lists its own spots (chat open, no app chosen, alerts, …); a spot whose element isn't showing is skipped.</li>
+    <li><b>Waking is deliberate.</b> A mouse shake or a key. They open their eyes, hop, and fly back into the logo one after another.</li>
+  </ul>
+</main>
+
+<script>
+  const BUBBLE = 'M2.63 15.5A10 10 0 1 1 8.5 21.37Q4.6 21.9 2.3 21.7Q2.1 18.6 2.63 15.5Z';
+  const characterSvg = () => `<svg viewBox="-1 -1 26 26">
+      <path class="ch-outline" d="${BUBBLE}"/><path class="ch-border" d="${BUBBLE}"/><path class="ch-bubble" d="${BUBBLE}"/>
+      <g class="ch-open"><ellipse cx="8.8" cy="11" rx="2.3" ry="2.7"/><ellipse cx="15.2" cy="11" rx="2.3" ry="2.7"/>
+        <circle cx="8.8" cy="11" r="1.2"/><circle cx="15.2" cy="11" r="1.2"/></g>
+      <path class="ch-closed" d="M6.8 11.6q2 1.4 4 0M13.2 11.6q2 1.4 4 0"/>
+      <circle class="ch-snot" cx="16.4" cy="15.6" r="2.4"/>
+      <g class="ch-cap">
+        <path class="ch-cap-cone" d="M5.4 4.2C6 -2.6 11.6 -6.8 17 -5C20.8 -3.7 23.2 0 23.4 4.6C21.6 2 19.8 1.8 18.4 3.8Z"/>
+        <path class="ch-cap-stripe" d="M7.4 -0.6Q12 -3 16.6 -1.4M9.6 -3.8Q13.4 -5.4 17.2 -4.2"/>
+        <path class="ch-cap-band" d="M4.2 5.8Q11.8 1 19.6 5.6L19 3.4Q11.8 -1 4.8 3.6Z"/>
+        <circle class="ch-cap-pompom" cx="23.4" cy="5.4" r="2.1"/>
+      </g>
+    </svg>`;
+
+  /* ---------- the three screens ---------- */
+  const PEOPLE = [['מיכל אברהם', '#6f86c9', 10], ['נועם לוי', '#b3788c', 8], ['שירה אלון', '#5f7fc9', 2], ['גיל רוזן', '#5f8194', 1], ['הדס נחום', '#a5874f', 1]];
+  const CHATS = [['אבי — עבודה', 'כן. מה בדיוק מובילים?', '08:45', '#5f84c9', 3], ['משפחת לוי', 'מישהו לוקח את סבתא?', 'אתמול', '#4f9a7f', 0],
+    ['צוות מכירות — צפון', 'שלחתי לך את הקישור', 'שני', '#c06f6f', 1], ['הדס נחום', 'תודה רבה!', '12.12', '#a5874f', 0]];
+  const topBar = (hasApp) => `<div class="m-top" data-perch="topbar">
+      <span class="m-word">SmallTalk</span>
+      <span class="m-picker ${hasApp ? '' : 'call'}" data-perch="picker"><span class="app ${hasApp ? '' : 'none'}">${hasApp ? 'W' : '?'}</span>${hasApp ? 'WhatMesh' : 'בחר אפליקציה'} ▾</span>
+      <span class="m-date" data-perch="date">24.09.26 – 22.12.26</span>
+      <span class="m-search" data-perch="search">חיפוש בכל ההודעות, צ׳אטים ומשתמשים…</span>
+    </div>`;
+
+  const SCREENS = {
+    chat: {
+      where: '<b>Chat open, 8 of 14 spots:</b> on the day chip, lying on top of a message, hanging from the chat header, leaning on the column divider, lying on top of messages, sitting on the last one, hanging from the chat header, the app picker, the dates and the search box, leaning on the divider, peeking over the name search, and curled at the bottom of the users and chats lists.',
+      html: () => `${topBar(true)}<div class="m-body">
+        <div class="panel" style="width:220px">
+          <div class="p-head">בחירת משתמש</div><div class="p-search" data-perch="users-search">חיפוש שם…</div>
+          ${PEOPLE.map(([name, color, count], index) => `<div class="row ${index === 0 ? 'on' : ''}"><div class="av" style="background:${color}">${name[0]}</div>
+            <div class="txt"><div class="name">${name}</div></div><span class="count">${count}</span></div>`).join('')}
+          <div class="floor" data-perch="users-floor"></div>
+        </div>
+        <div class="panel" style="width:250px">
+          <div class="p-head">צ׳אטים</div>
+          ${CHATS.map(([name, sub, time, color, count], index) => `<div class="row ${index === 0 ? 'on' : ''}" data-perch="chat-row-${index + 1}"><div class="av" style="background:${color}">${name[0]}</div>
+            <div class="txt"><div class="name">${name}</div><div class="sub">${sub}</div></div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="time">${time}</span>${count ? `<span class="count hot">${count}</span>` : ''}</div></div>`).join('')}
+          <div class="floor" data-perch="chats-floor"></div>
+        </div>
+        <div class="divider" data-perch="divider"></div>
+        <div class="panel convo">
+          <div class="c-head" data-perch="convo-head"><div class="av" style="background:#5f84c9">א</div>
+            <div><div class="name">אבי — עבודה</div><div class="sub">WhatMesh</div></div><div class="tools"><i></i><i></i><i></i></div></div>
+          <div class="c-msgs">
+            <div class="day" data-perch="day">היום</div>
+            <div class="msg in" data-perch="first-in">היי, ראיתי את המודעה. יש לי רישיון C ו-6 שנות ניסיון<span class="t">08:15</span></div>
+            <div class="msg in">אפשר לדבר היום אחה״צ?<span class="t">08:16</span></div>
+            <div class="msg out gap" data-perch="out-1">מעולה. העבודה בלילות, זה מתאים?<span class="t">08:40</span></div>
+            <div class="msg in gap" data-perch="in-3">כן. מה בדיוק מובילים?<span class="t">08:45</span></div>
+            <div class="msg out gap" data-perch="out-2">חומרי בניין. תבוא מחר ב-22:00 לאזור התעשייה<span class="t">09:30</span></div>
+          </div>
+        </div>
+      </div>`,
+      count: 8,
+      spots: [
+        { target: 'day', pose: 'sitting', at: 0.5, size: 38 },
+        { target: 'first-in', pose: 'lying', at: 0.2, size: 36 },
+        { target: 'in-3', pose: 'lying', at: 0.3, size: 34 },
+        { target: 'out-1', pose: 'lying', at: 0.25, size: 36 },
+        { target: 'out-2', pose: 'sitting', at: 0.75, size: 34, tilt: 10 },
+        { target: 'convo-head', pose: 'hanging', at: 0.3, size: 34 },
+        { target: 'divider', pose: 'leaning', at: 0.15, size: 34, side: 'left', tilt: 14 },
+        { target: 'users-floor', pose: 'floor', at: 0.5, size: 42 },
+        { target: 'users-search', pose: 'peeking', at: 0.15, size: 34 },
+        { target: 'chats-floor', pose: 'corner', size: 38, side: 'right', tilt: 12 },
+        { target: 'chats-floor', pose: 'floor', at: 0.3, size: 36 },
+        { target: 'picker', pose: 'hanging', at: 0.2, size: 30 },
+        { target: 'search', pose: 'hanging', at: 0.45, size: 30 },
+        { target: 'date', pose: 'hanging', at: 0.5, size: 28 },
+      ],
+    },
+    none: {
+      where: '<b>No app chosen, 7 of 12 spots:</b> on the wordmark and the empty bubbles, at the bottom of each rail, in the corners of the empty chat, and hanging from the app picker, the dates and the search box.',
+      html: () => `${topBar(false)}<div class="m-body">
+        <div class="rail"><i></i><span>משתמשים</span><div class="floor" data-perch="rail-users-floor"></div></div>
+        <div class="rail"><i></i><span>צ׳אטים</span><div class="floor" data-perch="rail-chats-floor"></div></div>
+        <div class="panel convo empty" data-perch="empty-convo">
+          <div class="buildup"><div data-perch="buildup-top"></div><div class="out" data-perch="buildup-out"></div><div></div></div>
+          <div class="wordmark" data-perch="wordmark">SmallTalk</div>
+        </div>
+      </div>`,
+      count: 7,
+      spots: [
+        { target: 'wordmark', pose: 'sitting', at: 0.5, size: 42 },
+        { target: 'buildup-top', pose: 'lying', at: 0.35, size: 38 },
+        { target: 'buildup-out', pose: 'sitting', at: 0.15, size: 32, tilt: 12 },
+        { target: 'rail-users-floor', pose: 'floor', at: 0.5, size: 40 },
+        { target: 'rail-chats-floor', pose: 'floor', at: 0.5, size: 36 },
+        { target: 'picker', pose: 'hanging', at: 0.75, size: 30 },
+        { target: 'date', pose: 'hanging', at: 0.5, size: 28 },
+        { target: 'search', pose: 'hanging', at: 0.25, size: 30 },
+        { target: 'search', pose: 'hanging', at: 0.75, size: 30 },
+        { target: 'empty-convo', pose: 'corner', size: 42, side: 'left', tilt: -10 },
+        { target: 'empty-convo', pose: 'corner', size: 40, side: 'right', tilt: 10 },
+        { target: 'empty-convo', pose: 'floor', at: 0.5, size: 40 },
+      ],
+    },
+    alerts: {
+      where: '<b>Alerts, 6 of 9 spots:</b> hanging under the new-alert button, peeking over the search box and the "unseen only" chip, sitting on the table, and asleep at the bottom of the folders and the table.',
+      html: () => `<div class="m-body" style="padding:0"><div class="alerts">
+        <div class="a-top"><div class="a-tabs"><span class="on">התראות שהתקבלו · 6</span><span>ניהול התראות</span></div>
+          <span class="a-new" data-perch="new-alert">+ התראה חדשה</span></div>
+        <div class="a-filter"><span class="m-search" data-perch="alert-search">חיפוש בהתראות: שם, משתמש, אפליקציה, צ׳אט או הודעה</span><span class="chip" data-perch="unseen-chip">רק מה שלא ראיתי</span></div>
+        <div class="a-main">
+          <div class="panel folders">
+            <div class="folder on">כל ההתראות<span class="count hot">6</span></div>
+            ${[['אזכור מזומן — זמן אמת', 5], ['עומס משלוחים', 2], ['העברה מחו״ל — התרעה מידית', 3], ['פגישות — מילות מפתח', 1]]
+              .map(([name, count]) => `<div class="folder"><span class="dot"></span>${name}<span class="count">${count}</span></div>`).join('')}
+            <div class="floor" data-perch="folders-floor"></div>
+          </div>
+          <div class="panel table" data-perch="table">
+            <div class="p-head">כל ההתראות</div>
+            <div class="t-row headrow"><span></span><span>התראה</span><span>משתמש</span><span>הודעה</span><span class="when">זמן</span></div>
+            ${[['אזכור מזומן — זמן אמת', 'רון גבאי', 'הלקוח מנהריה שילם ב<span class="hl">מזומן</span>', 'רביעי', 1],
+              ['עומס משלוחים', 'הדס נחום', 'שלחתי לו את קישור ה<span class="hl">מעקב</span>', 'רביעי', 1],
+              ['עומס משלוחים', 'גיל רוזן', 'לקוח שואל מתי ה<span class="hl">משלוח</span> מגיע', 'רביעי', 1],
+              ['העברה מחו״ל — התרעה מידית', 'בנק הצפון', 'התקבלה <span class="hl">העברה</span> בסך 45,000 ₪', '15.12', 0],
+              ['פגישות — מילות מפתח', 'נועם לוי', 'אני יכול. אסיים <span class="hl">פגישה</span> ב-16:00', '14.12', 0],
+              ['העברה מחו״ל — התרעה מידית', 'תמר פרץ', 'צריך דיווח על הכנסות ב<span class="hl">חו״ל</span>', '14.12', 0]]
+              .map(([rule, who, text, when, seen]) => `<div class="t-row ${seen ? '' : 'bold'}"><span class="ok ${seen ? 'seen' : ''}"></span><span>${rule}</span><span>${who}</span><span>${text}</span><span class="when">${when}</span></div>`).join('')}
+            <div class="floor" data-perch="table-floor"></div>
+          </div>
+        </div>
+      </div></div>`,
+      count: 6,
+      spots: [
+        { target: 'new-alert', pose: 'hanging', at: 0.5, size: 38 },
+        { target: 'unseen-chip', pose: 'peeking', at: 0.5, size: 42 },
+        { target: 'alert-search', pose: 'peeking', at: 0.08, size: 36 },
+        { target: 'folders-floor', pose: 'floor', at: 0.5, size: 42 },
+        { target: 'folders-floor', pose: 'corner', size: 36, side: 'left', tilt: -12 },
+        { target: 'table', pose: 'sitting', at: 0.25, size: 36 },
+        { target: 'table-floor', pose: 'floor', at: 0.2, size: 40 },
+        { target: 'table-floor', pose: 'floor', at: 0.5, size: 38 },
+        { target: 'table-floor', pose: 'floor', at: 0.8, size: 38 },
+      ],
+    },
+  };
+
+  /* ---------- placing a character on a spot ---------- */
+  const relativeRect = (element, container) => {
+    const rect = element.getBoundingClientRect(), base = container.getBoundingClientRect();
+    return { left: rect.left - base.left, top: rect.top - base.top, right: rect.right - base.left, bottom: rect.bottom - base.top,
+      width: rect.width, height: rect.height };
+  };
+  const spotPosition = (perch, rect) => {
+    const size = perch.size, alongX = rect.left + (perch.at ?? 0.5) * rect.width - size / 2;
+    switch (perch.pose) {
+      case 'sitting': return { left: alongX, top: rect.top - size + 3 };
+      case 'lying': return { left: alongX, top: rect.top - size + 4 };
+      case 'floor': return { left: alongX, top: rect.bottom - size - 2 };
+      case 'corner': return { left: perch.side === 'left' ? rect.left + 6 : rect.right - size - 6, top: rect.bottom - size - 4 };
+      case 'hanging': return { left: alongX, top: rect.bottom - 1 };
+      case 'leaning': return { left: perch.side === 'left' ? rect.left - size + 5 : rect.right - 5, top: rect.top + perch.at * rect.height };
+      case 'peeking': return { left: alongX, top: rect.top - size * 0.58 };
+    }
+  };
+  const makeSleeper = (container, perch, index) => {
+    const target = container.querySelector(`[data-perch="${perch.target}"]`);
+    if (!target) {
+      return null;
+    }
+    const sleeper = document.createElement('div');
+    sleeper.className = `sleeper ${perch.pose}${perch.pose === 'peeking' ? ' behind' : ''}`;
+    sleeper.style.width = sleeper.style.height = `${perch.size}px`;
+    sleeper.style.setProperty('--size', `${perch.size}px`);
+    sleeper.style.setProperty('--tilt', `${perch.tilt ?? (['lying', 'floor'].includes(perch.pose) ? -16 : 0)}deg`);
+    sleeper.style.setProperty('--delay', `${(index * 0.37) % 1.3}s`);
+    sleeper.innerHTML = `<div class="pose"><div class="breath">${characterSvg()}</div></div><span class="z">z</span><span class="z">z</span><span class="z">z</span>`;
+    sleeper.perch = perch;
+    sleeper.target = target;
+    container.appendChild(sleeper);
+    placeSleeper(container, sleeper);
+    return sleeper;
+  };
+  const placeSleeper = (container, sleeper) => {
+    const position = spotPosition(sleeper.perch, relativeRect(sleeper.target, container));
+    sleeper.style.left = `${position.left}px`;
+    sleeper.style.top = `${position.top}px`;
+  };
+
+  /**
+   * Picks `count` of the screen's spots, as far apart as possible: start from a random one, then keep adding the spot
+   * farthest from all those already picked. Spots whose element isn't showing are skipped.
+   */
+  const spreadOut = (screenDefinition) => {
+    const candidates = screenDefinition.spots.map((perch) => {
+      const target = mock.querySelector(`[data-perch="${perch.target}"]`);
+      if (!target) {
+        return null;
+      }
+      const position = spotPosition(perch, relativeRect(target, mock));
+      return { perch, x: position.left + perch.size / 2, y: position.top + perch.size / 2 };
+    }).filter(Boolean);
+    const picked = [candidates.splice(Math.floor(Math.random() * candidates.length), 1)[0]];
+    while (picked.length < screenDefinition.count && candidates.length) {
+      const distances = candidates.map((candidate) => Math.min(...picked.map((spot) => Math.hypot(spot.x - candidate.x, spot.y - candidate.y))));
+      picked.push(candidates.splice(distances.indexOf(Math.max(...distances)), 1)[0]);
+    }
+    return picked.map((spot) => spot.perch);
+  };
+
+  /* ---------- the demo ---------- */
+  const mock = document.getElementById('mock'), mockMain = document.getElementById('m-main'), brand = document.getElementById('brand');
+  const statusLine = document.getElementById('status'), whereLine = document.getElementById('where');
+  let screen = 'chat', phase = 'awake', sleepers = [], timers = [];
+  const later = (callback, ms) => timers.push(setTimeout(callback, ms));
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  const setPhase = (next) => {
+    phase = next;
+    statusLine.textContent = { awake: 'Awake · falls asleep in 3 s', asleep: 'Asleep · shake the mouse or press a key', moving: '' }[next];
+  };
+  const brandOffset = (sleeper) => {
+    const home = relativeRect(brand, mock), spot = relativeRect(sleeper, mock);
+    return { x: home.left + home.width / 2 - (spot.left + spot.width / 2), y: home.top + home.height / 2 - (spot.top + spot.height / 2),
+      scale: home.width / spot.width };
+  };
+
+  const fallAsleep = () => {
+    if (phase !== 'awake') {
+      return;
+    }
+    clearTimers();
+    setPhase('moving');
+    sleepers = spreadOut(SCREENS[screen]).map((perch, index) => makeSleeper(mock, perch, index));
+    sleepers.forEach((sleeper, index) => {
+      const offset = brandOffset(sleeper);
+      sleeper.style.opacity = '0';
+      later(() => {
+        sleeper.style.opacity = '';
+        sleeper.animate([{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${offset.scale})`, opacity: 0.3 },
+          { transform: 'none', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
+        later(() => sleeper.classList.add('settled'), 800);
+      }, index * 170);
+    });
+    later(() => setPhase('asleep'), sleepers.length * 170 + 900);
+  };
+
+  const wakeUp = () => {
+    if (phase !== 'asleep') {
+      return;
+    }
+    clearTimers();
+    setPhase('moving');
+    sleepers.forEach((sleeper, index) => {
+      later(() => {
+        sleeper.classList.remove('settled');
+        sleeper.classList.add('waking');
+        later(() => {
+          const offset = brandOffset(sleeper);
+          sleeper.animate([{ transform: 'none', opacity: 1 },
+            { transform: `translate(${offset.x}px, ${offset.y}px) scale(${offset.scale})`, opacity: 0.4 }],
+            { duration: 650, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).finished.then(() => {
+            sleeper.remove();
+            brand.classList.remove('hop');
+            void brand.getBoundingClientRect();
+            brand.classList.add('hop');
+          });
+        }, 520);
+      }, index * 150);
+    });
+    later(() => { sleepers = []; setPhase('awake'); later(fallAsleep, 3000); }, sleepers.length * 150 + 1300);
+  };
+
+  const showScreen = (name) => {
+    clearTimers();
+    sleepers.forEach((sleeper) => sleeper.remove());
+    sleepers = [];
+    screen = name;
+    mockMain.innerHTML = SCREENS[name].html();
+    whereLine.innerHTML = SCREENS[name].where;
+    document.querySelectorAll('#tabs button').forEach((button) => button.classList.toggle('on', button.dataset.state === name));
+    setPhase('awake');
+    later(fallAsleep, 3000);
+  };
+
+  document.getElementById('tabs').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button) {
+      showScreen(button.dataset.state);
+    }
+  });
+  document.getElementById('sleep-now').addEventListener('click', fallAsleep);
+  document.getElementById('wake-now').addEventListener('click', wakeUp);
+  document.addEventListener('keydown', wakeUp);
+
+  // a shake: six left-right turns of the mouse within a second
+  let turns = [], lastDirection = 0;
+  document.addEventListener('mousemove', (event) => {
+    if (Math.abs(event.movementX) <= 3) {
+      return;
+    }
+    const direction = Math.sign(event.movementX), now = Date.now();
+    if (lastDirection && direction !== lastDirection) {
+      turns.push(now);
+    }
+    lastDirection = direction;
+    turns = turns.filter((time) => now - time < 1000);
+    if (turns.length >= 6) {
+      turns = [];
+      wakeUp();
+    }
+  });
+  window.addEventListener('resize', () => sleepers.forEach((sleeper) => placeSleeper(mock, sleeper)));
+
+  /* ---------- poses gallery: always asleep ---------- */
+  const POSES = [
+    { title: 'Lying on a message', text: 'Stretched out along the top of a bubble, where a run of messages leaves a gap.',
+      html: '<div class="msg in" data-perch="spot">נתראה מחר בבוקר<span class="t">21:40</span></div>', perch: { pose: 'lying', at: 0.3, size: 42 } },
+    { title: 'Sitting on a chip', text: 'On the day separator, or any small chip or button with room above it.',
+      html: '<div class="day" data-perch="spot">היום</div>', perch: { pose: 'sitting', at: 0.5, size: 45 } },
+    { title: 'Hanging like a bat', text: 'Upside down under a header or bar, swinging gently.',
+      html: '<div class="bar" data-perch="spot"></div>', perch: { pose: 'hanging', at: 0.5, size: 45 } },
+    { title: 'Leaning on a divider', text: 'Against the handle between two columns.',
+      html: '<div class="divider" data-perch="spot"></div>', perch: { pose: 'leaning', at: 0.3, size: 45, side: 'left', tilt: 14 } },
+    { title: 'Curled at the bottom', text: 'In the empty space under a short list (users, chats, folders).',
+      html: '<div class="box" data-perch="spot"></div>', perch: { pose: 'floor', at: 0.5, size: 52 } },
+    { title: 'Peeking over', text: 'Half hidden behind a chip or box, only the sleepy eyes show.',
+      html: '<div class="chip" data-perch="spot">רק מה שלא ראיתי</div>', perch: { pose: 'peeking', at: 0.5, size: 52 } },
+    { title: 'A pair', text: 'Two leaning on each other, for big empty areas like the home screen.',
+      html: '<div class="wordmark" data-perch="spot">SmallTalk</div>', perch: [{ pose: 'sitting', at: 0.38, size: 45, tilt: 16 }, { pose: 'sitting', at: 0.62, size: 42, tilt: -16 }] },
+  ];
+  const posesGrid = document.getElementById('poses');
+  POSES.forEach((pose) => {
+    const card = document.createElement('div');
+    card.className = 'pose-card';
+    card.innerHTML = `<div class="mini">${pose.html}</div><div class="body"><h3>${pose.title}</h3><p>${pose.text}</p></div>`;
+    posesGrid.appendChild(card);
+    const mini = card.querySelector('.mini');
+    [].concat(pose.perch).forEach((perch, index) => {
+      const sleeper = makeSleeper(mini, { ...perch, target: 'spot' }, index + POSES.indexOf(pose));
+      sleeper.classList.add('settled');
+    });
+  });
+  window.addEventListener('resize', () => posesGrid.querySelectorAll('.sleeper').forEach((sleeper) => placeSleeper(sleeper.parentElement, sleeper)));
+
+  /* ---------- more ideas ---------- */
+  const sleeperHtml = ({ size, pose = 'sitting', left = '0px', top = '0px', tilt = 0, delay = 0 }) =>
+    `<div class="sleeper settled ${pose}" style="width:${size}px;height:${size}px;left:${left};top:${top};--size:${size}px;--tilt:${tilt}deg;--delay:${delay}s">
+      <div class="pose"><div class="breath">${characterSvg()}</div></div><span class="z">z</span><span class="z">z</span><span class="z">z</span></div>`;
+  const IDEAS = [
+    { title: 'Only the logo naps', text: 'The smallest change: just the logo in the side nav puts on its nightcap and snores. Nothing else moves.',
+      html: `<div class="i-lines"><div></div><div class="out"></div><div></div></div>
+        <div class="i-nav"><i></i><i></i><i></i></div>${sleeperHtml({ size: 40, pose: 'sitting', left: 'calc(100% - 46px)', top: '12px' })}` },
+    { title: 'Night falls in the top bar', text: 'Only the top bar turns into a night sky with a moon and stars. The chats and messages below stay exactly as they are.',
+      html: `<div class="i-night"><span class="i-moon"></span><span class="i-word">SmallTalk</span>
+        <span class="spark" style="left:70px;top:10px"></span><span class="spark" style="left:120px;top:30px;animation-delay:.8s"></span>
+        <span class="spark" style="left:170px;top:14px;animation-delay:1.6s"></span></div><div class="i-lines"><div></div><div class="out"></div></div>` },
+    { title: 'Fishing for messages', text: 'One character sits on the edge of the top bar with a rod, its line dangling into the chat list. When a new message comes in, it catches it and wakes up.',
+      html: `<div class="i-rows"><div></div><div></div><div></div></div><div class="i-ledge"></div>
+        ${sleeperHtml({ size: 38, pose: 'sitting', left: 'calc(62% - 19px)', top: '27px' })}
+        <div class="i-rod" style="left:calc(62% - 74px)"></div><div class="i-line" style="left:calc(62% - 70px);top:11px;height:112px"></div>` },
+    { title: 'The pile grows', text: "The longer you're away, the more join: one every 30 seconds, piling up in a corner. Come back to a crowd.",
+      html: `<div class="box" id="pile-box" style="width:100%;height:84px;border-radius:0"></div>` },
+    { title: 'Counting sheep', text: 'Little sheep jump over the column divider and a counter ticks up, so you can see how long it has been idle.',
+      html: `<div class="i-ground"></div><div class="i-fence"></div><div class="i-sheep" id="sheep"></div><span class="i-count" id="sheep-count">🐑 0</span>` },
+    { title: 'A sleepy tab', text: 'Seen from other tabs: the favicon gets the nightcap and the title becomes "💤 SmallTalk". Nothing changes inside the app.',
+      html: `<div class="i-tabs"><div class="i-tab on">${sleeperHtml({ size: 22, pose: 'sitting' })}💤 SmallTalk</div><div class="i-tab"><span class="dot"></span>Inbox</div></div><div class="i-tab-body"></div>` },
+    { title: '"Last seen" status', text: 'Like WhatsApp: a line next to the logo says it\'s asleep and since when, and the typing dots in the empty chat snore "z z z".',
+      html: `<div class="i-status"><div class="face">${sleeperHtml({ size: 36, pose: 'sitting' })}</div><div class="who"><b>SmallTalk</b><span>ישן · לפני 2 דק׳</span></div></div>
+        <div class="i-snore"><i>z</i><i>z</i><i>z</i></div>` },
+  ];
+  const ideasGrid = document.getElementById('ideas');
+  IDEAS.forEach((idea) => {
+    const card = document.createElement('div');
+    card.className = 'pose-card';
+    card.innerHTML = `<div class="mini" style="display:block">${idea.html}</div><div class="body"><h3>${idea.title}</h3><p>${idea.text}</p></div>`;
+    ideasGrid.appendChild(card);
+  });
+
+  // the pile: one more every 1.2 s (every 30 s in the app), then they start over
+  const pileBox = document.getElementById('pile-box');
+  pileBox.dataset.perch = 'pile';
+  const pileStage = pileBox.parentElement;
+  pileBox.style.position = 'absolute';
+  pileBox.style.bottom = '0';
+  const PILE = [{ at: 0.5, size: 40 }, { at: 0.25, size: 36, tilt: 14 }, { at: 0.75, size: 36, tilt: -14 },
+    { at: 0.38, size: 32, pose: 'corner-pile' }, { at: 0.62, size: 30, pose: 'corner-pile' }];
+  let pileCount = 0;
+  setInterval(() => {
+    if (pileCount === PILE.length) {
+      pileStage.querySelectorAll('.sleeper').forEach((sleeper) => sleeper.remove());
+      pileCount = 0;
+      return;
+    }
+    const spot = PILE[pileCount];
+    const sleeper = makeSleeper(pileStage, { target: 'pile', pose: 'floor', ...spot, pose: 'floor' }, pileCount);
+    if (spot.pose === 'corner-pile') {
+      sleeper.style.top = `${parseFloat(sleeper.style.top) - 26}px`;
+    }
+    sleeper.classList.add('settled');
+    pileCount += 1;
+  }, 1200);
+
+  // counting sheep
+  let sheepCount = 0;
+  document.getElementById('sheep').addEventListener('animationiteration', () => {
+    sheepCount += 1;
+    document.getElementById('sheep-count').textContent = `🐑 ${sheepCount}`;
+  });
+
+  /* ---------- head rest ideas ---------- */
+  const restTime = '23:58 <span class="rb-ticks">✓✓</span>';
+  const REST_IDEAS = [
+    { title: 'A · Typing dots, white', text: 'An incoming message, still “typing”: the dots rise and fall slowly, like breathing.',
+      html: '<div class="rb in dots"><i></i><i></i><i></i></div>' },
+    { title: 'B · Typing dots, green', text: 'The same, as one of your own messages (light green), so it stands out on white panels.',
+      html: '<div class="rb out dots"><i></i><i></i><i></i></div>' },
+    { title: 'C · “לילה טוב 🌙”', text: 'A real message with a time and blue ticks, as if it said good night before dozing off.',
+      html: `<div class="rb in">לילה טוב 🌙<div class="rb-time">${restTime}</div></div>` },
+    { title: 'D · Two messages, stacked', text: 'A small pile: a green one on a white one, as if it fell asleep on your chat.',
+      html: `<div class="rb in stack-back">נדבר מחר?<div class="rb-time">23:41</div></div><div class="rb out">כן, לילה טוב 😴<div class="rb-time">${restTime}</div></div>` },
+    { title: 'E · A voice message', text: 'A voice note whose waveform moves softly, like recorded snoring.',
+      html: '<div class="rb in voice"><span class="play"></span><span class="wave">' + [8, 14, 18, 10, 16, 20, 12, 7, 15, 11, 18, 9].map((height, index) => `<i style="height:${height}px;animation-delay:${index * 0.12}s"></i>`).join('') + '</span></div>' },
+    { title: 'F · A round “zzz” bubble', text: 'A plump round bubble, like the logo’s own shape, with “zzz” written in it.',
+      html: '<div class="rb round">zzz…</div>' },
+  ];
+  document.getElementById('rests').innerHTML = REST_IDEAS.map((idea) => `<div class="rest-card"><div class="rest-scene">${idea.html}
+    ${sleeperHtml({ size: 100, pose: 'floor', left: '36px', top: '64px', tilt: 18 })}</div>
+    <div class="body"><h3>${idea.title}</h3><p>${idea.text}</p></div></div>`).join('');
+
+  /* ---------- full-screen sleep options ---------- */
+  const stage = document.getElementById('stage');
+  const stageLayer = document.getElementById('stage-layer');
+  const stageStatus = document.getElementById('opt-status');
+  document.getElementById('stage-main').innerHTML = SCREENS.chat.html();
+  const stageBrand = stage.querySelector('.stage-brand');
+  const random = (from, to) => from + Math.random() * (to - from);
+  const at = (selector) => relativeRect(stage.querySelector(selector), stage);
+  let run = null;
+  const stageLater = (callback, ms) => {
+    const owner = run;
+    owner.timers.push(setTimeout(() => owner.isLive && callback(), ms));
+  };
+  const stageEvery = (callback, ms) => {
+    const owner = run;
+    owner.timers.push(setInterval(() => owner.isLive && callback(), ms));
+  };
+  const stageLoop = (callback) => {
+    const owner = run;
+    const step = () => {
+      if (owner.isLive) {
+        callback();
+        requestAnimationFrame(step);
+      }
+    };
+    requestAnimationFrame(step);
+  };
+  const onWake = (callback) => run.restores.push(callback);
+  const add = (className, html = '', style = '') => {
+    const element = document.createElement('div');
+    element.className = className;
+    element.innerHTML = html;
+    element.style.cssText = style;
+    stageLayer.appendChild(element);
+    return element;
+  };
+  const napper = (size, left, top, { isAwake = false } = {}) => {
+    const holder = document.createElement('div');
+    holder.innerHTML = sleeperHtml({ size, left: `${left}px`, top: `${top}px` });
+    const element = holder.firstElementChild;
+    if (isAwake) {
+      element.classList.remove('settled');
+    }
+    stageLayer.appendChild(element);
+    return element;
+  };
+  // the logo itself falls asleep where it is
+  const napAtBrand = (size = 46) => {
+    const brand = at('.stage-brand');
+    stage.classList.add('brand-away');
+    const element = napper(size, brand.left + brand.width / 2 - size / 2, brand.top + brand.height / 2 - size / 2 + 2);
+    element.classList.add('at-brand');
+    return element;
+  };
+  const starsHtml = (count) => Array.from({ length: count }, () =>
+    `<span class="spark" style="left:${random(2, 98)}%;top:${random(4, 92)}%;animation-delay:${random(-2.4, 0)}s"></span>`).join('');
+
+  const SLEEP_OPTIONS = [
+    { id: 'corner', title: 'A big nap in the corner', isReadable: true, readable: 'Readable', from: 'Your idea',
+      text: 'A big logo rolls in from the right edge to the bottom right corner and falls asleep with its head on a “…” typing bubble. A little moon shines next to it. Click it or shake the mouse: it wakes with a start, says “חייב ללכת! חייב ללכת!” and rolls out past the right edge.',
+      sleep: () => {
+        // the corner box of the app: 230 x 200, 18px from the right edge and 6px from the bottom
+        const size = 130, width = stage.clientWidth, height = stage.clientHeight, boxLeft = width - 230 - 18, boxBottom = height - 6;
+        const left = boxLeft + 44, top = boxBottom - 40 - size;
+        // it rests its head on a chat bubble whose typing dots pulse slowly, like breathing
+        run.pillow = add('zz-rest', '<i></i><i></i><i></i>', `left:${boxLeft + 118}px;top:${boxBottom - 14 - 54}px`);
+        run.moon = add('zz-small-moon', '<span class="zz-crescent"></span><span class="zz-star"></span><span class="zz-star"></span>',
+          `left:${boxLeft - 52}px;top:${boxBottom - 200 + 22}px`);
+        const element = napper(size, left, top, { isAwake: true });
+        element.classList.add('big-napper');
+        // its head tilts to the right, onto the pillow
+        element.style.setProperty('--tilt', '18deg');
+        // a click on it wakes it too
+        element.addEventListener('click', () => wakeStage());
+        run.element = element;
+        const distance = width - left + 20, turn = (distance / (Math.PI * size)) * 360;
+        element.animate([
+          { transform: `translateX(${distance}px) rotate(${turn}deg)` },
+          { transform: 'translateX(-10px) rotate(-8deg)', offset: 0.85 },
+          { transform: 'translateX(0) rotate(0)' },
+        ], { duration: 1400, delay: 400, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'backwards' }).onfinish = () => {
+          stageLater(() => element.classList.add('settled', 'floor'), 300);
+        };
+      },
+      wake: (finished, done) => {
+        const element = finished.element, size = 130, left = parseFloat(element.style.left), top = parseFloat(element.style.top);
+        element.classList.remove('settled', 'floor');
+        element.classList.add('waking');
+        finished.moon.classList.add('out');
+        add('zz-must-go', 'חייב ללכת! חייב ללכת!', `right:${stage.clientWidth - left + 4}px;top:${top - 6}px`);
+        setTimeout(() => {
+          const from = relativeRect(element, stage), distance = stage.clientWidth - from.left + 20;
+          element.animate([
+            { transform: 'translateX(0) rotate(0)' },
+            { transform: 'translateX(-14px) rotate(-10deg)', offset: 0.15 },
+            { transform: `translateX(${distance}px) rotate(${(distance / (Math.PI * size)) * 360}deg)` },
+          ], { duration: 1100, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).onfinish = () => {
+            finished.pillow.classList.add('out');
+            finished.moon.classList.add('out');
+            setTimeout(done, 450);
+          };
+        }, 1500);
+      } },
+    { id: 'bounce', title: 'The logo drifts around', isReadable: true, readable: 'Readable', from: 'Bouncing DVD logo screensaver',
+      text: 'The logo leaves its spot and floats slowly across the screen in its nightcap, bouncing off the edges.',
+      sleep: () => {
+        const size = 64, element = napAtBrand(size);
+        run.element = element;
+        let x = parseFloat(element.style.left) - 30, y = parseFloat(element.style.top) + 30, speedX = -2.4, speedY = 1.7;
+        stageLoop(() => {
+          const width = stage.clientWidth, height = stage.clientHeight;
+          x += speedX;
+          y += speedY;
+          if (x < 8 || x > width - size - 8) {
+            speedX = -speedX;
+          }
+          if (y < 24 || y > height - size - 8) {
+            speedY = -speedY;
+          }
+          element.style.left = `${x}px`;
+          element.style.top = `${y}px`;
+        });
+      },
+      wake: (finished, done) => {
+        const element = finished.element, size = 64;
+        element.classList.remove('settled');
+        element.classList.add('waking');
+        const bang = document.createElement('span');
+        bang.className = 'zz-bang';
+        bang.textContent = '!';
+        element.appendChild(bang);
+        setTimeout(() => {
+          element.classList.remove('waking');
+          element.querySelector('.breath').animate([
+            { transform: 'none' }, { transform: 'scale(.9, 1.16) rotate(-7deg)', offset: 0.35 },
+            { transform: 'scale(.9, 1.16) rotate(7deg)', offset: 0.65 }, { transform: 'none' },
+          ], { duration: 750, easing: 'ease-in-out' });
+        }, 500);
+        setTimeout(() => {
+          element.classList.add('cap-off');
+          const brand = at('.stage-brand'), from = relativeRect(element, stage), scale = brand.width / size;
+          const moveX = brand.left - from.left, moveY = brand.top - from.top;
+          const flight = element.animate([
+            { transform: 'translate(0, 0) scale(1)' },
+            { transform: `translate(${moveX / 2}px, ${moveY / 2 - 60}px) scale(${(1 + scale) / 2}) rotate(-12deg)`, offset: 0.5 },
+            { transform: `translate(${moveX}px, ${moveY}px) scale(${scale})` },
+          ], { duration: 850, easing: 'ease-in-out', fill: 'forwards' });
+          flight.onfinish = done;
+        }, 1300);
+      } },
+    { id: 'sky', title: 'Night falls on the top bar', isReadable: true, readable: 'Readable', from: 'Night mode skies, phone bedtime screens',
+      text: 'Only the top bar turns into a night sky with a moon and twinkling stars, and the logo sleeps in it. Every chat and message below stays as it is.',
+      sleep: () => {
+        const bar = at('.m-top');
+        add('zz-sky', `${starsHtml(16)}<span class="zz-moon"></span><span class="zz-sky-word">SmallTalk</span>
+          <span class="zz-sky-hint">ששש… נערו את העכבר כדי להעיר</span>`, `height:${bar.height}px`);
+        napAtBrand(44);
+      } },
+    { id: 'clock', title: 'Nightstand clock', isReadable: false, readable: 'Covers the app', from: 'iPhone StandBy, the Fliqlo flip clock',
+      text: 'A calm night screen like a bedside clock: a big flip clock, the date, the sleeping logo, and a short line of what came in while you were away.',
+      sleep: () => {
+        const now = new Date(), time = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        const card = (digit) => `<span class="zz-flip">${digit}</span>`;
+        add('zz-clock', `${starsHtml(30)}<div class="zz-clock-box">${sleeperHtml({ size: 84 })}
+          <div class="zz-time">${card(time[0])}${card(time[1])}<i>:</i>${card(time[2])}${card(time[3])}</div>
+          <div class="zz-date">${now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <div class="zz-summary"><span>3 הודעות חדשות</span><span>אבי — עבודה</span><span>צוות מכירות — צפון</span></div>
+          <div class="zz-hint">נערו את העכבר כדי לחזור</div></div>`);
+      } },
+    { id: 'walk', title: 'Walks off for a nap', isReadable: true, readable: 'Readable', from: 'GitHub’s Octocat walking off on an empty inbox',
+      text: 'The logo hops out of its spot, walks down and across the bottom of the screen, lies down on a little pillow and pulls up a quilt.',
+      sleep: () => {
+        const size = 50, brand = at('.stage-brand'), convo = at('.convo');
+        stage.classList.add('brand-away');
+        const start = { x: brand.left + brand.width / 2 - size / 2, y: brand.top + brand.height / 2 - size / 2 };
+        const floorY = stage.clientHeight - size - 16, target = { x: convo.left + convo.width * 0.62, y: floorY };
+        const element = napper(size, start.x, start.y, { isAwake: true });
+        element.classList.add('walking');
+        const walk = element.animate([
+          { transform: 'translate(0, 0)' },
+          { transform: `translate(0, ${floorY - start.y}px)`, offset: 0.35 },
+          { transform: `translate(${target.x - start.x}px, ${floorY - start.y}px)` },
+        ], { duration: 5200, easing: 'linear', fill: 'forwards' });
+        walk.onfinish = () => {
+          if (!stage.classList.contains('asleep')) {
+            return;
+          }
+          add('zz-pillow', '', `left:${target.x - 22}px;top:${floorY + size - 20}px;width:${size + 26}px;height:24px`);
+          element.classList.remove('walking');
+          element.classList.add('settled', 'floor');
+          stageLater(() => add('zz-quilt', '', `left:${target.x + size * 0.45}px;top:${floorY + size * 0.62}px;width:${size + 10}px;height:${size * 0.4}px`), 500);
+        };
+      } },
+    { id: 'dream', title: 'Dreaming about your chats', isReadable: true, readable: 'Readable, covers a corner', from: 'Comic-strip dream clouds',
+      text: 'The logo sleeps in its spot and a dream cloud grows next to it, slowly cycling through the latest message in each chat.',
+      sleep: () => {
+        napAtBrand(46);
+        const brand = at('.stage-brand'), right = stage.clientWidth - brand.left + 46, top = brand.bottom + 46;
+        [[8, -4, 4], [12, 10, 18], [17, 26, 34]].forEach(([size, offsetX, offsetY], index) =>
+          add('zz-dot', '', `width:${size}px;height:${size}px;left:${brand.left - offsetX - size}px;top:${brand.bottom + offsetY - 8}px;animation-delay:${0.4 + index * 0.25}s`));
+        const cloud = add('zz-dream', '<b>חולם על…</b><p class="zz-dream-text"></p>', `right:${right}px;top:${top}px`);
+        const text = cloud.querySelector('.zz-dream-text'), lines = CHATS.map(([name, sub]) => `<span>${name}</span>${sub}`);
+        let index = 0;
+        const show = () => {
+          text.innerHTML = lines[index % lines.length];
+          text.classList.remove('in');
+          void text.offsetWidth;
+          text.classList.add('in');
+          index += 1;
+        };
+        show();
+        stageEvery(show, 3000);
+      } },
+    { id: 'blanket', title: 'Tucked in under a blanket', isReadable: false, readable: 'Covers the bottom', from: 'Bedtime-story apps',
+      text: 'A knitted blanket slides up over the bottom of the screen and breathes slowly; the logo sleeps on a pillow with only its head peeking out.',
+      sleep: () => {
+        const height = Math.round(stage.clientHeight * 0.2), size = 64, left = stage.clientWidth * 0.6;
+        stage.classList.add('brand-away');
+        add('zz-pillow zz-rise', '', `left:${left - 30}px;top:${stage.clientHeight - height - 30}px;width:${size + 50}px;height:40px;--rise:${height + 80}px`);
+        const head = napper(size, left, stage.clientHeight - height - size * 0.92);
+        head.classList.add('floor', 'zz-rise');
+        head.style.setProperty('--rise', `${height + size}px`);
+        add('zz-blanket', '', `height:${height}px`);
+      } },
+    { id: 'fireflies', title: 'Fireflies and a night light', isReadable: true, readable: 'Readable', from: 'Ambient screensavers, calm-tech',
+      text: 'A few warm fireflies drift slowly over the app and blink; the logo sleeps in its spot with a soft night-light glow around it.',
+      sleep: () => {
+        napAtBrand(46).classList.add('glow');
+        Array.from({ length: 20 }, () => add('zz-fly', '', `left:${random(4, 92)}%;top:${random(14, 92)}%;--move-x:${random(-120, 120)}px;
+          --move-y:${random(-70, 70)}px;--duration:${random(6, 12)}s;--delay:${random(-6, 0)}s`));
+      } },
+    { id: 'snore', title: 'Snoring in the chat', isReadable: true, readable: 'Readable', from: 'The “typing…” indicator',
+      text: 'The open chat shows the logo “typing”, but the dots are snores. The chat header says it is typing… and snoring.',
+      sleep: () => {
+        napAtBrand(46);
+        const subtitle = stage.querySelector('.convo .c-head .sub'), original = subtitle.textContent;
+        subtitle.textContent = 'הלוגו מקליד… נוחר';
+        onWake(() => {
+          subtitle.textContent = original;
+        });
+        const messages = at('.c-msgs');
+        add('zz-typing', `${sleeperHtml({ size: 30 })}<span class="zz-snore"><i>z</i><i>z</i><i>z</i></span>`,
+          `right:${stage.clientWidth - messages.right + 28}px;top:${messages.bottom - 58}px`);
+      } },
+    { id: 'sheep', title: 'Counting sheep', isReadable: true, readable: 'Readable', from: 'The bedtime classic',
+      text: 'At the bottom of the chat little sheep jump over a fence one by one while the logo lies next to it and counts.',
+      sleep: () => {
+        const convo = at('.convo'), left = convo.left + convo.width * 0.5, right = convo.right - 20, bottom = convo.bottom - 12, middle = (left + right) / 2;
+        stage.classList.add('brand-away');
+        add('zz-ground', '', `left:${left}px;width:${right - left}px;top:${bottom - 3}px`);
+        add('zz-fence', '', `left:${middle - 4}px;top:${bottom - 46}px`);
+        const sleeper = napper(44, right - 64, bottom - 46);
+        sleeper.classList.add('floor');
+        const counter = add('zz-sheep-count', 'כבשים: <span>0</span>', `left:${left + 8}px;top:${bottom - 82}px`).querySelector('span');
+        let count = 0;
+        const send = () => {
+          const sheep = add('zz-sheep', '<i></i>', `left:${middle - 17}px;top:${bottom - 30}px;--run:${right - 90 - middle}px`);
+          stageLater(() => {
+            count += 1;
+            counter.textContent = count;
+          }, 1600);
+          stageLater(() => sheep.remove(), 3300);
+        };
+        send();
+        stageEvery(send, 1800);
+      } },
+    { id: 'doze', title: 'The messages doze off', isReadable: true, readable: 'Readable', from: 'Idle animations that never stand still',
+      text: 'Nothing new on screen: the message bubbles sway very gently, a small z drifts up from each, and the avatars nod off.',
+      sleep: () => {
+        napAtBrand(46);
+      } },
+    { id: 'aurora', title: 'A dreamy backdrop', isReadable: true, readable: 'Readable', from: 'macOS and Apple TV ambient screensavers',
+      text: 'Behind the panels and the messages, the background slowly turns into soft drifting colors. The panels and bubbles stay white and sharp.',
+      sleep: () => {
+        napAtBrand(46);
+        const aurora = document.createElement('div');
+        aurora.className = 'zz-aurora';
+        aurora.innerHTML = '<i></i><i></i><i></i>';
+        stage.insertBefore(aurora, stage.firstChild);
+        onWake(() => {
+          aurora.classList.add('out');
+          setTimeout(() => aurora.remove(), 650);
+        });
+      } },
+    { id: 'hanger', title: '“Do not disturb” sign', isReadable: true, readable: 'Readable, covers a corner', from: 'Hotel door hangers',
+      text: 'A door hanger drops from the top bar and swings gently, with the sleeping logo on it: “ששש… ישן”. The logo is not in its spot; it is on the sign.',
+      sleep: () => {
+        stage.classList.add('brand-away');
+        const bar = at('.m-top'), convo = at('.convo');
+        add('zz-hanger', `<span class="zz-string"></span><div class="zz-card"><span class="zz-hole"></span>${sleeperHtml({ size: 54 })}
+          <b>ששש… ישן</b><small>נערו את העכבר כדי להעיר</small></div>`, `left:${convo.left + 60}px;top:${bar.bottom - 2}px`);
+      } },
+
+    { id: 'pile', title: 'The pile grows', isReadable: true, readable: 'Readable', from: 'The “pile grows” idea below, full size',
+      text: 'The longer you are away, the more sleepy logos fly out of the logo and pile up at the empty bottom of the chats list (one every 30 seconds in the app, faster here). Come back to a heap of them.',
+      sleep: () => {
+        const floor = at('[data-perch="chats-floor"]'), size = 44, rowHeight = 31, columns = 5, rows = 5;
+        const spots = Array.from({ length: rows }, (_, row) => Array.from({ length: columns - row }, (_, column) => ({
+          x: floor.left + floor.width / 2 + (column - (columns - row - 1) / 2) * (size + 2) - size / 2 + random(-3, 3),
+          y: floor.bottom - size - 6 - row * rowHeight + random(-2, 2), tilt: random(-14, 14),
+        }))).flat();
+        const counter = add('zz-sheep-count', 'ישנים: <span>0</span>', `left:${floor.left + 14}px;top:${floor.top + 8}px`).querySelector('span');
+        run.pile = [];
+        const send = () => {
+          if (run.pile.length === spots.length) {
+            return;
+          }
+          const spot = spots[run.pile.length], brand = at('.stage-brand');
+          const start = { x: brand.left + brand.width / 2 - size / 2, y: brand.top + brand.height / 2 - size / 2 };
+          const element = napper(size, spot.x, spot.y, { isAwake: true });
+          element.style.setProperty('--tilt', `${spot.tilt}deg`);
+          element.style.zIndex = String(10 + run.pile.length);
+          run.pile.push(element);
+          counter.textContent = run.pile.length;
+          stageBrand.classList.remove('hop');
+          void stageBrand.getBoundingClientRect();
+          stageBrand.classList.add('hop');
+          const moveX = start.x - spot.x, moveY = start.y - spot.y;
+          element.animate([
+            { transform: `translate(${moveX}px, ${moveY}px) scale(.85)` },
+            { transform: `translate(${moveX / 2}px, ${Math.min(moveY / 2, 0) - 90}px) scale(1) rotate(-20deg)`, offset: 0.5 },
+            { transform: 'translate(0, 0)' },
+          ], { duration: 900, easing: 'ease-in-out' }).onfinish = () => {
+            element.classList.add('settled', 'floor');
+          };
+        };
+        send();
+        stageEvery(send, 1200);
+      },
+      wake: (finished, done) => {
+        const pile = finished.pile, brand = at('.stage-brand');
+        pile.forEach((element) => {
+          element.classList.remove('settled');
+          element.classList.add('waking');
+        });
+        [...pile].reverse().forEach((element, index) => setTimeout(() => {
+          const from = relativeRect(element, stage), scale = brand.width / 44;
+          element.classList.add('cap-off');
+          element.animate([
+            { transform: 'translate(0, 0)' },
+            { transform: `translate(${(brand.left - from.left) / 2}px, ${(brand.top - from.top) / 2 - 70}px) rotate(14deg)`, offset: 0.5 },
+            { transform: `translate(${brand.left - from.left}px, ${brand.top - from.top}px) scale(${scale})`, opacity: 0.2 },
+          ], { duration: 650, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+            element.remove();
+            stageBrand.classList.remove('hop');
+            void stageBrand.getBoundingClientRect();
+            stageBrand.classList.add('hop');
+          };
+        }, 500 + index * 110));
+        setTimeout(done, 500 + pile.length * 110 + 700);
+      } },
+  ];
+
+  const optionsGrid = document.getElementById('options');
+  optionsGrid.innerHTML = SLEEP_OPTIONS.map((option, index) => `<button class="opt" data-id="${option.id}"><span class="num">${index + 1}</span>
+    <b>${option.title}</b><span class="txt">${option.text}</span>
+    <span class="tags"><span class="tag ${option.isReadable ? 'ok' : 'warn'}">${option.readable}</span><span class="tag">${option.from}</span></span></button>`).join('');
+  let currentOption = SLEEP_OPTIONS[0], nextSleep = 0;
+
+  const resetStage = () => {
+    stageLayer.innerHTML = '';
+    stage.className = 'mock';
+  };
+  const wakeStage = (isInstant = false) => {
+    clearTimeout(nextSleep);
+    if (!run) {
+      return;
+    }
+    const finished = run;
+    run = null;
+    finished.isLive = false;
+    finished.timers.forEach((timer) => {
+      clearTimeout(timer);
+      clearInterval(timer);
+    });
+    finished.restores.forEach((restore) => restore());
+    if (isInstant) {
+      resetStage();
+      return;
+    }
+    stage.classList.remove('asleep');
+    if (currentOption.wake) {
+      stageStatus.textContent = 'Waking up…';
+      currentOption.wake(finished, () => {
+        if (!run) {
+          resetStage();
+          stageBrand.classList.add('hop');
+          setTimeout(() => stageBrand.classList.remove('hop'), 520);
+          stageStatus.textContent = 'Awake. Falls asleep again in 5 seconds.';
+          nextSleep = setTimeout(sleepStage, 5000);
+        }
+      });
+      return;
+    }
+    stage.classList.add('waking');
+    stageStatus.textContent = 'Awake. Falls asleep again in 5 seconds.';
+    setTimeout(() => {
+      if (!run) {
+        resetStage();
+        stageBrand.classList.add('hop');
+        setTimeout(() => stageBrand.classList.remove('hop'), 520);
+      }
+    }, 650);
+    nextSleep = setTimeout(sleepStage, 5000);
+  };
+  const sleepStage = () => {
+    wakeStage(true);
+    resetStage();
+    run = { timers: [], restores: [], isLive: true };
+    stage.classList.add('asleep', `sleep-${currentOption.id}`);
+    currentOption.sleep();
+    stageStatus.textContent = 'Asleep. Shake the mouse over it or press a key to wake it.';
+  };
+  const pickOption = (id) => {
+    currentOption = SLEEP_OPTIONS.find((option) => option.id === id);
+    optionsGrid.querySelectorAll('.opt').forEach((card) => card.classList.toggle('on', card.dataset.id === id));
+    wakeStage(true);
+    resetStage();
+    stageStatus.textContent = 'Awake for a moment…';
+    nextSleep = setTimeout(sleepStage, 1200);
+  };
+  optionsGrid.addEventListener('click', (event) => {
+    const card = event.target.closest('.opt');
+    if (card) {
+      pickOption(card.dataset.id);
+      stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+  document.getElementById('opt-sleep').addEventListener('click', sleepStage);
+  document.getElementById('opt-wake').addEventListener('click', () => wakeStage());
+  let stageShake = { lastX: null, direction: 0, turns: [] };
+  stage.addEventListener('mousemove', (event) => {
+    if (!run) {
+      return;
+    }
+    if (stageShake.lastX !== null && Math.abs(event.clientX - stageShake.lastX) > 3) {
+      const direction = Math.sign(event.clientX - stageShake.lastX), now = performance.now();
+      if (stageShake.direction && direction !== stageShake.direction) {
+        stageShake.turns = [...stageShake.turns.filter((turn) => now - turn < 1000), now];
+        if (stageShake.turns.length >= 5) {
+          stageShake.turns = [];
+          wakeStage();
+        }
+      }
+      stageShake.direction = direction;
+    }
+    stageShake.lastX = event.clientX;
+  });
+  document.addEventListener('keydown', () => run && wakeStage());
+  pickOption(SLEEP_OPTIONS[0].id);
+
+  showScreen('chat');
+</script>
+</body>
+</html>

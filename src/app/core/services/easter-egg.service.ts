@@ -84,7 +84,7 @@ export class EasterEggService {
   /**
    * Only input while the window has focus counts: in another app (dragging folders in Finder, say) the mouse still sends moves
    * over the Chrome window, and they must not put sleep off. Asleep, coming back (a click into the window, a move) leaves it
-   * sleeping: it takes a shake of the mouse, or a key, to wake it.
+   * sleeping: it takes a shake of the mouse, a key or a click on the logo (`wakeUp`) to wake it.
    */
   private _activity(event: Event): void {
     if (!document.hasFocus()) {
@@ -97,6 +97,13 @@ export class EasterEggService {
       return;
     }
     this._restartIdleTimer();
+  }
+
+  /** A click on the sleeping logo wakes it, like a shake. */
+  public wakeUp(): void {
+    if (this.$sleepPhase() === 'asleep') {
+      this._wake();
+    }
   }
 
   private _wake(): void {

@@ -17,7 +17,6 @@ import { LIST_PANE_MIN_WIDTH } from '@core/consts/layout.consts';
 import { Nickname } from '@core/domain/nickname.util';
 import { stateLabel } from '@core/domain/file-kinds.util';
 import { ContextMenuService } from '@core/services/context-menu.service';
-import { EasterEggService } from '@core/services/easter-egg.service';
 import { LogoGuideService } from '@core/services/logo-guide.service';
 import { LegacyBridge } from '@core/services/legacy-bridge.service';
 import { AppStore, copyMessageDetails } from '@core/state/app.store';
@@ -84,7 +83,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly _usersStore = inject(UsersStore);
   public readonly store = inject(AppStore);
   public readonly context = inject(ContextMenuService);
-  public readonly easterEggs = inject(EasterEggService);
   private readonly _logoGuide = inject(LogoGuideService);
   private _bridge = inject(LegacyBridge);
   private _$mainElement = viewChild<ElementRef<HTMLElement>>('main');

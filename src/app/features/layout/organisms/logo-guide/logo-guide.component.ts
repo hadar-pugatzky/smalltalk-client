@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { APP_NONE } from '@core/consts/apps.consts';
+import { EasterEggService } from '@core/services/easter-egg.service';
 import { LogoGuideService } from '@core/services/logo-guide.service';
 import { AppStore } from '@core/state/app.store';
 import { LogoComponent } from '@shared/atoms/logo/logo.component';
@@ -34,7 +35,8 @@ import { LogoGuideClock, LogoGuideSpeech, LogoSpot } from '@features/layout/type
 /**
  * Organism · shows that everything starts with an app. While none is chosen the side nav's logo opens its eyes, looks at the app
  * picker, shrinks away and peeks out from under the top bar below it; once an app is chosen it slips away and pops up at home. An action that needs
- * an app makes it peek out where that happened (`LogoGuideService.nudge`).
+ * an app makes it peek out where that happened (`LogoGuideService.nudge`). While the app sleeps (the corner nap) it waits at home,
+ * and once the app is awake again it slips away to the picker as at the start.
  */
 @Component({
   selector: 'app-logo-guide',
@@ -47,6 +49,7 @@ import { LogoGuideClock, LogoGuideSpeech, LogoSpot } from '@features/layout/type
 export class LogoGuideComponent implements OnDestroy {
   public readonly guide = inject(LogoGuideService);
   private readonly _store = inject(AppStore);
+  private readonly _easterEggs = inject(EasterEggService);
   private readonly _zone = inject(NgZone);
   private readonly _$mover = viewChild.required<ElementRef<HTMLElement>>('mover');
   private readonly _$squash = viewChild.required<ElementRef<HTMLElement>>('squash');
@@ -60,9 +63,12 @@ export class LogoGuideComponent implements OnDestroy {
 
   private readonly _$page = computed(() => this._store.$state().page || 'chats');
   private readonly _$isAppMissing = computed(() => this._store.$state().appId === APP_NONE.id);
+  /** asleep or still waking up: the logo stays home until the app is awake */
+  private readonly _$isAppAsleep = computed(() => this._easterEggs.$sleepPhase() !== 'awake');
   /** search results need no app scope, so there the logo stays home */
   private readonly _$isNeeded = computed(
-    () => this._$isAppMissing() && this._$page() === 'chats' && !this._store.$complexSearchOn(),
+    () =>
+      this._$isAppMissing() && this._$page() === 'chats' && !this._store.$complexSearchOn() && !this._$isAppAsleep(),
   );
 
   private readonly _isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -206,7 +212,8 @@ export class LogoGuideComponent implements OnDestroy {
   }
 
   private _leave(): void {
-    if (!this._$isAppMissing()) {
+    // after a nap it wakes up in its corner and slips away again, as at the start
+    if (!this._$isAppMissing() || this._$isAppAsleep()) {
       this._isEntranceDone = false;
     }
     const isBarGone = this._$page() === 'profile' || this._$page() === 'alerts';

@@ -17,6 +17,6 @@ export const OFFLINE_LABELS = {
 };
 
 export const SLEEP_LABELS = {
-  wake: 'אני ער, אני ער!',
-  hint: 'נערו את העכבר כדי להעיר אותי',
+  wake: 'חייב ללכת! חייב ללכת!',
+  wakeButton: 'להעיר את הלוגו',
 };

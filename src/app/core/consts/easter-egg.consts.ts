@@ -33,11 +33,11 @@ export const APP_WAKE_SHAKE_WINDOW_MS = 1000;
 
 export const APP_WAKE_SHAKE_MIN_MOVE = 3;
 
-/** How long waking up lasts: the lights flicker on and the logo says its line (matches the wake animations). */
-export const APP_WAKING_MS = 2200;
+/** How long waking up lasts: the logo startles, says it has to go and rolls out past the right edge (matches the wake animations). */
+export const APP_WAKING_MS = 3000;
 
 /** The input that counts as activity: it puts off sleep. Asleep, only a mouse shake or a key wakes the app. */
 export const APP_ACTIVITY_EVENTS = ['mousemove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
 
-/** The sleeping logo's size in px; it flies from its place in the side nav and back, scaled from this. */
-export const APP_SLEEPER_SIZE = 96;
+/** The sleeping logo's size in px, on its pillow in the bottom right corner. */
+export const APP_SLEEPER_SIZE = 130;
