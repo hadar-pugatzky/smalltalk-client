@@ -1,6 +1,7 @@
 @let message = $message();
 <div
   [class]="'message-row ' + message.dir"
+  [class.with-avatar]="$hasAvatarSlot()"
   [attr.data-message-id]="message.id"
 >
   <div
@@ -274,4 +275,18 @@
     </div>
     <div style="clear: both"></div>
   </div>
+  @if ($hasAvatarSlot()) {
+    @if ($isLastInRun()) {
+      <div
+        app-avatar
+        class="sender-avatar"
+        [name]="$sender()?.baseName || $sender()?.name"
+        [letter]="$sender()?.letter"
+        [color]="$sender()?.color"
+        [size]="28"
+      ></div>
+    } @else {
+      <div class="sender-avatar-space"></div>
+    }
+  }
 </div>

@@ -6,6 +6,13 @@
 .message-row {
   display: flex;
   max-width: 75%;
+  &.with-avatar {
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .sender-avatar-space {
+    flex: 0 0 28px;
+  }
 }
 .text-panel .text-panel-text.voice-transcript-clamp {
   display: -webkit-box;

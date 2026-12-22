@@ -236,6 +236,7 @@
             [isTranslationEnabled]="$state().translationOn"
             [translationStatus]="translationStatus(item.message.id)"
             [isHighlighted]="$state().markedMessageId === item.message.id"
+            [isLastInRun]="block.messages[$index + 1]?.message.sender !== item.message.sender"
             [messageRowElements]="messageElements"
             (contextMenuOpened)="messageContext.emit({ event: $event, message: item.message })"
             (attachmentOpened)="openAttachment(item.message, $event)"

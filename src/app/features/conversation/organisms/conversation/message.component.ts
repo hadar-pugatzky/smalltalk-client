@@ -18,6 +18,7 @@ import { TIME_ZONE } from '@core/domain/time-zone.util';
 import { describe } from '@core/domain/message-description.util';
 import { directionOf, fileKindIcon } from '@core/domain/file-kinds.util';
 import { nameTranslation, phraseTranslation } from '@core/domain/name-translate.util';
+import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { HighlightOrComponent } from '@shared/atoms/highlight/highlight-or.component';
 import { countMatches } from '@shared/atoms/highlight/highlight.component';
@@ -67,6 +68,7 @@ function fileContentWindows(page: any, position: number[], queryLength: number, 
   selector: 'app-message',
   standalone: true,
   imports: [
+    AvatarComponent,
     IconComponent,
     HighlightOrComponent,
     PersonNameComponent,
@@ -91,6 +93,8 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
   public readonly $isTranslationEnabled = input(false, { alias: 'isTranslationEnabled' });
   public readonly $translationStatus = input<'idle' | 'loading' | 'done'>('idle', { alias: 'translationStatus' });
   public readonly $isHighlighted = input(false, { alias: 'isHighlighted' });
+  /** the last message of a run from one sender: it carries the sender's avatar, as in WhatsApp */
+  public readonly $isLastInRun = input(true, { alias: 'isLastInRun' });
   /** registry of rendered rows (conversation uses it for scrolling / visibility scans) */
   public readonly $messageRowElements = input<Record<string, HTMLElement>>({}, { alias: 'messageRowElements' });
   public readonly contextMenuOpened = output<MouseEvent>();
@@ -135,6 +139,7 @@ export class MessageComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   public readonly $sender = computed<any>(() => this._peopleStore.person(this.$message().sender));
   public readonly $showSender = computed(() => this.$chat().type === 'group' && this.$message().dir === 'in');
+  public readonly $hasAvatarSlot = this.$showSender;
   public readonly $hasText = computed(() => !!this.$message().text);
   public readonly $hasTerms = computed(() => !!(this.$complexSearchTerms() && this.$complexSearchTerms().length));
   public readonly $translationLoading = computed(
