@@ -4,7 +4,7 @@
       #brand
       type="button"
       class="brand button-reset"
-      [class.is-away]="logoGuide.$isAway()"
+      [class.is-away]="logoGuide.$isAway() || reloadShow.$isPlaying()"
       aria-label="Smalltalk — איפוס הבחירה"
       (click)="onBrandClick($event)"
       (dblclick)="onBrandDoubleClick()"

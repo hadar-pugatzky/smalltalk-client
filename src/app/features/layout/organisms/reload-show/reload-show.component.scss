@@ -1,0 +1,61 @@
+:host {
+  display: contents;
+}
+
+// over the top bar (z-index 40) and the logo guide (41), under the dropdowns
+.reload-show {
+  display: none;
+
+  &.is-on {
+    display: block;
+  }
+
+  .reload-show-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: var(--c-bg);
+    opacity: 0;
+    backdrop-filter: blur(2px);
+  }
+
+  // the circle's center, placed with a transform
+  .reload-show-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    width: 0;
+    height: 0;
+
+    .reload-show-app {
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+
+      .reload-show-app-upright {
+        display: flex;
+        border-radius: 9px;
+        box-shadow: 0 2px 8px rgba(11, 20, 26, 0.18);
+      }
+    }
+  }
+
+  // placed by its center with a transform, like the logo guide
+  .reload-show-logo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 46;
+
+    .reload-show-squash {
+      transform-origin: 50% 90%;
+    }
+  }
+}
+
+// the guided tour has the screen
+:host-context(.tour-on) .reload-show {
+  display: none;
+}

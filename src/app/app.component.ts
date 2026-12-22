@@ -27,6 +27,7 @@ import { NicknameEditorComponent } from '@features/layout/molecules/nickname-edi
 import { ToastsComponent } from '@features/layout/molecules/toasts/toasts.component';
 import { LogoGuideComponent } from '@features/layout/organisms/logo-guide/logo-guide.component';
 import { NavbarComponent } from '@features/layout/organisms/navbar/navbar.component';
+import { ReloadShowComponent } from '@features/layout/organisms/reload-show/reload-show.component';
 import { TopBarComponent } from '@features/layout/organisms/top-bar/top-bar.component';
 import { SubjectListComponent } from '@features/chats/organisms/subject-list/subject-list.component';
 import { ChatListComponent } from '@features/chats/organisms/chat-list/chat-list.component';
@@ -55,6 +56,7 @@ import { MenuItem } from '@core/types/ui.types';
     ToastsComponent,
     NavbarComponent,
     LogoGuideComponent,
+    ReloadShowComponent,
     TopBarComponent,
     SubjectListComponent,
     ChatListComponent,

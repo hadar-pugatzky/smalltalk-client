@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { APP_NONE } from '@core/consts/apps.consts';
 import { LogoGuideService } from '@core/services/logo-guide.service';
+import { ReloadShowService } from '@core/services/reload-show.service';
 import { AppStore } from '@core/state/app.store';
 import { LogoComponent } from '@shared/atoms/logo/logo.component';
 import { LogoFace } from '@shared/types/logo.types';
@@ -50,6 +51,7 @@ import { LogoGuideClock, LogoGuideSpeech, LogoSpot } from '@features/layout/type
 export class LogoGuideComponent implements OnDestroy {
   public readonly guide = inject(LogoGuideService);
   private readonly _store = inject(AppStore);
+  private readonly _reloadShow = inject(ReloadShowService);
   private readonly _zone = inject(NgZone);
   private readonly _$mover = viewChild.required<ElementRef<HTMLElement>>('mover');
   private readonly _$squash = viewChild.required<ElementRef<HTMLElement>>('squash');
@@ -63,9 +65,13 @@ export class LogoGuideComponent implements OnDestroy {
 
   private readonly _$page = computed(() => this._store.$state().page || 'chats');
   private readonly _$isAppMissing = computed(() => this._store.$state().appId === APP_NONE.id);
-  /** search results need no app scope, so there the logo stays home */
+  /** search results need no app scope, so there the logo stays home; after a reload it waits for the reload show to end */
   private readonly _$isNeeded = computed(
-    () => this._$isAppMissing() && this._$page() === 'chats' && !this._store.$complexSearchOn(),
+    () =>
+      this._$isAppMissing() &&
+      this._$page() === 'chats' &&
+      !this._store.$complexSearchOn() &&
+      !this._reloadShow.$isPlaying(),
   );
 
   private readonly _isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
