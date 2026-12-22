@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Atom · the "SmallTalk" wordmark, set in Poppins Medium. Each letter is its own element, so the logo guide can roll over them. `<app-wordmark [size]="22" />` */
+/** Atom · the "SmallTalk" wordmark, set in Poppins Medium. Each letter is its own element. `<app-wordmark [size]="22" />` */
 @Component({
   selector: 'app-wordmark',
   standalone: true,

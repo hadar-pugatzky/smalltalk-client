@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { APP_NONE } from '@core/consts/apps.consts';
 import { LogoGuideService } from '@core/services/logo-guide.service';
-import { ReloadShowService } from '@core/services/reload-show.service';
 import { AppStore } from '@core/state/app.store';
 import { LogoComponent } from '@shared/atoms/logo/logo.component';
 import { LogoFace } from '@shared/types/logo.types';
@@ -22,22 +21,19 @@ import {
   LOGO_GUIDE_ANCHORS,
   LOGO_GUIDE_SIZE,
   LOGO_HIDE_RISE,
-  LOGO_HIDING_PLACES,
   LOGO_LIST_GAP,
   LOGO_PEEK_DROP,
   LOGO_PEEK_SCALE,
-  LOGO_SILENT_PEEKS,
   LOGO_SPEECH_GAP,
   LOGO_SPEECH_ROOM,
   LOGO_SPRING,
-  LOGO_TURN_LENGTH,
 } from '@features/layout/consts/logo-guide.consts';
 import { LOGO_GUIDE_LABELS } from '@features/layout/mapping/logo-guide.label-map';
 import { LogoGuideClock, LogoGuideSpeech, LogoSpot } from '@features/layout/types/logo-guide.types';
 
 /**
- * Organism · shows that everything starts with an app. While none is chosen the side nav's logo opens its eyes, rolls along the
- * top bar, peeks out from under it and stops below the app picker; once an app is chosen it rolls back home. An action that needs
+ * Organism · shows that everything starts with an app. While none is chosen the side nav's logo opens its eyes, looks at the app
+ * picker, shrinks away and peeks out from under the top bar below it; once an app is chosen it slips away and pops up at home. An action that needs
  * an app makes it peek out where that happened (`LogoGuideService.nudge`).
  */
 @Component({
@@ -51,7 +47,6 @@ import { LogoGuideClock, LogoGuideSpeech, LogoSpot } from '@features/layout/type
 export class LogoGuideComponent implements OnDestroy {
   public readonly guide = inject(LogoGuideService);
   private readonly _store = inject(AppStore);
-  private readonly _reloadShow = inject(ReloadShowService);
   private readonly _zone = inject(NgZone);
   private readonly _$mover = viewChild.required<ElementRef<HTMLElement>>('mover');
   private readonly _$squash = viewChild.required<ElementRef<HTMLElement>>('squash');
@@ -65,13 +60,9 @@ export class LogoGuideComponent implements OnDestroy {
 
   private readonly _$page = computed(() => this._store.$state().page || 'chats');
   private readonly _$isAppMissing = computed(() => this._store.$state().appId === APP_NONE.id);
-  /** search results need no app scope, so there the logo stays home; after a reload it waits for the reload show to end */
+  /** search results need no app scope, so there the logo stays home */
   private readonly _$isNeeded = computed(
-    () =>
-      this._$isAppMissing() &&
-      this._$page() === 'chats' &&
-      !this._store.$complexSearchOn() &&
-      !this._reloadShow.$isPlaying(),
+    () => this._$isAppMissing() && this._$page() === 'chats' && !this._store.$complexSearchOn(),
   );
 
   private readonly _isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +72,7 @@ export class LogoGuideComponent implements OnDestroy {
   private _nudgeRun = -1;
   private _isWaiting = false;
   private _isWatching = false;
-  /** the rolling entrance plays once for every time the app is cleared */
+  /** the entrance (wake up, look, shrink away) plays once for every time the app is cleared */
   private _isEntranceDone = false;
 
   private readonly _onMouseMove = (event: MouseEvent): void => {
@@ -133,7 +124,7 @@ export class LogoGuideComponent implements OnDestroy {
     this._play(async (clock) => {
       await clock.wait(this._isEntranceDone ? 300 : 700);
       if (!this._isEntranceDone && !this._isCalm) {
-        await this._rollOut(clock);
+        await this._slipAway(clock);
       }
       this._isEntranceDone = true;
       await this._peekOut(clock, this._waitingSpot().x);
@@ -141,40 +132,15 @@ export class LogoGuideComponent implements OnDestroy {
     });
   }
 
-  /** wakes up, rolls along the bar, disappears and peeks out silently in a few places */
-  private async _rollOut(clock: LogoGuideClock): Promise<void> {
-    const { wait, step } = clock;
-    const bar = this._rect('bar');
-    if (!bar) {
-      return;
-    }
+  /** wakes up in its corner, looks at the app picker and shrinks away, to peek out under the picker */
+  private async _slipAway(clock: LogoGuideClock): Promise<void> {
     this._standAtHome();
     this.$face.set('open');
     void this._squish();
-    await wait(450);
-    this._aim(1, 0);
-    await wait(300);
+    await clock.wait(450);
     this._lookAtPicker();
-    await wait(400);
-    await step(this._rollTo({ ...this._spot, x: bar.left + bar.width / 2 }, 1300));
+    await clock.wait(500);
     this.guide.$isCalling.set(true);
-    await this._vanish(clock);
-    const places = [...LOGO_HIDING_PLACES].sort(() => Math.random() - 0.5).slice(0, LOGO_SILENT_PEEKS);
-    await places.reduce(
-      (previous, place) => previous.then(() => this._peekAround(clock, bar.left + bar.width * place)),
-      Promise.resolve(),
-    );
-  }
-
-  private async _peekAround(clock: LogoGuideClock, x: number): Promise<void> {
-    await clock.wait(200);
-    await this._peekOut(clock, x);
-    this._aim(1, 0);
-    await clock.wait(250);
-    this._aim(-1, 0);
-    await clock.wait(250);
-    this._lookAtPicker();
-    await clock.wait(400);
     await this._vanish(clock);
   }
 
@@ -255,20 +221,16 @@ export class LogoGuideComponent implements OnDestroy {
     });
   }
 
-  /** climbs back onto the bar from wherever it is and rolls into its corner */
+  /** slips away from wherever it is and pops up again in its corner */
   private async _comeHome(clock: LogoGuideClock): Promise<void> {
     const home = this._homeSpot();
-    if (this.$isUnder()) {
-      this.$face.set('closed');
-      await clock.wait(300);
-      await this._vanish(clock);
-      this._turnUp();
-      this._put({ x: this._spot.x, y: home.y, scale: 0 });
-      this.$face.set('open');
-      this._aim(1, 0);
-    }
-    await clock.step(this._move({ x: this._spot.x, y: home.y, scale: home.scale }, 220, LOGO_SPRING));
-    await clock.step(this._rollTo(home, Math.min(1500, 450 + Math.abs(home.x - this._spot.x) * 1.1)));
+    this.$face.set('closed');
+    await clock.wait(300);
+    await this._vanish(clock);
+    this._turnUp();
+    this._put({ ...home, scale: 0 });
+    this.$face.set('open');
+    await clock.step(this._move(home, 280, LOGO_SPRING));
     this._finish();
   }
 
@@ -343,37 +305,6 @@ export class LogoGuideComponent implements OnDestroy {
       [{ transform: this._transform(from) }, { transform: this._transform(spot) }],
       { duration, easing },
     );
-  }
-
-  private _rollTo(spot: LogoSpot, duration: number): Promise<unknown> {
-    const distance = spot.x - this._spot.x;
-    const turns = Math.sign(distance) * Math.max(1, Math.round(Math.abs(distance) / LOGO_TURN_LENGTH));
-    this._passLetters(this._spot.x, spot.x, duration);
-    void this._animate(
-      this._$roller().nativeElement,
-      [{ transform: 'rotate(0)' }, { transform: `rotate(${turns * 360}deg)` }],
-      { duration, easing: 'linear' },
-    );
-    return this._move(spot, duration, 'linear');
-  }
-
-  /** the letters of the wordmark duck while the logo rolls over them */
-  private _passLetters(fromX: number, toX: number, duration: number): void {
-    document.querySelectorAll<HTMLElement>(LOGO_GUIDE_ANCHORS.letters).forEach((letter) => {
-      const progress = (this._spotOf(letter.getBoundingClientRect()).x - fromX) / (toX - fromX);
-      if (progress > 0 && progress < 1) {
-        void this._animate(
-          letter,
-          [
-            { transform: 'none' },
-            { transform: 'translateY(6px) scale(1.15, .25)', offset: 0.35 },
-            { transform: 'translateY(-4px) scale(.95, 1.1)', offset: 0.75 },
-            { transform: 'none' },
-          ],
-          { duration: 360, delay: Math.max(0, progress * duration - 70), easing: 'ease-out' },
-        );
-      }
-    });
   }
 
   private _squish(): Promise<unknown> {
