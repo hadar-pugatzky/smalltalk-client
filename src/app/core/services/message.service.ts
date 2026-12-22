@@ -1,8 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { API_BASE } from '../consts/app.consts';
+import { windowParams } from '../domain/day-label.util';
 import { AttachmentDto, MessageDto } from '../types/api.types';
+import { DateRange } from '../types/chat.types';
 
 /** The messages of a chat and its files. */
 @Injectable({ providedIn: 'root' })
@@ -12,6 +14,16 @@ export class MessageService {
   /** The chat's newest messages, newest first. */
   public newest(chatRoomId: string, limit: number): Observable<MessageDto[]> {
     return this._httpClient.get<MessageDto[]>(`${API_BASE}/message`, { params: { chatRoomId, limit } });
+  }
+
+  /** The chat's first message inside the date range (`GET /message/first-messages`); `null` when it has none there. */
+  public firstInRange(chatRoomId: string, range: DateRange): Observable<MessageDto | null> {
+    const { fromDatetime, toDatetime } = windowParams(range);
+    return this._httpClient
+      .get<MessageDto[]>(`${API_BASE}/message/first-messages`, {
+        params: { chatRoomId, fromDatetime, toDatetime: toDatetime ?? new Date().toISOString(), limit: 1 },
+      })
+      .pipe(map(([first]) => first ?? null));
   }
 
   public last(chatRoomId: string): Observable<MessageDto | null> {

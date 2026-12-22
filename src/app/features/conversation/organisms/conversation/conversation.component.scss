@@ -85,6 +85,8 @@
 .conversation-scroll {
   flex: 1 1 auto;
   overflow-y: auto;
+  /* the range start's wavy line reaches past the side padding, to the pane's edges */
+  overflow-x: hidden;
   min-height: 0;
   padding: 14px 7% 24px;
   position: relative;
@@ -96,6 +98,77 @@
 .day-separator {
   align-self: center;
   margin: 8px 0;
+}
+.range-earlier {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 2px;
+
+  .range-earlier-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px dashed var(--c-accent);
+    border-radius: 999px;
+    background: var(--c-surface);
+    color: var(--c-accent-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--c-accent) 12%, var(--c-surface));
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.8;
+    }
+  }
+
+  .range-earlier-or {
+    color: var(--c-text-3);
+    font-size: 12px;
+  }
+}
+.range-start {
+  align-self: stretch;
+  margin: 12px 0 10px;
+
+  .range-start-line {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    justify-content: center;
+
+    /* the wavy line across the chat, under the date */
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: -50vw;
+      top: 50%;
+      height: 8px;
+      transform: translateY(-50%);
+      background: var(--c-accent);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4q4 -4 8 0t8 0' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E")
+        repeat-x center / 16px 8px;
+    }
+
+    .day-separator {
+      position: relative;
+      margin: 0;
+
+      .range-start-label {
+        margin-inline-start: 8px;
+        padding-inline-start: 8px;
+        border-inline-start: 1px solid var(--c-border-2);
+        color: var(--c-accent-text);
+        font-weight: 700;
+      }
+    }
+  }
 }
 .load-bar {
   align-self: stretch;
@@ -187,15 +260,10 @@ mark.highlight {
   border: 1px solid var(--c-border-2);
   border-radius: 999px;
   padding: 7px 14px;
-  cursor: pointer;
   color: var(--c-text-2);
   font-weight: 600;
   font-size: 12.5px;
   transition: all 0.12s;
-}
-.history-bar:hover {
-  background: var(--c-surface-3);
-  color: var(--c-text);
 }
 .history-bar .pill {
   background: color-mix(in srgb, var(--c-accent-2) 18%, transparent);

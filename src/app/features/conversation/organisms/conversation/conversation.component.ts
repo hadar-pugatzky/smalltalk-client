@@ -23,6 +23,9 @@ import { SearchStore } from '@core/state/search.store';
 import { applyFacets } from '@core/domain/facets.util';
 import { AppStore } from '@core/state/app.store';
 import { MessagesStore } from '@core/state/messages.store';
+import { MessageService } from '@core/services/message.service';
+import { firstValueFrom } from 'rxjs';
+import { RANGE_WIDEN_MESSAGE_COUNT } from '@features/conversation/consts/range-start.consts';
 import { skeletonOwner } from '@core/ui-state/skeleton-clock.util';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { AvatarComponent } from '@shared/atoms/avatar/avatar.component';
@@ -32,8 +35,9 @@ import { PersonNameComponent } from '@shared/molecules/person-name/person-name.c
 import { SkeletonMessagesComponent } from '@shared/molecules/skeletons/skeleton-messages.component';
 import { DeepLinkComponent } from '@features/conversation/molecules/deep-link/deep-link.component';
 import { SmartSummaryNavigationPillComponent } from '@features/smart-summary/organisms/smart-summary/smart-summary-pill.component';
+import { DatePickerComponent } from '@features/layout/molecules/date-picker/date-picker.component';
 import { MessageComponent } from './message.component';
-import { Chat } from '@core/types/chat.types';
+import { Chat, DateRange } from '@core/types/chat.types';
 import { SearchHit } from '@core/types/search.types';
 import { sliceHits } from '@core/domain/search.util';
 import { SKELETON_MILLISECONDS } from '@core/consts/skeleton-clock.consts';
@@ -78,6 +82,7 @@ const AT_END_PIXELS = 120;
     DeepLinkComponent,
     SmartSummaryNavigationPillComponent,
     MessageComponent,
+    DatePickerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './conversation.component.scss',
@@ -96,6 +101,7 @@ export class ConversationComponent implements OnDestroy {
   public readonly $state = computed(() => this.store.$state());
   public readonly $translationOpen = signal(false);
   private readonly _messagesStore = inject(MessagesStore);
+  private readonly _messageService = inject(MessageService);
   /** the open chat's id: `$chat` is a new object on every state change, so effects about switching chats read this */
   private readonly _$chatId = computed(() => this.$chat().id);
   public readonly $loading = computed(
@@ -113,6 +119,15 @@ export class ConversationComponent implements OnDestroy {
   private _isBusy = false;
   private _landUntil = 0;
   public readonly $showFab = signal(false);
+  public readonly earlierStep = RANGE_WIDEN_MESSAGE_COUNT;
+  /** how many of the messages before the date range the reader chose to see in this chat; the rest stay hidden */
+  private readonly _$shownBefore = signal(0);
+  /** the date range's first day; a computed, so that only a change of it (not of other state) is seen */
+  private readonly _$rangeFrom = computed(() => this.$state().range.from);
+  /** "show earlier messages" is loading them */
+  public readonly $isLoadingEarlier = signal(false);
+  /** the date picker opened from "change the range" at the range start */
+  public readonly $isRangePickerOpen = signal(false);
 
   private _searchStore = inject(SearchStore);
   /** find in this chat (`chatSearch`): the text as typed */
@@ -164,10 +179,22 @@ export class ConversationComponent implements OnDestroy {
       counter.base += count;
       matches.push(...Array.from({ length: count }, () => ({ msgId: message.id, unloaded: true })));
     };
+    /* messages before the date range are hidden, except the newest `_$shownBefore` of them */
+    const from = this._$rangeFrom();
+    const beforeIds = from
+      ? chat.days.filter((chatDay) => chatDay.iso < from).flatMap((chatDay) => chatDay.msgs.map(({ id }) => id))
+      : [];
+    const hiddenCount = Math.max(0, beforeIds.length - this._$shownBefore());
+    const hiddenIds = new Set(beforeIds.slice(0, hiddenCount));
     unloaded.older.forEach(countUnloaded);
-    chat.days.forEach((chatDay) => blocks.push({ date: chatDay.date, messages: chatDay.msgs.map(push) }));
+    chat.days.forEach((chatDay) => {
+      const shown = chatDay.msgs.filter((message) => !hiddenIds.has(message.id));
+      if (shown.length) {
+        blocks.push({ date: chatDay.date, iso: chatDay.iso, messages: shown.map(push) });
+      }
+    });
     unloaded.newer.forEach(countUnloaded);
-    return { blocks, matches };
+    return { blocks, matches, beforeIds, hiddenCount };
   });
   /** The chat search's hits that are not on screen yet, oldest first, split around the loaded messages. */
   private _unloadedHits(chat: Chat, searchTerm: string): { older: SearchHit[]; newer: SearchHit[] } {
@@ -183,6 +210,21 @@ export class ConversationComponent implements OnDestroy {
     const isOlder = (hit: SearchHit) => hit.day.iso + hit.message.t <= start;
     return { older: hits.filter(isOlder), newer: hits.filter((hit) => !isOlder(hit)) };
   }
+  /** A message before the date range is loaded: the range's first message is too, and older pages load on request. */
+  public readonly $isRangeStartLoaded = computed(() => this.$model().beforeIds.length > 0);
+  /**
+   * The shown day the date range starts on: once a message before it is loaded, or the chat's first message is (the
+   * chat starts inside the range); -1 while the start is not loaded.
+   */
+  public readonly $rangeStartIndex = computed(() => {
+    const from = this._$rangeFrom();
+    const isStartKnown = this.$isRangeStartLoaded() || !this.$hasOlder();
+    return from && isStartKnown ? this.$model().blocks.findIndex((block) => block.iso >= from) : -1;
+  });
+  /** There are messages before the range that are not shown yet (hidden, or not loaded). */
+  public readonly $hasEarlier = computed(
+    () => this.$isRangeStartLoaded() && (this.$model().hiddenCount > 0 || this.$hasOlder()),
+  );
   public readonly $totalMatches = computed(() => this.$model().matches.length);
   public readonly $activeMatchIndex = signal(0);
   private _navigationKey = '';
@@ -283,6 +325,21 @@ export class ConversationComponent implements OnDestroy {
   }
 
   constructor() {
+    // another chat or range: the messages before the range are hidden again
+    effect(() => {
+      this._$chatId();
+      this._$rangeFrom();
+      untracked(() => this._$shownBefore.set(0));
+    });
+    // a message to go to (deep link, alert, result) that is before the range is shown, with the ones after it
+    effect(() => {
+      const { pendingScroll, markedMessageId } = this.$state(),
+        { beforeIds } = this.$model();
+      const position = Math.max(beforeIds.indexOf(pendingScroll ?? ''), beforeIds.indexOf(markedMessageId ?? ''));
+      if (position >= 0 && untracked(() => this._$shownBefore()) < beforeIds.length - position) {
+        this._$shownBefore.set(beforeIds.length - position);
+      }
+    });
     // chat switch: reset the loaded window + translation, land at the bottom
     effect(() => {
       this._$chatId();
@@ -478,7 +535,7 @@ export class ConversationComponent implements OnDestroy {
 
   /** The page before the first message; the reading position stays. */
   public async loadOlder(): Promise<void> {
-    if (this._isBusy || Date.now() < this._landUntil || !this.$hasOlder()) {
+    if (this._isBusy || Date.now() < this._landUntil || !this.$hasOlder() || this.$isRangeStartLoaded()) {
       return;
     }
     this._isBusy = true;
@@ -503,9 +560,57 @@ export class ConversationComponent implements OnDestroy {
     await this._messagesStore.loadNewer(this._$chatId());
     requestAnimationFrame(() => (this._isBusy = false));
   }
-  /** To the first loaded message; getting there loads the page before it. */
-  public jumpToTop(): void {
-    this.$scroller()?.nativeElement.scrollTo({ top: 0, behavior: 'smooth' });
+  /** To the first message of the date range (loading the messages around it); to the first loaded one without a range. */
+  public async jumpToRangeStart(): Promise<void> {
+    const scroller = this.$scroller()?.nativeElement,
+      range = this.$state().range,
+      marker = scroller?.querySelector<HTMLElement>('.range-start');
+    if (marker) {
+      scrollToElement(scroller, marker, { center: true });
+      return;
+    }
+    const first = range.from
+      ? await firstValueFrom(this._messageService.firstInRange(this._$chatId(), range)).catch(() => null)
+      : null;
+    if (!first) {
+      scroller?.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    this.store.dispatch({ type: 'SET', pendingScroll: first.id });
+  }
+  /** Shows `RANGE_WIDEN_MESSAGE_COUNT` more of the messages before the date range, loading them when needed. */
+  public async showEarlier(): Promise<void> {
+    const chatId = this._$chatId();
+    if (this.$isLoadingEarlier() || this._isBusy) {
+      return;
+    }
+    this._isBusy = true;
+    this.$isLoadingEarlier.set(true);
+    if (this.$model().hiddenCount < RANGE_WIDEN_MESSAGE_COUNT && this._messagesStore.hasOlder(chatId)) {
+      await this._messagesStore.loadOlder(chatId);
+    }
+    this.$isLoadingEarlier.set(false);
+    if (this._$chatId() !== chatId) {
+      this._isBusy = false;
+      return;
+    }
+    /* the loaded messages are still hidden: measure now, show them, and keep the reading position */
+    const scroller = this.$scroller()?.nativeElement,
+      previousHeight = scroller?.scrollHeight ?? 0,
+      previousTop = scroller?.scrollTop ?? 0;
+    this._$shownBefore.update((count) => count + RANGE_WIDEN_MESSAGE_COUNT);
+    requestAnimationFrame(() => {
+      const element = this.$scroller()?.nativeElement;
+      if (element) {
+        element.scrollTop = previousTop + (element.scrollHeight - previousHeight);
+      }
+      this._isBusy = false;
+    });
+  }
+  /** The range picked in the chat's own date picker. */
+  public applyRange(range: DateRange): void {
+    this.$isRangePickerOpen.set(false);
+    this.store.dispatch({ type: 'SET_RANGE', range });
   }
 
   private _resetTranslation(): void {

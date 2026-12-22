@@ -598,12 +598,24 @@ export class AppStore {
         }));
         this.set({ ...CLOSED_CHAT, appId: action['appId'], subjectId: null });
         break;
-      case 'SET_RANGE':
-        this.set({ ...CLOSED_CHAT, range: action['range'] });
+      case 'SET_RANGE': {
+        /* a range that only grew still holds the open chat, so it stays open */
+        const { from, to } = snapshot.range;
+        const isGrown =
+          (!action['range'].from || (!!from && action['range'].from <= from)) &&
+          (!action['range'].to || (!!to && action['range'].to >= to));
+        const isChatKept = isGrown && !!snapshot.activeChat;
+        this.set(isChatKept ? { range: action['range'] } : { ...CLOSED_CHAT, range: action['range'] });
         void this._dropSubjectOutsideRange(action['range']);
         this._searchStore.setDateRange(action['range']);
-        this.push('התאריכים עודכנו · נטענים רק משתמשים וצ׳אטים עם הודעות בטווח', 'calendar');
+        this.push(
+          isChatKept
+            ? 'טווח הזמנים הורחב: ' + dateRangeLabel(action['range'])
+            : 'התאריכים עודכנו · נטענים רק משתמשים וצ׳אטים עם הודעות בטווח',
+          'calendar',
+        );
         break;
+      }
       case 'OPEN_CHAT':
         if (action['toggle'] && snapshot.activeChat === action['chatId']) {
           this.set({ ...CLOSED_CHAT, smartSummaryNavigation: null });

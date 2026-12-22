@@ -199,28 +199,67 @@
     @if ($loading()) {
       <app-skeleton-messages [rowCount]="7" />
     } @else {
-      @if ($hasOlder()) {
-        <button
-          type="button"
-          class="history-bar button-reset"
-          (click)="loadOlder()"
-        >
-          @if ($pageLoading()) {
-            <span class="history-spinner"></span><span>טוען הודעות קודמות…</span>
-          } @else {
+      <!-- older pages load by themselves while scrolling up; this only shows that one is on its way -->
+      @if ($hasOlder() && !$isRangeStartLoaded() && $pageLoading()) {
+        <div class="history-bar"><span class="history-spinner"></span><span>טוען הודעות קודמות…</span></div>
+      }
+      @if ($hasEarlier()) {
+        <div class="range-earlier">
+          <button
+            type="button"
+            class="range-earlier-button button-reset"
+            [disabled]="$isLoadingEarlier()"
+            (click)="showEarlier()"
+          >
+            @if ($isLoadingEarlier()) {
+              <span class="history-spinner"></span><span>טוען הודעות קודמות…</span>
+            } @else {
+              <svg
+                app-icon
+                name="chevup"
+                [size]="14"
+              ></svg
+              ><span>הצג {{ earlierStep }} הודעות קודמות</span>
+            }
+          </button>
+          <span class="range-earlier-or">או</span>
+          <button
+            #rangeButton
+            type="button"
+            class="range-earlier-button button-reset"
+            (click)="$isRangePickerOpen.set(true)"
+          >
             <svg
               app-icon
-              name="chevup"
-              [size]="16"
+              name="calendar"
+              [size]="14"
             ></svg
-            ><span>גלול למעלה לטעינת הודעות קודמות</span>
+            ><span>שינוי טווח הזמנים</span>
+          </button>
+          @if ($isRangePickerOpen()) {
+            <app-date-picker
+              [anchor]="rangeButton"
+              [range]="$state().range"
+              (apply)="applyRange($event)"
+              (closed)="$isRangePickerOpen.set(false)"
+            />
           }
-        </button>
+        </div>
       }
       @for (block of $model().blocks; track $index) {
-        <div class="day-separator">
-          <span>{{ block.date }}</span>
-        </div>
+        @if ($index === $rangeStartIndex()) {
+          <div class="range-start">
+            <div class="range-start-line">
+              <div class="day-separator">
+                <span>{{ block.date }}<b class="range-start-label">תחילת טווח זמנים נוכחי</b></span>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="day-separator">
+            <span>{{ block.date }}</span>
+          </div>
+        }
         @for (item of block.messages; track item.message.id) {
           <app-message
             [message]="item.message"
@@ -265,8 +304,8 @@
   <button
     class="floating-button-top"
     [class.show]="$showFab()"
-    title="לראש ההודעות שנטענו"
-    (click)="jumpToTop()"
+    title="לתחילת טווח הזמנים"
+    (click)="jumpToRangeStart()"
   >
     <svg
       app-icon
