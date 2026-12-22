@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { AVATAR_COLORS } from '@core/consts/apps.consts';
 import { isTextMatch, sortByText } from '@core/domain/alerts.util';
+import { describe } from '@core/domain/message-description.util';
 import { Nickname } from '@core/domain/nickname.util';
 import { AlertRulesStore } from '@core/state/alert-rules.store';
 import { AlertsStore } from '@core/state/alerts.store';
@@ -71,14 +72,14 @@ export class AlertListComponent {
   /** marked as seen while only the unseen ones show: they stay in place until the filter changes */
   private readonly _$keptIds = signal<string[]>([]);
   private readonly _$rowCount = signal(ALERT_ROWS_STEP);
-  /** by the alert's name or who sent its message */
+  /** by the texts its row shows: the alert's name, the sender, the app, the chat and the message */
   private readonly _$found = computed(() => {
     /* a nickname that was given, hidden or shown changes the names in place */
     Nickname.version();
     return this.alertsStore
       .alerts()
       .filter(({ id, isSeen }) => !this.$isOnlyUnseen() || !isSeen || this._$keptIds().includes(id))
-      .filter((alert) => isTextMatch(this.$searchTerm(), [alert.ruleName, ...this._senderNames(alert)]));
+      .filter((alert) => isTextMatch(this.$searchTerm(), this._rowTexts(alert)));
   });
   /** a different colour for each name, the same one whatever is filtered */
   private readonly _$colors = computed(() => {
@@ -260,8 +261,18 @@ export class AlertListComponent {
     }
   }
 
-  private _senderNames(alert: Alert): (string | null | undefined)[] {
-    const sender = this.senderOf(alert);
-    return sender ? [sender.name, sender.originalName] : [];
+  /** the texts the alert's row shows, as it shows them (`AlertRowComponent`); not the time */
+  private _rowTexts(alert: Alert): (string | null | undefined)[] {
+    const sender = this.senderOf(alert),
+      chat = this.chatsStore.chatById(alert.chatId),
+      match = this.alertsStore.matches()[alert.id];
+    return [
+      alert.ruleName,
+      sender?.name,
+      sender?.originalName,
+      chat?.app.name,
+      chat?.title,
+      match ? describe(match.message) : match === null ? this.labels.missingMessage : null,
+    ];
   }
 }

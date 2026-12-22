@@ -40,9 +40,9 @@ export const ALERTS_LABELS = {
 };
 
 export const ALERTS_FILTER_LABELS = {
-  placeholder: 'חיפוש לפי משתמש או שם התראה',
+  placeholder: 'חיפוש בהתראות: שם, משתמש, אפליקציה, צ׳אט או הודעה',
   noMatch: 'לא נמצאו התראות',
-  noMatchHint: 'נסה לחפש משתמש אחר או שם התראה אחר',
+  noMatchHint: 'נסה מילה אחרת מההתראה, מההודעה או משם הצ׳אט',
   searching: 'מחפש בכל ההתראות…',
   clear: 'נקה חיפוש',
 };
