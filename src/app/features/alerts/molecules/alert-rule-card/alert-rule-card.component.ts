@@ -4,14 +4,13 @@ import { AlertRule } from '@core/types/alert-rules.types';
 import { AppStackComponent } from '@shared/atoms/app-stack/app-stack.component';
 import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { SwitchComponent } from '@shared/atoms/switch/switch.component';
-import { SearchChipsComponent } from '@shared/molecules/search-chips/search-chips.component';
 import { ALERT_RULES_LABELS } from '@features/alerts/mapping/alerts.label-map';
 
-/** Molecule · one alert rule: what it looks for, who created it and when; who gets it is in the form */
+/** Molecule · one alert rule as a card, a titled column each: name, app, who created it and when, on/off and the actions; what it looks for is in the form */
 @Component({
   selector: 'app-alert-rule-card',
   standalone: true,
-  imports: [DatePipe, AppStackComponent, IconComponent, SearchChipsComponent, SwitchComponent],
+  imports: [DatePipe, AppStackComponent, IconComponent, SwitchComponent],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './alert-rule-card.component.scss',
   templateUrl: './alert-rule-card.component.html',
@@ -28,8 +27,4 @@ export class AlertRuleCardComponent {
   public readonly labels = ALERT_RULES_LABELS;
   public readonly $isConfirming = signal(false);
   public readonly $openLabel = computed(() => (this.$isEditable() ? this.labels.editTitle : this.labels.viewTitle));
-  public readonly $destinations = computed(() => {
-    const { isSendMail, isSendIjump } = this.$rule();
-    return [...(isSendMail ? [this.labels.mail] : []), ...(isSendIjump ? [this.labels.ijump] : [])];
-  });
 }

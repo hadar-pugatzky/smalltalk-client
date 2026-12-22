@@ -2,127 +2,243 @@
   class="rule-form"
   (submit)="$event.preventDefault(); save()"
 >
-  <div class="rule-form-body scroll">
-    <div
-      class="rule-form-row"
-      [attr.inert]="$isReadOnly() ? '' : null"
-    >
-      <label class="rule-field">
-        <b>{{ labels.name }}</b>
-        <input
-          type="text"
-          name="ruleName"
-          maxlength="120"
-          [placeholder]="labels.namePlaceholder"
-          [ngModel]="$name()"
-          (ngModelChange)="setName($event)"
-        />
-        @if ($isRenamed()) {
-          <small>{{ labels.renameWarning }}</small>
-        }
-      </label>
-      <div class="rule-field is-app">
-        <b [title]="labels.appHint">{{ labels.app }}</b>
-        <app-app-select
-          [appId]="$appId()"
-          (pick)="changeApp($event)"
-        />
-      </div>
-    </div>
-
-    <div
-      class="rule-field"
-      [attr.inert]="$isReadOnly() ? '' : null"
-    >
-      <b>{{ labels.conditions }}</b>
-      <div class="complex-editor-tree">
-        <app-bracket-group
-          [node]="$tree()"
-          [depth]="0"
-          [scopeChats]="alertRulesStore.chats()"
-          (operator)="apply($event)"
-        />
-      </div>
-    </div>
-
-    <div
-      class="rule-field"
-      [attr.inert]="$isReadOnly() ? '' : null"
-    >
-      <b>{{ labels.destinations }}</b>
-      <div class="rule-switches">
-        <div class="rule-switch">
-          <app-switch
-            [on]="$isSendMail()"
-            (change)="$isSendMail.set($event)"
-          /><span>{{ labels.mail }}</span>
-        </div>
-        <div
-          class="rule-switch is-unavailable"
-          inert
-        >
-          <app-switch [on]="$rule()?.isSendIjump ?? false" /><span>{{ labels.ijump }}</span>
-        </div>
-        <div
-          class="rule-switch is-unavailable"
-          inert
-        >
-          <app-switch /><span>{{ labels.splunk }}</span>
-        </div>
-      </div>
-      <small>{{ labels.destinationsHint }}</small>
-    </div>
-
-    <div
-      class="rule-form-row"
-      [attr.inert]="$isReadOnly() ? '' : null"
-    >
-      <div class="rule-field">
-        <b>{{ labels.recipients }}</b>
-        <app-email-chips
-          [emails]="$recipients()"
-          [suggestions]="alertRulesStore.knownEmails()"
-          [label]="labels.recipients"
-          (emailsChange)="$recipients.set($event)"
-        />
-        <small>{{ labels.recipientsHint }}</small>
-      </div>
-      <div class="rule-field">
-        <b>{{ labels.editors }}</b>
-        <app-email-chips
-          [emails]="$editors()"
-          [suggestions]="alertRulesStore.knownEmails()"
-          [label]="labels.editors"
-          (emailsChange)="$editors.set($event)"
-        />
-        <small>{{ labels.editorsHint }}</small>
-      </div>
-    </div>
-  </div>
-
-  <footer class="rule-form-footer">
-    @if (!$isReadOnly()) {
-      <button
-        type="submit"
-        class="rule-form-button is-primary"
-        [disabled]="$isSaving()"
-      >
-        {{ $isSaving() ? labels.saving : $rule() ? labels.save : labels.create }}
-      </button>
-    }
+  <header class="rule-form-head">
     <button
       type="button"
-      class="rule-form-button"
+      class="rule-form-back"
       (click)="close()"
     >
-      {{ $isReadOnly() ? rulesLabels.back : rulesLabels.cancel }}
+      <svg
+        app-icon
+        name="back"
+        [size]="16"
+      ></svg
+      >{{ rulesLabels.back }}
     </button>
-    @if ($problem(); as problem) {
-      <span
-        class="rule-form-problem"
-        role="alert"
-        >{{ problem }}</span
+    <span class="rule-form-divider"></span>
+    <h1 class="rule-form-title">
+      <svg
+        app-icon
+        name="bell"
+        [size]="17"
+      ></svg>
+      {{ $isReadOnly() ? rulesLabels.view : $rule() ? rulesLabels.edit : rulesLabels.create }}
+    </h1>
+    @if ($rule(); as rule) {
+      <span class="rule-form-editing"
+        ><svg
+          app-icon
+          [name]="$isReadOnly() ? 'eye' : 'edit'"
+          [size]="12"
+        ></svg
+        >{{ rule.name }}</span
       >
     }
-  </footer>
+    @if ($isReadOnly()) {
+      <span class="rule-form-view-only"
+        ><svg
+          app-icon
+          name="eye"
+          [size]="13"
+        ></svg
+        >{{ labels.viewOnly }}</span
+      >
+    }
+  </header>
+
+  @if ($isReadOnly() && $rule(); as rule) {
+    <div class="rule-form-notice">
+      <svg
+        app-icon
+        name="shield"
+        [size]="18"
+      ></svg>
+      <div>
+        <b>{{ labels.viewOnlyTitle }}</b>
+        <span>{{ labels.viewOnlyNotice }} {{ rule.creatorName }}</span>
+      </div>
+    </div>
+    <dl class="rule-form-read scroll">
+      <div class="rule-read-row">
+        <dt>{{ labels.name }}</dt>
+        <dd>
+          <b>{{ rule.name }}</b>
+        </dd>
+      </div>
+      <div class="rule-read-row">
+        <dt>{{ labels.app }}</dt>
+        <dd>
+          <app-app-stack
+            [appKey]="rule.appId"
+            [size]="16"
+          />{{ appsStore.appById(rule.appId)?.name }}
+        </dd>
+      </div>
+      <div class="rule-read-row">
+        <dt>{{ rulesLabels.createdBy }}</dt>
+        <dd>{{ rule.creatorName }} · {{ rule.createdAt | date: 'dd.MM.yy HH:mm' }}</dd>
+      </div>
+      <div class="rule-read-row">
+        <dt>{{ labels.conditions }}</dt>
+        <dd>
+          <div
+            class="rule-read-tree complex-editor-tree"
+            inert
+          >
+            <app-bracket-group
+              [node]="$tree()"
+              [depth]="0"
+              [scopeChats]="alertRulesStore.chats()"
+            />
+          </div>
+        </dd>
+      </div>
+      <div class="rule-read-row">
+        <dt>{{ labels.destinations }}</dt>
+        <dd>
+          @for (destination of $destinations(); track destination) {
+            <span class="rule-read-chip">{{ destination }}</span>
+          } @empty {
+            <span class="rule-read-none">{{ labels.inAppOnly }}</span>
+          }
+        </dd>
+      </div>
+      <div class="rule-read-row">
+        <dt>{{ labels.recipients }}</dt>
+        <dd>
+          @for (email of rule.recipients; track email) {
+            <span class="rule-read-chip">{{ email }}</span>
+          } @empty {
+            <span class="rule-read-none">{{ labels.nobody }}</span>
+          }
+        </dd>
+      </div>
+      <div class="rule-read-row">
+        <dt>{{ labels.editors }}</dt>
+        <dd>
+          @for (email of rule.editors; track email) {
+            <span class="rule-read-chip">{{ email }}</span>
+          } @empty {
+            <span class="rule-read-none">{{ labels.nobody }}</span>
+          }
+        </dd>
+      </div>
+    </dl>
+  } @else {
+    <div class="rule-form-body scroll">
+      <div class="rule-form-row">
+        <label class="rule-field">
+          <b>{{ labels.name }}</b>
+          <input
+            type="text"
+            name="ruleName"
+            maxlength="120"
+            [placeholder]="labels.namePlaceholder"
+            [ngModel]="$name()"
+            (ngModelChange)="setName($event)"
+          />
+          @if ($isRenamed()) {
+            <small>{{ labels.renameWarning }}</small>
+          }
+        </label>
+        <div class="rule-field is-app">
+          <b [title]="labels.appHint">{{ labels.app }}</b>
+          <app-app-select
+            [appId]="$appId()"
+            (pick)="changeApp($event)"
+          />
+        </div>
+      </div>
+
+      <div class="rule-field">
+        <b>{{ labels.conditions }}</b>
+        <div class="complex-editor-tree">
+          <app-bracket-group
+            [node]="$tree()"
+            [depth]="0"
+            [scopeChats]="alertRulesStore.chats()"
+            (operator)="apply($event)"
+          />
+        </div>
+      </div>
+
+      <div class="rule-field">
+        <b>{{ labels.destinations }}</b>
+        <div class="rule-switches">
+          <div class="rule-switch">
+            <app-switch
+              [on]="$isSendMail()"
+              (change)="$isSendMail.set($event)"
+            /><span>{{ labels.mail }}</span>
+          </div>
+          <div
+            class="rule-switch is-unavailable"
+            inert
+          >
+            <app-switch [on]="$rule()?.isSendIjump ?? false" /><span>{{ labels.ijump }}</span>
+          </div>
+          <div
+            class="rule-switch is-unavailable"
+            inert
+          >
+            <app-switch /><span>{{ labels.splunk }}</span>
+          </div>
+        </div>
+        <small>{{ labels.destinationsHint }}</small>
+      </div>
+
+      <div class="rule-form-row">
+        <div class="rule-field">
+          <b>{{ labels.recipients }}</b>
+          <app-email-chips
+            [emails]="$recipients()"
+            [suggestions]="alertRulesStore.knownEmails()"
+            [label]="labels.recipients"
+            (emailsChange)="$recipients.set($event)"
+          />
+          <small>{{ labels.recipientsHint }}</small>
+        </div>
+        <div class="rule-field">
+          <b>{{ labels.editors }}</b>
+          <app-email-chips
+            [emails]="$editors()"
+            [suggestions]="alertRulesStore.knownEmails()"
+            [label]="labels.editors"
+            (emailsChange)="$editors.set($event)"
+          />
+          <small>{{ labels.editorsHint }}</small>
+        </div>
+      </div>
+    </div>
+
+    @if ($problem(); as problem) {
+      <div
+        class="rule-form-problem"
+        role="alert"
+      >
+        {{ problem }}
+      </div>
+    }
+    <footer class="rule-form-footer">
+      <button
+        type="submit"
+        class="rule-form-run"
+        [disabled]="$isSaving()"
+      >
+        <svg
+          app-icon
+          name="check"
+          [size]="16"
+        ></svg>
+        {{ $isSaving() ? labels.saving : $rule() ? labels.save : labels.create }}
+      </button>
+      <button
+        type="button"
+        class="rule-form-ghost"
+        (click)="close()"
+      >
+        {{ rulesLabels.cancel }}
+      </button>
+    </footer>
+  }
 </form>

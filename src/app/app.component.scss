@@ -1244,6 +1244,32 @@ body.pane-divider-dragging.pane-divider-dragging .navbar {
 .condition-row .value-picker-field:hover {
   border-color: var(--c-accent);
 }
+// a rule the user may only see (alert-rule-form): the complex-search tree as it is built, with nothing to change.
+// Two classes, to win over the tree's own component styles, which load after this sheet
+.complex-editor-tree.rule-read-tree {
+  flex: 1 1 100%;
+  min-width: 0;
+
+  .bracket-group-add,
+  .bracket-group-remove,
+  .condition-row-remove,
+  .word-chips > input,
+  .word-chip button,
+  .value-picker-chevron {
+    display: none;
+  }
+
+  .condition-row-field,
+  .condition-row-operator {
+    appearance: none;
+    cursor: default;
+  }
+
+  .word-chips,
+  .value-picker-field {
+    border-color: transparent;
+  }
+}
 .condition-row-dates input {
   flex: 1;
   min-width: 0;

@@ -12,9 +12,10 @@ The matching is the alert service's. The server follows `inner-api-reference.md`
   link to the chat; up / down move between alerts, Escape closes. "Seen all" marks what is listed, and the tick can be taken back.
   On top: a search by sender or rule name, and "only what I have not seen". The titles above the messages sort by
   each of them but the message. The folder and the sort are in the URL (`af`, `as`).
-- **Managing:** every rule the user created, is an editor of or is alerted by: conditions, app, who created it and when, and
-  an on/off switch. The creator and the editors change it, the creator deletes it, the others open it read-only. Who it is sent
-  to is in the form.
+- **Managing:** every rule the user created, is an editor of or is alerted by, as cards with a titled column each: name, app,
+  who created it, when, an on/off switch and the actions. The creator and the editors change it, the creator deletes it, the
+  others see it as read-only text with a "view only" notice. The conditions and who it is sent to are in the form, a page in place of the list (a back link,
+  no popup) with the complex search's conditions and buttons. Both tabs share one width (1280px).
 - **Add / edit:** name, app, the complex-search conditions, mail, more people to alert, people with edit permission.
 
 ## Beyond the API reference (the real alert service has to support these)

@@ -3,25 +3,40 @@
   class="rule-card"
   [class.is-off]="!rule.isActive"
 >
-  <div class="rule-main">
-    <div class="rule-title">
-      <b>{{ rule.name }}</b>
-      <span
-        class="rule-app"
-        [title]="$appName()"
-        ><app-app-stack
-          [appKey]="rule.appId"
-          [size]="16"
-        />{{ $appName() }}</span
-      >
-    </div>
-    <app-search-chips [search]="rule" />
-    <div class="rule-meta">
-      <span>{{ labels.createdBy }} {{ rule.creatorName }}</span>
-      <span>{{ rule.createdAt | date: 'dd.MM.yy HH:mm' }}</span>
-      @for (destination of $destinations(); track destination) {
-        <span class="rule-destination">{{ destination }}</span>
-      }
+  <div class="rule-cell is-name">
+    <small>{{ labels.nameColumn }}</small>
+    <b>{{ rule.name }}</b>
+  </div>
+  <div class="rule-cell">
+    <small>{{ labels.appColumn }}</small>
+    <span
+      class="rule-app"
+      [title]="$appName()"
+      ><app-app-stack
+        [appKey]="rule.appId"
+        [size]="16"
+      /><span>{{ $appName() }}</span></span
+    >
+  </div>
+  <div class="rule-cell">
+    <small>{{ labels.createdBy }}</small>
+    <span>{{ rule.creatorName }}</span>
+  </div>
+  <div class="rule-cell">
+    <small>{{ labels.createdAtColumn }}</small>
+    <span class="rule-date">{{ rule.createdAt | date: 'dd.MM.yy HH:mm' }}</span>
+  </div>
+  <div class="rule-cell">
+    <small>{{ labels.statusColumn }}</small>
+    <div
+      class="rule-toggle"
+      [attr.inert]="$isEditable() ? null : ''"
+    >
+      <app-switch
+        [on]="rule.isActive"
+        (change)="toggled.emit($event)"
+      />
+      <span>{{ rule.isActive ? labels.on : labels.off }}</span>
     </div>
   </div>
   <div class="rule-actions">
@@ -42,16 +57,6 @@
         {{ labels.cancel }}
       </button>
     } @else {
-      <div
-        class="rule-toggle"
-        [attr.inert]="$isEditable() ? null : ''"
-      >
-        <span>{{ rule.isActive ? labels.on : labels.off }}</span>
-        <app-switch
-          [on]="rule.isActive"
-          (change)="toggled.emit($event)"
-        />
-      </div>
       <button
         type="button"
         class="rule-icon"

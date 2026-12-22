@@ -56,40 +56,47 @@
   @case ('rules') {
     @for (row of rows.slice(0, 5); track $index) {
       <div class="skeleton-rule">
-        <div class="skeleton-rule-main">
+        @for (width of [row.name, 70, 60, 84]; track $index) {
+          <div class="skeleton-rule-cell">
+            <span
+              app-skeleton
+              [width]="44"
+              [height]="9"
+            ></span
+            ><span
+              app-skeleton
+              [width]="width"
+              [height]="$first ? 14 : 11"
+            ></span>
+          </div>
+        }
+        <div class="skeleton-rule-cell">
           <span
             app-skeleton
-            [width]="row.name + 40"
-            [height]="15"
+            [width]="30"
+            [height]="9"
           ></span
           ><span
             app-skeleton
-            [width]="row.name"
-          ></span
-          ><span
-            app-skeleton
-            [width]="row.text"
-            [height]="10"
+            [width]="40"
+            [height]="22"
+            [radius]="12"
           ></span>
         </div>
-        <span
-          app-skeleton
-          [width]="40"
-          [height]="22"
-          [radius]="12"
-        ></span
-        ><span
-          app-skeleton
-          [width]="22"
-          [height]="22"
-          [radius]="6"
-        ></span
-        ><span
-          app-skeleton
-          [width]="22"
-          [height]="22"
-          [radius]="6"
-        ></span>
+        <div class="skeleton-rule-actions">
+          <span
+            app-skeleton
+            [width]="32"
+            [height]="32"
+            [radius]="8"
+          ></span
+          ><span
+            app-skeleton
+            [width]="32"
+            [height]="32"
+            [radius]="8"
+          ></span>
+        </div>
       </div>
     }
   }

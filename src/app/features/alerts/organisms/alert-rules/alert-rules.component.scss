@@ -12,9 +12,15 @@
   border-radius: 12px;
   background: var(--c-surface);
 
+  // the cards, one under the other; the cards ask its width for their columns
   .rules-list {
     flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     min-height: 0;
+    padding: 14px;
     overflow-y: auto;
+    container-type: inline-size;
   }
 }

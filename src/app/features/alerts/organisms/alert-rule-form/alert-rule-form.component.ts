@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { withoutAppValues } from '@core/domain/alert-rules.util';
@@ -5,8 +6,11 @@ import { runnableTree } from '@core/domain/complex-request.util';
 import { defaultQuery, treeAdd, treeRemove, treeUpdate } from '@core/domain/query.engine';
 import { AlertRulesStore } from '@core/state/alert-rules.store';
 import { AppStore } from '@core/state/app.store';
+import { AppsStore } from '@core/state/apps.store';
 import { AlertRule, AlertRuleSaveResult } from '@core/types/alert-rules.types';
 import { QueryGroup } from '@core/types/query.types';
+import { AppStackComponent } from '@shared/atoms/app-stack/app-stack.component';
+import { IconComponent } from '@shared/atoms/icon/icon.component';
 import { SwitchComponent } from '@shared/atoms/switch/switch.component';
 import { AppSelectComponent } from '@shared/molecules/app-select/app-select.component';
 import { BracketGroupComponent } from '@features/complex-search/organisms/query-builder/bracket-group.component';
@@ -14,11 +18,20 @@ import { TreeOperator } from '@features/complex-search/types/query-builder.types
 import { EmailChipsComponent } from '@features/alerts/molecules/email-chips/email-chips.component';
 import { ALERT_RULE_FORM_LABELS, ALERT_RULES_LABELS } from '@features/alerts/mapping/alerts.label-map';
 
-/** Organism · creating or editing one alert rule: the complex-search conditions, and who is alerted and how */
+/** Organism · creating or editing one alert rule, in the complex search's look; a rule the user may not change shows as read-only text */
 @Component({
   selector: 'app-alert-rule-form',
   standalone: true,
-  imports: [FormsModule, SwitchComponent, AppSelectComponent, BracketGroupComponent, EmailChipsComponent],
+  imports: [
+    DatePipe,
+    FormsModule,
+    AppStackComponent,
+    IconComponent,
+    SwitchComponent,
+    AppSelectComponent,
+    BracketGroupComponent,
+    EmailChipsComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.Default,
   styleUrl: './alert-rule-form.component.scss',
   templateUrl: './alert-rule-form.component.html',
@@ -26,6 +39,7 @@ import { ALERT_RULE_FORM_LABELS, ALERT_RULES_LABELS } from '@features/alerts/map
 export class AlertRuleFormComponent implements OnInit {
   private readonly _store = inject(AppStore);
   public readonly alertRulesStore = inject(AlertRulesStore);
+  public readonly appsStore = inject(AppsStore);
   /** `null` for a new rule; read once, the form then holds its own copy */
   public readonly $rule = input<AlertRule | null>(null, { alias: 'rule' });
   /** the user is only alerted by the rule: they see how it is built, and change nothing */
@@ -39,6 +53,13 @@ export class AlertRuleFormComponent implements OnInit {
   public readonly $editors = signal<string[]>([]);
   public readonly $isSendMail = signal(false);
   public readonly $isSaving = signal(false);
+  /** where a read-only rule is sent besides the app */
+  public readonly $destinations = computed(() => {
+    const rule = this.$rule();
+    return rule
+      ? [...(rule.isSendMail ? [this.rulesLabels.mail] : []), ...(rule.isSendIjump ? [this.rulesLabels.ijump] : [])]
+      : [];
+  });
   /** problems show only once the user tried to save */
   public readonly $isChecked = signal(false);
   private readonly _$result = signal<AlertRuleSaveResult | null>(null);

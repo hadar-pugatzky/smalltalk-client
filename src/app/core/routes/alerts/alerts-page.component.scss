@@ -11,18 +11,14 @@
   padding: 18px;
   background: var(--c-bg);
 
-  // the profile page's column, wider for the folders, the list and the open message
+  // one width for the alerts and for managing them: room for the folders, the list and the open message
   .alerts-column {
-    flex: 0 1 980px;
+    flex: 0 1 1280px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
     min-height: 0;
-
-    &.is-wide {
-      flex-basis: 1500px;
-    }
 
     .alerts-bar {
       flex: 0 0 auto;
@@ -31,12 +27,6 @@
       justify-content: space-between;
       gap: 12px;
       min-height: 40px;
-
-      h1 {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 700;
-      }
 
       .alerts-tabs {
         display: flex;

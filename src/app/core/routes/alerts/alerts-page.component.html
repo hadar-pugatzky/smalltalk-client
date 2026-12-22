@@ -1,10 +1,7 @@
 @let view = $view();
 @let rule = $rule();
 <div class="alerts-page">
-  <div
-    class="alerts-column"
-    [class.is-wide]="view === 'inbox'"
-  >
+  <div class="alerts-column">
     <header class="alerts-bar">
       <div class="alerts-tabs">
         <button
@@ -25,9 +22,7 @@
           {{ labels.rules }}
         </button>
       </div>
-      @if (view === 'form') {
-        <h1>{{ $isReadOnly() ? labels.view : $ruleId() ? labels.edit : labels.create }}</h1>
-      } @else {
+      @if (view !== 'form') {
         <button
           type="button"
           class="alerts-new"
